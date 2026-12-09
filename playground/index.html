@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mascot Playground · ملعب التميمة</title>
+  <meta name="description" content="Interactive 2D portfolio mascot playground — Concept C-v2">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ================= Top bar ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 9.5h7l1.6 2.2H24a1.5 1.5 0 0 1 1.5 1.5v7A2.5 2.5 0 0 1 23 22.7H5A2.5 2.5 0 0 1 2.5 20.2v-9A1.7 1.7 0 0 1 4 9.5Z"/>
+          <path d="m7.5 4.5 3 2.6M20.5 4.5l-3 2.6" opacity=".85"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <h1>Mascot Playground <span class="ar" lang="ar" dir="rtl">ملعب التميمة</span></h1>
+        <p class="tagline">Concept C-v2 — Hollow-Knight-inspired movement · zero-build canvas engine</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="tb-btn" id="btn-theme" type="button" aria-pressed="false" title="Light / Dark portfolio theme — مظهر الموقع">
+        <svg class="ic ic-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M15.8 4.2l-1.7 1.7M5.9 14.1l-1.7 1.7"/></svg>
+        <svg class="ic ic-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M14.6 12.4A6.2 6.2 0 0 1 7.6 5.4a6.2 6.2 0 1 0 7 7Z"/></svg>
+        <span class="tb-label"><b lang="ar" dir="rtl">المظهر</b><small>Theme</small></span>
+      </button>
+
+      <button class="tb-btn" id="btn-cool" type="button" aria-pressed="false" title="Sunglasses mode (G) — وضع النظارة">
+        <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 7.5h15M4 7.5c0 3 .9 4.8 2.7 4.8S9 10.8 9 9m7-1.5c0 3-.9 4.8-2.7 4.8S11 10.8 11 9"/><path d="M4 7.3 2.5 5.8M16 7.3l1.5-1.5" opacity=".7"/></svg>
+        <span class="tb-label"><b lang="ar" dir="rtl">النظارة</b><small>Shades · G</small></span>
+      </button>
+
+      <button class="tb-btn" id="btn-inspector" type="button" aria-pressed="false" title="Inspector drawer — لوحة الفحص">
+        <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14"/><circle cx="7" cy="5.5" r="1.7" fill="currentColor" stroke="none"/><circle cx="13.4" cy="10" r="1.7" fill="currentColor" stroke="none"/><circle cx="5.8" cy="14.5" r="1.7" fill="currentColor" stroke="none"/></svg>
+        <span class="tb-label"><b lang="ar" dir="rtl">الفحص</b><small>Inspector</small></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= Stage ================= -->
+  <main class="main">
+    <div class="stage-wrap">
+      <canvas id="stage" aria-label="Interactive mascot stage — مسرح التميمة التفاعلي"></canvas>
+      <div class="stage-hint" id="stage-hint">
+        <span lang="ar" dir="rtl">تحرّك</span><kbd>A</kbd><kbd>D</kbd>
+        <span class="dot" aria-hidden="true"></span>
+        <span lang="ar" dir="rtl">اقفز</span><kbd>Space</kbd>
+        <span class="dot" aria-hidden="true"></span>
+        <span lang="ar" dir="rtl">اندفع</span><kbd>Shift</kbd>
+        <span class="dot" aria-hidden="true"></span>
+        <span lang="ar" dir="rtl">لوّح</span><kbd>E</kbd>
+        <span class="dot" aria-hidden="true"></span>
+        <span lang="ar" dir="rtl">دليل</span><kbd>Q</kbd>
+        <span class="dot" aria-hidden="true"></span>
+        <span lang="ar" dir="rtl">نظارة</span><kbd>G</kbd>
+        <span class="dot" aria-hidden="true"></span>
+        <small>click the floor to guide him · انقر الأرض لاستدعائه</small>
+      </div>
+      <div class="stage-loading" id="stage-loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <span lang="ar" dir="rtl">جارٍ تحميل الأطلس…</span> <small>loading sprite atlas</small>
+      </div>
+    </div>
+
+    <!-- ================= Quick-action dock ================= -->
+    <nav class="dock" aria-label="Quick controls — أزرار التحكم السريعة">
+      <button class="dock-btn" id="dk-left" type="button" title="Move left (A) — يسار">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 6.5 10l6 5.5"/></svg>
+        <span class="dk-label"><b lang="ar" dir="rtl">يسار</b><small>Hold · A</small></span>
+      </button>
+      <button class="dock-btn" id="dk-right" type="button" title="Move right (D) — يمين">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4.5 6 5.5-6 5.5"/></svg>
+        <span class="dk-label"><b lang="ar" dir="rtl">يمين</b><small>Hold · D</small></span>
+      </button>
+      <span class="dock-sep" aria-hidden="true"></span>
+      <button class="dock-btn" id="dk-jump" type="button" title="Jump (Space) — قفز">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V5.5"/><path d="m5.8 9.2 4.2-4 4.2 4"/></svg>
+        <span class="dk-label"><b lang="ar" dir="rtl">اقفز</b><small>Space</small></span>
+      </button>
+      <button class="dock-btn" id="dk-dash" type="button" title="Dash (Shift / K) — اندفاع">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10h9M8 5.5l5.5 4.5L8 14.5"/><path d="M14.5 6.5 18 10l-3.5 3.5" opacity=".55"/></svg>
+        <span class="dk-label"><b lang="ar" dir="rtl">اندفاع</b><small>Shift</small></span>
+      </button>
+      <button class="dock-btn" id="dk-wave" type="button" title="Wave (E) — تحية">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 11.5V5.8a1.15 1.15 0 0 1 2.3 0v4.4m0-3.2a1.15 1.15 0 0 1 2.3 0v3.2m0-2.3a1.15 1.15 0 0 1 2.3 0v5.6c0 2.7-1.8 4.5-4.5 4.5-2.4 0-3.6-1.2-4.8-3.3l-1.5-2.6a1.2 1.2 0 0 1 2-1.3l1.4 1.7"/></svg>
+        <span class="dk-label"><b lang="ar" dir="rtl">لوّح</b><small>E</small></span>
+      </button>
+      <button class="dock-btn" id="dk-guide" type="button" title="Guide (Q) — دليل">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 11.5 3.5 9.7a1.3 1.3 0 0 0-1 2.4l6.4 3.7c1.1.6 2 .7 3.2.4l3.4-1 1.6-.5a1.25 1.25 0 0 0-.5-2.45l-4.1.35"/><path d="m11 11.5 3.6-1.2a1.25 1.25 0 0 0-.7-2.4L8.5 9.2"/></svg>
+        <span class="dk-label"><b lang="ar" dir="rtl">دليل</b><small>Q</small></span>
+      </button>
+      <button class="dock-btn" id="dk-cool" type="button" title="Sunglasses (G) — النظارة">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 7.5h15M4 7.5c0 3 .9 4.8 2.7 4.8S9 10.8 9 9m7-1.5c0 3-.9 4.8-2.7 4.8S11 10.8 11 9"/><path d="M4 7.3 2.5 5.8M16 7.3l1.5-1.5" opacity=".7"/></svg>
+        <span class="dk-label"><b lang="ar" dir="rtl">نظارة</b><small>G</small></span>
+      </button>
+    </nav>
+  </main>
+
+  <!-- ================= Inspector drawer ================= -->
+  <aside class="inspector" id="inspector" aria-label="Inspector — لوحة الفحص" aria-hidden="true">
+    <div class="insp-head">
+      <h2><span lang="ar" dir="rtl">لوحة الفحص</span> Inspector</h2>
+      <button class="insp-close" id="btn-insp-close" type="button" title="Close — إغلاق">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>
+      </button>
+    </div>
+
+    <section class="insp-sec">
+      <h3 class="micro"><span lang="ar" dir="rtl">الحالة الحيّة</span> Live state</h3>
+      <dl class="readout" id="readout">
+        <div><dt>State</dt><dd id="ro-state">—</dd></div>
+        <div><dt>Facing</dt><dd id="ro-facing">—</dd></div>
+        <div><dt>Velocity</dt><dd id="ro-vel">—</dd></div>
+        <div><dt>Shades</dt><dd id="ro-cool">—</dd></div>
+        <div><dt>FPS</dt><dd id="ro-fps">—</dd></div>
+        <div><dt>Frame</dt><dd id="ro-frame">—</dd></div>
+        <div><dt>Dash CD</dt><dd id="ro-cd">—</dd></div>
+        <div><dt>Ground</dt><dd id="ro-ground">—</dd></div>
+      </dl>
+    </section>
+
+    <section class="insp-sec">
+      <h3 class="micro"><span lang="ar" dir="rtl">الضبط الحيّ</span> Tunables</h3>
+      <div class="slider">
+        <label for="sl-walk"><span lang="ar" dir="rtl">سرعة المشي</span> Walk speed <output id="ov-walk">265</output></label>
+        <input type="range" id="sl-walk" min="90" max="440" step="5" value="265">
+      </div>
+      <div class="slider">
+        <label for="sl-jump"><span lang="ar" dir="rtl">قوة القفز</span> Jump force <output id="ov-jump">660</output></label>
+        <input type="range" id="sl-jump" min="420" max="940" step="10" value="660">
+      </div>
+      <div class="slider">
+        <label for="sl-dash"><span lang="ar" dir="rtl">سرعة الاندفاع</span> Dash speed <output id="ov-dash">645</output></label>
+        <input type="range" id="sl-dash" min="340" max="980" step="5" value="645">
+      </div>
+      <div class="slider">
+        <label for="sl-scale"><span lang="ar" dir="rtl">حجم الشخصية</span> Character scale <output id="ov-scale">0.72</output></label>
+        <input type="range" id="sl-scale" min="0.40" max="1.10" step="0.01" value="0.72">
+      </div>
+      <div class="switch-row">
+        <label class="switch">
+          <input type="checkbox" id="ck-debug">
+          <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+          <span class="sw-label"><span lang="ar" dir="rtl">طبقة التنقيح</span> Debug overlay</span>
+        </label>
+      </div>
+      <p class="fine">Debug shows hitbox, baseline <code>y=304</code>, eye-anchor crosshair &amp; velocity vector.</p>
+    </section>
+
+    <section class="insp-sec">
+      <h3 class="micro"><span lang="ar" dir="rtl">شريط الأطلس</span> Atlas strip · 9 poses</h3>
+      <div class="atlas-strip" id="atlas-strip"></div>
+      <p class="fine">Live highlight = frame currently drawn · <span lang="ar" dir="rtl">الإطار النشط الآن</span></p>
+    </section>
+  </aside>
+
+  <div class="insp-scrim" id="insp-scrim" hidden></div>
+
+  <footer class="foot">
+    <p>Mascot Playground — Phase 2 · <span lang="ar" dir="rtl">مرحلة تجريبية للتميمة التفاعلية</span></p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

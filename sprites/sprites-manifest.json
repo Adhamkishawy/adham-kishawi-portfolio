@@ -1,0 +1,200 @@
+{
+  "version": 2,
+  "generator": "scripts/process_sprites.py",
+  "character": "Concept C-v2 portfolio mascot: curly black hair, beige utility jacket, white Henley shirt, dark brown trousers, black sneakers, silver double-bridge squared navigator sunglasses (worn or clipped to collar)",
+  "cellWidth": 256,
+  "cellHeight": 320,
+  "baselineY": 304,
+  "atlas": "sprites/clean/mascot-atlas.png",
+  "globalScale": 0.4036,
+  "sheetCorrections": {
+    "sheet-jump-dash.png": 1.26,
+    "sheet-turnaround.png": 1.0,
+    "sheet-likeness.png": 1.0
+  },
+  "frames": [
+    {
+      "index": 0,
+      "name": "idle",
+      "file": "sprites/clean/idle.png",
+      "hasNativeSunglasses": false
+    },
+    {
+      "index": 1,
+      "name": "wave",
+      "file": "sprites/clean/wave.png",
+      "hasNativeSunglasses": false
+    },
+    {
+      "index": 2,
+      "name": "walkStride",
+      "file": "sprites/clean/walkStride.png",
+      "hasNativeSunglasses": false,
+      "eyeAnchor": {
+        "x": 139.1,
+        "y": 91.6,
+        "width": 37.4,
+        "tiltDeg": 3.8
+      }
+    },
+    {
+      "index": 3,
+      "name": "crouch",
+      "file": "sprites/clean/crouch.png",
+      "hasNativeSunglasses": false,
+      "eyeAnchor": {
+        "x": 152.0,
+        "y": 150.3,
+        "width": 34.1,
+        "tiltDeg": 2.7
+      }
+    },
+    {
+      "index": 4,
+      "name": "jumpRise",
+      "file": "sprites/clean/jumpRise.png",
+      "hasNativeSunglasses": false,
+      "eyeAnchor": {
+        "x": 117.5,
+        "y": 114.4,
+        "width": 32.0,
+        "tiltDeg": -1.9
+      }
+    },
+    {
+      "index": 5,
+      "name": "jumpFall",
+      "file": "sprites/clean/jumpFall.png",
+      "hasNativeSunglasses": false,
+      "eyeAnchor": {
+        "x": 135.1,
+        "y": 123.8,
+        "width": 35.1,
+        "tiltDeg": 3.2
+      }
+    },
+    {
+      "index": 6,
+      "name": "dash",
+      "file": "sprites/clean/dash.png",
+      "hasNativeSunglasses": false,
+      "eyeAnchor": {
+        "x": 154.2,
+        "y": 142.2,
+        "width": 38.8,
+        "tiltDeg": -1.0
+      }
+    },
+    {
+      "index": 7,
+      "name": "coolIdle",
+      "file": "sprites/clean/coolIdle.png",
+      "hasNativeSunglasses": true
+    },
+    {
+      "index": 8,
+      "name": "coolGuide",
+      "file": "sprites/clean/coolGuide.png",
+      "hasNativeSunglasses": true
+    }
+  ],
+  "animations": {
+    "idle": {
+      "frames": [
+        "idle"
+      ],
+      "fps": 8,
+      "loop": true,
+      "hint": "Calm front stance, sunglasses clipped to collar"
+    },
+    "wave": {
+      "frames": [
+        "wave"
+      ],
+      "fps": 8,
+      "loop": true,
+      "hint": "Welcome emote (E or click on character)"
+    },
+    "guide": {
+      "frames": [
+        "coolGuide"
+      ],
+      "fps": 8,
+      "loop": true,
+      "hint": "Portfolio tour guide emote (Q)"
+    },
+    "walk": {
+      "frames": [
+        "walkStride"
+      ],
+      "fps": 8,
+      "loop": true,
+      "hint": "Ground stride; upgradeable to 4-frame strip"
+    },
+    "crouch": {
+      "frames": [
+        "crouch"
+      ],
+      "fps": 8,
+      "loop": true,
+      "hint": "Jump anticipation squash + landing"
+    },
+    "jumpRise": {
+      "frames": [
+        "jumpRise"
+      ],
+      "fps": 8,
+      "loop": true,
+      "hint": "Variable-height jump ascent (takeoff stretch)"
+    },
+    "jumpFall": {
+      "frames": [
+        "jumpFall"
+      ],
+      "fps": 8,
+      "loop": true,
+      "hint": "Descent"
+    },
+    "dash": {
+      "frames": [
+        "dash"
+      ],
+      "fps": 8,
+      "loop": true,
+      "hint": "Mothwing-style forward dash (155ms burst)"
+    },
+    "coolIdle": {
+      "frames": [
+        "coolIdle"
+      ],
+      "fps": 8,
+      "loop": true,
+      "hint": "Sunglasses-on idle (native shades)"
+    },
+    "coolGuide": {
+      "frames": [
+        "coolGuide"
+      ],
+      "fps": 8,
+      "loop": true,
+      "hint": "Sunglasses-on guide pose (native shades)"
+    }
+  },
+  "upgradeSlots": {
+    "walk": {
+      "dropIn": "sprites/raw/sheet-walk.png",
+      "expectedFrames": 4,
+      "note": "Optional 4-frame walk strip (1344x756, warm #F5F2EB bg, 4 poses L->R). Drop in and re-run scripts/process_sprites.py to repack cells + atlas."
+    },
+    "idleWave": {
+      "dropIn": "sprites/raw/sheet-idle-wave.png",
+      "expectedFrames": 4,
+      "note": "Optional 4-frame idle-breathing + wave loop (1344x756, warm #F5F2EB bg). Replaces single idle/wave cells after re-run."
+    }
+  },
+  "qa": {
+    "contactSheet": "sprites/clean/qa-contact-sheet.png",
+    "row1": "dark checkerboard #181C24/#222733 + magenta baseline y=304 + eye crosshairs",
+    "row2": "light warm checkerboard #F6F3EC/#EBE6DC + procedural sunglasses preview at eyeAnchor"
+  }
+}
