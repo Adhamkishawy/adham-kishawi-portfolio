@@ -55,7 +55,7 @@ description: "Task list for 001 Site Foundation"
 
 ### Shared core
 
-- [ ] T014 Complete `src/payload.config.ts`:
+- [X] T014 Complete `src/payload.config.ts`:
   - `i18n.supportedLanguages: { en, ar }` and `fallbackLanguage: 'en'`
   - `localization` with locales `en`, `ar` (`rtl: true`), `defaultLocale: 'en'`, `fallback: false`
   - `@payloadcms/email-resend` adapter (from address in env)
@@ -65,8 +65,8 @@ description: "Task list for 001 Site Foundation"
 - [X] T016 Create `src/globals/SiteSettings.ts` with every field in data-model.md: `SiteSettings.ownerName`, `SiteSettings.ownerRole`, `SiteSettings.ownerIntro`, `SiteSettings.contact.email`, `SiteSettings.contact.phone`, `SiteSettings.contact.whatsappPrefill`, `SiteSettings.social.linkedin`, `SiteSettings.social.github`, `SiteSettings.social.facebook`, `SiteSettings.social.instagram`, `SiteSettings.availability.status`, `SiteSettings.availability.note`, `SiteSettings.activeSeason`. Each localized field is built with the pair factory from T017. Read and write access are both owner-only, so the REST endpoint rejects unauthenticated reads (FR-019). Public pages read through the server-side local API in T024
 - [X] T017 [P] Create the bilingual pair field factory in `src/fields/bilingualText.ts`. It renders a row of `{ en, ar }` sub-fields (Arabic with `admin.rtl`), applies the `required` and `maxLength` from the calling field's data-model.md definition, and supports "optional, but both locales if either is set" for `SiteSettings.availability.note`
 - [ ] T018 Generate the initial D1 migration with `pnpm payload migrate:create` into `src/migrations/`, and check that `pnpm payload migrate` applies cleanly on local Miniflare D1
-- [ ] T019 [P] Create `src/i18n/routing.ts` (locales `en`/`ar`, `defaultLocale: 'en'`, `localePrefix: 'always'`, `localeCookie` per data-model.md `VisitorPreferences.NEXT_LOCALE`) and `src/i18n/request.ts` (loads `messages/<locale>.json`)
-- [ ] T020 [P] Create `messages/en.json` and `messages/ar.json` with the namespaces `common`, `home`, `notFound`, `appearance`, `meta`. Arabic uses plain, clear wording for labels (spec Assumptions)
+- [X] T019 [P] Create `src/i18n/routing.ts` (locales `en`/`ar`, `defaultLocale: 'en'`, `localePrefix: 'always'`, `localeCookie` per data-model.md `VisitorPreferences.NEXT_LOCALE`) and `src/i18n/request.ts` (loads `messages/<locale>.json`)
+- [X] T020 [P] Create `messages/en.json` and `messages/ar.json` with the namespaces `common`, `home`, `notFound`, `appearance`, `meta`. Arabic uses plain, clear wording for labels (spec Assumptions)
 - [ ] T021 Create `src/proxy.ts` with one broad matcher that branches by path:
   - public paths → next-intl `createMiddleware(routing)`
   - `/admin/*` → set the `x-pathname` request header
@@ -74,8 +74,8 @@ description: "Task list for 001 Site Foundation"
   - add `Content-Language`, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`
 
   Per [contracts/routes.md](contracts/routes.md). If T013 chose local-admin mode, also return 404 in production for `/admin/*` and for the `/api/*` auth and write routes, except `/api/revalidate`
-- [ ] T022 [P] Create the Daylight / Lamp-on CSS variables in `src/styles/tokens.css` using the exact hex values from `docs/rnd/00-decisions.md` (Palette row). Selectors are `[data-appearance="day"]` and `[data-appearance="night"]`, plus `@media (prefers-color-scheme: dark)` on `:root:not([data-appearance])` so it still works without JS
-- [ ] T023 [P] Self-host and subset the fonts in `src/app/(frontend)/fonts.ts` with `next/font/google`: Baloo Bhaijaan 2 (display), IBM Plex Sans + IBM Plex Sans Arabic (body), IBM Plex Mono. Use `display: 'swap'`, with Latin and Arabic subsets only
+- [X] T022 [P] Create the Daylight / Lamp-on CSS variables in `src/styles/tokens.css` using the exact hex values from `docs/rnd/00-decisions.md` (Palette row). Selectors are `[data-appearance="day"]` and `[data-appearance="night"]`, plus `@media (prefers-color-scheme: dark)` on `:root:not([data-appearance])` so it still works without JS
+- [X] T023 [P] Self-host and subset the fonts in `src/app/(frontend)/fonts.ts` with `next/font/google`: Baloo Bhaijaan 2 (display), IBM Plex Sans + IBM Plex Sans Arabic (body), IBM Plex Mono. Use `display: 'swap'`, with Latin and Arabic subsets only
 - [ ] T024 Create the cached public settings reader in `src/lib/settings.ts`: `getPublicSettings(locale)` that reads through the Payload **local API** (server-only, `overrideAccess: true`) using `'use cache'` + `cacheTag('site-settings')` + `cacheLife` (revalidate ≤ 60 s). It maps SiteSettings to the [PublicSiteSettings contract](contracts/public-settings.schema.json): only the requested locale's values, social links that are empty left out (data-model.md `SiteSettings.social.*`)
 - [ ] T025 Create the frontend root layout `src/app/(frontend)/[locale]/layout.tsx`:
   - `<html lang dir suppressHydrationWarning>` with `dir` from the locale

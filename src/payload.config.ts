@@ -1,8 +1,11 @@
 import fs from 'fs'
 import path from 'path'
 import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
+import { resendAdapter } from '@payloadcms/email-resend'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
-import { buildConfig } from 'payload'
+import { ar } from '@payloadcms/translations/languages/ar'
+import { en } from '@payloadcms/translations/languages/en'
+import { buildConfig, type PayloadLogger } from 'payload'
 import { fileURLToPath } from 'url'
 import { CloudflareContext, getCloudflareContext } from '@opennextjs/cloudflare'
 import { GetPlatformProxyOptions } from 'wrangler'
@@ -50,7 +53,9 @@ const cloudflareLogger = {
   error: createLog('error', console.error),
   fatal: createLog('fatal', console.error),
   silent: () => {},
-} as any // Use PayloadLogger type when it's exported
+} as unknown as PayloadLogger
+
+const resendApiKey = process.env.RESEND_API_KEY?.trim()
 
 const cloudflare =
   isCLI || !isProduction
@@ -66,6 +71,26 @@ export default buildConfig({
   },
   // Workers caps PBKDF2 at 100k iterations (research.md §1). Payload-wide setting, not per collection.
   auth: { passwordHashIterations: 100000 },
+  i18n: {
+    supportedLanguages: { en, ar },
+    fallbackLanguage: 'en',
+  },
+  localization: {
+    locales: [
+      { code: 'en', label: { en: 'English', ar: 'الإنجليزية' } },
+      { code: 'ar', label: { en: 'Arabic', ar: 'العربية' }, rtl: true },
+    ],
+    defaultLocale: 'en',
+    fallback: false,
+  },
+  email: resendApiKey
+    ? resendAdapter({
+        defaultFromAddress: process.env.EMAIL_FROM || '',
+        defaultFromName: process.env.EMAIL_FROM_NAME || '',
+        apiKey: resendApiKey,
+      })
+    : undefined,
+  // AuthEvents is registered here by task T054.
   collections: [Users, Media],
   globals: [SiteSettings],
   // GraphQL is off: smaller Worker bundle and avoids workerd#5175 (research.md §1).
@@ -82,6 +107,7 @@ export default buildConfig({
       bucket: cloudflare.env.R2,
       collections: { media: true },
     }),
+    // payload-totp goes here (task T051) and MUST stay the LAST plugin: it needs the x-pathname header set in src/proxy.ts.
   ],
 })
 
