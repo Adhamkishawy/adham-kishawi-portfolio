@@ -2,10 +2,11 @@
 
 Personal portfolio for **Adham Kishawi, web developer (Egypt)**. An illustrated, cut-out-rigged 2D mascot of Adham lives on top of a normal, fast HTML site. It guides visitors (hiring companies **and** freelance clients) through a branching tour. Everything on the site is editable from a dashboard.
 
-**Status:** R&D finished (2026-12-09). Not scaffolded yet. The next step is spec-kit (constitution → specify → plan → tasks → implement).
+**Status:** R&D finished and spec-kit initialised (2026-12-09). Constitution: `.specify/memory/constitution.md` (v1.0.0). App not scaffolded yet; features go through `/speckit-specify` → clarify → plan → tasks → analyze → implement.
 
 ## Read first
-- `docs/rnd/00-decisions.md`: **locked decisions. These win over everything else.**
+- `.specify/memory/constitution.md`: **non-negotiable principles. These win on any conflict.**
+- `docs/rnd/00-decisions.md`: **locked product and stack decisions. Second in precedence.**
 - `docs/rnd/01-tech-research.md`: stack, rig, DOM platforms, audio, tour, i18n, a11y/perf, spec-kit, tools.
 - `docs/rnd/02-content-seasons-tooling.md`: sitemap, case-study template, seasons, $0 services, FAQ search.
 - `docs/rnd/03-visual-concept.md`: "The Studio, Unfolded" concept, art pipeline, palette/type, the 40 mascot interactions.
