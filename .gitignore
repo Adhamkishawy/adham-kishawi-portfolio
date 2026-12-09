@@ -48,3 +48,6 @@ npm-debug.log*
 
 # MCP tool output
 .playwright-mcp/
+
+# Private personal photos (outfit reference only). Never commit or upload (CLAUDE.md).
+references/
