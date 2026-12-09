@@ -16,15 +16,34 @@
 
 ## T012 Payload on Workers Free
 
-_Running. Adham approved deploying the spike to a workers.dev link._
+Run 2026-12-09 18:38–18:40 UTC on `https://adham-portfolio.adhamkishawi.workers.dev` (deployed from GitHub Actions run 48375434504; bundle 14.6 MiB, 3.4 MiB gzip; startup 364 ms). Load: 1 first-register + 20 logins + 20 settings-edit views + 10 dashboard loads, 1.5 s apart, one session.
 
 Pass rule (T013): zero 1102 errors **and** every request under 50 D1 queries **and** p95 `cpuTime` ≤ 10 ms, over 20 logins + 20 settings-edit-view loads within 10 minutes + 10 dashboard loads. Also confirm the admin works with `cacheComponents: true`.
 
-| Request | n | p50 cpuTime | p95 cpuTime | max D1 queries | 1102 errors |
-|---|---|---|---|---|---|
-| login | | | | | |
-| dashboard | | | | | |
-| settings edit view | | | | | |
+**What the visitor saw** (client timings, from Egypt):
+
+| Request | n | HTTP status | p50 | max |
+|---|---|---|---|---|
+| first-register | 1 | 200 ×1 | 2169 ms | 2169 ms |
+| login | 20 | 200 ×20 | 488 ms | 1003 ms |
+| settings edit view | 20 | **200 ×17, 503 ×3** | 256 ms | 1360 ms |
+| dashboard | 10 | 200 ×10 | 415 ms | 710 ms |
+
+**What the Worker recorded** (Cloudflare GraphQL `workersInvocationsAdaptive` + `d1AnalyticsAdaptiveGroups`, same window; analytics is per invocation, not per route, and `wrangler tail` could not connect from this network):
+
+| Outcome | Invocations | CPU p50 | CPU p75 | CPU p99 / max |
+|---|---|---|---|---|
+| success | 23 | 46 ms | 64 ms | 761 ms (cold start) |
+| **exceededResources (1102)** | **25** | 10 ms | 10 ms | 48 ms |
+
+D1 in the window: `adham-portfolio` 17 reads + 19 writes, `adham-portfolio-tags` 1 read: far below 50 queries per request.
+
+### Result: **FAIL** on two of three conditions
+
+- ❌ 1102 errors: **25 invocations** hit the CPU limit; 3 of them reached the visitor as HTTP 503 on the settings page (the rest failed after the response, e.g. background cache work).
+- ❌ p95 `cpuTime` ≤ 10 ms: successful admin requests need **~46 ms median**, 4–6× the Free limit. Payload's admin is simply too heavy for Workers Free.
+- ✅ D1 queries: far under 50 per request.
+- ✅ `cacheComponents: true`: admin pages render in the built Worker (login, dashboard, settings edit = 200).
 
 ### Prepared locally (2026-12-09, before deploy)
 
@@ -32,4 +51,6 @@ Pass rule (T013): zero 1102 errors **and** every request under 50 D1 queries **a
 - Local check with `cacheComponents: true`: `/admin`, `/admin/create-first-user` and `/admin/login` return 200 with no errors in the dev log. `GET /api/globals/site-settings` without a session returns **403** (FR-019).
 - Still to prove on Workers: CPU time and D1 query counts, and that the admin works in the built Worker.
 
-**Decision**: _pending_
+**Decision (T013, 2026-12-09)**: **local-admin mode**, as the pass rule requires. The deployed Worker serves only the public site; `/admin` and the auth/write APIs return 404 there (T021). Adham edits content with the dashboard running on his own machine against the production D1, and saves trigger a signed revalidate (T043/T044). Still $0. The only other way to keep the admin online is Workers Paid ($5/month, 30 s CPU), which needs Adham's approval.
+
+**Follow-up**: the spike's owner account (adhamkishawi@gmail.com) exists in the production D1 with a random password stored in git-ignored `.env.deploy` (`OWNER_PASSWORD`). Change it from the local dashboard. Roll the Cloudflare API token (it was pasted in chat once).
