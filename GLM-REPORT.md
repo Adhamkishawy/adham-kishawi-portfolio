@@ -25,3 +25,20 @@
 - `node --check playground/mascot-engine.js` & `node --check playground/app.js` -> **PASS** (exit 0).
 - `_smoke2.mjs` & `_smoke.mjs` (removed after run) -> **PASS** (`AFTER p2 attempt: groundId=projects`, `SMOKE OK`).
 - Live Browser QA (`http://localhost:8765/playground/`, Chromium headless) -> **PASS** (6/6 requests HTTP 200/304, **0 console errors**, Wave `E`, Sunglasses `G`, Dash `Shift`, elevated platform jump, Light/Dark themes, and full unclipped speech bubbles verified).
+
+---
+
+# Feature 001 · US1 run (2026-12-09/10)
+
+Implementer: GLM (`glm-5.3`) via glm-delegate; reviewer and committer: Claude. Antigravity did T014–T025 until its quota ran out mid-run (US1 batches A/B failed with 429 before editing anything).
+
+| Batch | Tasks | Outcome | Notes |
+|---|---|---|---|
+| A | T026, T027, T029 | ✅ ok (24 turns) | WhatsApp builder + 8 unit/contract tests |
+| B | T030–T032 | ✅ ok (36 turns), one reviewer fix | LanguageSwitch used `aria-label` that hid the visible label (WCAG 2.5.3) → `title` |
+| C | T033–T036 | ✅ ok (84 turns), 404 needed 2 reworks | Home, metadata, robots, sitemap fine |
+| C rework 1 | 404 | ❌ max turns (61) | Found the dev-server symptom; left TEMP experiments (reverted by reviewer) |
+| C rework 2 | 404 | ❌ not fixed (17 turns) | Client-component 404 still not server-rendered |
+| — | 404 | **fixed-by-orchestrator** | Cause: with Cache Components a page's `notFound()` runs after the 200 shell is sent (Next docs, loading.md "Status codes"). Fix: `src/proxy.ts` rewrites unknown `/<locale>/*` paths to `[locale]/page-not-found` with HTTP 404 before rendering; Next then renders `[locale]/not-found.tsx` (now with a localized title). Verified without JS: 404 status, correct `lang`/`dir`, localized `<title>` and H1 |
+
+Gates after the fix: `pnpm typecheck` ✓ · `pnpm lint` (ESLint + logical CSS) ✓ · `pnpm test:unit` 8/8 ✓.

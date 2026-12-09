@@ -6,6 +6,9 @@ import { routing } from './i18n/routing'
 
 const handleI18nRouting = createMiddleware(routing)
 
+// Public pages that exist below /<locale>. Everything else is rewritten to the 404 page.
+const PUBLIC_PAGES = new Set(['/'])
+
 function withCommonHeaders(response: NextResponse, request: NextRequest): NextResponse {
   response.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains')
   response.headers.set('X-Content-Type-Options', 'nosniff')
@@ -57,9 +60,22 @@ export function proxy(request: NextRequest): NextResponse {
     return withCommonHeaders(NextResponse.next(), request)
   }
 
+  const [, firstSegment, ...rest] = pathname.split('/')
+  const isLocale = firstSegment === 'en' || firstSegment === 'ar'
+
+  // Unknown pages get the localized 404 with a real HTTP 404, decided here before
+  // rendering starts (Cache Components sends a 200 shell first, so notFound() in a
+  // page cannot set the status). Add every new public page to PUBLIC_PAGES.
+  if (isLocale && !PUBLIC_PAGES.has(`/${rest.join('/')}`.replace(/\/$/, '') || '/')) {
+    const url = request.nextUrl.clone()
+    url.pathname = `/${firstSegment}/page-not-found`
+    const notFoundResponse = NextResponse.rewrite(url, { status: 404 })
+    notFoundResponse.headers.set('Content-Language', firstSegment)
+    return withCommonHeaders(notFoundResponse, request)
+  }
+
   const response = handleI18nRouting(request)
-  const firstSegment = pathname.split('/')[1]
-  if (firstSegment === 'en' || firstSegment === 'ar') {
+  if (isLocale) {
     response.headers.set('Content-Language', firstSegment)
   }
 
