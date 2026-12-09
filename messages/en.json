@@ -1,0 +1,30 @@
+{
+  "common": {
+    "skipToContent": "Skip to main content",
+    "languageName": "English",
+    "switchLanguage": {
+      "label": "العربية",
+      "aria": "Read this page in Arabic"
+    }
+  },
+  "home": {
+    "contactHeading": "Get in touch",
+    "socialHeading": "Find me online",
+    "availability": {
+      "available": "Available for new work",
+      "limited": "Limited availability",
+      "unavailable": "Not taking new work right now"
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page doesn't exist or has moved.",
+    "backHome": "Back to the home page"
+  },
+  "appearance": {
+    "lamp": "Lamp"
+  },
+  "meta": {
+    "notFoundTitle": "Page not found"
+  }
+}
