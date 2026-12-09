@@ -12,6 +12,7 @@
   },
   "scripts": {
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
+    "dashboard": "cross-env PAYLOAD_REMOTE_BINDINGS=true DASHBOARD_ENABLED=true NODE_OPTIONS=--no-deprecation next dev --port 3100",
     "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build --webpack",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "typecheck": "tsc --noEmit",

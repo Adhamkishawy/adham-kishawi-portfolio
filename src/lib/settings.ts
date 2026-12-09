@@ -122,6 +122,8 @@ export function mapSiteSettings(
 
 // The public site reads SiteSettings through the server-side local API with overrideAccess
 // because the REST endpoint is owner-only and rejects unauthenticated requests (FR-019).
+// It keeps throwing inside the cache so a failure is never cached (T045): every
+// request retries D1 instead of serving a cached error.
 export async function getPublicSettings(locale: 'en' | 'ar'): Promise<PublicSiteSettings> {
   'use cache'
   cacheTag('site-settings')
@@ -135,4 +137,32 @@ export async function getPublicSettings(locale: 'en' | 'ar'): Promise<PublicSite
   })
 
   return mapSiteSettings(doc, locale)
+}
+
+let settingsUnavailableLogged = false
+
+/**
+ * T045 (FR-022): what public pages call. With the data store unreachable on a cold
+ * miss this returns null (callers render a localized fallback from the message
+ * files) instead of throwing. The failure is logged once per outage, message only —
+ * no stack, no query, nothing that could leak connection details.
+ */
+export async function getPublicSettingsSafe(
+  locale: 'en' | 'ar',
+): Promise<PublicSiteSettings | null> {
+  try {
+    const settings = await getPublicSettings(locale)
+    settingsUnavailableLogged = false
+    return settings
+  } catch (error) {
+    if (!settingsUnavailableLogged) {
+      settingsUnavailableLogged = true
+      console.error(
+        `SiteSettings could not be read (showing the localized fallback): ${
+          error instanceof Error ? error.message : 'unknown error'
+        }`,
+      )
+    }
+    return null
+  }
 }

@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation'
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
 import { routing } from '@/i18n/routing'
-import { getPublicSettings } from '@/lib/settings'
+import { getPublicSettingsSafe } from '@/lib/settings'
 
 type HomePageProps = {
   params: Promise<{ locale: string }>
@@ -20,7 +20,26 @@ export default async function HomePage({ params }: HomePageProps) {
 
   setRequestLocale(locale)
 
-  const s = await getPublicSettings(locale)
+  const s = await getPublicSettingsSafe(locale)
+
+  // T045 (FR-022): data store unreachable on a cold miss. The page stays a real,
+  // localized page (H1 + body from the message files — no D1, no placeholders, no
+  // raw error) inside the normal layout shell. Nothing here is cached, so the next
+  // request retries the database.
+  if (!s) {
+    const tUnavailable = await getTranslations('unavailable')
+    return (
+      <main id="main" className="px-6 py-16 sm:py-24">
+        <div className="mx-auto max-w-[40rem] wrap-anywhere">
+          <h1 className="font-[family-name:var(--font-display)] text-balance text-4xl font-medium sm:text-5xl">
+            {tUnavailable('title')}
+          </h1>
+          <p className="mt-4 text-xl text-muted">{tUnavailable('body')}</p>
+        </div>
+      </main>
+    )
+  }
+
   const t = await getTranslations('home')
 
   return (

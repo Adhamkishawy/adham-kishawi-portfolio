@@ -8,13 +8,15 @@ import {
   validatePhone,
   validateSocialUrl,
 } from '../fields/validators'
+import { revalidateSiteSettings } from '../hooks/revalidateSiteSettings'
 
 /**
  * The one site-wide settings record (data-model.md §1). Edited in the dashboard, read by every
  * public page through the server-side local API (src/lib/settings.ts), never through REST.
  *
  * Format validation and save hooks (T041/T042) live in src/fields/validators.ts; the
- * revalidateTag afterChange hook (T043) comes in the next US2 batch.
+ * afterChange hook (T043, src/hooks/revalidateSiteSettings.ts) drops the site-settings
+ * cache locally and on the live site on every save.
  */
 const ownerOnly = ({ req }: { req: { user?: unknown } }) => Boolean(req.user)
 
@@ -25,6 +27,10 @@ export const SiteSettings: GlobalConfig = {
   access: {
     read: ownerOnly,
     update: ownerOnly,
+  },
+  // T043 (FR-013): drop the site-settings cache (local + live) after every save.
+  hooks: {
+    afterChange: [revalidateSiteSettings],
   },
   fields: [
     {

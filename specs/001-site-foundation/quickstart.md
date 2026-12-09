@@ -27,6 +27,7 @@ pnpm dev                    # http://localhost:3000  →  /en, /ar, /admin
 
 - `pnpm seed` needs `OWNER_EMAIL` and `OWNER_PASSWORD` in the environment (a local `.env` works). They are only required while no owner exists, and re-running never overwrites dashboard edits.
 - `pnpm seed:remote` seeds the **production** D1 instead: set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` first (e.g. from the git-ignored `.env.deploy`).
+- `pnpm dashboard` runs the admin at http://localhost:3100 against the **production** D1 (local-admin mode, T013). Needs `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` and `PUBLIC_SITE_URL` + `REVALIDATE_SECRET` in the local env first — every settings save then POSTs a signed `/api/revalidate` so the live site drops its cache at once.
 
 ## 3. Automated checks (quality gates)
 

@@ -31,6 +31,11 @@
     "body": "This page doesn't exist or has moved.",
     "backHome": "Back to the home page"
   },
+  "unavailable": {
+    "title": "The site is taking a short break",
+    "body": "Please refresh in a minute.",
+    "tryAgain": "Try again"
+  },
   "appearance": {
     "lamp": "Lamp"
   },

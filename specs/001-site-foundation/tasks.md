@@ -136,7 +136,7 @@ description: "Task list for 001 Site Foundation"
 ### Tests for User Story 2 ⚠️
 
 - [X] T038 [P] [US2] Unit tests for the validators in `tests/unit/validators.test.ts`: data-model.md `SiteSettings.contact.email`, `SiteSettings.contact.phone`, `SiteSettings.social.linkedin`, `SiteSettings.social.github`, `SiteSettings.social.facebook`, `SiteSettings.social.instagram` (valid, invalid and empty-optional cases; messages in EN and AR)
-- [ ] T039 [P] [US2] Integration tests in `tests/int/site-settings.int.spec.ts` (Payload local API on Miniflare D1):
+- [X] T039 [P] [US2] Integration tests in `tests/int/site-settings.int.spec.ts` (Payload local API on Miniflare D1):
   - saving with `ownerRole.ar` empty is rejected and the error names the Arabic field (FR-011)
   - invalid URL, email and phone are rejected (FR-012)
   - an empty optional social link is accepted
@@ -149,9 +149,9 @@ description: "Task list for 001 Site Foundation"
 
 - [X] T041 [P] [US2] Implement the format validators in `src/fields/validators.ts` for data-model.md `SiteSettings.contact.email` (lowercased on save), `SiteSettings.contact.phone`, `SiteSettings.social.linkedin`, `SiteSettings.social.github`, `SiteSettings.social.facebook` and `SiteSettings.social.instagram`. Error messages come from `i18n.translations` in both languages
 - [X] T042 [US2] Wire the validators, EN/AR admin labels and descriptions, field grouping (Owner / Contact / Social / Availability / Season) and the enum option labels from data-model.md §4 into `src/globals/SiteSettings.ts`. Make the pair factory's missing-locale error say which language is missing (FR-010a custom labels in both languages)
-- [ ] T043 [US2] Add the SiteSettings `afterChange` hook in `src/globals/SiteSettings.ts` that calls `revalidateTag('site-settings', { expire: 0 })` (FR-013). **If T013 chose local-admin mode**, the hook instead POSTs an HMAC-SHA256-signed `{ tag }` to `${PUBLIC_SITE_URL}/api/revalidate`
-- [ ] T044 [US2] **Only if T013 chose local-admin mode**: create `src/app/api/revalidate/route.ts`. It is POST-only, checks the HMAC against `REVALIDATE_SECRET` in constant time, rejects requests older than 5 minutes, calls `revalidateTag(tag, { expire: 0 })` for the allowed tag `site-settings` only, and returns 401 otherwise ([contracts/routes.md](contracts/routes.md)). Add `tests/int/revalidate.int.spec.ts`
-- [ ] T045 [US2] Make public pages tolerate an unavailable data store (FR-022). `getPublicSettings` keeps the last cached value; on a cold miss with D1 down, `src/app/(frontend)/[locale]/error.tsx` shows a localized, friendly message, never a raw error or empty placeholders
+- [X] T043 [US2] Add the SiteSettings `afterChange` hook in `src/globals/SiteSettings.ts` that calls `revalidateTag('site-settings', { expire: 0 })` (FR-013). **If T013 chose local-admin mode**, the hook instead POSTs an HMAC-SHA256-signed `{ tag }` to `${PUBLIC_SITE_URL}/api/revalidate`
+- [X] T044 [US2] **Only if T013 chose local-admin mode**: create `src/app/api/revalidate/route.ts`. It is POST-only, checks the HMAC against `REVALIDATE_SECRET` in constant time, rejects requests older than 5 minutes, calls `revalidateTag(tag, { expire: 0 })` for the allowed tag `site-settings` only, and returns 401 otherwise ([contracts/routes.md](contracts/routes.md)). Add `tests/int/revalidate.int.spec.ts`
+- [X] T045 [US2] Make public pages tolerate an unavailable data store (FR-022). `getPublicSettings` keeps the last cached value; on a cold miss with D1 down, `src/app/(frontend)/[locale]/error.tsx` shows a localized, friendly message, never a raw error or empty placeholders
 - [ ] T046 [US2] Create the e2e login helper `tests/e2e/helpers/login.ts` (password-only for now; it gets TOTP in T059), then run T038–T040 until they pass
 
 **Checkpoint**: US1 + US2 together prove the content pipeline: edit in the dashboard, see it live.

@@ -2,10 +2,10 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { notFound } from 'next/navigation'
 import { NextIntlClientProvider, hasLocale } from 'next-intl'
-import { setRequestLocale } from 'next-intl/server'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 
 import { routing } from '@/i18n/routing'
-import { getPublicSettings } from '@/lib/settings'
+import { getPublicSettingsSafe } from '@/lib/settings'
 import '@/styles/globals.css'
 
 import { fontVariables } from '../fonts'
@@ -26,7 +26,10 @@ export async function generateMetadata({ params }: RootLayoutProps): Promise<Met
     return {}
   }
 
-  const s = await getPublicSettings(locale)
+  const [s, tUnavailable] = await Promise.all([
+    getPublicSettingsSafe(locale),
+    getTranslations({ locale, namespace: 'unavailable' }),
+  ])
   const siteUrl = process.env.PUBLIC_SITE_URL?.trim()
 
   // NOTE: SITE_INDEXABLE must be set to 'true' **for the build** at launch (and left
@@ -39,8 +42,10 @@ export async function generateMetadata({ params }: RootLayoutProps): Promise<Met
   const indexable = String(process.env.SITE_INDEXABLE) === 'true'
 
   return {
-    title: `${s.owner.name} — ${s.owner.role}`,
-    description: s.owner.intro,
+    // T045 (FR-022): with the data store down there is no owner data for the title,
+    // so it falls back to the localized message files (which are code, not D1).
+    title: s ? `${s.owner.name} — ${s.owner.role}` : tUnavailable('title'),
+    description: s?.owner.intro,
     metadataBase: siteUrl ? new URL(siteUrl) : undefined,
     alternates: {
       canonical: `/${locale}`,
@@ -63,13 +68,15 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
 
   setRequestLocale(locale)
 
-  const settings = await getPublicSettings(locale)
+  const settings = await getPublicSettingsSafe(locale)
 
   return (
     <html
       lang={locale}
-      dir={settings.dir}
-      data-season={settings.activeSeason}
+      // T045: without settings the document direction still matches the locale and
+      // the season falls back to 'default' — the shell never depends on the database.
+      dir={settings?.dir ?? (locale === 'ar' ? 'rtl' : 'ltr')}
+      data-season={settings?.activeSeason ?? 'default'}
       className={fontVariables}
       suppressHydrationWarning
     >

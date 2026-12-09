@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { getPayload, type Payload } from 'payload'
 
@@ -7,6 +7,15 @@ import config from '@payload-config'
 import seedJson from '../../content/seed/site-settings.json'
 import type { SiteSetting } from '../../src/payload-types'
 import { mapSeedSettings, type SeedSettingsJson } from '../../src/seed/run-seed'
+
+// T043: every save runs the afterChange hook, whose revalidateTag comes from
+// next/cache — mocked here so the assertion is on the call itself.
+const { revalidateTagMock } = vi.hoisted(() => ({ revalidateTagMock: vi.fn() }))
+vi.mock('next/cache', () => ({
+  revalidateTag: revalidateTagMock,
+  cacheTag: vi.fn(),
+  cacheLife: vi.fn(),
+}))
 
 const seed = seedJson as SeedSettingsJson
 
@@ -18,13 +27,31 @@ type SettingsData = Omit<SiteSetting, 'id' | 'createdAt' | 'updatedAt'>
 // and never touches users, unlike seed.int.spec.ts.
 describe('SiteSettings validation (US2: dashboard saves)', () => {
   let payload: Payload
+  let originalSiteUrl: string | undefined
+  let originalRevalidateSecret: string | undefined
 
   beforeAll(async () => {
+    // Keep the test hermetic: with these unset, the afterChange hook (T043) never
+    // POSTs to the live site, whatever the developer's .env contains.
+    originalSiteUrl = process.env.PUBLIC_SITE_URL
+    originalRevalidateSecret = process.env.REVALIDATE_SECRET
+    delete process.env.PUBLIC_SITE_URL
+    delete process.env.REVALIDATE_SECRET
+
     payload = await getPayload({ config })
     // Canary for the isolation contract: this file must not share a database with
     // seed.int.spec.ts, which creates exactly one owner user in its own D1.
     const users = await payload.count({ collection: 'users', overrideAccess: true })
     expect(users.totalDocs).toBe(0)
+  })
+
+  afterAll(() => {
+    if (originalSiteUrl !== undefined) {
+      process.env.PUBLIC_SITE_URL = originalSiteUrl
+    }
+    if (originalRevalidateSecret !== undefined) {
+      process.env.REVALIDATE_SECRET = originalRevalidateSecret
+    }
   })
 
   /** A full, valid settings object (data-model.md §1) every save starts from. */
@@ -128,5 +155,11 @@ describe('SiteSettings validation (US2: dashboard saves)', () => {
         },
       }),
     ).rejects.toThrow()
+  })
+
+  it('drops the site-settings cache after a successful save (T043 / FR-013)', async () => {
+    revalidateTagMock.mockClear()
+    await save(validSettings())
+    expect(revalidateTagMock).toHaveBeenCalledWith('site-settings', { expire: 0 })
   })
 })
