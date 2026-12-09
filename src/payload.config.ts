@@ -9,10 +9,8 @@ import { buildConfig, type PayloadLogger } from 'payload'
 import { fileURLToPath } from 'url'
 import { CloudflareContext, getCloudflareContext } from '@opennextjs/cloudflare'
 import { GetPlatformProxyOptions } from 'wrangler'
-import { r2Storage } from '@payloadcms/storage-r2'
 
 import { Users } from './collections/Users'
-import { Media } from './collections/Media'
 import { SiteSettings } from './globals/SiteSettings'
 
 const filename = fileURLToPath(import.meta.url)
@@ -91,7 +89,9 @@ export default buildConfig({
       })
     : undefined,
   // AuthEvents is registered here by task T054.
-  collections: [Users, Media],
+  // No Media collection: uploads need object storage and R2 is off (docs/rnd/00-decisions.md, 2026-12-09).
+  // Static images live in public/ and are served by Workers Static Assets.
+  collections: [Users],
   globals: [SiteSettings],
   // GraphQL is off: smaller Worker bundle and avoids workerd#5175 (research.md §1).
   graphQL: { disable: true },
@@ -103,10 +103,6 @@ export default buildConfig({
   db: sqliteD1Adapter({ binding: cloudflare.env.D1 }),
   logger: isProduction ? cloudflareLogger : undefined,
   plugins: [
-    r2Storage({
-      bucket: cloudflare.env.R2,
-      collections: { media: true },
-    }),
     // payload-totp goes here (task T051) and MUST stay the LAST plugin: it needs the x-pathname header set in src/proxy.ts.
   ],
 })

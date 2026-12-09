@@ -89,7 +89,7 @@ Rationale: a solo, zero-budget project survives by de-risking first and staying 
 ## Technology & Platform Constraints
 
 - Stack (decided in `docs/rnd/00-decisions.md`): Next.js App Router + TypeScript, Payload CMS in
-  the same app, Cloudflare Workers (OpenNext) + D1 + R2, next-intl (`/en`, `/ar`), Tailwind,
+  the same app, Cloudflare Workers (OpenNext) + D1 + KV, next-intl (`/en`, `/ar`), Tailwind,
   GSAP + ScrollTrigger, XState for the mascot brain, an in-house cut-out skeletal rig on a small
   canvas (no Rive/Spine runtime), Web Audio (Opus + AAC fallback), Resend + Turnstile,
   Cloudflare Web Analytics, MiniSearch-based FAQ with an opt-in in-browser embedding tier.
@@ -127,4 +127,6 @@ Rationale: a solo, zero-budget project survives by de-risking first and staying 
 - Every plan's Constitution Check MUST list each principle as pass / justified exception;
   exceptions require a recorded reason and Adham's approval.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09
+**Version**: 1.0.1 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09
+
+_1.0.1 (PATCH): stack list says KV instead of R2 (R2 needs a payment method on file; see `docs/rnd/00-decisions.md`)._

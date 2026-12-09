@@ -27,7 +27,7 @@ Versions and reasons: [research.md](research.md).
 
 **Storage**:
 - Cloudflare **D1** for Payload data: SiteSettings, users, auth-events.
-- **R2** for media (empty in 001) and for the OpenNext incremental cache.
+- **KV** for the OpenNext incremental cache. **No R2** (it needs a payment method on file; decided 2026-12-09), so no Media collection in 001; static images go in `public/`.
 - **D1** tag cache and a **Durable Object** (SQLite) revalidation queue.
 - Visitors: `NEXT_LOCALE` cookie and `localStorage.appearance` only ([data-model.md §3](data-model.md)).
 
@@ -66,9 +66,9 @@ Versions and reasons: [research.md](research.md).
 | I | Content first, mascot as enhancement | No mascot in 001. Everything is server-rendered HTML that works without JS (FR-009). `appearancechange` and `getAppearance()` let the mascot attach later without coupling ([contracts/appearance-events.md](contracts/appearance-events.md)) | ✅ | ✅ |
 | II | Bilingual parity | `/en` and `/ar` with correct `lang`/`dir`; Tailwind logical properties. SiteSettings uses **required `{en, ar}` pairs** (blocks one-language saves). Admin UI in EN/AR. A parity script fails the build on a missing message key | ✅ | ✅ |
 | III | Dashboard-driven content | Name, role, intro, contact, social, availability and active season all come from the SiteSettings global. Interface labels (switch names, 404 text) live in locale message files; see Complexity Tracking | ✅ | ✅ |
-| IV | Zero-cost stack | Workers, D1, R2, DO and Resend are all within free tiers, and their limits and failure behaviour are documented in [research.md §1](research.md). **R2 needs a payment method on file** (no charge inside the free tier). Workers Paid ($5) only with Adham's approval | ✅ | ✅ |
+| IV | Zero-cost stack | Workers, D1, KV, DO and Resend are all within free tiers, and their limits and failure behaviour are documented in [research.md §1](research.md). **R2 needs a payment method on file** (no charge inside the free tier). Workers Paid ($5) only with Adham's approval | ✅ | ✅ |
 | V | Accessible by default | `<button aria-pressed>` lamp switch with ≥ 44 px target and visible focus. Language switch is a real link. The admin uses Payload's accessible UI. axe has to show 0 serious or critical issues. Reduced motion makes the switch instant | ✅ | ✅ |
-| VI | Performance budgets | Text LCP; cached HTML from R2; one inline head script (~15 lines) and no theme library; fonts self-hosted and subset, with `font-display: swap`. Lighthouse CI gate | ✅ | ✅ |
+| VI | Performance budgets | Text LCP; cached HTML from KV; one inline head script (~15 lines) and no theme library; fonts self-hosted and subset, with `font-display: swap`. Lighthouse CI gate | ✅ | ✅ |
 | VII | Honest & authentic | Only Adham's real data (seed file). `ownerIntro` and availability text get his approval before seeding. No photos from `references/` are used | ✅ | ✅ |
 | VIII | Prove risk early, keep it simple | **Task 1 is the Payload-on-Workers-Free spike** (decisions §6 item 1), and the auth/2FA spike comes next. No theme library, no GraphQL, no extra services. Mascot, hero, seasons visuals and contact form stay out of scope | ✅ | ✅ |
 | — | Stack constraint: changes go in 00-decisions | Payload 3.95 pin, Workers Free + local-admin fallback, no next-themes, WSL build: recorded in `docs/rnd/00-decisions.md` §4/§6 in the same change | ✅ | ✅ |
@@ -101,15 +101,15 @@ specs/001-site-foundation/
 package.json             # engines node 24.24, packageManager pnpm@11.29.0
 .nvmrc
 next.config.ts           # withPayload + next-intl plugin + OpenNext dev init
-open-next.config.ts      # R2 incremental cache, D1 tag cache, DO queue
-wrangler.jsonc           # D1, R2, DO, WORKER_SELF_REFERENCE bindings; vars (CANONICAL_HOST)
+open-next.config.ts      # KV incremental cache, D1 tag cache, DO queue
+wrangler.jsonc           # D1, KV, DO, WORKER_SELF_REFERENCE bindings; vars (CANONICAL_HOST)
 .dev.vars.example        # secret names only (PAYLOAD_SECRET, RESEND_API_KEY, REVALIDATE_SECRET, ...)
 messages/
 ├── en.json              # interface labels (switches, 404, skip link, meta)
 └── ar.json
 content/seed/site-settings.json            # exists: Adham's real data
 src/
-├── payload.config.ts    # D1 adapter, R2 storage, Resend email, i18n {en, ar}, graphQL off, plugins (payload-totp last)
+├── payload.config.ts    # D1 adapter, Resend email (no upload storage), i18n {en, ar}, graphQL off, plugins (payload-totp last)
 ├── proxy.ts             # next-intl for public paths, x-pathname for /admin, X-Robots-Tag by host
 ├── app/
 │   ├── (frontend)/

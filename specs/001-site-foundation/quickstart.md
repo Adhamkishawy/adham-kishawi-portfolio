@@ -9,8 +9,8 @@ This guide shows how to run the feature and prove it meets the spec. Contracts: 
 | Node **24.24.0** | Payload needs `^24.22.3` (machine has 24.20.0) | `winget upgrade OpenJS.NodeJS.LTS` or nvm-windows `nvm install 24.24.0` |
 | pnpm **11.29.0** | Pinned in `package.json` | `corepack enable` (corepack then uses the pinned version) |
 | WSL Ubuntu | OpenNext build/deploy isn't supported on native Windows | `wsl --install -d Ubuntu`, then install Node 24.24 + corepack inside it |
-| Cloudflare account (free) | Workers, D1, R2, DO | `pnpm wrangler login` |
-| R2 enabled | Media + cache | Dashboard → R2 → add a payment method (**$0 within the free tier**; it bills only above 10 GB-month) |
+| Cloudflare account (free) | Workers, D1, KV, DO | `pnpm wrangler login` |
+| workers.dev subdomain | Preview URL | Registered once per account (`adhamkishawi`) |
 | Resend account (free) | Password reset email | API key in `.dev.vars` / `wrangler secret put RESEND_API_KEY` |
 | Authenticator app | 2FA | Any TOTP app (Google Authenticator, Aegis, 1Password, …) |
 

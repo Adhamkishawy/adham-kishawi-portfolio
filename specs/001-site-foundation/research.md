@@ -58,7 +58,7 @@ Versions were taken from the npm registry on 2026-12-09, and docs were read live
 ## 2. Caching and the 1-minute update (FR-013, FR-022)
 
 - **Decision**:
-  - OpenNext with **R2 incremental cache + D1 tag cache + Durable Object queue** (plus a `WORKER_SELF_REFERENCE` binding).
+  - OpenNext with **KV incremental cache + D1 tag cache + Durable Object queue** (R2 was the first choice; replaced by KV on 2026-12-09 because R2 needs a payment method on file. KV free tier: 100k reads + 1k writes per day, 1 GB; eventually consistent, ≤ 60 s) (plus a `WORKER_SELF_REFERENCE` binding).
   - Settings are read through a cached function: `'use cache'` + `cacheTag('site-settings')` + `cacheLife` with revalidate ≤ 60 s as a safety net.
   - SiteSettings `afterChange` calls `revalidateTag('site-settings', { expire: 0 })`, so the next request gets fresh data. In local-admin mode the signed `/api/revalidate` does the same.
 - **Rationale**:

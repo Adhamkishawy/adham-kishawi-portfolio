@@ -25,7 +25,7 @@ Personal portfolio for **Adham Kishawi, web developer (Egypt)**. An illustrated,
 8. **No fabricated testimonials, metrics or clients.**
 
 ## Stack (planned)
-Next.js 16.5 (App Router, TS) · Payload CMS 3.95 (in the same app) · Cloudflare Workers Free (OpenNext) + D1 + R2 · next-intl (`/en`, `/ar`) · Tailwind · GSAP + ScrollTrigger · XState (mascot brain) · custom cut-out skeletal rig on a small canvas (no Rive/Spine) · Web Audio/Howler · Resend + Turnstile · Cloudflare Web Analytics · MiniSearch FAQ, with an opt-in in-browser embedding model as tier 2.
+Next.js 16.5 (App Router, TS) · Payload CMS 3.95 (in the same app) · Cloudflare Workers Free (OpenNext) + D1 + KV (no R2: needs a card) · next-intl (`/en`, `/ar`) · Tailwind · GSAP + ScrollTrigger · XState (mascot brain) · custom cut-out skeletal rig on a small canvas (no Rive/Spine) · Web Audio/Howler · Resend + Turnstile · Cloudflare Web Analytics · MiniSearch FAQ, with an opt-in in-browser embedding model as tier 2.
 
 ## Repo map (current)
 - `concepts/`: character concepts. **`concept-c-mascot-pop.png` is the locked mascot base.**
@@ -39,11 +39,11 @@ Next.js 16.5 (App Router, TS) · Payload CMS 3.95 (in the same app) · Cloudflar
 - spec-kit: run in **PowerShell 7 (`pwsh`) or Git Bash**, not Windows PowerShell 5.1.
 - App toolchain: Node **24.24.0** (`.nvmrc`, via fnm) and **pnpm 11.29.0** (corepack, from `packageManager`). Allowed install scripts are listed in `pnpm-workspace.yaml`.
 - Local secrets: copy `.dev.vars.example` to `.dev.vars` (git-ignored). Deploy secrets: `wrangler secret put <NAME>`.
-- Dev: `pnpm dev` (http://localhost:3000 → `/en`, `/ar`, `/admin`). Local D1/R2 come from Miniflare in `.wrangler/state`.
+- Dev: `pnpm dev` (http://localhost:3000 → `/en`, `/ar`, `/admin`). Local D1/KV come from Miniflare in `.wrangler/state`.
 - Checks: `pnpm typecheck` · `pnpm lint` (ESLint + logical-CSS check) · `pnpm check:parity` · `pnpm test:unit` · `pnpm test:int` · `pnpm test:e2e`.
 - Data: `pnpm payload migrate` · `pnpm seed` (owner + SiteSettings; never overwrites).
 - **Build and deploy run in GitHub Actions**, not on this machine (OpenNext doesn't support native Windows; Docker Desktop crashed on installs here). Workflow `.github/workflows/cloudflare.yml`, manual only: `gh workflow run cloudflare.yml -f action=build|deploy` (deploy only with Adham's approval). Use `pnpm run deploy`, never `pnpm deploy` (a built-in pnpm command).
-- Plain wrangler commands (D1/R2 create, `secret put`, `tail`) run on Windows with `CLOUDFLARE_API_TOKEN`/`CLOUDFLARE_ACCOUNT_ID` from `.env.deploy` (git-ignored). Never `wrangler logout`: the Windows OAuth login belongs to another account and stays untouched.
+- Plain wrangler commands (D1/KV create, `secret put`, `tail`) run on Windows with `CLOUDFLARE_API_TOKEN`/`CLOUDFLARE_ACCOUNT_ID` from `.env.deploy` (git-ignored). Never `wrangler logout`: the Windows OAuth login belongs to another account and stays untouched.
 - GitHub: account `Adhamkishawy` (adhamkishawi@gmail.com). `Adham-Kishawi` is an old account; never use it.
 - Validation guide for feature 001: `specs/001-site-foundation/quickstart.md`.
 

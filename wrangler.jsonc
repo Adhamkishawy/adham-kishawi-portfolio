@@ -28,12 +28,9 @@
       "database_name": "adham-portfolio-tags",
     },
   ],
-  "r2_buckets": [
-    // Payload media (empty in 001). R2 needs a payment method on file; $0 within the free tier.
-    { "binding": "R2", "bucket_name": "adham-portfolio-media" },
-    // OpenNext incremental cache.
-    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "adham-portfolio-cache" },
-  ],
+  // No R2: it needs a payment method on file (decided 2026-12-09, docs/rnd/00-decisions.md).
+  // OpenNext incremental cache on Workers KV instead (free: 100k reads + 1k writes per day, 1 GB).
+  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "1c1487062e42449cadc5fba3378a34b4" }],
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "adham-portfolio" }],
   "durable_objects": {
     "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }],
