@@ -1,0 +1,76 @@
+# 00 — Locked Decisions (R&D, 2026-12-09)
+
+This is the single source of truth for decisions made during the R&D grilling session with Adham.
+The research reports (01–03) contain the evidence. **Where a report recommends something different from this file, this file wins.**
+
+## 1. Who & why
+| Item | Decision |
+|---|---|
+| Owner | Adham Kishawi — web developer (Egypt) |
+| Audience | **Both equally**: hiring companies (recruiters/tech leads, 30–60 s skim) and freelance clients (trust + clear CTA) |
+| First interaction | The mascot asks the visitor's intent: **Hiring / I have a project / Just browsing** → the tour branches. The chips also work as plain anchor nav without the mascot |
+| Budget | **$0 by default.** Only paid item accepted: a domain bought at cost from Cloudflare (~$10/yr). Always pick free/open-source; flag free-tier limits |
+
+## 2. Product
+| Area | Decision |
+|---|---|
+| Visual concept | **"The Studio, Unfolded" (hybrid)**: illustrated studio-room hero (mascot inside, H1 + CTAs as real HTML) → clean, fast, skimmable sections below, each with ONE generic room prop (monitor bezel for featured project, shelf plank for skills, cork board for process, postcards for testimonials, mailbox + phone for contact, lamp pull-string = theme toggle). Optional labelled **"Explore the studio"** mode later. **No city theming** (Adham is not from Alexandria; the photos are only an outfit reference) |
+| Rule | **New content never needs new art.** Props are generic and reusable |
+| Sections (MVP) | Home, Work (+ case studies), About (+ experience timeline + real photo), Resume/CV (EN + AR PDF), Services + process, Contact, FAQ, 404, Privacy. Later: Blog, /now, /uses, Explore-studio mode, playground |
+| Case studies | Fixed template: TL;DR card (role, stack, links, 1–3 metrics) → context/problem → my role (incl. what AI did) → key decisions → hard part → outcome → learnings → visuals. 600–1,200 words |
+| Skills | Grouped lists linked to projects. **No percentage bars** |
+| Languages | **English (default) + Egyptian Arabic (RTL)**. The mascot speaks Egyptian dialect in the Arabic version. Bilingual parity: no string without both keys |
+| Contact channels | WhatsApp deep link with a prefilled message (incl. the visitor's unanswered question) · contact form → saved in the dashboard + email via Resend · email + LinkedIn + GitHub (Cal.com dropped for now — maybe later) |
+| Dashboard | **Everything editable, nothing hardcoded**: projects/case studies, FAQ + tour texts, mascot reactions, messages, availability badge, active season, site settings |
+| Seasons | Modes: **default + winter/spring/summer/autumn**, chosen manually in the dashboard (not by date or location). **Currently: winter.** Affects the palette accent, ambient particles, window view, desk props and (v2) mascot outfit |
+| Theme | Light + dark ("the lamp is on", not inverted); toggled by the lamp pull-string |
+
+## 3. Mascot
+| Area | Decision |
+|---|---|
+| Base design | **`concepts/concept-c-mascot-pop.png`** — closest to Adham's real look. NOTE: the current `sprites/clean/*` atlas was cut from Concept C-v2 and will be **replaced**. Outfit: beige zip jacket with epaulettes, white henley, dark brown trousers, black sneakers, silver navigator sunglasses (worn or clipped to the collar) |
+| Animation tech | **Cut-out skeletal rig driven by code, built by Claude** (no Rive/Spine: Rive's free export adds a splash; Spine is paid). Rig parts = PNG layers; bones + procedural/keyframed motion in our own engine (walk, breathe, blink, head/eye tracking, sunglasses on/off, expressions). Rive (+ its official MCP) stays a documented fallback only if a free path appears |
+| Art pipeline | Generate a neutral A-pose + separate part sheets (head, hair, eyes/brows, mouths, hands, sunglasses states, torso, limbs) with **Gemini free tier** using the concept as reference → **local SDXL/ComfyUI fallback** (RTX 3050 6 GB) → Krita cleanup → script that locks the palette and re-inks outlines. Extra expression art requested: **thinking**, happy, surprised, etc. |
+| Voice | **Adham's own recorded lines** (~20–40 short reactions per language) + free SFX. Muted by default; opt-in toggle. Long dialogue = text bubbles. Mouth: amplitude flap (language-agnostic); Rhubarb test is optional. **Never put generated/LLM text in his voice** |
+| Brain | Scripted branching tour (typed dialog graph, strings in i18n) run by a statechart (XState) |
+| "Ask me" | Free, two-tier: **Tier 1** instant keyword/fuzzy search over Adham's FAQ (Arabic normalisation + Franco aliases). **Tier 2** opt-in in-browser semantic model (~118 MB, only with visitor consent, never on save-data). **No match → route straight to contact** (WhatsApp/form prefilled with the question). Unanswered questions are logged to the dashboard so Adham can add answers |
+| Desktop | Overlay on the real HTML site; perches on **registered** DOM elements (`data-perch`), reacts to scroll, hover, cursor, idle, forms, language and theme switches |
+| Mobile | **Small, docked in a corner.** Reacts to scroll/tap; tap opens the dialog as a bottom sheet. No platforming over content |
+| Accessibility | The site is complete without the mascot. Hide/rest control (persisted), `prefers-reduced-motion` → static portrait, no autoplay audio, focus-avoidance, bubbles in DOM + `aria-live` for tour steps only |
+
+## 4. Tech stack
+| Layer | Pick |
+|---|---|
+| Framework | Next.js (App Router, 16.5.x) + TypeScript |
+| CMS / dashboard | **Payload CMS** inside the same Next.js app (built-in localisation, auth, admin) |
+| Hosting | **Cloudflare**: Workers (OpenNext) + D1 (database) + R2 (media). Vercel Hobby rejected (non-commercial clause) |
+| Domain | Bought from Cloudflare at cost |
+| i18n | next-intl (`/en`, `/ar`), Tailwind logical properties |
+| Motion | GSAP 3 (free, all plugins) + ScrollTrigger; Motion only for small UI presence; React `<ViewTransition>`; Lenis only if needed |
+| Audio | Raw Web Audio wrapper or Howler; Opus + AAC fallback; audio sprite for SFX |
+| Email | Resend free (3,000/mo, 100/day) + Turnstile/honeypot + Zod |
+| Booking | None for now (Cal.com free can be added later) |
+| Analytics | Cloudflare Web Analytics (cookieless); custom events optional via Umami free |
+| Fonts | Display: Baloo Bhaijaan 2 · Body: IBM Plex Sans Arabic + IBM Plex Sans · Code: IBM Plex Mono · Bubbles option: Playpen Sans (+ Arabic) |
+| Palette | "Espresso & Paper" (see 03 §7); terracotta CTA, teal links |
+| Spec workflow | **spec-kit** (v1.4.x) with Claude integration; run under PowerShell 7 or Git Bash (not PS 5.1) |
+
+## 5. Phases
+- **v1 (launch, starts bringing work):** site shell + i18n, Payload dashboard + all MVP collections, studio hero + section props, contact stack, code rig mascot with MVP interactions (03 §8 items 1–24), scripted tour, Tier-1 "Ask me", season **infrastructure** (dashboard setting, palette, particles, window view; winter live), SEO/a11y/perf gates.
+- **v2:** seasonal outfit swaps, DOM platforming between perches, Tier-2 semantic search, Explore-studio mode, later interactions (25–40).
+- **v3:** blog, /now, /uses, extras.
+
+## 6. Spikes to run first (before or as the first spec)
+1. Payload on Cloudflare Workers + D1 + R2 with Next 16.5 (template, limits, admin build size).
+2. Code-rig proof: one rigged figure from placeholder parts — walk, blink, sunglasses toggle, head tracking — at 60 fps on a small moving canvas.
+3. Art consistency: can Gemini produce an A-pose + part sheets matching Concept C?
+4. Platform/perch registry correctness with ScrollTrigger pins and the RTL switch.
+5. Tier-1 FAQ search quality on Egyptian Arabic + Franco + English.
+
+## 7. Suggested spec-kit feature order
+001 site shell + i18n + design tokens · 002 Payload dashboard + content model · 003 studio hero + section props + seasons infrastructure · 004 contact stack · 005 mascot runtime (rig + render + perches) · 006 mascot behaviours + tour (statechart) · 007 audio + voice · 008 "Ask me" Tier 1 · 009 a11y/perf modes + SEO. Keep the **art pipeline outside spec-kit** as manual milestones.
+
+## 8. Inputs Adham will provide
+Received so far (seeded in `content/seed/site-settings.json`): LinkedIn, Facebook, Instagram (`adham_kishawi`), phone/WhatsApp (+20 103 144 5949). Social links include Facebook + Instagram in addition to the contact channels above.
+Also received: public email adhamkishawi@gmail.com, GitHub Adham-Kishawi. Cal.com: dropped for now.
+Still needed: all personal media (photos, project screenshots/videos, CV, logos, testimonials), FAQ answers in his own words, voice recordings, project list for case studies.

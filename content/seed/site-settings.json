@@ -1,0 +1,33 @@
+{
+  "_note": "Seed data for the Payload `SiteSettings` global. Content is edited in the dashboard after launch; this file only seeds the first import.",
+  "owner": {
+    "name": {
+      "en": "Adham Kishawi",
+      "ar": "أدهم كشاوي"
+    },
+    "role": {
+      "en": "Web Developer",
+      "ar": "مطوّر ويب"
+    }
+  },
+  "contact": {
+    "whatsapp": {
+      "number": "+201031445949",
+      "link": "https://wa.me/201031445949",
+      "prefill": {
+        "en": "Hi Adham, I came from your portfolio and ",
+        "ar": "أهلاً أدهم، جاي من البورتفوليو بتاعك و"
+      }
+    },
+    "phone": "+201031445949",
+    "email": "adhamkishawi@gmail.com"
+  },
+  "social": {
+    "linkedin": "https://www.linkedin.com/in/adham-kishawi/",
+    "github": "https://github.com/Adham-Kishawi",
+    "facebook": "https://www.facebook.com/adham.bin.kishawi",
+    "instagram": "https://www.instagram.com/adham_kishawi/"
+  },
+  "activeSeason": "winter",
+  "availability": null
+}

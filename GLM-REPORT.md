@@ -1,4 +1,4 @@
-# GLM Delegation Report — Phase 2 (`MY protiflo`)
+# GLM Delegation Report — Phase 2 (`My Portfolio`)
 
 - **Worker Model Verified:** `glm-5.3` (via `glm-delegate` / `claude-code` relay; confirmed `"model":"glm-5.3"` in `events.jsonl` and `preflight.ps1 -Ping`).
 - **Session ID:** `e3d7a8d1-6a1c-44da-85aa-b4d16e422070`
