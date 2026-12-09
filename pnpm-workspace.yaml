@@ -1,0 +1,24 @@
+# Single-package repo. pnpm 11 reads its settings from this file.
+# Packages allowed to run install scripts (pnpm blocks all others by default).
+allowBuilds:
+  '@parcel/watcher': true
+  '@swc/core': true
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+  workerd: true
+minimumReleaseAgeExclude:
+  - '@cloudflare/workers-utils@0.63.0'
+  - '@payloadcms/db-d1-sqlite@3.95.0'
+  - '@payloadcms/drizzle@3.95.0'
+  - '@payloadcms/email-resend@3.95.0'
+  - '@payloadcms/graphql@3.95.0'
+  - '@payloadcms/next@3.95.0'
+  - '@payloadcms/plugin-cloud-storage@3.95.0'
+  - '@payloadcms/richtext-lexical@3.95.0'
+  - '@payloadcms/storage-r2@3.95.0'
+  - '@payloadcms/translations@3.95.0'
+  - '@payloadcms/ui@3.95.0'
+  - miniflare@5.20261207.1
+  - payload@3.95.0
+  - wrangler@4.172.1

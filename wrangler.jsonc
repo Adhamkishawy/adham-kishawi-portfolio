@@ -1,0 +1,46 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "adham-portfolio",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  // Until launch the site lives only on the workers.dev preview (FR-025).
+  "workers_dev": true,
+  "preview_urls": true,
+  "d1_databases": [
+    {
+      // Payload data. database_id is filled in by T012 after `wrangler d1 create adham-portfolio`.
+      "binding": "D1",
+      "database_id": "DATABASE_ID",
+      "database_name": "adham-portfolio",
+      "remote": true,
+    },
+    {
+      // OpenNext tag cache (table `revalidations`).
+      "binding": "NEXT_TAG_CACHE_D1",
+      "database_id": "TAG_CACHE_DATABASE_ID",
+      "database_name": "adham-portfolio-tags",
+    },
+  ],
+  "r2_buckets": [
+    // Payload media (empty in 001). R2 needs a payment method on file; $0 within the free tier.
+    { "binding": "R2", "bucket_name": "adham-portfolio-media" },
+    // OpenNext incremental cache.
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "adham-portfolio-cache" },
+  ],
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "adham-portfolio" }],
+  "durable_objects": {
+    "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  "vars": {
+    // Host allowed to be indexed. Empty until launch, so every host gets X-Robots-Tag: noindex.
+    "CANONICAL_HOST": "",
+    // "true" only at launch: controls the robots meta tag and sitemap (cached HTML is shared by all hosts).
+    "SITE_INDEXABLE": "false",
+  },
+}

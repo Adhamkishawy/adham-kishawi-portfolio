@@ -1,0 +1,11 @@
+# Copy to .dev.vars (git-ignored) for local dev. For deploys use `wrangler secret put <NAME>`.
+# Names only. Never put real values in this file (FR-020).
+PAYLOAD_SECRET=
+RESEND_API_KEY=
+EMAIL_FROM=
+REVALIDATE_SECRET=
+AUTH_EVENT_SALT=
+TOTP_ENCRYPTION_KEY=
+OWNER_EMAIL=
+OWNER_PASSWORD=
+PUBLIC_SITE_URL=
