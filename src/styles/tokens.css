@@ -1,0 +1,69 @@
+/*
+ * Appearance tokens: "Daylight" (cool window light, default) and "Lamp-on"
+ * (dark navy room lit by a warm amber lamp — a lighting mood, not an inverted
+ * light theme).
+ *
+ * Attribute: `data-appearance="day" | "night"` on <html>.
+ * (The old prototype in `docs/design/theme-preview.html` used `data-theme`;
+ * that name is intentionally not used here.)
+ *
+ * Contrast & usage notes:
+ * - `--accent` on Daylight gives white text (`--on-accent`) 7.58:1 contrast;
+ *   on Lamp-on it gives dark text (`--on-accent`) 9.79:1 contrast.
+ * - `--lamp` (both modes) and Lamp-on `--brown` are decorative only (never used
+ *   for text).
+ */
+
+:root, [data-appearance="day"] {
+  color-scheme: light;
+  --bg: #E9EEEC;
+  --surface: #F8FAF8;
+  --ink: #1C2629;
+  --muted: #4E5C5F;
+  --accent: #0E5E5B; /* 7.58:1 with --on-accent (#FFFFFF) */
+  --on-accent: #FFFFFF;
+  --khaki: #CDB891;
+  --brown: #5A3F2E;
+  --lamp: #B26B12; /* decorative only — never used for text */
+}
+
+[data-appearance="night"] {
+  color-scheme: dark;
+  --bg: #121921;
+  --surface: #1B2430;
+  --ink: #EDEFE8;
+  --muted: #A7B0B3;
+  --accent: #F2B65A; /* 9.79:1 with --on-accent (#121921) */
+  --on-accent: #121921;
+  --khaki: #CDB891;
+  --brown: #8A6A55; /* decorative only — never used for text */
+  --lamp: #F2B65A; /* decorative only — never used for text */
+}
+
+/* Fallback for dark-mode visitors without JS before `data-appearance` is set */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance]) {
+    color-scheme: dark;
+    --bg: #121921;
+    --surface: #1B2430;
+    --ink: #EDEFE8;
+    --muted: #A7B0B3;
+    --accent: #F2B65A;
+    --on-accent: #121921;
+    --khaki: #CDB891;
+    --brown: #8A6A55;
+    --lamp: #F2B65A;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-khaki: var(--khaki);
+  --color-brown: var(--brown);
+  --color-lamp: var(--lamp);
+}
