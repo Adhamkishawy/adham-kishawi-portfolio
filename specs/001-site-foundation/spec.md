@@ -8,11 +8,20 @@
 
 **Input**: User description: "Feature 001, the foundation: a bilingual English/Arabic site shell, a content dashboard only Adham can log into, and editable site settings pre-filled with his contact and social links. Everything visitor-facing must come from the dashboard. The stack must stay zero-cost."
 
+## Clarifications
+
+### Session 2026-12-09
+
+- Q: Which language should a first-time visitor whose browser prefers Arabic see? → A: Arabic. Visitors whose browser prefers Arabic get Arabic, everyone else gets English, and a visitor's own choice always wins.
+- Q: Which language should the dashboard's own interface (menus, buttons, labels) use? → A: English and Arabic, switchable by the owner. The Arabic interface is right-to-left, and the choice is saved on his account.
+- Q: Should dashboard login require two-step verification on top of the password? → A: Yes. Password plus a 6-digit code from a free authenticator app, with one-time backup codes for a lost phone.
+- Q: Until the official launch, who can open the preview version? → A: Anyone who has the link, but search engines are told not to index it. Only the live site on the real domain is indexable.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Visitor reads the site in their language (Priority: P1)
 
-A visitor (a recruiter, a tech lead or a potential client) opens Adham's site. They see a basic home page in English by default: Adham's name, role, a short line about him, and his contact and social links. A clearly visible language switch moves them to the Arabic version of the **same page**. The Arabic version shows correct right-to-left layout and Egyptian-Arabic wording. If they come back later, they land in the language they chose last.
+A visitor (a recruiter, a tech lead or a potential client) opens Adham's site. They see a basic home page in English by default (or in Arabic if their browser prefers Arabic): Adham's name, role, a short line about him, and his contact and social links. A clearly visible language switch moves them to the Arabic version of the **same page**. The Arabic version shows correct right-to-left layout and Egyptian-Arabic wording. If they come back later, they land in the language they chose last.
 
 **Why this priority**: Every later feature (projects, mascot, tour, contact) is built on this shell. Without it, nothing can be shown to anyone.
 
@@ -20,7 +29,7 @@ A visitor (a recruiter, a tech lead or a potential client) opens Adham's site. T
 
 **Acceptance Scenarios**:
 
-1. **Given** a first-time visitor with no saved preference, **When** they open the site's root address, **Then** they see the English home page.
+1. **Given** a first-time visitor with no saved preference, **When** they open the site's root address, **Then** they see the Arabic home page if their browser prefers Arabic, otherwise the English home page.
 2. **Given** a visitor on the English home page, **When** they use the language switch, **Then** they see the Arabic home page laid out right-to-left with every text element translated.
 3. **Given** a visitor who chose Arabic earlier, **When** they return to the root address, **Then** they land on the Arabic version.
 4. **Given** someone opens a link to a specific language version, **When** the page loads, **Then** it shows that language regardless of any saved preference.
@@ -49,7 +58,7 @@ Adham logs into a private dashboard and edits the site-wide settings: his name a
 
 ### User Story 3 - Only Adham can reach the dashboard (Priority: P1)
 
-The dashboard sits at a private address and accepts exactly one owner account. Nobody can register. Repeated wrong passwords are slowed down and then blocked. Adham can reset a forgotten password through his email.
+The dashboard sits at a private address and accepts exactly one owner account. Nobody can register. Login needs the password **and** a 6-digit code from an authenticator app on Adham's phone. Repeated wrong attempts are slowed down and then blocked. Adham can reset a forgotten password through his email, and can use a one-time backup code if he loses his phone.
 
 **Why this priority**: The dashboard controls everything visitors see, so a break-in would let someone deface the site or impersonate Adham.
 
@@ -60,7 +69,9 @@ The dashboard sits at a private address and accepts exactly one owner account. N
 1. **Given** a visitor who is not logged in, **When** they open any dashboard address, **Then** they are sent to the login screen and see no content.
 2. **Given** someone enters a wrong password 5 times in a row for the owner account, **When** they try again, **Then** login is locked for at least 15 minutes and the attempt is recorded.
 3. **Given** the login screen, **When** anyone looks for a way to create an account, **Then** none exists.
-4. **Given** Adham forgot his password, **When** he requests a reset, **Then** a single-use, time-limited reset link is sent to the owner email only.
+4. **Given** Adham forgot his password, **When** he requests a reset, **Then** a single-use, time-limited reset link is sent to the owner email only. Resetting the password does not switch off two-step verification.
+5. **Given** the correct password, **When** the 6-digit code is missing or wrong, **Then** access is refused, and wrong codes count toward the lockout.
+6. **Given** Adham lost his phone, **When** he enters one unused backup code, **Then** he gets in, that code stops working, and he is prompted to set up a new authenticator.
 
 ---
 
@@ -110,7 +121,7 @@ When the appearance changes, the light changes gently, about half a second, as i
 
 ### Edge Cases
 
-- A visitor's browser asks for a language other than English or Arabic: show English.
+- A visitor's browser asks for a language other than English or Arabic: show English. If the browser lists Arabic anywhere above English in its preferences, show Arabic.
 - A visitor turns off storage or cookies: the site still works and uses defaults, without errors.
 - The dashboard or its data store is temporarily unavailable: public pages still render from the last published settings and never show raw errors or empty placeholders.
 - A social or contact field holds an invalid value (a malformed URL, a phone without a country code): the dashboard rejects it with a clear message before saving.
@@ -125,7 +136,7 @@ When the appearance changes, the light changes gently, about half a second, as i
 **Public site & languages**
 
 - **FR-001**: The system MUST serve every public page in English and Arabic, each at its own shareable address.
-- **FR-002**: The system MUST default to English for first-time visitors and remember a visitor's chosen language for later visits.
+- **FR-002**: For first-time visitors at the root address, the system MUST choose Arabic when the browser's preferred language is Arabic, and English otherwise. It MUST remember a visitor's chosen language for later visits; a saved choice always overrides browser detection.
 - **FR-003**: The language switch MUST keep the visitor on the equivalent page in the other language.
 - **FR-004**: Arabic pages MUST be fully right-to-left (reading order, alignment, navigation order, icons that imply direction). Illustrations are never mirrored.
 - **FR-005**: Every public page MUST declare its language and its alternate-language version so search engines can index both.
@@ -137,6 +148,7 @@ When the appearance changes, the light changes gently, about half a second, as i
 **Dashboard & settings**
 
 - **FR-010**: The system MUST provide a private dashboard where the owner can view and edit site settings: owner name, role and short intro (bilingual), email, phone/WhatsApp number, WhatsApp pre-written message (bilingual), LinkedIn, GitHub, Facebook and Instagram links, availability status with an optional bilingual note, and active season.
+- **FR-010a**: The dashboard interface MUST be available in English and Arabic (right-to-left). The owner switches between them, the choice is saved on his account, and all custom labels, help texts and validation messages added for this project exist in both languages.
 - **FR-011**: The dashboard MUST refuse to save a bilingual field unless both languages are filled.
 - **FR-012**: The dashboard MUST validate links, email and phone formats before saving.
 - **FR-013**: Saved settings MUST appear on the public site within 1 minute, with no code change or redeploy.
@@ -146,7 +158,8 @@ When the appearance changes, the light changes gently, about half a second, as i
 **Access & security**
 
 - **FR-016**: The dashboard MUST support exactly one owner account with no self-registration.
-- **FR-017**: The system MUST lock login for at least 15 minutes after 5 consecutive failed attempts, and record failed attempts.
+- **FR-016a**: Dashboard login MUST require two-step verification: password plus a time-based 6-digit code from a standard authenticator app. Setup MUST provide at least 8 single-use backup codes, shown once. Two-step verification cannot be turned off without being logged in with both steps.
+- **FR-017**: The system MUST lock login for at least 15 minutes after 5 consecutive failed attempts (wrong password or wrong code), and record failed attempts.
 - **FR-018**: The system MUST support password reset via a single-use link, valid for a limited time, sent only to the owner email.
 - **FR-019**: Every dashboard page and data endpoint MUST reject unauthenticated access.
 - **FR-020**: Secrets (passwords, keys) MUST never appear in the repository or in public pages.
@@ -160,12 +173,12 @@ When the appearance changes, the light changes gently, about half a second, as i
 - **FR-023b**: Lamp-on MUST be a distinct lighting mood (dark room, warm lamp light), not inverted daylight colours. Both appearances MUST meet contrast requirements.
 - **FR-023c**: The system MUST notify other parts of the site at the moment the appearance changes, with the new value, so the character and later visual features can react without reloading.
 - **FR-024**: The running cost of everything delivered by this feature MUST be $0 per month (excluding the domain).
-- **FR-025**: The work MUST be deployable to a private preview address. Going live on the public domain needs Adham's explicit approval.
+- **FR-025**: The work MUST be deployable to a preview address that anyone with the link can open but that search engines are instructed not to index. Going live on the public domain needs Adham's explicit approval, and only the live site is indexable (FR-005 applies to the live site).
 
 ### Key Entities *(include if feature involves data)*
 
 - **Site Settings**: the single, site-wide record of owner identity (name, role, intro; bilingual), contact (email, phone/WhatsApp number, bilingual pre-written WhatsApp message), social links (LinkedIn, GitHub, Facebook, Instagram), availability (status + bilingual note), and active season (default / winter / spring / summer / autumn).
-- **Owner Account**: the one dashboard user (email, credentials, failed-attempt counter, lock state, reset token state).
+- **Owner Account**: the one dashboard user (email, credentials, two-step verification secret and remaining backup codes, preferred dashboard language, failed-attempt counter, lock state, reset token state).
 - **Language Version**: English or Arabic. Determines text, reading direction and page address; every bilingual field has a value per language version.
 - **Visitor Preferences**: language and appearance (daylight / lamp-on) choices remembered on the visitor's device. Nothing personal is stored server-side.
 
@@ -178,15 +191,16 @@ When the appearance changes, the light changes gently, about half a second, as i
 - **SC-003**: Adham can change any setting (for example, update a social link) and see it live in under 2 minutes end to end, without help.
 - **SC-004**: For 75% of visits on a mid-range phone over a typical 4G connection, main content is visible within 2.5 s, the page responds to input within 200 ms, and the layout does not visibly shift.
 - **SC-005**: Automated accessibility checks report zero serious or critical issues on all foundation pages in both languages and both appearances.
-- **SC-006**: 0 successful unauthorized dashboard accesses in security tests (unauthenticated access, self-registration attempt, brute-force lockout, reset-link reuse).
+- **SC-006**: 0 successful unauthorized dashboard accesses in security tests (unauthenticated access, self-registration attempt, brute-force lockout, password without code, reused backup code, reset-link reuse).
 - **SC-007**: Monthly running cost for this feature is $0 (domain excluded).
+- **SC-007a**: Searching the web for Adham's name returns 0 results from the preview address.
 - **SC-008**: Layouts render without overlap or clipping from 320 px to 1920 px wide in both languages.
 
 ## Assumptions
 
-- English is the default language; Arabic is Egyptian dialect for conversational text (mascot, tour), and plain, clear Arabic for labels.
+- English is the default language for non-Arabic browsers; Arabic is Egyptian dialect for conversational text (mascot, tour), and plain, clear Arabic for labels.
 - Language preference and appearance choice are stored on the visitor's device only, as strictly necessary preferences. No consent banner is needed for this feature (no analytics yet).
-- The domain is bought separately. This feature deploys to a free preview address. Connecting the domain is a separate, approved step.
+- The domain is bought separately. This feature deploys to a free, link-only, non-indexed preview address. Connecting the domain is a separate, approved step.
 - Password-reset emails use the zero-cost email service chosen in `docs/rnd/00-decisions.md`. Contact-form emailing is out of scope (feature 004).
 - Out of scope for this feature: projects/case studies, the studio hero and section props, seasonal visuals, contact form, mascot, tour, FAQ search, analytics, CV download. These come in later features. This feature only provides the settings fields and page structure they build on.
 - Technology choices are already decided in `docs/rnd/00-decisions.md` and are applied in the plan, not in this spec. The highest-risk choice (the dashboard running on the chosen zero-cost host) is proven by a spike at the start of implementation (Constitution VIII).

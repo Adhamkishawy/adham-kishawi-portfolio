@@ -42,9 +42,9 @@ The research reports (01–03) contain the evidence. **Where a report recommends
 ## 4. Tech stack
 | Layer | Pick |
 |---|---|
-| Framework | Next.js (App Router, 16.5.x) + TypeScript |
-| CMS / dashboard | **Payload CMS** inside the same Next.js app (built-in localisation, auth, admin) |
-| Hosting | **Cloudflare**: Workers (OpenNext) + D1 (database) + R2 (media). Vercel Hobby rejected (non-commercial clause) |
+| Framework | Next.js (App Router, 16.5.x) + TypeScript · Node 24.24 LTS · pnpm 11.29 (pinned) · appearance via a small inline head script (no next-themes: stale, React 19 issue with a `[locale]` root) |
+| CMS / dashboard | **Payload CMS 3.95.x** (stable; not the 4.0 beta) inside the same Next.js app (built-in localisation, auth, admin). GraphQL off. 2FA: `payload-totp` + custom SHA-256 backup codes (spec 001 research §3) |
+| Hosting | **Cloudflare**: Workers **Free** (OpenNext) + D1 (database) + R2 (media + OpenNext cache) + D1 tag cache + SQLite Durable Object queue. Vercel Hobby rejected (non-commercial clause). Free-plan risk is 10 ms CPU / 50 D1 queries per request; **fallback = local-admin mode** (dashboard runs on Adham's machine against production D1/R2, signed revalidate) — still $0. Workers Paid ($5/mo) only with Adham's approval. Build/deploy in WSL Ubuntu or CI, not native Windows (spec 001 research §1, §9) |
 | Domain | Bought from Cloudflare at cost |
 | i18n | next-intl (`/en`, `/ar`), Tailwind logical properties |
 | Motion | GSAP 3 (free, all plugins) + ScrollTrigger; Motion only for small UI presence; React `<ViewTransition>`; Lenis only if needed |
@@ -62,7 +62,7 @@ The research reports (01–03) contain the evidence. **Where a report recommends
 - **v3:** blog, /now, /uses, extras.
 
 ## 6. Spikes to run first (before or as the first spec)
-1. Payload on Cloudflare Workers + D1 + R2 with Next 16.5 (template, limits, admin build size).
+1. Payload on Cloudflare Workers + D1 + R2 with Next 16.5. Research 2026-12-09: the bundle-size limit is gone (64 MiB on Free); the spike now measures admin **CPU time and D1 query count** on Workers Free (task 1 of spec 001).
 2. Code-rig proof: one rigged figure from placeholder parts — walk, blink, sunglasses toggle, head tracking — at 60 fps on a small moving canvas.
 3. Art consistency: can Gemini produce an A-pose + part sheets matching Concept C?
 4. Platform/perch registry correctness with ScrollTrigger pins and the RTL switch.

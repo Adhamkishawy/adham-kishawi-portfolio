@@ -25,7 +25,7 @@ Personal portfolio for **Adham Kishawi, web developer (Egypt)**. An illustrated,
 8. **No fabricated testimonials, metrics or clients.**
 
 ## Stack (planned)
-Next.js 16.5 (App Router, TS) · Payload CMS (in the same app) · Cloudflare Workers (OpenNext) + D1 + R2 · next-intl (`/en`, `/ar`) · Tailwind · GSAP + ScrollTrigger · XState (mascot brain) · custom cut-out skeletal rig on a small canvas (no Rive/Spine) · Web Audio/Howler · Resend + Turnstile · Cal.com · Cloudflare Web Analytics · MiniSearch FAQ, with an opt-in in-browser embedding model as tier 2.
+Next.js 16.5 (App Router, TS) · Payload CMS 3.95 (in the same app) · Cloudflare Workers Free (OpenNext) + D1 + R2 · next-intl (`/en`, `/ar`) · Tailwind · GSAP + ScrollTrigger · XState (mascot brain) · custom cut-out skeletal rig on a small canvas (no Rive/Spine) · Web Audio/Howler · Resend + Turnstile · Cloudflare Web Analytics · MiniSearch FAQ, with an opt-in in-browser embedding model as tier 2.
 
 ## Repo map (current)
 - `concepts/`: character concepts. **`concept-c-mascot-pop.png` is the locked mascot base.**
