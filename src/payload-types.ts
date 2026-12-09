@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     users: User;
+    'auth-events': AuthEvent;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -76,6 +77,7 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
+    'auth-events': AuthEventsSelect<false> | AuthEventsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -125,6 +127,7 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: number;
+  preferredAdminLanguage: 'en' | 'ar';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -144,6 +147,25 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "auth-events".
+ */
+export interface AuthEvent {
+  id: number;
+  type:
+    | 'login-failed-password'
+    | 'login-failed-code'
+    | 'locked'
+    | 'login-ok'
+    | 'backup-code-used'
+    | 'password-reset-requested';
+  at: string;
+  /**
+   * Salted SHA-256. The raw IP is never stored.
+   */
+  ipHash: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -219,6 +241,7 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  preferredAdminLanguage?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -236,6 +259,15 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "auth-events_select".
+ */
+export interface AuthEventsSelect<T extends boolean = true> {
+  type?: T;
+  at?: T;
+  ipHash?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

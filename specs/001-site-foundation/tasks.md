@@ -166,7 +166,7 @@ description: "Task list for 001 Site Foundation"
 
 ### Spike (research §3, §4)
 
-- [ ] T047 [US3] **Auth spike** (time-boxed, about half a day), run locally:
+- [X] T047 [US3] **Auth spike** (time-boxed, about half a day), run locally:
   1. Install `payload-totp` 3.0.7 as the last plugin and confirm that a custom endpoint can set the plugin's verified state after a backup code is accepted.
   2. Confirm that a Users `afterLogin`/`afterChange` hook can set the `payload-lng` cookie.
   3. Confirm that `payload-totp` failures increment the shared `loginAttempts`.
@@ -176,8 +176,8 @@ description: "Task list for 001 Site Foundation"
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T048 [P] [US3] Unit tests for backup codes in `tests/unit/backup-codes.test.ts`: 10 codes of 10 characters from the unambiguous alphabet (≥ 50 bits each), a SHA-256 hash is stored and never the plain code, verify-and-consume accepts a code once then rejects it, and comparison runs in constant time (data-model.md `OwnerAccount.twoFactor.backupCodes`)
-- [ ] T049 [P] [US3] Unit tests for the auth-event helper in `tests/unit/auth-events.test.ts`: the IP hash is salted SHA-256 and the raw IP never appears in the output (data-model.md `AuthEvent.ipHash`)
+- [X] T048 [P] [US3] Unit tests for backup codes in `tests/unit/backup-codes.test.ts`: 10 codes of 10 characters from the unambiguous alphabet (≥ 50 bits each), a SHA-256 hash is stored and never the plain code, verify-and-consume accepts a code once then rejects it, and comparison runs in constant time (data-model.md `OwnerAccount.twoFactor.backupCodes`)
+- [X] T049 [P] [US3] Unit tests for the auth-event helper in `tests/unit/auth-events.test.ts`: the IP hash is salted SHA-256 and the raw IP never appears in the output (data-model.md `AuthEvent.ipHash`)
 - [ ] T050 [P] [US3] Integration tests in `tests/int/auth.int.spec.ts`:
   - creating a second user is rejected (data-model.md `OwnerAccount` invariants)
   - 5 wrong passwords lock the account for 15 minutes (data-model.md `OwnerAccount.loginAttempts`, `OwnerAccount.lockUntil`)
@@ -199,13 +199,13 @@ description: "Task list for 001 Site Foundation"
 
 ### Implementation for User Story 3
 
-- [ ] T052 [US3] Harden `src/collections/Users.ts`:
+- [X] T052 [US3] Harden `src/collections/Users.ts`:
   - `auth: { maxLoginAttempts: 5, lockTime: 900000, passwordHashIterations: 100000 }` (data-model.md `OwnerAccount.loginAttempts`, `OwnerAccount.lockUntil`)
   - `access.create: () => false`; read and update limited to self; reset links go only to data-model.md `OwnerAccount.email`
   - add `preferredAdminLanguage` (data-model.md `OwnerAccount.preferredAdminLanguage`)
   - hide `twoFactor.*` from API reads (data-model.md `OwnerAccount.twoFactor.secret`)
-- [ ] T053 [P] [US3] Implement `src/auth/backup-codes.ts`: generate 10 codes, hash them with WebCrypto SHA-256, verify and consume in constant time, and mark `usedAt` (data-model.md `OwnerAccount.twoFactor.backupCodes`)
-- [ ] T054 [P] [US3] Create the `src/collections/AuthEvents.ts` collection (data-model.md `AuthEvent.type`, `AuthEvent.at`, `AuthEvent.ipHash`): owner-only read, create only from server code, no update or delete. An `afterChange` hook removes entries older than 90 days, so no cron is needed. Create the `src/auth/events.ts` helper `logAuthEvent(req, type)` with a salted IP hash (`AUTH_EVENT_SALT`)
+- [X] T053 [P] [US3] Implement `src/auth/backup-codes.ts`: generate 10 codes, hash them with WebCrypto SHA-256, verify and consume in constant time, and mark `usedAt` (data-model.md `OwnerAccount.twoFactor.backupCodes`)
+- [X] T054 [P] [US3] Create the `src/collections/AuthEvents.ts` collection (data-model.md `AuthEvent.type`, `AuthEvent.at`, `AuthEvent.ipHash`): owner-only read, create only from server code, no update or delete. An `afterChange` hook removes entries older than 90 days, so no cron is needed. Create the `src/auth/events.ts` helper `logAuthEvent(req, type)` with a salted IP hash (`AUTH_EVENT_SALT`)
 - [ ] T055 [US3] Register 2FA in `src/payload.config.ts` per the T047 choice. **Plugin path**: `payload-totp` as the **last** plugin, `TOTP_ENCRYPTION_KEY` secret, enrolment required before any dashboard data (data-model.md `OwnerAccount.twoFactor.enabled`). **Custom path**: TOTP with `otpauth`, AES-GCM-encrypted secret, and a `beforeLogin` check that increments the shared lock fields. **Both paths** reject a code from an already-used time step (data-model.md `OwnerAccount.twoFactor.lastUsedStep`)
 - [ ] T056 [US3] Implement backup-code login as a custom Payload endpoint in `src/endpoints/backup-code-login.ts`. After the password is verified, it accepts one unused code, sets the verified state, logs `backup-code-used`, and flags the session to prompt re-enrolment. Disabling or re-enrolling 2FA requires a fully authenticated session (data-model.md `OwnerAccount` invariants)
 - [ ] T057 [US3] Hook the auth events into `src/collections/Users.ts`: `afterError` on login logs `login-failed-password`, the 2FA failure path logs `login-failed-code`, reaching the lock logs `locked`, `afterLogin` logs `login-ok`, and forgot-password logs `password-reset-requested`

@@ -108,6 +108,8 @@ export async function runSeed(payload: Payload, opts: SeedOptions): Promise<Seed
       data: {
         email: opts.ownerEmail,
         password: opts.ownerPassword,
+        // Required at create (T052): data-model.md defaults the dashboard language to en.
+        preferredAdminLanguage: 'en',
       },
       overrideAccess: true,
     })

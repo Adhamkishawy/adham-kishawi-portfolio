@@ -55,6 +55,42 @@ D1 in the window: `adham-portfolio` 17 reads + 19 writes, `adham-portfolio-tags`
 
 **Follow-up**: the spike's owner account (adhamkishawi@gmail.com) exists in the production D1 with a random password stored in git-ignored `.env.deploy` (`OWNER_PASSWORD`). Change it from the local dashboard. Roll the Cloudflare API token (it was pasted in chat once).
 
+## T047 auth spike (2026-12-10)
+
+`payload-totp@3.0.7` was installed and its dist source read (never registered in `payload.config.ts`; uninstalled again after the decision below). All four answers are **from source, not run** — no server was started.
+
+### Q1: Can a custom endpoint set the plugin's verified state after a backup code?
+
+**Yes.** The verified state is the cookie `` `${payload.config.cookiePrefix}-totp` `` holding `jwt.sign({ originalStrategy, userId }, payload.secret, { expiresIn: auth.tokenExpiration || 7200 })`, set through `next/headers` `cookies()` with `httpOnly` and the collection's cookie options (`dist/setCookie.js`). The `totp` auth strategy (`dist/strategy.js`) reads it, delegates to the recorded original strategy and tags the user `_strategy: 'totp'`, which `totpAccess` accepts as verified. The plugin's own `setSecret`/`verifyToken` endpoints do exactly this on success, so a custom backup-code endpoint can mint the same cookie after password + a valid unused code.
+*Caveat:* `setCookie` is **not exported** from the package root (only `payloadTotp` and `totpAccess`); a custom endpoint must re-implement those ~25 lines (a deep import of `dist/setCookie.js` bypasses the exports map and would break without warning).
+
+### Q2: Can a Users `afterLogin`/`afterChange` hook set the `payload-lng` cookie?
+
+**Yes.** Payload's admin sets the language cookie `` `${config.cookiePrefix || 'payload'}-lng` `` via `nextCookies().set()` in `switchLanguageServerAction` (`@payloadcms/next/dist/layouts/Root/index.js`), and `getRequestLanguage` (`payload` core) reads it back with priority over `Accept-Language`. Collection hooks run in the same Next request context (AsyncLocalStorage) as the REST Route Handlers, where `cookies().set()` is legal — `@payloadcms/next`'s own `auth/login.js`/`auth/refresh.js`/`auth/logout.js` and payload-totp's `afterLogout`/`afterRefresh` **collection hooks** all set cookies this way.
+*Caveat:* in the Local API (seed, integration tests) there is no Next request store and `cookies()` throws — the hook must guard (try/catch or a request-context check) so local API calls keep working.
+
+### Q3: Do the plugin's code failures increment the shared `loginAttempts`?
+
+**No — not literally.** v3.0.7 counts codes in its own hidden `totp-attempts` collection (one document per user, keyed by the user's ID, with its own `attempts` counter and `lockUntil`), using the collection's `maxLoginAttempts`/`lockTime` thresholds. Reaching the limit locks codes **and copies `lockUntil` onto the user document**, so the password login is refused too; Payload's unlock clears both (`resetCodeAttemptsAfterUnlock`). Their reason (README + `dist/utilities/codeAttempts.js`): Payload's login/refresh/logout write back the whole user document they read at start (payload PR #17596), so a counter on the user document can be rolled back by parallel requests from someone who knows the password. **Net effect for FR-017 (5 wrong codes → 15-minute lock shared with passwords) is met**; the literal `loginAttempts` field only counts password failures.
+
+### Q4: Does payload-totp ship Arabic strings?
+
+**Yes.** `dist/i18n/ar.js` provides Arabic under the `totpPlugin` namespace for the authenticator-app field label + description, the setup screen (title, Google-Authenticator description, manual-code entry, enter-code prompt, wrong-code error), the verify title and the "already configured" error; the plugin merges them into `config.i18n.translations` itself. They are Modern Standard Arabic, not Egyptian — overridable through our own `i18n.translations.ar.totpPlugin` if we want the Egyptian tone.
+
+### Decision: **custom 2FA** (research.md §3 fallback)
+
+The plugin is well built, but it cannot meet two locked requirements of data-model.md §2:
+
+1. **Secret at rest is plaintext.** `setSecret.js` writes the raw base32 secret into the `totpSecret` text column and `verifyToken.js` reads it back unencrypted; 3.0.7 has no encryption option (T055's `TOTP_ENCRYPTION_KEY` assumption applies only to the custom path). `twoFactor.secret` ("encrypted at rest with a server secret") would require forking.
+2. **No anti-replay.** `verifyToken.js` validates with `window: 1` and never records the accepted time step, so the same code can be reused within its validity from another session. `twoFactor.lastUsedStep` / FR-016a and the T050 test require rejecting that, and the plugin exposes no hook on its verify endpoint to add it.
+3. Its schema (`totpSecret`/`totpSecretUI`/`hasTotp` fields + `totp-attempts` collection) diverges from the planned `twoFactor.*` group.
+
+What the custom path reuses from the plugin's proven design (all confirmed in its source): custom admin views and providers **are** registerable in Payload 3.95 (`admin.components.views` + `admin.components.providers` — this was the fallback's open "[unverified]"); the verified-state pattern is a signed `{ userId, originalStrategy }` cookie read by a custom auth strategy placed before the local strategy; and the shared lockout should increment counters through a direct DB update (as `codeAttempts.js` does with `$inc`) rather than the user document, to dodge the PR #17596 write-back.
+
+**Language: hook, not client component.** Users `afterLogin` + `afterChange` hooks copy `preferredAdminLanguage` into the `${cookiePrefix}-lng` cookie (Q2), guarded so Local-API calls (seed, tests) skip the cookie write.
+
+**Consequence for T052:** the `twoFactor.*` fields do not exist yet — they arrive with T055 (batch B), so hiding them from API reads is deferred to that batch.
+
 ## Known issue: 404 status on the Worker (2026-12-10)
 
 Unknown URLs are rewritten by `src/proxy.ts` to `[locale]/page-not-found` with `{ status: 404 }` (Cache Components can't set the status from a page `notFound()`). Under `next dev` this returns **HTTP 404** with the localized page. On the Worker, OpenNext 1.20.20 serves the prerendered page from the cache (`x-nextjs-cache: STALE`) with **HTTP 200**, although its code passes `rewriteStatusCode`. The page is correct (localized content and `<title>`, `lang`/`dir`) and carries `noindex, nofollow`, so search engines treat it as a soft 404 (Next docs, `loading.md` "Status codes"). Follow-up: find why the rewrite status is lost (an OpenNext issue, or make the route dynamic) before launch; T028 asserts 404 only locally until then.

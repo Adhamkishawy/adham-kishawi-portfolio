@@ -10,6 +10,7 @@ import { fileURLToPath } from 'url'
 import { CloudflareContext, getCloudflareContext } from '@opennextjs/cloudflare'
 import { GetPlatformProxyOptions } from 'wrangler'
 
+import { AuthEvents } from './collections/AuthEvents'
 import { Users } from './collections/Users'
 import { SiteSettings } from './globals/SiteSettings'
 
@@ -88,10 +89,11 @@ export default buildConfig({
         apiKey: resendApiKey,
       })
     : undefined,
-  // AuthEvents is registered here by task T054.
+  // AuthEvents (T054): registered as a plain collection, before any plugin (none yet;
+  // 2FA is custom per the T047 spike and arrives in batch B).
   // No Media collection: uploads need object storage and R2 is off (docs/rnd/00-decisions.md, 2026-12-09).
   // Static images live in public/ and are served by Workers Static Assets.
-  collections: [Users],
+  collections: [Users, AuthEvents],
   globals: [SiteSettings],
   // GraphQL is off: smaller Worker bundle and avoids workerd#5175 (research.md §1).
   graphQL: { disable: true },
