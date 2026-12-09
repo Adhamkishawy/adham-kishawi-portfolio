@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theme preview: Daylight / Lamp-on</title>
+<!-- Set the theme before first paint, so the page never flashes the wrong one -->
+<script>
+  (function () {
+    try {
+      var q = new URLSearchParams(location.search).get("theme");
+      var saved = q || localStorage.getItem("theme");
+      var night = saved ? saved === 'night' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = night ? 'night' : 'day';
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+  /* Daylight: cool window light in the room, warm character */
+  :root, [data-theme="day"] {
+    --bg: #E9EEEC; --surface: #F8FAF8; --ink: #1C2629; --muted: #4E5C5F;
+    --accent: #0E5E5B; --on-accent: #FFFFFF;
+    --khaki: #CDB891; --brown: #5A3F2E; --lamp: #B26B12;
+    --mascot-filter: none; --glow: 0;
+    color-scheme: light;
+  }
+  /* Lamp on: a dark room lit by one warm lamp (not an inverted page) */
+  [data-theme="night"] {
+    --bg: #121921; --surface: #1B2430; --ink: #EDEFE8; --muted: #A7B0B3;
+    --accent: #F2B65A; --on-accent: #121921;
+    --khaki: #CDB891; --brown: #8A6A55; --lamp: #F2B65A;
+    --mascot-filter: brightness(.78) saturate(.9) sepia(.18);
+    --glow: 1;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 400 1rem/1.6 "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+    transition: background-color .45s ease, color .45s ease;
+  }
+  :lang(ar) body, [lang="ar"] { font-family: "IBM Plex Sans Arabic", sans-serif; line-height: 1.8; }
+  h1, h2 { font-family: "Baloo Bhaijaan 2", sans-serif; line-height: 1.15; margin: 0 0 .4em; }
+  h1 { font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 700; }
+  main { max-width: 68rem; margin-inline: auto; padding: 2rem 1.25rem 4rem; }
+  header { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+  .lede { color: var(--muted); max-width: 38ch; font-size: 1.125rem; }
+
+  /* The lamp pull-string is the real toggle (a button). The string is decoration. */
+  .lamp { position: relative; display: grid; justify-items: center; }
+  .lamp-shade { width: 64px; height: 34px; border-radius: 32px 32px 6px 6px; background: var(--brown); }
+  .lamp-bulb { width: 22px; height: 22px; margin-top: -6px; border-radius: 50%;
+    background: var(--lamp); box-shadow: 0 0 calc(var(--glow) * 40px) calc(var(--glow) * 14px) var(--lamp);
+    transition: box-shadow .45s ease; }
+  .pull { margin-top: .35rem; display: grid; justify-items: center; background: none; border: 0;
+    color: var(--ink); cursor: pointer; padding: .25rem .5rem; border-radius: 8px; font: inherit; }
+  .pull .string { width: 2px; height: 46px; background: var(--muted); transform-origin: top; }
+  .pull .knob { width: 14px; height: 14px; border-radius: 50%; background: var(--khaki); border: 2px solid var(--brown); }
+  .pull .label { font-size: .85rem; margin-top: .35rem; color: var(--muted); }
+  .pull:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .pull.tug .string { animation: tug .35s ease; }
+  @keyframes tug { 40% { transform: scaleY(1.25); } }
+
+  .stage { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem; align-items: end; margin-top: 2rem; }
+  .room { position: relative; background: var(--surface); border-radius: 20px; padding: 1.5rem;
+    min-height: 360px; overflow: hidden; transition: background-color .45s ease; }
+  /* Warm lamp light falling on the room in night mode */
+  .room::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(60% 70% at 85% 10%, color-mix(in srgb, var(--lamp) 35%, transparent), transparent 70%);
+    opacity: var(--glow); transition: opacity .45s ease; }
+  .mascot { width: 100%; max-width: 420px; display: block; margin-inline: auto;
+    filter: var(--mascot-filter); transition: filter .45s ease; }
+  .bubble { position: absolute; inset-inline-start: 1rem; top: 1rem; max-width: 24ch; background: var(--bg);
+    color: var(--ink); padding: .6rem .9rem; border-radius: 14px; font-size: .95rem; z-index: 1; }
+  .btn { display: inline-block; background: var(--accent); color: var(--on-accent); padding: .75rem 1.2rem;
+    border-radius: 12px; text-decoration: none; font-weight: 600; margin-inline-end: .5rem; }
+  .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  .chip { display: inline-block; background: var(--khaki); color: #1C2629; padding: .15rem .6rem; border-radius: 99px; font-size: .85rem; }
+  .swatches { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; }
+  .sw { width: 92px; font-size: .75rem; color: var(--muted); }
+  .sw i { display: block; height: 40px; border-radius: 8px; margin-bottom: .25rem; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 15%, transparent); }
+  .langs { margin-top: 1rem; }
+  .langs button { font: inherit; background: none; border: 0; color: var(--accent); cursor: pointer; text-decoration: underline; }
+  @media (max-width: 760px) { .stage { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <p><span class="chip" data-t="available">Available for new projects</span></p>
+      <h1 data-t="name">Adham Kishawi</h1>
+      <p class="lede" data-t="lede">I build fast, bilingual websites and web apps, and I'll show you around.</p>
+      <a class="btn" href="#" data-t="cta1">See my work</a><a class="btn ghost" href="#" data-t="cta2">Start a project</a>
+      <div class="langs"><button type="button" id="lang">العربية</button></div>
+    </div>
+    <div class="lamp" aria-hidden="false">
+      <div class="lamp-shade" aria-hidden="true"></div>
+      <div class="lamp-bulb" aria-hidden="true"></div>
+      <button class="pull" id="pull" type="button" aria-pressed="false">
+        <span class="string" aria-hidden="true"></span><span class="knob" aria-hidden="true"></span>
+        <span class="label" data-t="lampLabel">Turn the lamp on</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="stage">
+    <div class="room">
+      <p class="bubble" id="bubble" aria-live="polite"></p>
+      <img class="mascot" src="../../concepts/concept-c-mascot-pop.png" alt="" aria-hidden="true">
+    </div>
+    <div>
+      <h2 data-t="paletteTitle">Two moods, one room</h2>
+      <p data-t="paletteBody">Daylight: cool light from the window, and the warm character stands out against it. Night: the lamp is on, the room goes dark blue and everything is lit warm. The page is never just inverted.</p>
+      <div class="swatches" id="swatches"></div>
+    </div>
+  </section>
+</main>
+<script>
+  var T = {
+    en: { available: "Available for new projects", name: "Adham Kishawi",
+      lede: "I build fast, bilingual websites and web apps, and I'll show you around.",
+      cta1: "See my work", cta2: "Start a project", lampOn: "Turn the lamp on", lampOff: "Turn the lamp off",
+      paletteTitle: "Two moods, one room",
+      paletteBody: "Daylight: cool light from the window, and the warm character stands out against it. Night: the lamp is on, the room goes dark blue and everything is lit warm. The page is never just inverted.",
+      sayDay: "Good morning! Sunglasses on.", sayNight: "Lamp's on. Sunglasses off, coffee in hand.", other: "العربية" },
+    ar: { available: "متاح لمشاريع جديدة", name: "أدهم كشاوي",
+      lede: "بعمل مواقع وتطبيقات ويب سريعة بلغتين، وتعالى أفرّجك.",
+      cta1: "شوف شغلي", cta2: "ابدأ مشروع", lampOn: "ولّع اللمبة", lampOff: "اطفي اللمبة",
+      paletteTitle: "مودين، أوضة واحدة",
+      paletteBody: "النهار: نور بارد من الشباك والكراكتر الدافي باين عليه. بالليل: اللمبة والعة، الأوضة كحلي وكل حاجة منوّرة بلون دافي. الصفحة عمرها ما بتتقلب ألوانها وبس.",
+      sayDay: "صباح الفل! النضارة على عيني.", sayNight: "اللمبة والعة. شلت النضارة ومعايا القهوة.", other: "English" }
+  };
+  var lang = 'en', root = document.documentElement, pull = document.getElementById('pull');
+  function render() {
+    var t = T[lang], night = root.dataset.theme === 'night';
+    root.lang = lang; root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-t]').forEach(function (el) { if (t[el.dataset.t]) el.textContent = t[el.dataset.t]; });
+    pull.querySelector('.label').textContent = night ? t.lampOff : t.lampOn;
+    pull.setAttribute('aria-pressed', night ? 'true' : 'false');
+    document.getElementById('bubble').textContent = night ? t.sayNight : t.sayDay;
+    document.getElementById('lang').textContent = t.other;
+    var cs = getComputedStyle(root), names = ['bg','surface','ink','muted','accent','khaki','brown','lamp'];
+    document.getElementById('swatches').innerHTML = names.map(function (n) {
+      var v = cs.getPropertyValue('--' + n).trim();
+      return '<div class="sw"><i style="background:' + v + '"></i>' + n + '<br>' + v + '</div>';
+    }).join('');
+  }
+  pull.addEventListener('click', function () {
+    root.dataset.theme = root.dataset.theme === 'night' ? 'day' : 'night';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+    pull.classList.remove('tug'); void pull.offsetWidth; pull.classList.add('tug');
+    render();
+  });
+  document.getElementById('lang').addEventListener('click', function () { lang = lang === 'en' ? 'ar' : 'en'; render(); });
+  render();
+</script>
+</body>
+</html>

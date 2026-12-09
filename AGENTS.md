@@ -9,6 +9,8 @@ Personal portfolio for **Adham Kishawi, web developer (Egypt)**. An illustrated,
 - `docs/rnd/00-decisions.md`: **locked product and stack decisions. Second in precedence.**
 - `docs/rnd/01-tech-research.md`: stack, rig, DOM platforms, audio, tour, i18n, a11y/perf, spec-kit, tools.
 - `docs/rnd/02-content-seasons-tooling.md`: sitemap, case-study template, seasons, $0 services, FAQ search.
+- `docs/rnd/04-skills-map.md`: which Claude skill to use for which part of the project.
+- `docs/design/theme-preview.html`: approved Daylight / Lamp-on palette (open in a browser).
 - `docs/rnd/03-visual-concept.md`: "The Studio, Unfolded" concept, art pipeline, palette/type, the 40 mascot interactions.
 - `PROJECT-HANDOFF.md` and `GLM-REPORT.md` describe the **Phase-2 prototype** (`playground/`, `sprites/`, `scripts/`). It is a historical reference. Its Concept C-v2 atlas is superseded.
 

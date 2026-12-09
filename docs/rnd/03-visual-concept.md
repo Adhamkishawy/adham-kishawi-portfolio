@@ -97,6 +97,8 @@ Particle density and outfit are also CMS toggles.
 - CMS: **`MascotReactions` collection** — trigger (enum), localised text, voice file, cooldown, season filter, enabled.
 
 ## 7. Palette & type
+> **Superseded (2026-12-09):** the palette below was replaced by **Daylight / Lamp-on** (see 00-decisions §4 and `docs/design/theme-preview.html`) because cream + terracotta is the most common AI-generated look. Seasonal accents in §5 must be re-checked against the new backgrounds. Type choices still stand.
+
 **"Espresso & Paper"** (contrast computed with the WCAG formula):
 | Token | Light | Dark (lamp-lit) | Notes |
 |---|---|---|---|
@@ -129,7 +131,7 @@ Dark mode = "the lamp is on", not inverted.
 | 10 | MVP | **Scroll locomotion**: walks/jogs along the dock baseline in scroll direction; braces/slides on fast flicks |
 | 11 | MVP | **Section arrival poses**: thinking at Services, proud at Testimonials… once per visit |
 | 12 | MVP | **Language switch**: turns around, walks to the mirrored side, bubble re-renders, optional voice line |
-| 13 | MVP | **Theme toggle = lamp pull-string**: he pulls it; in dark mode holds a mug, yawns once |
+| 13 | MVP | **Theme toggle = lamp pull-string**: he pulls it (if near); lamp-on → sunglasses off and clipped to the collar, mug in hand, warm rim light, yawns once; daylight → sunglasses back on |
 | 14 | MVP | **Form typing**: watches the active field, nods every N chars; valid email → thumbs up |
 | 15 | MVP | **Form error**: points gently at the first invalid field (focus moves there) |
 | 16 | MVP | **Form success**: jump + season-tinted confetti + "I'll reply within X hours"; failure → facepalm + WhatsApp/email fallback |

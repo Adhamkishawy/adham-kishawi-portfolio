@@ -23,7 +23,7 @@ The research reports (01–03) contain the evidence. **Where a report recommends
 | Contact channels | WhatsApp deep link with a prefilled message (incl. the visitor's unanswered question) · contact form → saved in the dashboard + email via Resend · email + LinkedIn + GitHub (Cal.com dropped for now — maybe later) |
 | Dashboard | **Everything editable, nothing hardcoded**: projects/case studies, FAQ + tour texts, mascot reactions, messages, availability badge, active season, site settings |
 | Seasons | Modes: **default + winter/spring/summer/autumn**, chosen manually in the dashboard (not by date or location). **Currently: winter.** Affects the palette accent, ambient particles, window view, desk props and (v2) mascot outfit |
-| Theme | Light + dark ("the lamp is on", not inverted); toggled by the lamp pull-string |
+| Theme | **Daylight / Lamp-on** (decided 2026-12-09). Daylight = light room in cool window light; Lamp-on = dark navy room lit by a warm amber lamp (a lighting mood, never inverted). Follows the device on first visit; header pull-string switch, remembered; ~0.5 s light shift, instant under reduced motion; the change is broadcast so the mascot and visuals react. Preview: `docs/design/theme-preview.html` |
 
 ## 3. Mascot
 | Area | Decision |
@@ -36,6 +36,7 @@ The research reports (01–03) contain the evidence. **Where a report recommends
 | "Ask me" | Free, two-tier: **Tier 1** instant keyword/fuzzy search over Adham's FAQ (Arabic normalisation + Franco aliases). **Tier 2** opt-in in-browser semantic model (~118 MB, only with visitor consent, never on save-data). **No match → route straight to contact** (WhatsApp/form prefilled with the question). Unanswered questions are logged to the dashboard so Adham can add answers |
 | Desktop | Overlay on the real HTML site; perches on **registered** DOM elements (`data-perch`), reacts to scroll, hover, cursor, idle, forms, language and theme switches |
 | Mobile | **Small, docked in a corner.** Reacts to scroll/tap; tap opens the dialog as a bottom sheet. No platforming over content |
+| Day / night reactions | **Daylight:** sunglasses on, neutral light. **Lamp-on:** takes the sunglasses off and clips them to his collar, holds a mug, warm rim light from the lamp side + slightly darker body tone; yawns once on the first switch per visit; if he is near the lamp he pulls the string himself. Reduced motion: pose swap only. (Delivered in features 005–006) |
 | Accessibility | The site is complete without the mascot. Hide/rest control (persisted), `prefers-reduced-motion` → static portrait, no autoplay audio, focus-avoidance, bubbles in DOM + `aria-live` for tour steps only |
 
 ## 4. Tech stack
@@ -52,7 +53,7 @@ The research reports (01–03) contain the evidence. **Where a report recommends
 | Booking | None for now (Cal.com free can be added later) |
 | Analytics | Cloudflare Web Analytics (cookieless); custom events optional via Umami free |
 | Fonts | Display: Baloo Bhaijaan 2 · Body: IBM Plex Sans Arabic + IBM Plex Sans · Code: IBM Plex Mono · Bubbles option: Playpen Sans (+ Arabic) |
-| Palette | "Espresso & Paper" (see 03 §7); terracotta CTA, teal links |
+| Palette | **Daylight / Lamp-on** (replaces "Espresso & Paper", which matched the #1 AI-generated cliché — cream + terracotta). Daylight: bg #E9EEEC, surface #F8FAF8, ink #1C2629, muted #4E5C5F, accent "lens teal" #0E5E5B (white text 7.58:1), khaki #CDB891, brown #5A3F2E, lamp #B26B12 (decorative). Lamp-on: bg #121921, surface #1B2430, ink #EDEFE8, muted #A7B0B3, accent/lamp amber #F2B65A (dark text 9.79:1), brown #8A6A55 (decorative). All text pairs ≥ 4.5:1 |
 | Spec workflow | **spec-kit** (v1.4.x) with Claude integration; run under PowerShell 7 or Git Bash (not PS 5.1) |
 
 ## 5. Phases
