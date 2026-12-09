@@ -96,8 +96,8 @@ description: "Task list for 001 Site Foundation"
 
 ### Tests for User Story 1 ⚠️ write first, confirm they fail
 
-- [ ] T026 [P] [US1] Unit tests for the WhatsApp URL builder in `tests/unit/whatsapp.test.ts`: E.164 input (data-model.md `SiteSettings.contact.phone`) becomes `https://wa.me/<digits>?text=<encoded>` (data-model.md `SiteSettings.contact.whatsappPrefill`), Arabic text is encoded correctly, and the output matches the `whatsappUrl` pattern in [contracts/public-settings.schema.json](contracts/public-settings.schema.json)
-- [ ] T027 [P] [US1] Contract test in `tests/unit/public-settings.test.ts`: the `getPublicSettings` mapper output validates against [contracts/public-settings.schema.json](contracts/public-settings.schema.json) for both locales (`ajv` as a dev dependency), and empty social links are left out
+- [X] T026 [P] [US1] Unit tests for the WhatsApp URL builder in `tests/unit/whatsapp.test.ts`: E.164 input (data-model.md `SiteSettings.contact.phone`) becomes `https://wa.me/<digits>?text=<encoded>` (data-model.md `SiteSettings.contact.whatsappPrefill`), Arabic text is encoded correctly, and the output matches the `whatsappUrl` pattern in [contracts/public-settings.schema.json](contracts/public-settings.schema.json)
+- [X] T027 [P] [US1] Contract test in `tests/unit/public-settings.test.ts`: the `getPublicSettings` mapper output validates against [contracts/public-settings.schema.json](contracts/public-settings.schema.json) for both locales (`ajv` as a dev dependency), and empty social links are left out
 - [ ] T028 [P] [US1] E2E tests in `tests/e2e/us1-language.spec.ts` for acceptance scenarios 1–6:
   - `/` + `Accept-Language: ar` → `/ar` with `dir="rtl"`
   - `Accept-Language: fr` → `/en`; `fr, ar;q=0.9, en;q=0.8` → `/ar` (edge case)
@@ -109,14 +109,14 @@ description: "Task list for 001 Site Foundation"
 
 ### Implementation for User Story 1
 
-- [ ] T029 [P] [US1] Implement `buildWhatsAppUrl(phone, prefill)` in `src/lib/whatsapp.ts` (derived value in data-model.md §1)
-- [ ] T030 [P] [US1] Create `src/components/LanguageSwitch.tsx`. It renders a real `<a>` to the equivalent path in the other locale using next-intl `Link`/`usePathname` with `hrefLang` and `lang` set; the label is the other language's name from `messages/*.json`. It works without JS (FR-003)
-- [ ] T031 [P] [US1] Create `src/components/ContactLinks.tsx`:
+- [X] T029 [P] [US1] Implement `buildWhatsAppUrl(phone, prefill)` in `src/lib/whatsapp.ts` (derived value in data-model.md §1)
+- [X] T030 [P] [US1] Create `src/components/LanguageSwitch.tsx`. It renders a real `<a>` to the equivalent path in the other locale using next-intl `Link`/`usePathname` with `hrefLang` and `lang` set; the label is the other language's name from `messages/*.json`. It works without JS (FR-003)
+- [X] T031 [P] [US1] Create `src/components/ContactLinks.tsx`:
   - email (`mailto:`), phone (`tel:`), WhatsApp (`buildWhatsAppUrl`), and each non-empty social link
   - accessible names from messages; inline SVG icons with `aria-hidden`
   - phone number wrapped in `<bdi dir="ltr">` so it reads correctly inside Arabic text (edge case)
   - 44 px minimum targets
-- [ ] T032 [US1] Create `src/components/SiteHeader.tsx` (skip link, site name, `LanguageSwitch`, slot for `LampSwitch`) and `src/components/SiteFooter.tsx` (`ContactLinks`), using logical properties only
+- [X] T032 [US1] Create `src/components/SiteHeader.tsx` (skip link, site name, `LanguageSwitch`, slot for `LampSwitch`) and `src/components/SiteFooter.tsx` (`ContactLinks`), using logical properties only
 - [ ] T033 [US1] Build the home page in `src/app/(frontend)/[locale]/page.tsx`. It reads `getPublicSettings(locale)` and renders name (H1, text LCP), role, intro, header and footer. Long text wraps with no clipping at 320 px (edge case). Follow `frontend-design` + `no-ai-design-slop`: quiet layout, no fake metrics
 - [ ] T034 [US1] Add `generateMetadata` in `src/app/(frontend)/[locale]/layout.tsx`: localized title and description from settings and messages, `alternates.languages` for `en`, `ar` and `x-default` (FR-005), and `<meta name="robots" content="noindex">` unless the env var `SITE_INDEXABLE` is `true` (set only at launch). Never read the request host here: cached HTML is shared by every host on the Worker, so a host check would cache the wrong tag (FR-025). The host-based protection stays in the `X-Robots-Tag` header from `src/proxy.ts`
 - [ ] T035 [US1] Create the localized 404: `src/app/(frontend)/[locale]/not-found.tsx` (message + link home) and `src/app/(frontend)/[locale]/[...rest]/page.tsx`, which calls `notFound()` (FR-008)

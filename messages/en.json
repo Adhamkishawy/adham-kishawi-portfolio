@@ -7,6 +7,16 @@
       "aria": "Read this page in Arabic"
     }
   },
+  "contact": {
+    "email": "Email",
+    "phone": "Phone",
+    "whatsapp": "WhatsApp",
+    "linkedin": "LinkedIn",
+    "github": "GitHub",
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "listLabel": "Contact and social links"
+  },
   "home": {
     "contactHeading": "Get in touch",
     "socialHeading": "Find me online",

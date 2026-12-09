@@ -7,6 +7,16 @@
       "aria": "اقرا الصفحة دي بالإنجليزي"
     }
   },
+  "contact": {
+    "email": "إيميل",
+    "phone": "تليفون",
+    "whatsapp": "واتساب",
+    "linkedin": "LinkedIn",
+    "github": "GitHub",
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "listLabel": "طرق التواصل والحسابات"
+  },
   "home": {
     "contactHeading": "كلّمني",
     "socialHeading": "حساباتي",
