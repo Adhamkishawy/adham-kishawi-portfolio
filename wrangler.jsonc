@@ -2,6 +2,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "main": ".open-next/worker.js",
   "name": "adham-portfolio",
+  // Pinned to the adhamkishawi@gmail.com account, so a stray OAuth login can never deploy elsewhere.
+  "account_id": "06fc2a5b7a9969493be76e95e128e0f4",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
@@ -15,14 +17,14 @@
     {
       // Payload data. database_id is filled in by T012 after `wrangler d1 create adham-portfolio`.
       "binding": "D1",
-      "database_id": "DATABASE_ID",
+      "database_id": "5e21c85a-525d-45ba-a2aa-71c605ee4cba",
       "database_name": "adham-portfolio",
       "remote": true,
     },
     {
       // OpenNext tag cache (table `revalidations`).
       "binding": "NEXT_TAG_CACHE_D1",
-      "database_id": "TAG_CACHE_DATABASE_ID",
+      "database_id": "c34202ae-3c2c-4e30-ba82-dd1a0ed2877d",
       "database_name": "adham-portfolio-tags",
     },
   ],
