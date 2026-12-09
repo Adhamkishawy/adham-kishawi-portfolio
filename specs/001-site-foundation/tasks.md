@@ -67,7 +67,7 @@ description: "Task list for 001 Site Foundation"
 - [X] T018 Generate the initial D1 migration with `pnpm payload migrate:create` into `src/migrations/`, and check that `pnpm payload migrate` applies cleanly on local Miniflare D1
 - [X] T019 [P] Create `src/i18n/routing.ts` (locales `en`/`ar`, `defaultLocale: 'en'`, `localePrefix: 'always'`, `localeCookie` per data-model.md `VisitorPreferences.NEXT_LOCALE`) and `src/i18n/request.ts` (loads `messages/<locale>.json`)
 - [X] T020 [P] Create `messages/en.json` and `messages/ar.json` with the namespaces `common`, `home`, `notFound`, `appearance`, `meta`. Arabic uses plain, clear wording for labels (spec Assumptions)
-- [ ] T021 Create `src/proxy.ts` with one broad matcher that branches by path:
+- [X] T021 Create `src/proxy.ts` with one broad matcher that branches by path:
   - public paths → next-intl `createMiddleware(routing)`
   - `/admin/*` → set the `x-pathname` request header
   - **every** response → add `X-Robots-Tag: noindex, nofollow` when `Host !== CANONICAL_HOST`
@@ -76,8 +76,8 @@ description: "Task list for 001 Site Foundation"
   Per [contracts/routes.md](contracts/routes.md). If T013 chose local-admin mode, also return 404 in production for `/admin/*` and for the `/api/*` auth and write routes, except `/api/revalidate`
 - [X] T022 [P] Create the Daylight / Lamp-on CSS variables in `src/styles/tokens.css` using the exact hex values from `docs/rnd/00-decisions.md` (Palette row). Selectors are `[data-appearance="day"]` and `[data-appearance="night"]`, plus `@media (prefers-color-scheme: dark)` on `:root:not([data-appearance])` so it still works without JS
 - [X] T023 [P] Self-host and subset the fonts in `src/app/(frontend)/fonts.ts` with `next/font/google`: Baloo Bhaijaan 2 (display), IBM Plex Sans + IBM Plex Sans Arabic (body), IBM Plex Mono. Use `display: 'swap'`, with Latin and Arabic subsets only
-- [ ] T024 Create the cached public settings reader in `src/lib/settings.ts`: `getPublicSettings(locale)` that reads through the Payload **local API** (server-only, `overrideAccess: true`) using `'use cache'` + `cacheTag('site-settings')` + `cacheLife` (revalidate ≤ 60 s). It maps SiteSettings to the [PublicSiteSettings contract](contracts/public-settings.schema.json): only the requested locale's values, social links that are empty left out (data-model.md `SiteSettings.social.*`)
-- [ ] T025 Create the frontend root layout `src/app/(frontend)/[locale]/layout.tsx`:
+- [X] T024 Create the cached public settings reader in `src/lib/settings.ts`: `getPublicSettings(locale)` that reads through the Payload **local API** (server-only, `overrideAccess: true`) using `'use cache'` + `cacheTag('site-settings')` + `cacheLife` (revalidate ≤ 60 s). It maps SiteSettings to the [PublicSiteSettings contract](contracts/public-settings.schema.json): only the requested locale's values, social links that are empty left out (data-model.md `SiteSettings.social.*`)
+- [X] T025 Create the frontend root layout `src/app/(frontend)/[locale]/layout.tsx`:
   - `<html lang dir suppressHydrationWarning>` with `dir` from the locale
   - `data-season` from `getPublicSettings` (data-model.md `SiteSettings.activeSeason`)
   - `NextIntlClientProvider`, fonts, `globals.css`

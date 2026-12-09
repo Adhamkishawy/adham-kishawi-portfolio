@@ -39,7 +39,7 @@ Next.js 16.5 (App Router, TS) · Payload CMS 3.95 (in the same app) · Cloudflar
 - spec-kit: run in **PowerShell 7 (`pwsh`) or Git Bash**, not Windows PowerShell 5.1.
 - App toolchain: Node **24.24.0** (`.nvmrc`, via fnm) and **pnpm 11.29.0** (corepack, from `packageManager`). Allowed install scripts are listed in `pnpm-workspace.yaml`.
 - Local secrets: copy `.dev.vars.example` to `.dev.vars` (git-ignored). Deploy secrets: `wrangler secret put <NAME>`.
-- Dev: `pnpm dev` (http://localhost:3000 → `/en`, `/ar`, `/admin`). Local D1/KV come from Miniflare in `.wrangler/state`.
+- Dev: `pnpm dev` (http://localhost:3000 → `/en`, `/ar`, `/admin`). **Local-admin mode** (spike T012 failed on Workers Free): the dashboard only runs locally and needs `DASHBOARD_ENABLED=true` in the git-ignored `.env`; the deployed Worker returns 404 for `/admin` and `/api/*` (except `/api/revalidate`), see `src/proxy.ts`. Local D1/KV come from Miniflare in `.wrangler/state`.
 - Checks: `pnpm typecheck` · `pnpm lint` (ESLint + logical-CSS check) · `pnpm check:parity` · `pnpm test:unit` · `pnpm test:int` · `pnpm test:e2e`.
 - Data: `pnpm payload migrate` · `pnpm seed` (owner + SiteSettings; never overwrites).
 - **Build and deploy run in GitHub Actions**, not on this machine (OpenNext doesn't support native Windows; Docker Desktop crashed on installs here). Workflow `.github/workflows/cloudflare.yml`, manual only: `gh workflow run cloudflare.yml -f action=build|deploy` (deploy only with Adham's approval). Use `pnpm run deploy`, never `pnpm deploy` (a built-in pnpm command).
