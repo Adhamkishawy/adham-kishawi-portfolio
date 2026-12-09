@@ -40,5 +40,5 @@ setAppearance(next: 'day' | 'night', source?: 'user'): void   // persists to loc
 - Only colour, opacity and filter may transition; layout properties never do (gsap-performance rule). The transition class is removed after it ends, so normal interactions aren't slowed down.
 
 ## Accessibility of the switch (US5-3)
-- It is a `<button>` with `aria-pressed` (true = lamp on) and a visible label in the page locale: "Turn the lamp on/off" / "ولّع/اطفي اللمبة".
+- It is a `<button>` with `aria-pressed` (true = lamp on) and a **constant** visible name in the page locale: "Lamp" / "اللمبة". Only `aria-pressed` changes, so screen readers announce the name and its state (WAI-ARIA toggle-button pattern). Changing the name as well would announce conflicting information.
 - Focus ring ≥ 2 px at ≥ 3:1 contrast. Hit area ≥ 44×44 px.

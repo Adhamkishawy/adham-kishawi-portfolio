@@ -67,7 +67,8 @@ Versions were taken from the npm registry on 2026-12-09, and docs were read live
   - `revalidateTag(tag, 'max')` serves stale content once. `{ expire: 0 }` is the form that guarantees the next request is fresh.
   - If the data store is down, cached pages keep serving the last published settings (FR-022).
 - **Alternatives rejected**: KV cache (eventually consistent, not recommended); no cache (1102 on Free).
-- **Fallback**: time-based `revalidate: 60` only. That still meets the 1-minute target.
+- **Requires** `cacheComponents: true` in `next.config.ts` for `'use cache'`. Its compatibility with the Payload 3.95 admin is **[unverified]**, and the T012 spike checks it.
+- **Fallback**: `unstable_cache(fn, keys, { tags: ['site-settings'], revalidate: 60 })` (still supported in Next 16), or time-based `revalidate: 60` only. Both still meet the 1-minute target.
 - **Note**: the remote cache must be populated on every deploy (`opennextjs-cloudflare deploy` does this).
 
 ## 3. Authentication, lockout and 2FA (FR-016 to FR-019)
@@ -123,6 +124,7 @@ Versions were taken from the npm registry on 2026-12-09, and docs were read live
   - next-themes 0.4.6 hasn't had a release since 2025-03 and has open React 19.2 issues. One of them (#397) is triggered by a changing root `[locale]` segment, which is exactly our layout.
   - A cookie can't be used because cached pages are shared by all visitors, so the choice lives only in localStorage.
 - **Security headers**: a strict nonce-based `script-src` would force dynamic rendering and defeat the cache (general Next CSP guidance **[not re-fetched]**). 001 ships HSTS, `nosniff`, `Referrer-Policy` and `X-Frame-Options` (admin) without a strict CSP. Revisit in 009.
+- **Naming**: the contract uses `data-appearance` / `localStorage.appearance`. The design prototype `docs/design/theme-preview.html` uses `data-theme` / `localStorage.theme`. The contract wins; don't copy the prototype's names.
 - **Risk**: Cloudflare Rocket Loader would defer the inline script. Keep it off, or add `data-cfasync="false"`.
 
 ## 7. Testing
@@ -137,7 +139,8 @@ Versions were taken from the npm registry on 2026-12-09, and docs were read live
 ## 8. Keeping the preview out of search (FR-025, SC-007a)
 
 - **Decision**:
-  - The decision is made **by host, not by build**. Every response whose `Host` is not `CANONICAL_HOST` gets `X-Robots-Tag: noindex, nofollow`, and the pages also get `<meta name="robots" content="noindex">`.
+  - The **header** is decided **by host**: every response whose `Host` is not `CANONICAL_HOST` gets `X-Robots-Tag: noindex, nofollow`, added in `proxy.ts` per response, so caching can't mix it up.
+  - The `<meta name="robots" content="noindex">` tag is part of cached HTML, which every host shares, so it is controlled by the env var `SITE_INDEXABLE` (set to `true` only at launch), never by the host.
   - On those hosts, `robots.txt` returns **`Allow: /`**.
   - `CANONICAL_HOST` stays unset until launch. At launch, set `preview_urls: false` (and consider `workers_dev: false`) in wrangler.
 - **Rationale**:

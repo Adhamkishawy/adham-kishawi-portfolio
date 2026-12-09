@@ -117,8 +117,8 @@ src/
 │   │   │   ├── layout.tsx       # <html lang dir data-appearance data-season>, inline appearance script, fonts
 │   │   │   ├── page.tsx         # home: name, role, intro, contact, social, availability
 │   │   │   └── not-found.tsx
-│   │   ├── robots.ts            # Allow on non-canonical hosts
-│   │   └── sitemap.ts           # canonical host only
+│   ├── robots.ts                # app root (metadata route); Allow until launch
+│   ├── sitemap.ts               # only when SITE_INDEXABLE=true
 │   ├── (payload)/               # Payload admin + REST routes (from template)
 │   └── api/revalidate/route.ts  # HMAC-signed, local-admin mode only
 ├── collections/

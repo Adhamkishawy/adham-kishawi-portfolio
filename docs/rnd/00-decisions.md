@@ -73,5 +73,5 @@ The research reports (01–03) contain the evidence. **Where a report recommends
 
 ## 8. Inputs Adham will provide
 Received so far (seeded in `content/seed/site-settings.json`): LinkedIn, Facebook, Instagram (`adham_kishawi`), phone/WhatsApp (+20 103 144 5949). Social links include Facebook + Instagram in addition to the contact channels above.
-Also received: public email adhamkishawi@gmail.com, GitHub Adham-Kishawi. Cal.com: dropped for now.
+Also received: public email adhamkishawi@gmail.com, GitHub `Adhamkishawy` (new account on adhamkishawi@gmail.com; `Adham-Kishawi` is an old account, never used). Cal.com: dropped for now.
 Still needed: all personal media (photos, project screenshots/videos, CV, logos, testimonials), FAQ answers in his own words, voice recordings, project list for case studies.

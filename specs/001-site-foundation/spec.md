@@ -77,7 +77,7 @@ The dashboard sits at a private address and accepts exactly one owner account. N
 
 ### User Story 4 - The site starts already filled in (Priority: P2)
 
-On the very first setup, the settings are pre-filled with the contact and social data Adham already provided: WhatsApp/phone +20 103 144 5949, email adhamkishawi@gmail.com, LinkedIn, GitHub (Adham-Kishawi), Facebook and Instagram (adham_kishawi), with the active season set to winter. Adham doesn't have to type them in again.
+On the very first setup, the settings are pre-filled with the contact and social data Adham already provided: WhatsApp/phone +20 103 144 5949, email adhamkishawi@gmail.com, LinkedIn, GitHub (Adhamkishawy), Facebook and Instagram (adham_kishawi), with the active season set to winter. Adham doesn't have to type them in again.
 
 **Why this priority**: It saves setup time and avoids a blank public site, but the system works without it.
 

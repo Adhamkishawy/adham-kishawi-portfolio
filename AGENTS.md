@@ -37,9 +37,33 @@ Next.js 16.5 (App Router, TS) · Payload CMS 3.95 (in the same app) · Cloudflar
 - Prototype: `python -m http.server 8765`, then open `http://localhost:8765/playground/`.
 - Sprite pipeline: `python scripts/process_sprites.py` (Pillow + NumPy).
 - spec-kit: run in **PowerShell 7 (`pwsh`) or Git Bash**, not Windows PowerShell 5.1.
-- App commands will be added here once the app is scaffolded.
+- App toolchain: Node **24.24.0** (`.nvmrc`, via fnm) and **pnpm 11.29.0** (corepack, from `packageManager`). Allowed install scripts are listed in `pnpm-workspace.yaml`.
+- Local secrets: copy `.dev.vars.example` to `.dev.vars` (git-ignored). Deploy secrets: `wrangler secret put <NAME>`.
+- Dev: `pnpm dev` (http://localhost:3000 → `/en`, `/ar`, `/admin`). Local D1/R2 come from Miniflare in `.wrangler/state`.
+- Checks: `pnpm typecheck` · `pnpm lint` (ESLint + logical-CSS check) · `pnpm check:parity` · `pnpm test:unit` · `pnpm test:int` · `pnpm test:e2e`.
+- Data: `pnpm payload migrate` · `pnpm seed` (owner + SiteSettings; never overwrites).
+- **WSL Ubuntu / CI only** (OpenNext isn't supported on native Windows): `pnpm preview`, `pnpm lhci`, `pnpm deploy` (deploy only with Adham's approval).
+- Validation guide for feature 001: `specs/001-site-foundation/quickstart.md`.
 
 ## Conventions
 - Commits: Conventional Commits (`feat(scope): …`, `chore: …`). Work on a branch. Don't push without being asked.
 - When scaffolding with `create-next-app`, **merge** into this file and `CLAUDE.md`. Don't overwrite them. Keep the Next.js and spec-kit managed blocks intact.
 - Keep this file under about 150 lines. Put area-specific rules in `.claude/rules/`. Put principles in `.specify/memory/constitution.md`.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
