@@ -2,6 +2,7 @@ import config from '@payload-config'
 import { cacheLife, cacheTag } from 'next/cache'
 import { getPayload } from 'payload'
 
+import { buildWhatsAppUrl } from '@/lib/whatsapp'
 import type { SiteSetting } from '@/payload-types'
 
 export interface PublicSiteSettings {
@@ -82,10 +83,7 @@ export function mapSiteSettings(
   const email = readString(doc?.contact?.email)
   const phone = readString(doc?.contact?.phone)
   const whatsappPrefill = readBilingual(doc?.contact?.whatsappPrefill, locale)
-  const phoneDigits = phone.replace(/^\+/, '')
-  const whatsappUrl = phoneDigits
-    ? `https://wa.me/${phoneDigits}?text=${encodeURIComponent(whatsappPrefill)}`
-    : ''
+  const whatsappUrl = buildWhatsAppUrl(phone, whatsappPrefill)
 
   const social: PublicSiteSettings['social'] = {}
   for (const key of SOCIAL_KEYS) {
