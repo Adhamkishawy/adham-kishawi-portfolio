@@ -68,7 +68,7 @@ Precedents for clean site + illustrated self: Cassie Evans https://cassie.codes 
 - Section props (8–10): monitor bezel (9-slice), shelf plank (tileable), plant (3 growth stages), cork board, postcard, calendar, mailbox, phone, notebook, photo frame.
 - Seasonal prop swaps (8–10): winter scarf on chair + steaming mug · spring flowering plant · summer desk fan + iced drink · autumn throw + leaves.
 - States (5–6): 404, empty/offline, loading — mostly mascot poses.
-- Mascot: rig parts + seasonal outfit **part swaps**.
+- Mascot: rig parts + seasonal outfit **part swaps** + hand-held props that attach to a hand bone (mug, clipboard, map, box, phone, **laptop: closed and open**). Poses to key: walk, **sit on the floor (cross-legged, laptop on lap)**, **thinking** (hand to chin), nap.
 
 **Consistency pipeline:**
 1. Lock a **style bible** first: Concept C + 3 approved props; reuse as references every time.
@@ -136,7 +136,7 @@ Dark mode = "the lamp is on", not inverted.
 | 15 | MVP | **Form error**: points gently at the first invalid field (focus moves there) |
 | 16 | MVP | **Form success**: jump + season-tinted confetti + "I'll reply within X hours"; failure → facepalm + WhatsApp/email fallback |
 | 17 | MVP | **Copy email**: thumbs up, "Copied!" |
-| 18 | MVP | **Idle ladder**: 30 s coffee · 60 s phone · 120 s nap (Zzz); any input wakes him |
+| 18 | MVP | **Idle ladder**: 30 s coffee · 60 s **sits on the floor with the laptop** and types, pausing in the thinking pose between bursts · 120 s nap (Zzz); any input wakes him |
 | 19 | MVP | **Click/tap him**: random reaction, then his mini-menu |
 | 20 | MVP | **Focus avoidance** (WCAG 2.4.11) |
 | 21 | MVP | **404**: holds a map upside down, shrugs, offers Home / Projects / FAQ |
@@ -159,6 +159,7 @@ Dark mode = "the lamp is on", not inverted.
 | 38 | Later | **Explore the studio** mode guided walk |
 | 39 | Later | Easter egg (Konami / click sunglasses 5×): dance + achievement |
 | 40 | Later | Print stylesheet: mascot hidden; small static portrait in printed CV header |
+| 41 | Later | **Laptop as a reusable prop**: tucked under his arm while walking the tour; opens it to "look something up" in the FAQ (with #23) and on Services (with #11) |
 
 ## 9. Sources
 Room/world: ITom Dev https://itomdev.com · case study https://tympanus.net/codrops/2026/06/11/sketching-the-impossible-a-3d-portfolio-built-without-a-single-3d-model/ [V] · ULTRAGRID https://ultragrid.studio · https://tympanus.net/codrops/2026/09/30/ultragrid-portfolio/ [V] · Bruno Simon https://www.awwwards.com/brunos-portfolio-case-study.html · HN https://news.ycombinator.com/item?id=46206531 [V] · 3D room HN https://news.ycombinator.com/item?id=42677728 [V] · susana-pepo https://github.com/susana-pepo/personal-website [V].
