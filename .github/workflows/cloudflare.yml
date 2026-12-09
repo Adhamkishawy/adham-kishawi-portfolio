@@ -1,0 +1,66 @@
+# Build and deploy to Cloudflare Workers from GitHub's Ubuntu runners.
+#
+# Why CI: OpenNext doesn't support native Windows builds, and Docker Desktop crashed on installs
+# on Adham's machine (spike-results.md). GitHub-hosted runners are free for this repo's usage.
+#
+# Manual only: nothing deploys unless Adham starts it (Actions tab → "Cloudflare" → Run workflow,
+# or `gh workflow run cloudflare.yml -f action=deploy`).
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN   token for the Cloudflare account on adhamkishawi@gmail.com
+#   CLOUDFLARE_ACCOUNT_ID  that account's ID
+#   PAYLOAD_SECRET         same value as the Worker secret of the same name
+name: Cloudflare
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'build = checks + OpenNext build only; deploy = migrate the remote D1 and deploy the Worker'
+        type: choice
+        options: [build, deploy]
+        default: build
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  cloudflare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+      WRANGLER_SEND_METRICS: 'false'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6 # reads the pinned version from package.json "packageManager"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck and lint
+        run: pnpm typecheck && pnpm lint
+
+      - name: Who am I on Cloudflare
+        run: pnpm exec wrangler whoami
+
+      - name: Build (OpenNext)
+        if: inputs.action == 'build'
+        run: pnpm exec opennextjs-cloudflare build
+
+      - name: Migrate remote D1 and deploy
+        if: inputs.action == 'deploy'
+        run: pnpm run deploy # not `pnpm deploy`: that is a built-in pnpm command

@@ -7,7 +7,10 @@
 # Usage (from Git Bash in the repo root):
 #   scripts/cf.sh wrangler whoami
 #   scripts/cf.sh pnpm preview
-#   scripts/cf.sh pnpm deploy
+#   scripts/cf.sh pnpm run deploy   (not `pnpm deploy`: that is a built-in pnpm command)
+#
+# Status (2026-12-09): Docker Desktop crashed during installs on Adham's machine, so builds and
+# deploys moved to GitHub Actions (.github/workflows/cloudflare.yml). Kept for later use.
 #
 # Auth: Cloudflare API token for the adhamkishawi@gmail.com account, read from `.env.deploy`
 # (git-ignored). Never commit it and never paste it in chat. Required keys:

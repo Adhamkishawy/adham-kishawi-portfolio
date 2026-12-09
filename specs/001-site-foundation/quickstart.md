@@ -42,7 +42,7 @@ All of these must pass before the feature is done (constitution, quality gates 1
 ```bash
 pnpm preview                # opennextjs-cloudflare build + preview in workerd
 pnpm lhci                   # Lighthouse CI against the preview: LCP ≤ 2.5 s, CLS ≤ 0.1
-pnpm deploy                 # only with Adham's approval; deploys to the workers.dev preview
+pnpm run deploy             # only with Adham's approval; in practice run through GitHub Actions (cloudflare.yml)
 pnpm payload migrate --remote   # first deploy only (exact flag fixed in implementation)
 ```
 

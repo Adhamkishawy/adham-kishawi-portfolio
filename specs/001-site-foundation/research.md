@@ -159,3 +159,4 @@ Versions were taken from the npm registry on 2026-12-09, and docs were read live
   - OpenNext states that Windows support is "not guaranteed" and recommends WSL, a Linux VM or Linux CI.
   - The template's deploy scripts use POSIX `rm -rf` and `$VAR`.
 - **Risk**: a native Windows OpenNext build can break without warning. Never treat a Windows build as the release artifact.
+- **Update 2026-12-09**: WSL Ubuntu wasn't installed yet, and Docker Desktop (Linux containers) crashed repeatedly during `pnpm install` on this machine (8 GB VM, ~1 GB host RAM free, 10 GB free on C:). Builds and deploys therefore run in **GitHub Actions** (`.github/workflows/cloudflare.yml`, manual trigger, free hosted runners). Plain wrangler commands still run on Windows with an API token.

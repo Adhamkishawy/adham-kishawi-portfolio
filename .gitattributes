@@ -1,0 +1,3 @@
+# Normalise line endings in the repo; shell scripts must stay LF so Linux (CI, Docker) can run them.
+* text=auto
+*.sh text eol=lf

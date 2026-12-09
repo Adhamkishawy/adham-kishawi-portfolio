@@ -42,7 +42,9 @@ Next.js 16.5 (App Router, TS) · Payload CMS 3.95 (in the same app) · Cloudflar
 - Dev: `pnpm dev` (http://localhost:3000 → `/en`, `/ar`, `/admin`). Local D1/R2 come from Miniflare in `.wrangler/state`.
 - Checks: `pnpm typecheck` · `pnpm lint` (ESLint + logical-CSS check) · `pnpm check:parity` · `pnpm test:unit` · `pnpm test:int` · `pnpm test:e2e`.
 - Data: `pnpm payload migrate` · `pnpm seed` (owner + SiteSettings; never overwrites).
-- **WSL Ubuntu / CI only** (OpenNext isn't supported on native Windows): `pnpm preview`, `pnpm lhci`, `pnpm deploy` (deploy only with Adham's approval).
+- **Build and deploy run in GitHub Actions**, not on this machine (OpenNext doesn't support native Windows; Docker Desktop crashed on installs here). Workflow `.github/workflows/cloudflare.yml`, manual only: `gh workflow run cloudflare.yml -f action=build|deploy` (deploy only with Adham's approval). Use `pnpm run deploy`, never `pnpm deploy` (a built-in pnpm command).
+- Plain wrangler commands (D1/R2 create, `secret put`, `tail`) run on Windows with `CLOUDFLARE_API_TOKEN`/`CLOUDFLARE_ACCOUNT_ID` from `.env.deploy` (git-ignored). Never `wrangler logout`: the Windows OAuth login belongs to another account and stays untouched.
+- GitHub: account `Adhamkishawy` (adhamkishawi@gmail.com). `Adham-Kishawi` is an old account; never use it.
 - Validation guide for feature 001: `specs/001-site-foundation/quickstart.md`.
 
 ## Conventions
