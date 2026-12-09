@@ -225,7 +225,7 @@ description: "Task list for 001 Site Foundation"
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T061 [P] [US4] Integration tests in `tests/int/seed.int.spec.ts`:
+- [X] T061 [P] [US4] Integration tests in `tests/int/seed.int.spec.ts`:
   - on a fresh database, SiteSettings equals `content/seed/site-settings.json` mapped to data-model.md §1, with `SiteSettings.activeSeason` set to `winter`
   - exactly one owner exists
   - a second run after an edit changes nothing
@@ -233,14 +233,14 @@ description: "Task list for 001 Site Foundation"
 
 ### Implementation for User Story 4
 
-- [ ] T062 [US4] Ask Adham to approve the bilingual intro text (data-model.md `SiteSettings.ownerIntro`) and the availability defaults (data-model.md `SiteSettings.availability.status`, `SiteSettings.availability.note`), then add them to `content/seed/site-settings.json`. Do not invent claims (Principle VII)
-- [ ] T063 [US4] Implement `src/seed/seed.ts`:
+- [X] T062 [US4] Ask Adham to approve the bilingual intro text (data-model.md `SiteSettings.ownerIntro`) and the availability defaults (data-model.md `SiteSettings.availability.status`, `SiteSettings.availability.note`), then add them to `content/seed/site-settings.json`. Do not invent claims (Principle VII)
+- [X] T063 [US4] Implement `src/seed/seed.ts`:
   - read `content/seed/site-settings.json` and map its keys onto SiteSettings
   - create the global only if it doesn't exist (FR-021)
   - create the owner from the `OWNER_EMAIL`/`OWNER_PASSWORD` env vars only if no user exists, bypassing `access.create` through the local API with `overrideAccess`
   - never print secrets
   - support local and `--remote` (production D1 through `getPlatformProxy({ remoteBindings: true })`)
-- [ ] T064 [US4] Wire the `seed` script in `package.json`, document it in [quickstart.md §2](quickstart.md) if the flags changed, and run T061 until it passes
+- [X] T064 [US4] Wire the `seed` script in `package.json`, document it in [quickstart.md §2](quickstart.md) if the flags changed, and run T061 until it passes
 
 **Checkpoint**: A fresh environment is ready to use after migrate + seed.
 

@@ -3,11 +3,15 @@
   "owner": {
     "name": {
       "en": "Adham Kishawi",
-      "ar": "أدهم كشاوي"
+      "ar": "أدهم قيشاوي"
     },
     "role": {
       "en": "Web Developer",
       "ar": "مطوّر ويب"
+    },
+    "intro": {
+      "en": "I build fast, bilingual websites and web apps.",
+      "ar": "بعمل مواقع وتطبيقات ويب سريعة باللغتين."
     }
   },
   "contact": {
@@ -29,5 +33,8 @@
     "instagram": "https://www.instagram.com/adham_kishawi/"
   },
   "activeSeason": "winter",
-  "availability": null
+  "availability": {
+    "status": "available",
+    "note": null
+  }
 }

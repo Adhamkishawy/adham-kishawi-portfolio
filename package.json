@@ -24,6 +24,7 @@
     "check:parity": "tsx scripts/check-locale-parity.ts",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/seed.ts",
+    "seed:remote": "cross-env PAYLOAD_REMOTE_BINDINGS=true NODE_OPTIONS=--no-deprecation payload run src/seed/seed.ts",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "generate:types": "pnpm generate:types:cloudflare && pnpm generate:types:payload",
     "generate:types:cloudflare": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",

@@ -25,6 +25,9 @@ pnpm seed                   # owner account + SiteSettings from content/seed (sa
 pnpm dev                    # http://localhost:3000  →  /en, /ar, /admin
 ```
 
+- `pnpm seed` needs `OWNER_EMAIL` and `OWNER_PASSWORD` in the environment (a local `.env` works). They are only required while no owner exists, and re-running never overwrites dashboard edits.
+- `pnpm seed:remote` seeds the **production** D1 instead: set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` first (e.g. from the git-ignored `.env.deploy`).
+
 ## 3. Automated checks (quality gates)
 
 ```bash

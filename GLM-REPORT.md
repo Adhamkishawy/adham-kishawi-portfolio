@@ -42,3 +42,13 @@ Implementer: GLM (`glm-5.3`) via glm-delegate; reviewer and committer: Claude. A
 | — | 404 | **fixed-by-orchestrator** | Cause: with Cache Components a page's `notFound()` runs after the 200 shell is sent (Next docs, loading.md "Status codes"). Fix: `src/proxy.ts` rewrites unknown `/<locale>/*` paths to `[locale]/page-not-found` with HTTP 404 before rendering; Next then renders `[locale]/not-found.tsx` (now with a localized title). Verified without JS: 404 status, correct `lang`/`dir`, localized `<title>` and H1 |
 
 Gates after the fix: `pnpm typecheck` ✓ · `pnpm lint` (ESLint + logical CSS) ✓ · `pnpm test:unit` 8/8 ✓.
+
+## Feature 001 · US4 seed run (2026-12-10)
+
+| Run | Tasks | Outcome | Notes |
+|---|---|---|---|
+| 1 | T061, T063, T064 | ❌ max turns (61) | Spent the turns reading node_modules; wrote only `src/seed/run-seed.ts` (kept as is) |
+| rework 1 | same | ✅ ok (12 turns) | `seed.ts`, `seed:remote` script + `PAYLOAD_REMOTE_BINDINGS`, 4 int tests, quickstart §2. Uses the adapter's dev push in tests instead of `migrate()` (migrate hangs on an interactive prompt after a push) |
+| — | — | **fixed-by-orchestrator** | The D1 adapter dev-pushes the schema whenever `NODE_ENV !== 'production'`, so `seed:remote` would have pushed into the production D1. Added `push: PAYLOAD_REMOTE_BINDINGS !== 'true'` to `sqliteD1Adapter`. Also renamed the Arabic owner name to "أدهم قيشاوي" (seed JSON + test) |
+
+Gates: `pnpm test:int` 4/4 ✓ · `pnpm test:unit` 8/8 ✓ · `pnpm typecheck` ✓ · `pnpm lint` ✓. Seeded local D1 (settings created, owner created) and production D1 (settings created, owner kept; verified with `wrangler d1 execute --remote`).

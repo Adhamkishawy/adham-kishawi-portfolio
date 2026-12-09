@@ -100,7 +100,11 @@ export default buildConfig({
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
-  db: sqliteD1Adapter({ binding: cloudflare.env.D1 }),
+  db: sqliteD1Adapter({
+    binding: cloudflare.env.D1,
+    // Never dev-push the schema into the remote (production) D1: it changes only through migrations.
+    push: process.env.PAYLOAD_REMOTE_BINDINGS !== 'true',
+  }),
   logger: isProduction ? cloudflareLogger : undefined,
   plugins: [
     // payload-totp goes here (task T051) and MUST stay the LAST plugin: it needs the x-pathname header set in src/proxy.ts.
@@ -113,7 +117,8 @@ function getCloudflareContextFromWrangler(): Promise<CloudflareContext> {
     ({ getPlatformProxy }) =>
       getPlatformProxy({
         environment: process.env.CLOUDFLARE_ENV,
-        remoteBindings: isProduction,
+        // PAYLOAD_REMOTE_BINDINGS=true also points CLI scripts (pnpm seed:remote) at the production D1.
+        remoteBindings: isProduction || process.env.PAYLOAD_REMOTE_BINDINGS === 'true',
         // Integration tests point this at a fresh temp dir (tests/int/setup.ts).
         persist: process.env.WRANGLER_PERSIST_PATH
           ? { path: process.env.WRANGLER_PERSIST_PATH }
