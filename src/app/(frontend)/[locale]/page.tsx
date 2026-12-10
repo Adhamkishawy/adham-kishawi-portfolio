@@ -44,7 +44,7 @@ export default async function HomePage({ params }: HomePageProps) {
 
   return (
     <>
-      <SiteHeader name={s.owner.name} />
+      <SiteHeader locale={locale} name={s.owner.name} />
       {/* The H1 is the LCP element: plain text, no image, no animation (T033).
           `wrap-anywhere` (overflow-wrap: anywhere) is inherited by the column, so a
           long name, role or URL wraps instead of clipping at 320 px. */}

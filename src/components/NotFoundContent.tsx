@@ -1,15 +1,14 @@
-'use client'
-
-import { useTranslations } from 'next-intl'
+import { getTranslations } from 'next-intl/server'
 
 import { Link } from '@/i18n/navigation'
 
 // Shared 404 UI. Used by the page-not-found route (server-rendered, HTTP 404 from
 // src/proxy.ts) and by not-found.tsx for notFound() calls during client navigation.
-// Locale and messages come from the layout's NextIntlClientProvider.
-// The <title> comes from each route's metadata, not from here.
-export default function NotFoundContent() {
-  const t = useTranslations('notFound')
+// Plain content, so it is a server component: locale and messages resolve through
+// the request config (i18n/request.ts reads the root [locale] param), adding no
+// client JS. The <title> comes from each route's metadata, not from here.
+export default async function NotFoundContent() {
+  const t = await getTranslations('notFound')
 
   return (
     <>

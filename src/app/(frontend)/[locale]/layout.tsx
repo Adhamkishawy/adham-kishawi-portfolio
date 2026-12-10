@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { notFound } from 'next/navigation'
 import { NextIntlClientProvider, hasLocale } from 'next-intl'
-import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server'
 
 import { routing } from '@/i18n/routing'
 import { appearanceScript } from '@/lib/appearance-script'
@@ -69,7 +69,19 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
 
   setRequestLocale(locale)
 
-  const settings = await getPublicSettingsSafe(locale)
+  // Only the namespaces a client component actually renders cross the RSC
+  // boundary (client-JS budget, FR-007): today that is error.tsx → 'unavailable'.
+  // LanguageSwitch, LampSwitch and NotFoundContent are server components, so
+  // every other namespace stays server-side. Add a namespace here only when a
+  // new client component needs it.
+  const CLIENT_NAMESPACES = ['unavailable'] as const
+  const [settings, messages] = await Promise.all([
+    getPublicSettingsSafe(locale),
+    getMessages({ locale }),
+  ])
+  const clientMessages = Object.fromEntries(
+    CLIENT_NAMESPACES.map((namespace) => [namespace, messages[namespace]]),
+  )
 
   return (
     <html
@@ -91,7 +103,7 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
         <script data-cfasync="false" dangerouslySetInnerHTML={{ __html: appearanceScript }} />
       </head>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider messages={clientMessages}>{children}</NextIntlClientProvider>
       </body>
     </html>
   )

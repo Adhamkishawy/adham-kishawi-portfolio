@@ -1,7 +1,6 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
-import { useTranslations } from 'next-intl'
 
 import { getAppearance, initAppearance, setAppearance } from '@/lib/appearance'
 
@@ -15,8 +14,9 @@ function subscribeToAppearance(onChange: () => void) {
  * T071 (US5): the lamp pull-string — WAI-ARIA toggle-button pattern.
  *
  * - The accessible name is the CONSTANT visible label ("Lamp" / "اللمبة"),
- *   straight from messages. Only `aria-pressed` changes, so screen readers
- *   announce "Lamp, pressed / not pressed" instead of conflicting names
+ *   passed from the server (SiteHeader reads it from messages) so this island
+ *   needs no next-intl on the client. Only `aria-pressed` changes, so screen
+ *   readers announce "Lamp, pressed / not pressed" instead of conflicting names
  *   (WCAG 2.5.3 Label in Name, contract US5-3).
  * - The pressed state comes from <html data-appearance> — an external store —
  *   via useSyncExternalStore: the server snapshot is the neutral `false`, and
@@ -29,9 +29,7 @@ function subscribeToAppearance(onChange: () => void) {
  *   comes from the global :focus-visible in globals.css (checked by
  *   tests/unit/contrast.test.ts).
  */
-export default function LampSwitch() {
-  const t = useTranslations('appearance')
-  const label = t('lamp')
+export default function LampSwitch({ label }: { label: string }) {
 
   const night = useSyncExternalStore(
     subscribeToAppearance,
