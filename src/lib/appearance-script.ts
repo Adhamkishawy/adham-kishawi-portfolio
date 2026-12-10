@@ -1,0 +1,25 @@
+/**
+ * T068 (US5): the pre-paint appearance script (research.md §6, FR-023).
+ *
+ * Rendered as the first inline <script> in <head> (see the [locale] layout),
+ * so it runs before the first paint and the page never flashes the wrong
+ * appearance. It must never throw: storage access sits inside a nested
+ * try/catch (blocked storage falls back to the OS setting silently).
+ *
+ * Keep in sync with src/lib/appearance.ts — same storage key and values
+ * (data-model.md §3 VisitorPreferences) and the same attribute names
+ * (contracts/appearance-events.md). The design prototype
+ * (docs/design/theme-preview.html) uses `theme`/`data-theme`; the contract
+ * names win — do not copy them.
+ */
+export const appearanceScript = `(function () {
+  try {
+    var saved = null;
+    try { saved = localStorage.getItem('appearance'); } catch (e) {}
+    var night = saved === 'night' ||
+      (saved !== 'day' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var root = document.documentElement;
+    root.dataset.appearance = night ? 'night' : 'day';
+    root.style.colorScheme = night ? 'dark' : 'light';
+  } catch (e) {}
+})();`

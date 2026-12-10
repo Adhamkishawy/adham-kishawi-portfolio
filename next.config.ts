@@ -1,0 +1,31 @@
+import { withPayload } from '@payloadcms/next/withPayload'
+import type { NextConfig } from 'next'
+import createNextIntlPlugin from 'next-intl/plugin'
+
+const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts')
+
+const nextConfig: NextConfig = {
+  // Needed for 'use cache' + cacheTag (research.md §2). The T012 spike checks the admin still works.
+  cacheComponents: true,
+  // e2e admin suites (tests/e2e/admin): Playwright runs a SECOND `next dev` on
+  // 3101 next to the public one on 3100, and Next holds one dev-server lock per
+  // dist dir — so the admin server gets its own. Set only by the admin webServer
+  // command in playwright.config.ts; builds and normal dev never see it.
+  ...(process.env.E2E_ADMIN_DIST ? { distDir: '.next-admin-e2e' } : {}),
+  // Packages with Cloudflare Workers (workerd) specific code
+  // Read more: https://opennext.js.org/cloudflare/howtos/workerd
+  serverExternalPackages: ['jose', 'pg-cloudflare'],
+
+  // Your Next.js config here
+  webpack: (webpackConfig) => {
+    webpackConfig.resolve.extensionAlias = {
+      '.cjs': ['.cts', '.cjs'],
+      '.js': ['.ts', '.tsx', '.js', '.jsx'],
+      '.mjs': ['.mts', '.mjs'],
+    }
+
+    return webpackConfig
+  },
+}
+
+export default withPayload(withNextIntl(nextConfig), { devBundleServerPackages: false })

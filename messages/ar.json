@@ -1,0 +1,45 @@
+{
+  "common": {
+    "skipToContent": "انتقل للمحتوى الأساسي",
+    "languageName": "العربية",
+    "switchLanguage": {
+      "label": "English",
+      "aria": "اقرا الصفحة دي بالإنجليزي"
+    }
+  },
+  "contact": {
+    "email": "إيميل",
+    "phone": "تليفون",
+    "whatsapp": "واتساب",
+    "linkedin": "LinkedIn",
+    "github": "GitHub",
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "listLabel": "طرق التواصل والحسابات"
+  },
+  "home": {
+    "contactHeading": "كلّمني",
+    "socialHeading": "حساباتي",
+    "availability": {
+      "available": "متاح لشغل جديد",
+      "limited": "متاح بشكل محدود",
+      "unavailable": "مش واخد شغل جديد دلوقتي"
+    }
+  },
+  "notFound": {
+    "title": "الصفحة دي مش موجودة",
+    "body": "يمكن اتشالت أو اتنقلت لمكان تاني.",
+    "backHome": "ارجع للصفحة الرئيسية"
+  },
+  "unavailable": {
+    "title": "الموقع بياخد استراحة قصيرة",
+    "body": "من فضلك اعمل تحديث للصفحة بعد دقيقة.",
+    "tryAgain": "جرّب تاني"
+  },
+  "appearance": {
+    "lamp": "اللمبة"
+  },
+  "meta": {
+    "notFoundTitle": "الصفحة مش موجودة"
+  }
+}

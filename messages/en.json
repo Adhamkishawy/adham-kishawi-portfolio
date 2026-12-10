@@ -1,0 +1,45 @@
+{
+  "common": {
+    "skipToContent": "Skip to main content",
+    "languageName": "English",
+    "switchLanguage": {
+      "label": "العربية",
+      "aria": "Read this page in Arabic"
+    }
+  },
+  "contact": {
+    "email": "Email",
+    "phone": "Phone",
+    "whatsapp": "WhatsApp",
+    "linkedin": "LinkedIn",
+    "github": "GitHub",
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "listLabel": "Contact and social links"
+  },
+  "home": {
+    "contactHeading": "Get in touch",
+    "socialHeading": "Find me online",
+    "availability": {
+      "available": "Available for new work",
+      "limited": "Limited availability",
+      "unavailable": "Not taking new work right now"
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page doesn't exist or has moved.",
+    "backHome": "Back to the home page"
+  },
+  "unavailable": {
+    "title": "The site is taking a short break",
+    "body": "Please refresh in a minute.",
+    "tryAgain": "Try again"
+  },
+  "appearance": {
+    "lamp": "Lamp"
+  },
+  "meta": {
+    "notFoundTitle": "Page not found"
+  }
+}

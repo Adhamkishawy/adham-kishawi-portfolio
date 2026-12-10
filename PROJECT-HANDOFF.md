@@ -1,4 +1,4 @@
-# MY protiflo — Portfolio Mascot Character Handoff
+# My Portfolio — Portfolio Mascot Character Handoff
 
 ## 1. Vision & Role
 - **Purpose:** Playful, interactive 2D portfolio assistant mascot (representing the user directly) that welcomes visitors, guides them around the portfolio, and moves across the page with snappy **Hollow Knight-inspired 2D game feel** (walking, jumping, dashing, expressive jacket movement).
@@ -14,7 +14,7 @@
   - Dark brown relaxed-fit trousers & black athletic sneakers.
   - Thin silver-rimmed double-bridge squared navigator sunglasses (worn on face OR clipped to jacket front).
 
-## 3. Complete Folder & File Map (`D:\FULL Projects\MY protiflo`)
+## 3. Complete Folder & File Map (`D:\FULL Projects\My Portfolio`)
 - `references/` — All 11 reference photos (`ref-01-*` through `ref-11-*`).
 - `concepts/` — Phase 1 concepts + approved **Concept C-v2** (`concept-c-v2-likeness.png`, `concept-c-v2-turnaround.png`).
 - `sprites/raw/` — Raw source strips (`sheet-jump-dash.png`, `sheet-turnaround.png`, `sheet-likeness.png`).
@@ -28,7 +28,7 @@
 
 ## 4. How to Run the Playground Locally
 ```powershell
-python -m http.server 8765 --directory "D:\FULL Projects\MY protiflo"
+python -m http.server 8765 --directory "D:\FULL Projects\My Portfolio"
 ```
 Then open: `http://localhost:8765/playground/`
 

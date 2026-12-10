@@ -1,0 +1,108 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+
+// T075 (SC-008): widths 320, 768, 1280 and 1920 in EN/AR — no horizontal
+// scroll, no overlap between header items, the H1 and the footer, including
+// with long (80-character) name/role texts.
+//
+// Long-text fixtures: the real strings come from D1 through the server-side
+// Payload local API, so `page.route` cannot intercept them (they are not an
+// HTTP response the browser sees). Instead the long text is injected into the
+// H1 and the role element with `page.evaluate` after load, and the wrapping
+// checks re-run — what's under test is the layout CSS (wrap-anywhere,
+// flex-wrap, logical properties), which reacts to the DOM the same way.
+
+const WIDTHS = [320, 768, 1280, 1920] as const
+const LOCALES = ['en', 'ar'] as const
+
+/** Tolerance for floating-point bounding boxes (0.5 px). */
+const EPS = 0.5
+
+type Box = { x: number; y: number; width: number; height: number }
+
+async function box(locator: Locator): Promise<Box> {
+  const rect = await locator.boundingBox()
+  if (!rect) throw new Error(`no bounding box for ${locator.toString()}`)
+  return rect
+}
+
+function intersects(a: Box, b: Box): boolean {
+  return (
+    a.x < b.x + b.width - EPS &&
+    b.x < a.x + a.width - EPS &&
+    a.y < b.y + b.height - EPS &&
+    b.y < a.y + a.height - EPS
+  )
+}
+
+function below(a: Box, b: Box): boolean {
+  // a ends before b starts vertically (with tolerance).
+  return a.y + a.height <= b.y + EPS
+}
+
+async function expectNoHorizontalScroll(page: Page): Promise<void> {
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const el = document.documentElement
+        return el.scrollWidth - el.clientWidth
+      }),
+    )
+    .toBeLessThanOrEqual(0)
+}
+
+for (const locale of LOCALES) {
+  for (const width of WIDTHS) {
+    test(`/${locale} at ${width}px: no scroll, no overlap, long text wraps`, async ({ page }) => {
+      test.skip(
+        test.info().project.name !== 'en-desktop' && test.info().project.name !== 'ar-desktop',
+        'the width matrix runs on the desktop projects; mobile-360 covers 360px and reduced motion does not change layout',
+      )
+
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(`/${locale}`)
+      await expect(page.locator('main h1')).toBeVisible()
+
+      await expectNoHorizontalScroll(page)
+
+      // Header controls sit in one row (or wrap below the site name) but never
+      // overlap each other.
+      const siteName = await box(page.locator(`header a[href="/${locale}"]`))
+      const lamp = await box(page.getByRole('button', { name: locale === 'ar' ? 'اللمبة' : 'Lamp' }))
+      const language = await box(page.locator('header a[hreflang]').first())
+      expect(intersects(siteName, lamp)).toBe(false)
+      expect(intersects(siteName, language)).toBe(false)
+      expect(intersects(lamp, language)).toBe(false)
+
+      // Header, H1 and footer stack vertically without overlap.
+      const header = await box(page.locator('header'))
+      const h1 = await box(page.locator('main h1'))
+      const footer = await box(page.locator('footer'))
+      expect(below(header, h1)).toBe(true)
+      expect(below(h1, footer)).toBe(true)
+
+      // --- Long fixture texts (exactly 80 chars, no break opportunities) ---
+      const longText = (locale === 'ar' ? 'أدهمقيشاوي'.repeat(10) : 'LongDisplayName'.repeat(6)).slice(
+        0,
+        80,
+      )
+      expect(longText).toHaveLength(80)
+      const beforeHeight = h1.height
+      await page.evaluate((text) => {
+        const h1 = document.querySelector('main h1')
+        const role = document.querySelector('main p')
+        if (h1) h1.textContent = text
+        if (role) role.textContent = text
+      }, longText)
+
+      // Wrapping: the H1 grew (wrapped to more lines) instead of overflowing.
+      const afterHeight = await box(page.locator('main h1'))
+      expect(afterHeight.height).toBeGreaterThan(beforeHeight)
+      await expectNoHorizontalScroll(page)
+
+      // And the pushed-down footer still doesn't overlap the content.
+      const footerAfter = await box(page.locator('footer'))
+      const roleAfter = await box(page.locator('main p').first())
+      expect(below(roleAfter, footerAfter)).toBe(true)
+    })
+  }
+}
