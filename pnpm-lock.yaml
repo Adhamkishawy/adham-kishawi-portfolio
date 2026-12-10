@@ -10,7 +10,7 @@ importers:
     dependencies:
       '@opennextjs/cloudflare':
         specifier: 1.20.20
-        version: 1.20.20(next@16.5.1(@babel/core@7.29.17(supports-color@10.2.2))(@playwright/test@1.65.2)(@types/node@24.19.4)(babel-plugin-macros@3.1.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(supports-color@10.2.2)(wrangler@4.172.1(@types/node@24.19.4)(vitest@5.1.2(@types/node@24.19.4)(happy-dom@20.14.6)(jsdom@28.0.0(supports-color@10.2.2))(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))))
+        version: 1.20.20(next@16.5.1(@babel/core@7.29.17(supports-color@10.2.2))(@playwright/test@1.65.2)(@types/node@24.19.4)(babel-plugin-macros@3.1.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(supports-color@10.2.2)(wrangler@4.172.1(@types/node@24.19.4)(vitest@5.1.2(@types/node@24.19.4)(happy-dom@20.14.6)(jsdom@28.0.0(@noble/hashes@2.4.0)(supports-color@10.2.2))(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))))
       '@payloadcms/db-d1-sqlite':
         specifier: 3.95.0
         version: 3.95.0(@cloudflare/workers-types@5.20261207.1)(payload@3.95.0(graphql@16.15.0)(supports-color@10.2.2)(typescript@5.9.3))(supports-color@10.2.2)
@@ -44,6 +44,9 @@ importers:
       next-intl:
         specifier: 4.17.1
         version: 4.17.1(@swc/helpers@0.5.24)(@types/react@19.2.14)(next@16.5.1(@babel/core@7.29.17(supports-color@10.2.2))(@playwright/test@1.65.2)(@types/node@24.19.4)(babel-plugin-macros@3.1.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(react@19.2.9)
+      otpauth:
+        specifier: ^9.6.0
+        version: 9.6.0
       payload:
         specifier: 3.95.0
         version: 3.95.0(graphql@16.15.0)(supports-color@10.2.2)(typescript@5.9.3)
@@ -83,7 +86,7 @@ importers:
         version: 16.5.1(@typescript-eslint/parser@8.75.0(eslint@9.39.5(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@5.9.3)
       jsdom:
         specifier: 28.0.0
-        version: 28.0.0(supports-color@10.2.2)
+        version: 28.0.0(@noble/hashes@2.4.0)(supports-color@10.2.2)
       prettier:
         specifier: ^3.4.2
         version: 3.10.2
@@ -101,10 +104,10 @@ importers:
         version: 6.1.1(supports-color@10.2.2)(typescript@5.9.3)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@24.19.4)(happy-dom@20.14.6)(jsdom@28.0.0(supports-color@10.2.2))(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))
+        version: 5.1.2(@types/node@24.19.4)(happy-dom@20.14.6)(jsdom@28.0.0(@noble/hashes@2.4.0)(supports-color@10.2.2))(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))
       wrangler:
         specifier: ^4.172.1
-        version: 4.172.1(@types/node@24.19.4)(vitest@5.1.2(@types/node@24.19.4)(happy-dom@20.14.6)(jsdom@28.0.0(supports-color@10.2.2))(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 4.172.1(@types/node@24.19.4)(vitest@5.1.2(@types/node@24.19.4)(happy-dom@20.14.6)(jsdom@28.0.0(@noble/hashes@2.4.0)(supports-color@10.2.2))(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1)))
 
 packages:
 
@@ -1922,6 +1925,10 @@ packages:
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [win32]
+
+  '@noble/hashes@2.4.0':
+    resolution: {integrity: sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA==}
+    engines: {node: '>= 20.19.0'}
 
   '@node-minify/core@10.5.0':
     resolution: {integrity: sha512-duptyliRQY+fXszqbm5CP+NauASUwkOlx/c4bwlT7tj5AQWhG9F26D3bfU/okKto9RDTGJy3cLwPvJC/j9lCkA==}
@@ -4704,6 +4711,9 @@ packages:
     resolution: {integrity: sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g==}
     engines: {node: '>= 0.8.0'}
 
+  otpauth@9.6.0:
+    resolution: {integrity: sha512-qQXHTxcXohDhQjF1ZEbUVEpTIssFL2rd+2kHfw/McIVCbTLD6qAsbTCQxpXRLyeyUw6Ipjpykw4dWZL/zfIVqA==}
+
   own-keys@1.0.2:
     resolution: {integrity: sha512-19YVAg7T+WTrxggPukVq7DjTv6+PJ867TmhCvBsYwmbFCsZd344rq2Ld1p0wo8f8Qrrhgp82c6FJRqdXWtSEhg==}
     engines: {node: '>= 0.4'}
@@ -6481,14 +6491,14 @@ snapshots:
 
   '@cloudflare/workers-types@5.20261207.1': {}
 
-  '@cloudflare/workers-utils@0.63.0(vitest@5.1.2(@types/node@24.19.4)(happy-dom@20.14.6)(jsdom@28.0.0(supports-color@10.2.2))(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1)))':
+  '@cloudflare/workers-utils@0.63.0(vitest@5.1.2(@types/node@24.19.4)(happy-dom@20.14.6)(jsdom@28.0.0(@noble/hashes@2.4.0)(supports-color@10.2.2))(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1)))':
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
       chalk: 5.3.0
       dotenv: 16.3.1
       undici: 7.30.2
     optionalDependencies:
-      vitest: 5.1.2(@types/node@24.19.4)(happy-dom@20.14.6)(jsdom@28.0.0(supports-color@10.2.2))(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@24.19.4)(happy-dom@20.14.6)(jsdom@28.0.0(@noble/hashes@2.4.0)(supports-color@10.2.2))(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))
 
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
@@ -6959,7 +6969,9 @@ snapshots:
       '@eslint/core': 0.17.0
       levn: 0.4.1
 
-  '@exodus/bytes@1.16.0': {}
+  '@exodus/bytes@1.16.0(@noble/hashes@2.4.0)':
+    optionalDependencies:
+      '@noble/hashes': 2.4.0
 
   '@faceless-ui/modal@3.0.0(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
     dependencies:
@@ -7611,6 +7623,8 @@ snapshots:
   '@next/swc-win32-x64-msvc@16.5.1':
     optional: true
 
+  '@noble/hashes@2.4.0': {}
+
   '@node-minify/core@10.5.0':
     dependencies:
       '@node-minify/utils': 10.5.0
@@ -7662,7 +7676,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opennextjs/cloudflare@1.20.20(next@16.5.1(@babel/core@7.29.17(supports-color@10.2.2))(@playwright/test@1.65.2)(@types/node@24.19.4)(babel-plugin-macros@3.1.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(supports-color@10.2.2)(wrangler@4.172.1(@types/node@24.19.4)(vitest@5.1.2(@types/node@24.19.4)(happy-dom@20.14.6)(jsdom@28.0.0(supports-color@10.2.2))(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))))':
+  '@opennextjs/cloudflare@1.20.20(next@16.5.1(@babel/core@7.29.17(supports-color@10.2.2))(@playwright/test@1.65.2)(@types/node@24.19.4)(babel-plugin-macros@3.1.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(supports-color@10.2.2)(wrangler@4.172.1(@types/node@24.19.4)(vitest@5.1.2(@types/node@24.19.4)(happy-dom@20.14.6)(jsdom@28.0.0(@noble/hashes@2.4.0)(supports-color@10.2.2))(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))))':
     dependencies:
       '@ast-grep/napi': 0.45.3
       '@dotenvx/dotenvx': 2.38.2
@@ -7676,7 +7690,7 @@ snapshots:
       next: 16.5.1(@babel/core@7.29.17(supports-color@10.2.2))(@playwright/test@1.65.2)(@types/node@24.19.4)(babel-plugin-macros@3.1.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4)
       resolve.exports: 2.0.4
       ts-tqdm: 0.8.6
-      wrangler: 4.172.1(@types/node@24.19.4)(vitest@5.1.2(@types/node@24.19.4)(happy-dom@20.14.6)(jsdom@28.0.0(supports-color@10.2.2))(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1)))
+      wrangler: 4.172.1(@types/node@24.19.4)(vitest@5.1.2(@types/node@24.19.4)(happy-dom@20.14.6)(jsdom@28.0.0(@noble/hashes@2.4.0)(supports-color@10.2.2))(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1)))
       yargs: 18.2.1
     transitivePeerDependencies:
       - diff
@@ -9023,10 +9037,10 @@ snapshots:
 
   damerau-levenshtein@1.0.8: {}
 
-  data-urls@7.0.0:
+  data-urls@7.0.0(@noble/hashes@2.4.0):
     dependencies:
       whatwg-mimetype: 5.0.0
-      whatwg-url: 16.0.1
+      whatwg-url: 16.0.1(@noble/hashes@2.4.0)
     transitivePeerDependencies:
       - '@noble/hashes'
 
@@ -9900,9 +9914,9 @@ snapshots:
     dependencies:
       react-is: 16.13.1
 
-  html-encoding-sniffer@6.0.0:
+  html-encoding-sniffer@6.0.0(@noble/hashes@2.4.0):
     dependencies:
-      '@exodus/bytes': 1.16.0
+      '@exodus/bytes': 1.16.0(@noble/hashes@2.4.0)
     transitivePeerDependencies:
       - '@noble/hashes'
 
@@ -10138,15 +10152,15 @@ snapshots:
     dependencies:
       argparse: 2.0.1
 
-  jsdom@28.0.0(supports-color@10.2.2):
+  jsdom@28.0.0(@noble/hashes@2.4.0)(supports-color@10.2.2):
     dependencies:
       '@acemir/cssom': 0.9.33
       '@asamuzakjp/dom-selector': 6.8.1
-      '@exodus/bytes': 1.16.0
+      '@exodus/bytes': 1.16.0(@noble/hashes@2.4.0)
       cssstyle: 5.3.7
-      data-urls: 7.0.0
+      data-urls: 7.0.0(@noble/hashes@2.4.0)
       decimal.js: 10.6.0
-      html-encoding-sniffer: 6.0.0
+      html-encoding-sniffer: 6.0.0(@noble/hashes@2.4.0)
       http-proxy-agent: 7.0.2(supports-color@10.2.2)
       https-proxy-agent: 7.0.6(supports-color@10.2.2)
       is-potential-custom-element-name: 1.0.1
@@ -10158,7 +10172,7 @@ snapshots:
       w3c-xmlserializer: 5.0.0
       webidl-conversions: 8.0.1
       whatwg-mimetype: 5.0.0
-      whatwg-url: 16.0.1
+      whatwg-url: 16.0.1(@noble/hashes@2.4.0)
       xml-name-validator: 5.0.0
     transitivePeerDependencies:
       - '@noble/hashes'
@@ -10765,6 +10779,10 @@ snapshots:
       prelude-ls: 1.2.1
       type-check: 0.4.0
       word-wrap: 1.2.5
+
+  otpauth@9.6.0:
+    dependencies:
+      '@noble/hashes': 2.4.0
 
   own-keys@1.0.2:
     dependencies:
@@ -11768,7 +11786,7 @@ snapshots:
       tsx: 4.23.15
       yaml: 2.9.1
 
-  vitest@5.1.2(@types/node@24.19.4)(happy-dom@20.14.6)(jsdom@28.0.0(supports-color@10.2.2))(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1)):
+  vitest@5.1.2(@types/node@24.19.4)(happy-dom@20.14.6)(jsdom@28.0.0(@noble/hashes@2.4.0)(supports-color@10.2.2))(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/mocker': 5.1.2(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -11787,7 +11805,7 @@ snapshots:
     optionalDependencies:
       '@types/node': 24.19.4
       happy-dom: 20.14.6
-      jsdom: 28.0.0(supports-color@10.2.2)
+      jsdom: 28.0.0(@noble/hashes@2.4.0)(supports-color@10.2.2)
     transitivePeerDependencies:
       - msw
 
@@ -11805,9 +11823,9 @@ snapshots:
 
   whatwg-mimetype@5.0.0: {}
 
-  whatwg-url@16.0.1:
+  whatwg-url@16.0.1(@noble/hashes@2.4.0):
     dependencies:
-      '@exodus/bytes': 1.16.0
+      '@exodus/bytes': 1.16.0(@noble/hashes@2.4.0)
       tr46: 6.0.0
       webidl-conversions: 8.0.1
     transitivePeerDependencies:
@@ -11875,12 +11893,12 @@ snapshots:
       '@cloudflare/workerd-linux-arm64': 1.20261207.1
       '@cloudflare/workerd-windows-64': 1.20261207.1
 
-  wrangler@4.172.1(@types/node@24.19.4)(vitest@5.1.2(@types/node@24.19.4)(happy-dom@20.14.6)(jsdom@28.0.0(supports-color@10.2.2))(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))):
+  wrangler@4.172.1(@types/node@24.19.4)(vitest@5.1.2(@types/node@24.19.4)(happy-dom@20.14.6)(jsdom@28.0.0(@noble/hashes@2.4.0)(supports-color@10.2.2))(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.5.1
       '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261207.1)
       '@cloudflare/workers-types': 5.20261207.1
-      '@cloudflare/workers-utils': 0.63.0(vitest@5.1.2(@types/node@24.19.4)(happy-dom@20.14.6)(jsdom@28.0.0(supports-color@10.2.2))(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1)))
+      '@cloudflare/workers-utils': 0.63.0(vitest@5.1.2(@types/node@24.19.4)(happy-dom@20.14.6)(jsdom@28.0.0(@noble/hashes@2.4.0)(supports-color@10.2.2))(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@cspotcode/source-map-support': 0.8.1
       '@types/yargs': 17.0.24
       cloudflare: 5.2.0

@@ -60,7 +60,7 @@ export async function hashIp(ip: string, salt: string): Promise<string> {
 /**
  * Write one auth event (T054). Server-side only: the REST create access is closed and
  * this call uses `overrideAccess`. Never throws into the auth flow — an event that
- * cannot be written is logged (without the IP or any code) and the login proceeds.
+ * cannot be written is logged (message only, no IP, no code) and the login proceeds.
  */
 export async function logAuthEvent(req: PayloadRequest, type: AuthEventType): Promise<void> {
   try {
@@ -71,6 +71,10 @@ export async function logAuthEvent(req: PayloadRequest, type: AuthEventType): Pr
     // No IP header (e.g. the Local API): hash the empty string rather than skipping,
     // so the event itself is still recorded.
     const ip = getRequestIp(req.headers) ?? ''
+    // The create deliberately does NOT pass the caller's req: callers are often
+    // mid-transaction (the login operation, the REST error path), and a create that
+    // joins a transaction which then rolls back or never commits would silently lose
+    // the event. A clean Local API call commits on its own.
     await req.payload.create({
       collection: 'auth-events',
       data: {
@@ -80,12 +84,15 @@ export async function logAuthEvent(req: PayloadRequest, type: AuthEventType): Pr
         at: new Date().toISOString(),
         ipHash: await hashIp(ip, salt),
       },
-      req,
       overrideAccess: true,
     })
   } catch (error) {
-    // `type` is safe to log; the error carries no IP and no code.
-    req.payload.logger.error({ err: error, type }, 'Failed to write auth event')
+    // `type` plus the error message only — no IP, no code, nothing secret.
+    req.payload.logger.warn(
+      `Auth event not written (${type}): ${
+        error instanceof Error ? error.message : 'unknown error'
+      }`,
+    )
   }
 }
 

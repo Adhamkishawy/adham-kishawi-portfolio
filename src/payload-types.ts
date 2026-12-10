@@ -128,6 +128,21 @@ export interface UserAuthOperations {
 export interface User {
   id: number;
   preferredAdminLanguage: 'en' | 'ar';
+  /**
+   * Managed by the 2FA endpoints. Never edited by hand.
+   */
+  twoFactor?: {
+    enabled?: boolean | null;
+    secret?: string | null;
+    backupCodes?:
+      | {
+          hash: string;
+          usedAt?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    lastUsedStep?: number | null;
+  };
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -242,6 +257,20 @@ export interface PayloadMigration {
  */
 export interface UsersSelect<T extends boolean = true> {
   preferredAdminLanguage?: T;
+  twoFactor?:
+    | T
+    | {
+        enabled?: T;
+        secret?: T;
+        backupCodes?:
+          | T
+          | {
+              hash?: T;
+              usedAt?: T;
+              id?: T;
+            };
+        lastUsedStep?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   email?: T;

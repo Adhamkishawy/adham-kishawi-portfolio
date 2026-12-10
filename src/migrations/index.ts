@@ -1,6 +1,7 @@
 import * as migration_20261209_165705_initial from './20261209_165705_initial';
 import * as migration_20261209_183102_remove_media from './20261209_183102_remove_media';
 import * as migration_20261209_232912_users_hardening from './20261209_232912_users_hardening';
+import * as migration_20261209_235340_two_factor from './20261209_235340_two_factor';
 
 export const migrations = [
   {
@@ -16,6 +17,11 @@ export const migrations = [
   {
     up: migration_20261209_232912_users_hardening.up,
     down: migration_20261209_232912_users_hardening.down,
-    name: '20261209_232912_users_hardening'
+    name: '20261209_232912_users_hardening',
+  },
+  {
+    up: migration_20261209_235340_two_factor.up,
+    down: migration_20261209_235340_two_factor.down,
+    name: '20261209_235340_two_factor'
   },
 ];

@@ -1,5 +1,6 @@
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig, PayloadRequest } from 'payload'
 
+import { ownerVerified } from '../auth/require-2fa'
 import { bilingualText } from '../fields/bilingualText'
 import {
   lowercaseTrim,
@@ -18,15 +19,17 @@ import { revalidateSiteSettings } from '../hooks/revalidateSiteSettings'
  * afterChange hook (T043, src/hooks/revalidateSiteSettings.ts) drops the site-settings
  * cache locally and on the live site on every save.
  */
-const ownerOnly = ({ req }: { req: { user?: unknown } }) => Boolean(req.user)
+// FR-019 + FR-016a (T055): the REST endpoint rejects unauthenticated requests, and
+// even a logged-in owner needs a fully verified session (password + code) — the
+// public site keeps reading through src/lib/settings.ts with overrideAccess.
+const verifiedOnly = async ({ req }: { req: PayloadRequest }) => ownerVerified({ req })
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   label: { en: 'Site settings', ar: 'إعدادات الموقع' },
-  // FR-019: the REST endpoint rejects unauthenticated reads and writes.
   access: {
-    read: ownerOnly,
-    update: ownerOnly,
+    read: verifiedOnly,
+    update: verifiedOnly,
   },
   // T043 (FR-013): drop the site-settings cache (local + live) after every save.
   hooks: {

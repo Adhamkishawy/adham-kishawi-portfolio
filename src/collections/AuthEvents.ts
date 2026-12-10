@@ -1,6 +1,7 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, PayloadRequest } from 'payload'
 
 import { AUTH_EVENT_TYPES, cleanupOldAuthEvents, type AuthEventType } from '../auth/events'
+import { ownerVerified } from '../auth/require-2fa'
 
 /**
  * The append-only auth event log (data-model.md §2a, T054): every login failure,
@@ -11,7 +12,9 @@ import { AUTH_EVENT_TYPES, cleanupOldAuthEvents, type AuthEventType } from '../a
  * the API. Entries older than 90 days are swept by the afterChange hook — no cron.
  */
 
-const ownerOnly = ({ req }: { req: { user?: unknown } }) => Boolean(req.user)
+// FR-016a (T055): the log is readable only with a fully verified session. Writes
+// still come from server code with overrideAccess; edits/deletes stay impossible.
+const ownerOnly = async ({ req }: { req: PayloadRequest }) => ownerVerified({ req })
 
 /** Admin labels for the six event types (data-model.md §2a, FR-010a: EN + Egyptian AR). */
 const TYPE_LABELS: Record<AuthEventType, { en: string; ar: string }> = {
