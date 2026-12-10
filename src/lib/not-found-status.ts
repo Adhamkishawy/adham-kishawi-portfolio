@@ -25,18 +25,18 @@ export const NOT_FOUND_HEADER = 'x-portfolio-not-found'
  * internal marker is removed so it can never leak to clients.
  */
 export function applyNotFoundStatus(response: Response): Response {
-  const isMarkedNotFound = response.headers.get(NOT_FOUND_HEADER) === '1'
-
-  if (isMarkedNotFound && response.status === 200) {
-    const headers = new Headers(response.headers)
-    headers.delete(NOT_FOUND_HEADER)
-    return new Response(response.body, {
-      status: 404,
-      statusText: 'Not Found',
-      headers,
-    })
+  // Untouched when unmarked: never mutate headers in place, they can be immutable on Workers.
+  const marker = response.headers.get(NOT_FOUND_HEADER)
+  if (marker === null) {
+    return response
   }
 
-  response.headers.delete(NOT_FOUND_HEADER)
-  return response
+  const headers = new Headers(response.headers)
+  headers.delete(NOT_FOUND_HEADER)
+  const restore = marker === '1' && response.status === 200
+  return new Response(response.body, {
+    status: restore ? 404 : response.status,
+    statusText: restore ? 'Not Found' : response.statusText,
+    headers,
+  })
 }
