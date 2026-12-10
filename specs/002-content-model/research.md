@@ -76,7 +76,7 @@ Builds directly on Feature 001's locked stack (`Next.js 16.5.1`, `Payload CMS 3.
     - Expand `PUBLIC_PAGES` to `['/', '/work', '/about', '/services', '/resume', '/faq', '/privacy']`.
     - Allow single-segment case-study routes matching `/^\/work\/[a-z0-9]+(?:-[a-z0-9]+)*$/` through `proxy.ts` to `/[locale]/work/[slug]/page.tsx`. Any deeper `/work/a/b` or malformed slug still rewrites immediately to `/<locale>/page-not-found` with HTTP 404 + `x-portfolio-not-found: 1`.
   - **`/[locale]/work/page.tsx` (combinable category + skill filter without client JS)**:
-    - Prerender the outer page shell (`SiteHeader`, heading, filter shell) and wrap the `searchParams`-reading work list in `<Suspense>` (required by `cacheComponents: true` when reading `searchParams`).
+    - Export `instant = false` and await `searchParams` directly in `WorkPage` (using cached `'use cache'` project and skill readers) without `<Suspense>` fallback streaming, so filtered HTML and query-preserving `LanguageSwitch` links render immediately with JavaScript disabled (avoiding React `$RC(...)` hidden chunks).
     - Parse `category` (`'client' | 'product' | 'open-source'`) and `skill` (slug) defensively; ignore unrecognized values cleanly rather than erroring.
     - Render category chips and skill chips as real `<a href>` links built by a pure URL helper (`buildWorkHref(locale, { category, skill })`) so filtering combines up to one category + one skill and works identically with JavaScript disabled.
     - Pass the normalized active `/work?...` path into `SiteHeader` / `LanguageSwitch` so switching between English and Arabic preserves active filters (`SC-004`).

@@ -9,7 +9,7 @@ Extends [../001-site-foundation/contracts/routes.md](../001-site-foundation/cont
 | Path | Purpose | Rendering & Cache | FR |
 |---|---|---|---|
 | `/<locale>` | Home overview (positioning, availability, 2 CTAs, intent anchor links, ≤3 featured case studies, services strip, conditional ≥2 testimonials, skills summary, contact band) | RSC + `'use cache'` | FR-002 |
-| `/<locale>/work` | All published projects + combinable category & skill filter links | Shell prerendered; `<Suspense>` reads `searchParams` (`category`, `skill`) + cached projects/skills | FR-004, FR-005, FR-006 |
+| `/<locale>/work` | All published projects + combinable category & skill filter links | RSC with `instant = false` reading `searchParams` (`category`, `skill`) synchronously without `<Suspense>` + `'use cache'` projects/skills (100% functional without JS) | FR-004, FR-005, FR-006 |
 | `/<locale>/work/[slug]` | Fixed 9-part Case Study detail page; draft or unknown slug → localized HTTP 404 | `params` awaited pre-stream; `notFound()` triggers HTTP 404 + `noindex` | FR-007, FR-008, FR-009 |
 | `/<locale>/about` | Story, optional real photo, values, spoken languages, compact experience timeline, education | RSC + `'use cache'` | FR-010 |
 | `/<locale>/services` | Service offers (with optional bilingual starting price), numbered process steps, service FAQs, contact CTA | RSC + `'use cache'` | FR-011 |

@@ -77,24 +77,24 @@ description: "Task list for 002 Portfolio Content Model & Public Pages"
 
 > **Write these tests FIRST and verify they FAIL before implementing US1.**
 
-- [ ] T026 [P] [US1] Write unit tests for `parseWorkFilters` and `buildWorkHref` (canonical param order, single category + single skill, toggle-off, invalid params) in `tests/unit/work-filters.test.ts`
-- [ ] T027 [P] [US1] Write unit tests for project/skill mappers (featured cap of 3, next/prev case-study links, optional section omission, `PublicProjectCard` and `PublicCaseStudy` contract) in `tests/unit/projects-mapper.test.ts`
-- [ ] T028 [P] [US1] Write Playwright E2E tests for Home overview, `/work` combinable category + skill filters with and without JS, language switch preserving active filters and case-study slug, 9-part Case Study layout, skill-link navigation to `/work?skill=<slug>`, and non-mirrored visuals + mixed-direction `<bdi>`/`dir="ltr"` in `tests/e2e/us1-work-case-study.spec.ts`
+- [X] T026 [P] [US1] Write unit tests for `parseWorkFilters` and `buildWorkHref` (canonical param order, single category + single skill, toggle-off, invalid params) in `tests/unit/work-filters.test.ts`
+- [X] T027 [P] [US1] Write unit tests for project/skill mappers (featured cap of 3, next/prev case-study links, optional section omission, `PublicProjectCard` and `PublicCaseStudy` contract) in `tests/unit/projects-mapper.test.ts`
+- [X] T028 [P] [US1] Write Playwright E2E tests for Home overview, `/work` combinable category + skill filters with and without JS, language switch preserving active filters and case-study slug, 9-part Case Study layout, skill-link navigation to `/work?skill=<slug>`, and non-mirrored visuals + mixed-direction `<bdi>`/`dir="ltr"` in `tests/e2e/us1-work-case-study.spec.ts`
 
 ### Implementation for User Story 1
 
-- [ ] T029 [P] [US1] Create pure Work filter parser and URL builder (`parseWorkFilters`, `buildWorkHref`, `buildWorkSearchQuery`) in `src/lib/work-filters.ts` per `contracts/routes.md` §4
-- [ ] T030 [P] [US1] Create cached published skill readers (`getPublishedSkillGroups`, `getPublishedSkills` + `*Safe`) in `src/lib/content/skills.ts` per `contracts/public-content.md`
-- [ ] T031 [US1] Create cached published project readers (`getPublishedProjects`, `getFeaturedProjects`, `getPublishedProjectBySlug`, `getPublishedProjectSlugs` + `*Safe`, `depth: 0` + in-memory skill join) in `src/lib/content/projects.ts` per `contracts/public-content.md` (depends on T030)
-- [ ] T032 [P] [US1] Create cached About & Resume profile reader (`getPublicAboutProfile` + `*Safe`) in `src/lib/content/about.ts` per `contracts/public-content.md`
-- [ ] T033 [P] [US1] Create `src/components/portfolio/Paragraphs.tsx` and `src/components/portfolio/BidiText.tsx` (`<bdi>` / `dir="ltr"` for mixed-direction metrics and snippets)
-- [ ] T034 [P] [US1] Create `src/components/portfolio/AvailabilityBadge.tsx` and `src/components/portfolio/SkillBadgeList.tsx` (grouped skill links to `/work?skill=<slug>`, zero percentage bars)
-- [ ] T035 [P] [US1] Create `src/components/portfolio/ProjectCard.tsx` and `src/components/portfolio/WorkFilterBar.tsx` (shareable `<a href>` category + skill filters, zero client JS)
-- [ ] T036 [P] [US1] Create `src/components/portfolio/CaseStudyView.tsx` implementing the fixed 9-part skimmable template (required core sections + optional decisions/diagram/hard-part/learnings/visuals hidden cleanly when empty, non-mirrored images, `<pre dir="ltr"><code>`, next/prev links + CTA)
-- [ ] T037 [US1] Expand Home overview in `src/app/(frontend)/[locale]/page.tsx` with positioning headline, availability badge, 2 primary CTAs, plain intent anchor links, up to 3 featured case studies, grouped skills summary, and closing contact band (reserving clean conditional slots for Services in US2 and Testimonials in US4)
-- [ ] T038 [US1] Create filterable Work index page (`generateMetadata`, prerendered shell + `<Suspense>` reading `searchParams`, `SiteHeader` receiving active query path for `LanguageSwitch`, empty-filter reset prompt) in `src/app/(frontend)/[locale]/work/page.tsx`
-- [ ] T039 [US1] Create Case Study detail page (pre-stream `params` + `getPublishedProjectBySlug`, `notFound()` for draft/unknown slugs, `generateMetadata`, `generateStaticParams`, `CaseStudyView`, `LanguageSwitch` path `/work/<slug>`) in `src/app/(frontend)/[locale]/work/[slug]/page.tsx`
-- [ ] T040 [US1] Run US1 unit and Playwright tests (`pnpm test:unit`, `tests/e2e/us1-work-case-study.spec.ts`) and verify passing on both EN and AR
+- [X] T029 [P] [US1] Create pure Work filter parser and URL builder (`parseWorkFilters`, `buildWorkHref`, `buildWorkSearchQuery`) in `src/lib/work-filters.ts` per `contracts/routes.md` §4
+- [X] T030 [P] [US1] Create cached published skill readers (`getPublishedSkillGroups`, `getPublishedSkills` + `*Safe`) in `src/lib/content/skills.ts` per `contracts/public-content.md`
+- [X] T031 [US1] Create cached published project readers (`getPublishedProjects`, `getFeaturedProjects`, `getPublishedProjectBySlug`, `getPublishedProjectSlugs` + `*Safe`, `depth: 0` + in-memory skill join) in `src/lib/content/projects.ts` per `contracts/public-content.md` (depends on T030)
+- [X] T032 [P] [US1] Create cached About & Resume profile reader (`getPublicAboutProfile` + `*Safe`) in `src/lib/content/about.ts` per `contracts/public-content.md`
+- [X] T033 [P] [US1] Create `src/components/portfolio/Paragraphs.tsx` and `src/components/portfolio/BidiText.tsx` (`<bdi>` / `dir="ltr"` for mixed-direction metrics and snippets)
+- [X] T034 [P] [US1] Create `src/components/portfolio/AvailabilityBadge.tsx` and `src/components/portfolio/SkillBadgeList.tsx` (grouped skill links to `/work?skill=<slug>`, zero percentage bars)
+- [X] T035 [P] [US1] Create `src/components/portfolio/ProjectCard.tsx` and `src/components/portfolio/WorkFilterBar.tsx` (shareable `<a href>` category + skill filters, zero client JS)
+- [X] T036 [P] [US1] Create `src/components/portfolio/CaseStudyView.tsx` implementing the fixed 9-part skimmable template (required core sections + optional decisions/diagram/hard-part/learnings/visuals hidden cleanly when empty, non-mirrored images, `<pre dir="ltr"><code>`, next/prev links + CTA)
+- [X] T037 [US1] Expand Home overview in `src/app/(frontend)/[locale]/page.tsx` with positioning headline, availability badge, 2 primary CTAs, plain intent anchor links, up to 3 featured case studies, grouped skills summary, and closing contact band (reserving clean conditional slots for Services in US2 and Testimonials in US4)
+- [X] T038 [US1] Create filterable Work index page (`generateMetadata`, prerendered shell + `<Suspense>` reading `searchParams`, `SiteHeader` receiving active query path for `LanguageSwitch`, empty-filter reset prompt) in `src/app/(frontend)/[locale]/work/page.tsx`
+- [X] T039 [US1] Create Case Study detail page (pre-stream `params` + `getPublishedProjectBySlug`, `notFound()` for draft/unknown slugs, `generateMetadata`, `generateStaticParams`, `CaseStudyView`, `LanguageSwitch` path `/work/<slug>`) in `src/app/(frontend)/[locale]/work/[slug]/page.tsx`
+- [X] T040 [US1] Run US1 unit and Playwright tests (`pnpm test:unit`, `tests/e2e/us1-work-case-study.spec.ts`) and verify passing on both EN and AR
 
 **Checkpoint**: User Story 1 (MVP) is complete and independently testable — visitors can skim Home, filter Work with or without JS, read 9-part Case Studies, and switch languages seamlessly.
 
