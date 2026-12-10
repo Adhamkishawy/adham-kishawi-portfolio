@@ -99,7 +99,7 @@ try {
   // -----------------------------------------------------------------------
 
   // about-profile: bilingual positioning + CTAs + story + values + languages +
-  // resume summary (no photo, no CV PDFs — those are optional fields).
+  // resume summary + the optional CV PDF links (no photo — also optional).
   const storedProfile = await payload.findGlobal({ slug: 'about-profile', overrideAccess: true })
   if (!storedProfile?.heroHeadline?.en) {
     await payload.updateGlobal({
@@ -147,6 +147,10 @@ try {
           en: 'E2E fixture resume summary.',
           ar: 'ملخص سيرة ذاتية لبيانات الاختبار.',
         },
+        // T042 (US2): the optional ATS PDF downloads (tests only assert the
+        // links render — the files themselves are never fetched).
+        cvPdfEn: '/docs/e2e/adham-cv-en.pdf',
+        cvPdfAr: '/docs/e2e/adham-cv-ar.pdf',
       },
     })
   }
@@ -454,6 +458,290 @@ try {
         },
       }),
     ])
+  }
+
+  // -----------------------------------------------------------------------
+  // T042 (US2): deterministic fixtures for the About / Services / Resume /
+  // FAQ / Privacy e2e suite (tests/e2e/us2-pages.spec.ts). Same idempotent
+  // contract: every block is created only when its collection/global is still
+  // empty, so a re-run never overwrites edits.
+  // -----------------------------------------------------------------------
+
+  // timeline-entries: 1 published experience + 1 published education + 1 draft
+  // (the draft must never appear on /about or /resume).
+  const { totalDocs: timelineCount } = await payload.count({
+    collection: 'timeline-entries',
+    overrideAccess: true,
+  })
+  if (timelineCount === 0) {
+    await Promise.all([
+      payload.create({
+        collection: 'timeline-entries',
+        overrideAccess: true,
+        context: { skipRevalidate: true },
+        data: {
+          entryType: 'experience',
+          organization: {
+            en: 'Nile Digital Studio (e2e fixture)',
+            ar: 'استوديو النيل الرقمي (بيانات اختبار)',
+          },
+          title: { en: 'Frontend Developer', ar: 'مطور واجهات أمامية' },
+          timeframe: { en: '2024 – Present', ar: '٢٠٢٤ – الآن' },
+          location: { en: 'Cairo, Egypt (remote-friendly)', ar: 'القاهرة، مصر (عن بُعد)' },
+          highlights: [
+            {
+              text: { en: 'Shipped 6 bilingual production sites.', ar: 'سلمت ٦ مواقع إنتاج بلغتين.' },
+            },
+            {
+              text: {
+                en: 'Owned the zero-JS and RTL budgets.',
+                ar: 'كنت مسؤولًا عن ميزانيات صفر جافاسكريبت والاتجاه العربي.',
+              },
+            },
+          ],
+          sortOrder: 0,
+          status: 'published',
+        },
+      }),
+      payload.create({
+        collection: 'timeline-entries',
+        overrideAccess: true,
+        context: { skipRevalidate: true },
+        data: {
+          entryType: 'education',
+          organization: {
+            en: 'Cairo University (e2e fixture)',
+            ar: 'جامعة القاهرة (بيانات اختبار)',
+          },
+          title: { en: 'BSc Computer Science', ar: 'بكالوريوس علوم الحاسب' },
+          timeframe: { en: '2019 – 2023', ar: '٢٠١٩ – ٢٠٢٣' },
+          highlights: [
+            {
+              text: { en: 'Graduated with honours.', ar: 'تخرجت بمرتبة الشرف.' },
+            },
+          ],
+          sortOrder: 1,
+          status: 'published',
+        },
+      }),
+      payload.create({
+        collection: 'timeline-entries',
+        overrideAccess: true,
+        context: { skipRevalidate: true },
+        data: {
+          entryType: 'experience',
+          organization: { en: 'Draft secret company', ar: '' },
+          title: { en: 'Draft secret role', ar: '' },
+          timeframe: { en: '2023 – 2024', ar: '' },
+          sortOrder: 2,
+          status: 'draft',
+        },
+      }),
+    ])
+  }
+
+  // services: svc-alpha (featured on Home, WITH starting price + timeline) +
+  // svc-beta (no starting price — proves blank pricing hides cleanly, Q2) +
+  // one draft.
+  const { totalDocs: serviceCount } = await payload.count({
+    collection: 'services',
+    overrideAccess: true,
+  })
+  if (serviceCount === 0) {
+    await Promise.all([
+      payload.create({
+        collection: 'services',
+        overrideAccess: true,
+        context: { skipRevalidate: true },
+        data: {
+          title: { en: 'Landing page in two weeks', ar: 'صفحة هبوط في أسبوعين' },
+          idealFor: {
+            en: 'Founders validating a first idea.',
+            ar: 'أصحاب المشاريع بيجربوا فكرة أولى.',
+          },
+          summary: {
+            en: 'A fast bilingual landing page with everything wired to convert.',
+            ar: 'صفحة هبوط سريعة بلغتين، كل حظها فيها شغالة عشان تحوّل.',
+          },
+          deliverables: [
+            { item: { en: 'Design + build', ar: 'تصميم وتنفيذ' } },
+            { item: { en: 'Analytics + contact form', ar: 'تحليلات وفورم تواصل' } },
+          ],
+          startingPrice: { en: 'Starting at $500', ar: 'يبدأ من ١٥٬٠٠٠ جنيه' },
+          timelineEstimate: { en: '2–4 weeks', ar: '٢–٤ أسابيع' },
+          featuredOnHome: true,
+          sortOrder: 0,
+          status: 'published',
+        },
+      }),
+      payload.create({
+        collection: 'services',
+        overrideAccess: true,
+        context: { skipRevalidate: true },
+        data: {
+          title: { en: 'Ongoing site care', ar: 'متابعة موقع مستمرة' },
+          idealFor: {
+            en: 'Small teams without a developer.',
+            ar: 'فرق صغيرة من غير مطور.',
+          },
+          summary: {
+            en: 'Monthly updates, fixes and small improvements to an existing site.',
+            ar: 'تحديثات وإصلاحات وتحسينات صغيرة شهريًا لموقع قائم.',
+          },
+          deliverables: [
+            { item: { en: 'Dependency + content updates', ar: 'تحديث المكتبات والمحتوى' } },
+          ],
+          // No startingPrice on purpose (Q2): the pricing block must hide cleanly.
+          timelineEstimate: { en: 'Ongoing, monthly', ar: 'مستمرة، شهرية' },
+          featuredOnHome: false,
+          sortOrder: 1,
+          status: 'published',
+        },
+      }),
+      payload.create({
+        collection: 'services',
+        overrideAccess: true,
+        context: { skipRevalidate: true },
+        data: {
+          title: { en: 'Draft secret service', ar: '' },
+          idealFor: { en: 'Nobody yet', ar: '' },
+          summary: { en: 'Draft summary', ar: '' },
+          featuredOnHome: false,
+          sortOrder: 2,
+          status: 'draft',
+        },
+      }),
+    ])
+  }
+
+  // process-steps: 2 published steps, seeded OUT of stepNumber order (and with
+  // reversed sortOrder) so the tests prove ordering follows stepNumber.
+  const { totalDocs: stepCount } = await payload.count({
+    collection: 'process-steps',
+    overrideAccess: true,
+  })
+  if (stepCount === 0) {
+    await Promise.all([
+      payload.create({
+        collection: 'process-steps',
+        overrideAccess: true,
+        context: { skipRevalidate: true },
+        data: {
+          stepNumber: 2,
+          title: { en: 'Build in the open', ar: 'بناء بشكل معلن' },
+          description: {
+            en: 'Weekly demos on a preview link; you see progress, not reports.',
+            ar: 'عرض أسبوعي على لينك معاينة؛ بتشوف التقدم بنفسك مش تقارير.',
+          },
+          sortOrder: 5,
+          status: 'published',
+        },
+      }),
+      payload.create({
+        collection: 'process-steps',
+        overrideAccess: true,
+        context: { skipRevalidate: true },
+        data: {
+          stepNumber: 1,
+          title: { en: 'Scope call', ar: 'مكالمة تحديد النطاق' },
+          description: {
+            en: 'One call to agree on scope, timeline and price — in writing.',
+            ar: 'مكالمة واحدة نتفق فيها على النطاق والمدة والسعر — وكله مكتوب.',
+          },
+          sortOrder: 10,
+          status: 'published',
+        },
+      }),
+    ])
+  }
+
+  // faq-entries: 1 published pricing (featured on Services) + 1 published
+  // technical (NOT featured) + 1 draft (must never appear publicly).
+  const { totalDocs: faqCount } = await payload.count({
+    collection: 'faq-entries',
+    overrideAccess: true,
+  })
+  if (faqCount === 0) {
+    await Promise.all([
+      payload.create({
+        collection: 'faq-entries',
+        overrideAccess: true,
+        context: { skipRevalidate: true },
+        data: {
+          topic: 'pricing',
+          question: { en: 'How do you price a project?', ar: 'بتسعّر المشروع إزاي؟' },
+          answer: {
+            en: 'Per project, never per hour.\n\nEvery quote lists scope, deliverables and timeline before any work starts.',
+            ar: 'بالمشروع، مش بالساعة.\n\nكل عرض بيفصل النطاق والمخرجات والمدة قبل ما أي شغل يبدأ.',
+          },
+          featuredOnServices: true,
+          sortOrder: 0,
+          status: 'published',
+        },
+      }),
+      payload.create({
+        collection: 'faq-entries',
+        overrideAccess: true,
+        context: { skipRevalidate: true },
+        data: {
+          topic: 'technical',
+          question: { en: 'Which stack do you ship?', ar: 'بتشتغل بأي تقنيات؟' },
+          answer: {
+            en: 'Next.js on Cloudflare, Payload for content, zero client JS where possible.',
+            ar: 'Next.js على Cloudflare، وPayload للمحتوى، وأقل جافاسكريبت ممكن.',
+          },
+          featuredOnServices: false,
+          sortOrder: 1,
+          status: 'published',
+        },
+      }),
+      payload.create({
+        collection: 'faq-entries',
+        overrideAccess: true,
+        context: { skipRevalidate: true },
+        data: {
+          topic: 'general',
+          question: { en: 'Draft secret question?', ar: '' },
+          answer: { en: 'Draft secret answer.', ar: '' },
+          sortOrder: 2,
+          status: 'draft',
+        },
+      }),
+    ])
+  }
+
+  // privacy-policy: bilingual lastUpdated + intro + 2 sections (only when the
+  // global is still empty).
+  const storedPrivacy = await payload.findGlobal({ slug: 'privacy-policy', overrideAccess: true })
+  if (!storedPrivacy?.lastUpdated) {
+    await payload.updateGlobal({
+      slug: 'privacy-policy',
+      overrideAccess: true,
+      context: { skipRevalidate: true },
+      data: {
+        lastUpdated: '2026-12-10',
+        intro: {
+          en: 'This fixture policy explains what this e2e site stores and why.',
+          ar: 'سياسة بيانات الاختبار دي بتوضح إيه اللي الموقع بيخزنه وليه.',
+        },
+        sections: [
+          {
+            heading: { en: 'What I store', ar: 'إيه اللي بخزنه' },
+            body: {
+              en: 'Nothing beyond server logs.\n\nSecond paragraph of the fixture body.',
+              ar: 'ولا حاجة غير سجلات السيرفر.\n\nالفقرة التانية من نص الاختبار.',
+            },
+          },
+          {
+            heading: { en: 'Contact', ar: 'التواصل' },
+            body: {
+              en: 'Email me about anything in this policy.',
+              ar: 'راسلني عن أي حاجة في السياسة دي.',
+            },
+          },
+        ],
+      },
+    })
   }
 
   console.log(`e2e seed: settings ${result.settings}, owner ${result.owner}, 2FA enabled`)

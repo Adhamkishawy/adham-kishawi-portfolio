@@ -7,11 +7,13 @@ import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
 import AvailabilityBadge from '@/components/portfolio/AvailabilityBadge'
 import ProjectCard from '@/components/portfolio/ProjectCard'
+import ServiceCard from '@/components/portfolio/ServiceCard'
 import SkillBadgeList from '@/components/portfolio/SkillBadgeList'
 import { routing } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { getPublicAboutProfileSafe } from '@/lib/content/about'
 import { getFeaturedProjectsSafe } from '@/lib/content/projects'
+import { getHomeServicesSafe } from '@/lib/content/services'
 import { getPublishedSkillGroupsSafe } from '@/lib/content/skills'
 import { getPublicSettingsSafe } from '@/lib/settings'
 
@@ -53,9 +55,10 @@ export default async function HomePage({ params }: HomePageProps) {
     )
   }
 
-  const [profile, featuredProjects, skillGroups] = await Promise.all([
+  const [profile, featuredProjects, homeServices, skillGroups] = await Promise.all([
     getPublicAboutProfileSafe(locale),
     getFeaturedProjectsSafe(locale),
+    getHomeServicesSafe(locale),
     getPublishedSkillGroupsSafe(locale),
   ])
 
@@ -164,8 +167,36 @@ export default async function HomePage({ params }: HomePageProps) {
           </section>
         ) : null}
 
-        {/* US2 (T048): the Services summary strip slots in here
-            (getPublishedServicesSafe), between featured work and skills. */}
+        {/* US2 (T048, FR-011): the services summary strip — `featuredOnHome`
+            offers (≤ 3) with a "view all" link. Omits itself cleanly when no
+            published service is featured (FR-021). */}
+        {homeServices.length > 0 ? (
+          <section
+            id="services"
+            aria-labelledby="services-heading"
+            className="mx-auto w-full max-w-[60rem]"
+          >
+            <h2
+              id="services-heading"
+              className="font-[family-name:var(--font-display)] text-2xl font-medium"
+            >
+              {t('servicesHeading')}
+            </h2>
+            <ul className="mt-6 grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
+              {homeServices.map((service) => (
+                <li key={service.id}>
+                  <ServiceCard service={service} locale={locale} />
+                </li>
+              ))}
+            </ul>
+            <Link
+              href="/services"
+              className="mt-6 inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
+            >
+              {t('viewAllServices')}
+            </Link>
+          </section>
+        ) : null}
 
         {/* US4 (T063): the conditional Testimonials strip slots in here —
             rendered only when ≥ 2 real published testimonials exist. */}

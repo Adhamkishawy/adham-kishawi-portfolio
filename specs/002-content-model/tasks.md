@@ -110,23 +110,23 @@ description: "Task list for 002 Portfolio Content Model & Public Pages"
 
 > **Write these tests FIRST and verify they FAIL before implementing US2.**
 
-- [ ] T041 [P] [US2] Write unit tests for `timeline`, `services` (including optional `startingPrice` omission), `process-steps`, `faq` topic grouping, and `privacy-policy` mappers in `tests/unit/content-mappers.test.ts`
-- [ ] T042 [P] [US2] Write Playwright E2E tests covering Header/Footer links, `/about`, `/services`, `/resume` (shared records, optional EN/AR CV PDFs, print media styles, skill links), `/faq`, `/privacy`, and EN/AR language switching across all 7 routes in `tests/e2e/us2-pages.spec.ts`
+- [X] T041 [P] [US2] Write unit tests for `timeline`, `services` (including optional `startingPrice` omission), `process-steps`, `faq` topic grouping, and `privacy-policy` mappers in `tests/unit/content-mappers.test.ts`
+- [X] T042 [P] [US2] Write Playwright E2E tests covering Header/Footer links, `/about`, `/services`, `/resume` (shared records, optional EN/AR CV PDFs, print media styles, skill links), `/faq`, `/privacy`, and EN/AR language switching across all 7 routes in `tests/e2e/us2-pages.spec.ts`
 
 ### Implementation for User Story 2
 
-- [ ] T043 [P] [US2] Create cached timeline reader (`getPublishedTimeline` + `*Safe`) in `src/lib/content/timeline.ts` per `contracts/public-content.md`
-- [ ] T044 [P] [US2] Create cached services and process-steps reader (`getPublishedServices`, `getPublishedProcessSteps` + `*Safe`) in `src/lib/content/services.ts` per `contracts/public-content.md`
-- [ ] T045 [P] [US2] Create cached FAQ reader (`getPublishedFaqGroups`, `getServicesFaqEntries` + `*Safe`) in `src/lib/content/faq.ts` per `contracts/public-content.md`
-- [ ] T046 [P] [US2] Create cached Privacy Policy reader (`getPublicPrivacyPolicy` + `*Safe`) in `src/lib/content/privacy.ts` per `contracts/public-content.md`
-- [ ] T047 [P] [US2] Create `src/components/portfolio/TimelineList.tsx`, `src/components/portfolio/ServiceCard.tsx`, `src/components/portfolio/ProcessList.tsx`, and `src/components/portfolio/FaqList.tsx`
-- [ ] T048 [US2] Wire the Services summary strip (from `getPublishedServicesSafe`) into `src/app/(frontend)/[locale]/page.tsx`
-- [ ] T049 [P] [US2] Create About page (story, optional non-mirrored real photo with alt, working values, spoken languages, compact experience timeline, education) in `src/app/(frontend)/[locale]/about/page.tsx`
-- [ ] T050 [P] [US2] Create Services page (published service offers with optional bilingual `startingPrice`, numbered process steps, service-featured FAQs, contact CTA) in `src/app/(frontend)/[locale]/services/page.tsx`
-- [ ] T051 [P] [US2] Create print-friendly Resume page (shared profile, experience, education, clickable grouped skills, optional EN/AR ATS PDF download links) in `src/app/(frontend)/[locale]/resume/page.tsx`
-- [ ] T052 [P] [US2] Create FAQ page (published entries grouped by topic) in `src/app/(frontend)/[locale]/faq/page.tsx`
-- [ ] T053 [P] [US2] Create Privacy page (last-updated date and bilingual privacy disclosures) in `src/app/(frontend)/[locale]/privacy/page.tsx`
-- [ ] T054 [US2] Update `src/app/sitemap.ts` to output all 7 static localized routes and all published `/work/<slug>` routes with `hreflang` alternates when `SITE_INDEXABLE=true` and `CANONICAL_HOST` are set per `contracts/routes.md` §5, and run `tests/unit/content-mappers.test.ts` + `tests/e2e/us2-pages.spec.ts`
+- [X] T043 [P] [US2] Create cached timeline reader (`getPublishedTimeline` + `*Safe`) in `src/lib/content/timeline.ts` per `contracts/public-content.md`
+- [X] T044 [P] [US2] Create cached services and process-steps reader (`getPublishedServices`, `getPublishedProcessSteps` + `*Safe`) in `src/lib/content/services.ts` per `contracts/public-content.md`
+- [X] T045 [P] [US2] Create cached FAQ reader (`getPublishedFaqGroups`, `getServicesFaqEntries` + `*Safe`) in `src/lib/content/faq.ts` per `contracts/public-content.md`
+- [X] T046 [P] [US2] Create cached Privacy Policy reader (`getPublicPrivacyPolicy` + `*Safe`) in `src/lib/content/privacy.ts` per `contracts/public-content.md`
+- [X] T047 [P] [US2] Create `src/components/portfolio/TimelineList.tsx`, `src/components/portfolio/ServiceCard.tsx`, `src/components/portfolio/ProcessList.tsx`, and `src/components/portfolio/FaqList.tsx`
+- [X] T048 [US2] Wire the Services summary strip (from `getPublishedServicesSafe`) into `src/app/(frontend)/[locale]/page.tsx`
+- [X] T049 [P] [US2] Create About page (story, optional non-mirrored real photo with alt, working values, spoken languages, compact experience timeline, education) in `src/app/(frontend)/[locale]/about/page.tsx`
+- [X] T050 [P] [US2] Create Services page (published service offers with optional bilingual `startingPrice`, numbered process steps, service-featured FAQs, contact CTA) in `src/app/(frontend)/[locale]/services/page.tsx`
+- [X] T051 [P] [US2] Create print-friendly Resume page (shared profile, experience, education, clickable grouped skills, optional EN/AR ATS PDF download links) in `src/app/(frontend)/[locale]/resume/page.tsx`
+- [X] T052 [P] [US2] Create FAQ page (published entries grouped by topic) in `src/app/(frontend)/[locale]/faq/page.tsx`
+- [X] T053 [P] [US2] Create Privacy page (last-updated date and bilingual privacy disclosures) in `src/app/(frontend)/[locale]/privacy/page.tsx`
+- [X] T054 [US2] Update `src/app/sitemap.ts` to output all 7 static localized routes and all published `/work/<slug>` routes with `hreflang` alternates when `SITE_INDEXABLE=true` and `CANONICAL_HOST` are set per `contracts/routes.md` §5, and run `tests/unit/content-mappers.test.ts` + `tests/e2e/us2-pages.spec.ts`
 
 **Checkpoint**: All 7 static routes and `/work/[slug]` are live in EN and AR with full Header/Footer navigation and zero client JS.
 

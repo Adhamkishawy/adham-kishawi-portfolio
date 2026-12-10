@@ -137,7 +137,8 @@
   "privacy": {
     "title": "Privacy",
     "description": "Privacy policy — what this site collects and why.",
-    "lastUpdatedLabel": "Last updated"
+    "lastUpdatedLabel": "Last updated",
+    "emptyBody": "The full policy text is on its way. Have a question about data or privacy right now? Contact me directly."
   },
   "emptyStates": {
     "workTitle": "Projects are on the way",

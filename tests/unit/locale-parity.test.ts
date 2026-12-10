@@ -1,3 +1,6 @@
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
+
 import { describe, expect, it } from 'vitest'
 
 import { findLocaleParityProblems } from '@/lib/locale-parity'
@@ -92,8 +95,10 @@ describe('findLocaleParityProblems', () => {
   })
 
   it('accepts the real message catalogs', async () => {
-    const en = (await import('../../messages/en.json')).default
-    const ar = (await import('../../messages/ar.json')).default
-    expect(findLocaleParityProblems(en, ar)).toEqual([])
+    const [enRaw, arRaw] = await Promise.all([
+      readFile(path.resolve(process.cwd(), 'messages/en.json'), 'utf8'),
+      readFile(path.resolve(process.cwd(), 'messages/ar.json'), 'utf8'),
+    ])
+    expect(findLocaleParityProblems(JSON.parse(enRaw), JSON.parse(arRaw))).toEqual([])
   })
 })
