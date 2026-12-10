@@ -10,7 +10,11 @@ import { formatViolations, scanSeriousViolations } from './helpers/axe'
 // reduced-motion scan the home pages (their viewport/motion dimensions are
 // what matters there — the 404 and Payload-admin pages are covered by desktop).
 
-const DESKTOP_PAGES = ['/en', '/ar', '/en/missing', '/ar/missing', '/admin/login'] as const
+// Local-admin mode: the deployed Worker answers 404 for /admin, so the admin login is only
+// audited against the local dev server (no E2E_BASE_URL).
+const DESKTOP_PAGES = process.env.E2E_BASE_URL
+  ? (['/en', '/ar', '/en/missing', '/ar/missing'] as const)
+  : (['/en', '/ar', '/en/missing', '/ar/missing', '/admin/login'] as const)
 const COMPACT_PAGES: readonly string[] = ['/en', '/ar']
 
 const isDesktopProject = () =>

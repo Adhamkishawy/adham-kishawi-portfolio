@@ -30,7 +30,8 @@ test.describe('preview noindex (FR-025 / SC-007a)', () => {
 
     expect(response.status()).toBe(200)
     const body = await response.text()
-    expect(body).toContain('User-agent: *')
+    // Field names in robots.txt are case-insensitive (RFC 9309); Next writes `User-Agent`.
+    expect(body).toMatch(/^user-agent: \*$/im)
     expect(body).toContain('Allow: /')
     expect(body.toLowerCase()).not.toContain('sitemap')
   })

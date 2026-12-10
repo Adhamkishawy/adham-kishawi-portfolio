@@ -61,7 +61,7 @@ description: "Task list for 001 Site Foundation"
   - `@payloadcms/email-resend` adapter (from address in env)
   - register `Users`, `AuthEvents` and `SiteSettings`
   - leave a commented slot for plugins, with `payload-totp` documented as last
-- [ ] T015 [P] Create the minimal auth-enabled `src/collections/Users.ts` with `auth.passwordHashIterations: 100000` (hardened in US3)
+- [X] T015 [P] Create the minimal auth-enabled `src/collections/Users.ts` with `auth.passwordHashIterations: 100000` (hardened in US3)
 - [X] T016 Create `src/globals/SiteSettings.ts` with every field in data-model.md: `SiteSettings.ownerName`, `SiteSettings.ownerRole`, `SiteSettings.ownerIntro`, `SiteSettings.contact.email`, `SiteSettings.contact.phone`, `SiteSettings.contact.whatsappPrefill`, `SiteSettings.social.linkedin`, `SiteSettings.social.github`, `SiteSettings.social.facebook`, `SiteSettings.social.instagram`, `SiteSettings.availability.status`, `SiteSettings.availability.note`, `SiteSettings.activeSeason`. Each localized field is built with the pair factory from T017. Read and write access are both owner-only, so the REST endpoint rejects unauthenticated reads (FR-019). Public pages read through the server-side local API in T024
 - [X] T017 [P] Create the bilingual pair field factory in `src/fields/bilingualText.ts`. It renders a row of `{ en, ar }` sub-fields (Arabic with `admin.rtl`), applies the `required` and `maxLength` from the calling field's data-model.md definition, and supports "optional, but both locales if either is set" for `SiteSettings.availability.note`
 - [X] T018 Generate the initial D1 migration with `pnpm payload migrate:create` into `src/migrations/`, and check that `pnpm payload migrate` applies cleanly on local Miniflare D1
