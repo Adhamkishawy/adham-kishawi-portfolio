@@ -36,7 +36,7 @@ description: "Task list for 001 Site Foundation"
 - [X] T006 [P] Configure `open-next.config.ts` with the KV incremental cache (was R2; switched 2026-12-09, no card for R2), D1 tag cache and DO queue overrides ([research.md §2](research.md))
 - [X] T007 [P] Configure Tailwind CSS v4 in `postcss.config.mjs` and `src/styles/globals.css`, importing `src/styles/tokens.css`
 - [X] T008 [P] Configure Vitest with `unit` and `int` projects in `vitest.config.mts`. The `int` project gets a Miniflare D1 per run through `getPlatformProxy({ persist: { path: <tmp dir> } })` in `tests/int/setup.ts` ([research.md §7](research.md))
-- [ ] T009 [P] Configure Playwright in `playwright.config.ts` with these projects: `en-desktop`, `ar-desktop` (`locale: 'ar-EG'`), `mobile-360` (360×740), `reduced-motion` (`reducedMotion: 'reduce'`). Add `@axe-core/playwright`, plus a shared fixture in `tests/e2e/fixtures.ts` that seeds SiteSettings through the Payload local API
+- [X] T009 [P] Configure Playwright in `playwright.config.ts` with these projects: `en-desktop`, `ar-desktop` (`locale: 'ar-EG'`), `mobile-360` (360×740), `reduced-motion` (`reducedMotion: 'reduce'`). Add `@axe-core/playwright`, plus a shared fixture in `tests/e2e/fixtures.ts` that seeds SiteSettings through the Payload local API
 - [X] T010 Add `package.json` scripts: `dev`, `typecheck`, `lint`, `test:unit`, `test:int`, `test:e2e`, `check:parity`, `seed`, `preview`, `deploy`, `lhci`. Mark `preview`/`deploy` as WSL/CI only in a comment in `AGENTS.md`
 - [X] T011 Update the **Commands** section of `AGENTS.md` (merge, keep the file under about 150 lines) with the app commands from [quickstart.md](quickstart.md)
 
@@ -98,7 +98,7 @@ description: "Task list for 001 Site Foundation"
 
 - [X] T026 [P] [US1] Unit tests for the WhatsApp URL builder in `tests/unit/whatsapp.test.ts`: E.164 input (data-model.md `SiteSettings.contact.phone`) becomes `https://wa.me/<digits>?text=<encoded>` (data-model.md `SiteSettings.contact.whatsappPrefill`), Arabic text is encoded correctly, and the output matches the `whatsappUrl` pattern in [contracts/public-settings.schema.json](contracts/public-settings.schema.json)
 - [X] T027 [P] [US1] Contract test in `tests/unit/public-settings.test.ts`: the `getPublicSettings` mapper output validates against [contracts/public-settings.schema.json](contracts/public-settings.schema.json) for both locales (`ajv` as a dev dependency), and empty social links are left out
-- [ ] T028 [P] [US1] E2E tests in `tests/e2e/us1-language.spec.ts` for acceptance scenarios 1–6:
+- [X] T028 [P] [US1] E2E tests in `tests/e2e/us1-language.spec.ts` for acceptance scenarios 1–6:
   - `/` + `Accept-Language: ar` → `/ar` with `dir="rtl"`
   - `Accept-Language: fr` → `/en`; `fr, ar;q=0.9, en;q=0.8` → `/ar` (edge case)
   - the switch keeps the path; the `NEXT_LOCALE` cookie makes a return visit land on the chosen language
@@ -121,7 +121,7 @@ description: "Task list for 001 Site Foundation"
 - [X] T034 [US1] Add `generateMetadata` in `src/app/(frontend)/[locale]/layout.tsx`: localized title and description from settings and messages, `alternates.languages` for `en`, `ar` and `x-default` (FR-005), and `<meta name="robots" content="noindex">` unless the env var `SITE_INDEXABLE` is `true` (set only at launch). Never read the request host here: cached HTML is shared by every host on the Worker, so a host check would cache the wrong tag (FR-025). The host-based protection stays in the `X-Robots-Tag` header from `src/proxy.ts`
 - [X] T035 [US1] Create the localized 404: `src/app/(frontend)/[locale]/not-found.tsx` (message + link home) and `src/app/(frontend)/[locale]/[...rest]/page.tsx`, which calls `notFound()` (FR-008)
 - [X] T036 [P] [US1] Create `src/app/robots.ts` and `src/app/sitemap.ts` at the **root of `app/`** (Next's metadata-route convention; outside the next-intl matcher because of the file extension). `robots.ts`: when `SITE_INDEXABLE=true` and the host is `CANONICAL_HOST`, allow all and list the sitemap; otherwise `Allow: /` with no sitemap. `sitemap.ts`: only when `SITE_INDEXABLE=true`, both locales with hreflang alternates. Per [contracts/routes.md](contracts/routes.md)
-- [ ] T037 [US1] Fill every US1 key in `messages/en.json` and `messages/ar.json`, then run T028 until it passes in all four Playwright projects
+- [X] T037 [US1] Fill every US1 key in `messages/en.json` and `messages/ar.json`, then run T028 until it passes in all four Playwright projects
 
 **Checkpoint**: US1 works on its own with fixture settings. MVP demo ready.
 
@@ -261,7 +261,7 @@ description: "Task list for 001 Site Foundation"
   - `system` events fire only when nothing is saved
   - blocked `localStorage` falls back with no errors (edge case)
 - [X] T066 [P] [US5] Contrast test in `tests/unit/contrast.test.ts`: parse `src/styles/tokens.css` and assert ≥ 4.5:1 for every text/background token pair and ≥ 3:1 for focus ring and control borders, in both appearances (acceptance scenario 5)
-- [ ] T067 [P] [US5] E2E tests in `tests/e2e/us5-appearance.spec.ts`:
+- [X] T067 [P] [US5] E2E tests in `tests/e2e/us5-appearance.spec.ts`:
   - with `colorScheme: 'dark'`, `data-appearance="night"` is set at `domcontentloaded` before first paint (no daylight flash)
   - the switch toggles, `aria-pressed` updates while the accessible name stays constant, and the choice survives a reload and navigation
   - Enter and Space toggle it
@@ -291,11 +291,11 @@ description: "Task list for 001 Site Foundation"
 
 **Purpose**: Quality gates, preview hardening and the final validation run.
 
-- [ ] T073 [P] Implement `scripts/check-locale-parity.ts`: it fails if any key in `messages/en.json` is missing or empty in `messages/ar.json` (and the reverse), or if any SiteSettings pair field lacks one side. Add `tests/unit/parity.test.ts`, and wire `pnpm check:parity` into `pnpm lint` (SC-001)
-- [ ] T074 [P] Accessibility suite in `tests/e2e/a11y.spec.ts`: axe on `/en`, `/ar`, both 404 pages and the admin login, in both appearances, with 0 serious or critical violations allowed (SC-005)
-- [ ] T075 [P] Layout suite in `tests/e2e/layout.spec.ts`: widths 320, 768, 1280 and 1920 in EN/AR with long fixture texts (80-character name/role), checking for no horizontal scroll and no overlap through bounding-box checks (SC-008, edge cases)
+- [X] T073 [P] Implement `scripts/check-locale-parity.ts`: it fails if any key in `messages/en.json` is missing or empty in `messages/ar.json` (and the reverse), or if any SiteSettings pair field lacks one side. Add `tests/unit/parity.test.ts`, and wire `pnpm check:parity` into `pnpm lint` (SC-001)
+- [X] T074 [P] Accessibility suite in `tests/e2e/a11y.spec.ts`: axe on `/en`, `/ar`, both 404 pages and the admin login, in both appearances, with 0 serious or critical violations allowed (SC-005)
+- [X] T075 [P] Layout suite in `tests/e2e/layout.spec.ts`: widths 320, 768, 1280 and 1920 in EN/AR with long fixture texts (80-character name/role), checking for no horizontal scroll and no overlap through bounding-box checks (SC-008, edge cases)
 - [ ] T076 [P] Preview indexing test in `tests/e2e/preview-noindex.spec.ts`, run against `pnpm preview`: a non-canonical host gets the `X-Robots-Tag: noindex, nofollow` header and meta, and `robots.txt` says `Allow: /` with no sitemap. With `CANONICAL_HOST` set to the test host and `SITE_INDEXABLE=true`, the header and meta are absent and the sitemap is listed (FR-025, SC-007a)
-- [ ] T077 [P] Storage-blocked e2e in `tests/e2e/storage-blocked.spec.ts`: with cookies and `localStorage` blocked through an init script, `/` resolves to a language, the page renders, and the appearance follows the OS setting with no console errors (edge case)
+- [X] T077 [P] Storage-blocked e2e in `tests/e2e/storage-blocked.spec.ts`: with cookies and `localStorage` blocked through an init script, `/` resolves to a language, the page renders, and the appearance follows the OS setting with no console errors (edge case)
 - [ ] T078 Configure Lighthouse CI in `lighthouserc.json` (mobile preset, `CHROME_PATH` set to Playwright's Chromium) with assertions LCP ≤ 2500 ms, CLS ≤ 0.1 and TBT as an INP proxy ≤ 200 ms on `/en` and `/ar`, run against `pnpm preview` in WSL. This is the **lab gate** for SC-004; the p75 field check (real visits, real INP) happens in feature 009 once Cloudflare Web Analytics exists
 - [ ] T079 Secrets check: confirm that `git grep` finds no values for any name in `.dev.vars.example`, and that every secret is set with `wrangler secret put` (FR-020). Record the result in `specs/001-site-foundation/spike-results.md`
 - [ ] T080 **With Adham's approval**: deploy the preview through GitHub Actions (`gh workflow run cloudflare.yml -f action=deploy`), run the remote migration and `pnpm seed --remote`, enrol 2FA on Adham's phone, and store the backup codes offline with him
