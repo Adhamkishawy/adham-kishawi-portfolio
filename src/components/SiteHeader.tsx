@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 
+import LampSwitch from '@/components/LampSwitch'
 import LanguageSwitch from '@/components/LanguageSwitch'
 import { Link } from '@/i18n/navigation'
 
@@ -26,8 +27,8 @@ export default async function SiteHeader({ name }: SiteHeaderProps) {
         {name}
       </Link>
       <div className="flex items-center gap-2">
-        {/* US5 (lamp switch) fills this slot. */}
-        <div data-slot="lamp-switch" />
+        {/* T071 (US5): the lamp pull-string — appearance toggle. */}
+        <LampSwitch />
         <LanguageSwitch />
       </div>
     </header>

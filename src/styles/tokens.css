@@ -56,6 +56,36 @@
   }
 }
 
+/*
+ * T070 (US5, FR-023a): the light shift. src/lib/appearance.ts adds this class
+ * to <html> for the duration of a user toggle only, so nothing outside the
+ * shift is slowed down. Only paint properties transition — never layout
+ * (gsap-performance rule). Night is a warm lamp mood, not an inverted theme
+ * (FR-023b), so nothing here inverts colours either. Removed on
+ * `transitionend` or after a timeout by the appearance module.
+ */
+.appearance-transition,
+.appearance-transition *,
+.appearance-transition *::before,
+.appearance-transition *::after {
+  transition:
+    color 450ms ease,
+    background-color 450ms ease,
+    border-color 450ms ease,
+    opacity 450ms ease,
+    filter 450ms ease;
+}
+
+/* FR-023a: with reduced motion the change is instant. */
+@media (prefers-reduced-motion: reduce) {
+  .appearance-transition,
+  .appearance-transition *,
+  .appearance-transition *::before,
+  .appearance-transition *::after {
+    transition: none;
+  }
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);

@@ -254,13 +254,13 @@ description: "Task list for 001 Site Foundation"
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T065 [P] [US5] Unit tests in `tests/unit/appearance.test.ts` (jsdom), per [contracts/appearance-events.md](contracts/appearance-events.md):
+- [X] T065 [P] [US5] Unit tests in `tests/unit/appearance.test.ts` (jsdom), per [contracts/appearance-events.md](contracts/appearance-events.md):
   - a stored value beats the system setting, and a missing value follows `prefers-color-scheme` (data-model.md `VisitorPreferences.appearance`)
   - `setAppearance` persists, updates `data-appearance` and `color-scheme`, and dispatches exactly one `appearancechange` with the right `previous`, `source` and `reducedMotion`
   - setting the same value dispatches no event
   - `system` events fire only when nothing is saved
   - blocked `localStorage` falls back with no errors (edge case)
-- [ ] T066 [P] [US5] Contrast test in `tests/unit/contrast.test.ts`: parse `src/styles/tokens.css` and assert ≥ 4.5:1 for every text/background token pair and ≥ 3:1 for focus ring and control borders, in both appearances (acceptance scenario 5)
+- [X] T066 [P] [US5] Contrast test in `tests/unit/contrast.test.ts`: parse `src/styles/tokens.css` and assert ≥ 4.5:1 for every text/background token pair and ≥ 3:1 for focus ring and control borders, in both appearances (acceptance scenario 5)
 - [ ] T067 [P] [US5] E2E tests in `tests/e2e/us5-appearance.spec.ts`:
   - with `colorScheme: 'dark'`, `data-appearance="night"` is set at `domcontentloaded` before first paint (no daylight flash)
   - the switch toggles, `aria-pressed` updates while the accessible name stays constant, and the choice survives a reload and navigation
@@ -272,16 +272,16 @@ description: "Task list for 001 Site Foundation"
 
 ### Implementation for User Story 5
 
-- [ ] T068 [P] [US5] Write the inline pre-paint script in `src/lib/appearance-script.ts` (about 15 lines, exported as a string). It reads data-model.md `VisitorPreferences.appearance` from `localStorage` in a try/catch, falls back to `matchMedia('(prefers-color-scheme: dark)')`, and sets `data-appearance` and `style.colorScheme` on `<html>`. Inject it as the first `<script data-cfasync="false">` in `<head>` in `src/app/(frontend)/[locale]/layout.tsx` ([research.md §6](research.md))
-- [ ] T069 [P] [US5] Implement `src/lib/appearance.ts` exactly to [contracts/appearance-events.md](contracts/appearance-events.md), persisting data-model.md `VisitorPreferences.appearance`: `getAppearance()`, `setAppearance(next, 'user')`, the `appearancechange` CustomEvent on `document`, a one-time `initial` event after hydration, and a system-change listener only while nothing is saved
-- [ ] T070 [US5] Add the light-shift transition to `src/styles/tokens.css`: a temporary `.appearance-transition` class on `<html>` transitions only colour, background-color, border-color, opacity and filter over ≤ 500 ms, and is removed on `transitionend` or after a timeout. `@media (prefers-reduced-motion: reduce)` disables it (FR-023a). The lamp-on tokens stay a warm lighting mood and are not inverted (FR-023b)
-- [ ] T071 [US5] Build `src/components/LampSwitch.tsx`, a client component:
+- [X] T068 [P] [US5] Write the inline pre-paint script in `src/lib/appearance-script.ts` (about 15 lines, exported as a string). It reads data-model.md `VisitorPreferences.appearance` from `localStorage` in a try/catch, falls back to `matchMedia('(prefers-color-scheme: dark)')`, and sets `data-appearance` and `style.colorScheme` on `<html>`. Inject it as the first `<script data-cfasync="false">` in `<head>` in `src/app/(frontend)/[locale]/layout.tsx` ([research.md §6](research.md))
+- [X] T069 [P] [US5] Implement `src/lib/appearance.ts` exactly to [contracts/appearance-events.md](contracts/appearance-events.md), persisting data-model.md `VisitorPreferences.appearance`: `getAppearance()`, `setAppearance(next, 'user')`, the `appearancechange` CustomEvent on `document`, a one-time `initial` event after hydration, and a system-change listener only while nothing is saved
+- [X] T070 [US5] Add the light-shift transition to `src/styles/tokens.css`: a temporary `.appearance-transition` class on `<html>` transitions only colour, background-color, border-color, opacity and filter over ≤ 500 ms, and is removed on `transitionend` or after a timeout. `@media (prefers-reduced-motion: reduce)` disables it (FR-023a). The lamp-on tokens stay a warm lighting mood and are not inverted (FR-023b)
+- [X] T071 [US5] Build `src/components/LampSwitch.tsx`, a client component:
   - `<button aria-pressed>` (true = lamp on) with a **constant** localized name "Lamp" / "اللمبة" from `messages/*.json`. Only `aria-pressed` changes, so screen readers announce "Lamp, pressed / not pressed" (WAI-ARIA toggle-button pattern)
   - ≥ 44 px hit area, ≥ 2 px focus ring at 3:1
   - pull-string visual made of inline SVG + CSS, transform-only tug on press, not mirrored in RTL
 
   Mount it in `SiteHeader`. Use the `ui-ux-pro-max`, `frontend-design`, `animate` and `accessibility` skills
-- [ ] T072 [US5] Add the US5 keys to `messages/en.json`/`messages/ar.json`, then run T065–T067 until they pass
+- [X] T072 [US5] Add the US5 keys to `messages/en.json`/`messages/ar.json`, then run T065–T067 until they pass
 
 **Checkpoint**: All five stories work on their own and together.
 

@@ -32,3 +32,33 @@
     outline-offset: 2px;
   }
 }
+
+@layer components {
+  /*
+   * LampSwitch (T071, US5): the pull-string decoration. The <button> is the
+   * control; this is only the tug on press — transform-only, no layout
+   * properties (gsap-performance rule). The knob grows downward from the
+   * ceiling mount, hence transform-origin at the top of the string.
+   */
+  .lamp-string-line {
+    transform-box: fill-box;
+    transform-origin: center top;
+  }
+
+  .lamp-string-line.lamp-tug {
+    animation: lamp-tug 350ms ease;
+  }
+
+  @keyframes lamp-tug {
+    40% {
+      transform: scaleY(1.25);
+    }
+  }
+
+  /* FR-023a: no tug with reduced motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .lamp-string-line.lamp-tug {
+      animation: none;
+    }
+  }
+}

@@ -5,6 +5,7 @@ import { NextIntlClientProvider, hasLocale } from 'next-intl'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 
 import { routing } from '@/i18n/routing'
+import { appearanceScript } from '@/lib/appearance-script'
 import { getPublicSettingsSafe } from '@/lib/settings'
 import '@/styles/globals.css'
 
@@ -80,7 +81,15 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
       className={fontVariables}
       suppressHydrationWarning
     >
-      <head>{/* US5 (T068): inline appearance script goes here, before first paint */}</head>
+      <head>
+        {/* T068 (US5): set data-appearance + color-scheme on <html> before the
+            first paint, so the page never flashes the wrong appearance
+            (research.md §6). First element in <head>; never throws;
+            data-cfasync="false" keeps Cloudflare Rocket Loader from deferring
+            it. <html> keeps suppressHydrationWarning because this mutates the
+            dataset and style before hydration. */}
+        <script data-cfasync="false" dangerouslySetInnerHTML={{ __html: appearanceScript }} />
+      </head>
       <body>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
