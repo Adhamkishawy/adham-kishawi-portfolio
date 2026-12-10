@@ -1,6 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "main": ".open-next/worker.js",
+  // OpenNext custom worker (FR-008): wraps the generated .open-next/worker.js
+  // so a marked 200 from the not-found rewrite answers a real HTTP 404, and
+  // re-exports the Durable Object classes wrangler needs.
+  "main": "worker.ts",
   "name": "adham-kishawi",
   // Pinned to the adhamkishawi@gmail.com account, so a stray OAuth login can never deploy elsewhere.
   "account_id": "06fc2a5b7a9969493be76e95e128e0f4",

@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server'
 import createMiddleware from 'next-intl/middleware'
 
 import { routing } from './i18n/routing'
+import { NOT_FOUND_HEADER } from './lib/not-found-status'
 
 const handleI18nRouting = createMiddleware(routing)
 
@@ -71,6 +72,11 @@ export function proxy(request: NextRequest): NextResponse {
     url.pathname = `/${firstSegment}/page-not-found`
     const notFoundResponse = NextResponse.rewrite(url, { status: 404 })
     notFoundResponse.headers.set('Content-Language', firstSegment)
+    // FR-008 marker for the OpenNext custom worker (worker.ts): on the Worker,
+    // OpenNext serves the prerendered rewrite target from its cache with status
+    // 200 and drops the 404 set above, so the worker restores 404 from this
+    // header. The worker strips it before the response reaches the client.
+    notFoundResponse.headers.set(NOT_FOUND_HEADER, '1')
     return withCommonHeaders(notFoundResponse, request)
   }
 
