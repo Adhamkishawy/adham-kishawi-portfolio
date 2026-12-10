@@ -2,7 +2,7 @@
 
 Personal portfolio for **Adham Kishawi, web developer (Egypt)**. An illustrated, cut-out-rigged 2D mascot of Adham lives on top of a normal, fast HTML site. It guides visitors (hiring companies **and** freelance clients) through a branching tour. Everything on the site is editable from a dashboard.
 
-**Status:** R&D finished and spec-kit initialised (2026-12-09). Constitution: `.specify/memory/constitution.md` (v1.0.0). App not scaffolded yet; features go through `/speckit-specify` → clarify → plan → tasks → analyze → implement.
+**Status:** Feature 001 (site foundation) implemented on branch `001-site-foundation` (2026-12-10). Preview: https://adham-kishawi.adhamkishawi.workers.dev (Worker `adham-kishawi`, noindex). Results in `specs/001-site-foundation/validation.md`. Next: feature 002. Constitution: `.specify/memory/constitution.md`.
 
 ## Read first
 - `.specify/memory/constitution.md`: **non-negotiable principles. These win on any conflict.**
@@ -39,7 +39,9 @@ Next.js 16.5 (App Router, TS) · Payload CMS 3.95 (in the same app) · Cloudflar
 - spec-kit: run in **PowerShell 7 (`pwsh`) or Git Bash**, not Windows PowerShell 5.1.
 - App toolchain: Node **24.24.0** (`.nvmrc`, via fnm) and **pnpm 11.29.0** (corepack, from `packageManager`). Allowed install scripts are listed in `pnpm-workspace.yaml`.
 - Local secrets: copy `.dev.vars.example` to `.dev.vars` (git-ignored). Deploy secrets: `wrangler secret put <NAME>`.
-- Dev: `pnpm dev` (http://localhost:3000 → `/en`, `/ar`, `/admin`). **Local-admin mode** (spike T012 failed on Workers Free): the dashboard only runs locally and needs `DASHBOARD_ENABLED=true` in the git-ignored `.env`; the deployed Worker returns 404 for `/admin` and `/api/*` (except `/api/revalidate`), see `src/proxy.ts`. Local D1/KV come from Miniflare in `.wrangler/state`. Run the admin against the production D1 with `pnpm dashboard` (port 3100; needs Cloudflare API-token env plus `PUBLIC_SITE_URL` + `REVALIDATE_SECRET`; saves revalidate the live site).
+- Dev: `pnpm dev --port 3100` (**port 3000 belongs to another app on this machine; never use it**) → `/en`, `/ar`, `/admin`. **Local-admin mode** (spike T012 failed on Workers Free): the dashboard only runs locally and needs `DASHBOARD_ENABLED=true` in the git-ignored `.env`; the deployed Worker returns 404 for `/admin` and `/api/*` (except `/api/revalidate`), see `src/proxy.ts`. Local D1/KV come from Miniflare in `.wrangler/state`. Run the admin against the production D1 with `pnpm dashboard` (port 3100; needs Cloudflare API-token env plus `PUBLIC_SITE_URL` + `REVALIDATE_SECRET`; saves revalidate the live site). 2FA is custom TOTP (`src/auth/*`, `/admin/two-factor`); the local `.env` needs `TOTP_ENCRYPTION_KEY` and `AUTH_EVENT_SALT` (backup copies in `.env.deploy`).
+- e2e: public suites run on a dev server at 3100; admin suites (`tests/e2e/admin`) run on a second server at 3101 with a fake owner in `.wrangler/e2e-state`. Against the preview: `E2E_BASE_URL=<url> pnpm exec playwright test --project=en-desktop`. Lighthouse: `CHROME_PATH=<playwright chromium> pnpm exec lhci autorun --collect.url=<url>/en`.
+- The Worker entry is `worker.ts` (OpenNext custom worker): it restores the HTTP 404 for unknown pages.
 - Checks: `pnpm typecheck` · `pnpm lint` (ESLint + logical-CSS check) · `pnpm check:parity` · `pnpm test:unit` · `pnpm test:int` · `pnpm test:e2e`.
 - Data: `pnpm payload migrate` · `pnpm seed` (owner + SiteSettings; never overwrites).
 - **Build and deploy run in GitHub Actions**, not on this machine (OpenNext doesn't support native Windows; Docker Desktop crashed on installs here). Workflow `.github/workflows/cloudflare.yml`, manual only: `gh workflow run cloudflare.yml -f action=build|deploy` (deploy only with Adham's approval). Use `pnpm run deploy`, never `pnpm deploy` (a built-in pnpm command).

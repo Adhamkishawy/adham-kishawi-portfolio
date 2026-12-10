@@ -52,3 +52,22 @@ Gates after the fix: `pnpm typecheck` ✓ · `pnpm lint` (ESLint + logical CSS) 
 | — | — | **fixed-by-orchestrator** | The D1 adapter dev-pushes the schema whenever `NODE_ENV !== 'production'`, so `seed:remote` would have pushed into the production D1. Added `push: PAYLOAD_REMOTE_BINDINGS !== 'true'` to `sqliteD1Adapter`. Also renamed the Arabic owner name to "أدهم قيشاوي" (seed JSON + test) |
 
 Gates: `pnpm test:int` 4/4 ✓ · `pnpm test:unit` 8/8 ✓ · `pnpm typecheck` ✓ · `pnpm lint` ✓. Seeded local D1 (settings created, owner created) and production D1 (settings created, owner kept; verified with `wrangler d1 execute --remote`).
+
+## Feature 001 · overnight run (2026-12-10): US2, US3, US5, polish
+
+Implementer: GLM (`glm-5.3`); reviewer, gates and commits: Claude. agy not needed.
+
+| Batch | Tasks | Outcome | Notes |
+|---|---|---|---|
+| US2-A | T038, T039 (part), T041, T042 | ✅ ok (39 turns) | Email/social as text fields with bilingual validators; int tests get their own temp D1 |
+| US2-B | T039, T043–T045 | ✅ ok (80 turns) | Signed `/api/revalidate`, `pnpm dashboard`, localized "short break" fallback. `error.tsx` uses `retry` (Next 16.5) |
+| US3-A | T047–T049, T052–T054 | ❌ max turns → ✅ rework 1 (23) | Spike chose custom 2FA (payload-totp: plaintext secret, no replay protection) |
+| US3-B | T050, T055, T057 | ❌ max turns (all reading) → ❌ rework 1 → ✅ rework 2 | **fixed-by-orchestrator**: a flaky TOTP test (next unused step could fall outside the ±1 window) now fakes `Date` |
+| US3-C | T056, T058–T060 | ❌ max turns (work written) | **fixed-by-orchestrator**: 2 lint errors (`<a>` → `Link`); runtime smoke of `/admin/two-factor` + 2FA gate (403 before verify) |
+| US5 | T065, T066, T068–T072 | ✅ ok (47 turns) | `useSyncExternalStore` for the switch state; tokens already met contrast |
+| E1 public e2e | T009, T028, T037, T067, T073–T075, T077 | ❌ timeout → ✅ rework 1 (55) | 136 pass locally. Playwright moved to port 3100 |
+| F 404 + preview | T076, T078 | ⚠️ infra cut-off, work complete | Custom worker `worker.ts` restores the 404 on the Worker. **fixed-by-orchestrator**: never mutate response headers in place |
+| E2 admin e2e | T040, T046, T051 | ❌ max turns (all reading) → infra timeout → ✅ rework 2 (26) | 26/26 on an isolated fake owner (port 3101) |
+| P perf | (budget) | ❌ max turns → ✅ rework 1 (19) | next-intl client runtime off the public pages (~73 KB less JS). Reverted a TEMP `wrangler.jsonc` edit GLM left |
+
+Lesson: GLM spends whole runs reading `node_modules` unless the brief caps research and lists the files to write in order. The "stop reading, write in this order" delta fixed it every time.

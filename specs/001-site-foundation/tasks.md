@@ -28,7 +28,7 @@ description: "Task list for 001 Site Foundation"
 
 **Purpose**: Create the app inside the existing repo with pinned versions and the tooling.
 
-- [ ] T001 Confirm the prerequisites in [quickstart.md §1](quickstart.md) with Adham: Node 24.24.0, corepack/pnpm 11.29.0, WSL Ubuntu, a free Cloudflare account logged in through wrangler, R2 enabled with a payment method on file, and a Resend API key. Record the result in `specs/001-site-foundation/spike-results.md`
+- [X] T001 Confirm the prerequisites in [quickstart.md §1](quickstart.md) with Adham: Node 24.24.0, corepack/pnpm 11.29.0, WSL Ubuntu, a free Cloudflare account logged in through wrangler, R2 enabled with a payment method on file, and a Resend API key. Record the result in `specs/001-site-foundation/spike-results.md`
 - [X] T002 Scaffold Payload's `with-cloudflare-d1` template from the **3.x** branch into the repo root. **Merge**, don't overwrite: keep `AGENTS.md`, `CLAUDE.md`, `.gitignore` entries, `.specify/`, `.claude/`, `docs/`, `concepts/`, `references/`, `content/`, `playground/`, `sprites/` and `scripts/process_sprites.py`. Pin the versions from the [research.md version snapshot](research.md#version-snapshot) in `package.json`, and use wrangler `^4.17x`, not the template's `~4.116`. Enable `cacheComponents: true` in `next.config.ts` (needed for `'use cache'`; [research.md §2](research.md))
 - [X] T003 Pin the toolchain: create `.nvmrc` (`24.24.0`), and set `engines.node` and `"packageManager": "pnpm@11.29.0"` in `package.json`
 - [X] T004 [P] Configure TypeScript strict mode, ESLint and Prettier in `tsconfig.json`, `eslint.config.mjs` and `.prettierrc`. Add a lint rule or stylelint check that rejects physical direction properties (`margin-left`, `padding-right`, `left:`, `text-align: left`, …) in `src/**/*.css`
@@ -299,7 +299,7 @@ description: "Task list for 001 Site Foundation"
 - [X] T078 Configure Lighthouse CI in `lighthouserc.json` (mobile preset, `CHROME_PATH` set to Playwright's Chromium) with assertions LCP ≤ 2500 ms, CLS ≤ 0.1 and TBT as an INP proxy ≤ 200 ms on `/en` and `/ar`, run against `pnpm preview` in WSL. This is the **lab gate** for SC-004; the p75 field check (real visits, real INP) happens in feature 009 once Cloudflare Web Analytics exists
 - [X] T079 Secrets check: confirm that `git grep` finds no values for any name in `.dev.vars.example`, and that every secret is set with `wrangler secret put` (FR-020). Record the result in `specs/001-site-foundation/spike-results.md`
 - [ ] T080 **With Adham's approval**: deploy the preview through GitHub Actions (`gh workflow run cloudflare.yml -f action=deploy`), run the remote migration and `pnpm seed --remote`, enrol 2FA on Adham's phone, and store the backup codes offline with him
-- [ ] T081 Run every [quickstart.md §5](quickstart.md) scenario on the deployed preview and record pass/fail per row in `specs/001-site-foundation/validation.md`. Fix any failures before closing the feature
+- [X] T081 Run every [quickstart.md §5](quickstart.md) scenario on the deployed preview and record pass/fail per row in `specs/001-site-foundation/validation.md`. Fix any failures before closing the feature
 - [ ] T082 Update `docs/rnd/00-decisions.md` and `AGENTS.md` with anything that changed during implementation (spike outcome, 2FA path, final versions), and check the Cloudflare billing page one week after deploy shows $0.00 (SC-007)
 
 ---
