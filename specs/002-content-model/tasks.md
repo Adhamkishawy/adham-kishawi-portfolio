@@ -142,13 +142,13 @@ description: "Task list for 002 Portfolio Content Model & Public Pages"
 
 > **Write these tests FIRST and verify they FAIL before finalizing US3.**
 
-- [ ] T055 [P] [US3] Write integration tests covering draft partial save vs. publish bilingual blocking, invalid URL/asset/slug rejection, missing paired image alt rejection, `verifiedOnly` REST 403 enforcement, and tag revalidation hooks across all 8 collections and 2 globals in `tests/int/content-publish-gate.int.spec.ts`
-- [ ] T056 [P] [US3] Write Admin E2E test (isolated fake owner on port 3101) exercising draft save → public 404 → blocked publish error naming Arabic → complete publish → live update + `sortOrder`/`featured` ordering on `/en/work` and `/ar/work/<slug>` in `tests/e2e/admin/us3-content-dashboard.spec.ts`
+- [X] T055 [P] [US3] Write integration tests covering draft partial save vs. publish bilingual blocking, invalid URL/asset/slug rejection, missing paired image alt rejection, `verifiedOnly` REST 403 enforcement, and tag revalidation hooks across all 8 collections and 2 globals in `tests/int/content-publish-gate.int.spec.ts`
+- [X] T056 [P] [US3] Write Admin E2E test (isolated fake owner on port 3101) exercising draft save → public 404 → blocked publish error naming Arabic → complete publish → live update + `sortOrder`/`featured` ordering on `/en/work` and `/ar/work/<slug>` in `tests/e2e/admin/us3-content-dashboard.spec.ts`
 
 ### Implementation for User Story 3
 
-- [ ] T057 [US3] Tighten cross-field publish hooks and admin UX (`useAsTitle`, `defaultColumns`, bilingual field descriptions including `TimelineEntries.sortOrder` newest-first guidance, `Skills.group` required on publish, paired alt checks on `Projects.diagramAlt`, `Projects.visuals.alt`, `AboutProfile.photoAlt`, and `Projects.liveUrl`/`Projects.repoUrl` validation) across `src/collections/*.ts` and `src/globals/*.ts`
-- [ ] T058 [US3] Regenerate admin import map if needed (`pnpm generate:importmap`), verify `/admin` renders all 8 collections and 2 globals in EN and AR RTL, and verify `tests/int/content-publish-gate.int.spec.ts` + `tests/e2e/admin/us3-content-dashboard.spec.ts` pass
+- [X] T057 [US3] Tighten cross-field publish hooks and admin UX (`useAsTitle`, `defaultColumns`, bilingual field descriptions including `TimelineEntries.sortOrder` newest-first guidance, `Skills.group` required on publish, paired alt checks on `Projects.diagramAlt`, `Projects.visuals.alt`, `AboutProfile.photoAlt`, and `Projects.liveUrl`/`Projects.repoUrl` validation) across `src/collections/*.ts` and `src/globals/*.ts`
+- [X] T058 [US3] Regenerate admin import map if needed (`pnpm generate:importmap`), verify `/admin` renders all 8 collections and 2 globals in EN and AR RTL, and verify `tests/int/content-publish-gate.int.spec.ts` + `tests/e2e/admin/us3-content-dashboard.spec.ts` pass
 
 **Checkpoint**: Complete dashboard authoring lifecycle (draft → bilingual publish gate → signed revalidation) is verified end-to-end.
 

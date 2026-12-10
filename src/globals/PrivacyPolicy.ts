@@ -26,7 +26,13 @@ const validateIsoDate: TextFieldSingleValidation = (value, args) => {
   if (typeof value !== 'string' || !ISO_DATE_RE.test(value)) {
     return message
   }
-  return Number.isNaN(Date.parse(value)) ? message : true
+  // Round-trip check: V8 rolls impossible dates over instead of returning NaN
+  // (Date.parse('2026-02-30') is March 2nd), so only a real calendar date
+  // re-serializes to exactly the input.
+  const parsed = new Date(`${value}T00:00:00Z`)
+  return Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value
+    ? message
+    : true
 }
 
 export const PrivacyPolicy: GlobalConfig = {
