@@ -65,8 +65,9 @@ for (const locale of LOCALES) {
       await expectNoHorizontalScroll(page)
 
       // Header controls sit in one row (or wrap below the site name) but never
-      // overlap each other.
-      const siteName = await box(page.locator(`header a[href="/${locale}"]`))
+      // overlap each other. The brand link is the first /<locale> anchor — the
+      // nav's Home link points at the same href (T024).
+      const siteName = await box(page.locator(`header a[href="/${locale}"]`).first())
       const lamp = await box(page.getByRole('button', { name: locale === 'ar' ? 'اللمبة' : 'Lamp' }))
       const language = await box(page.locator('header a[hreflang]').first())
       expect(intersects(siteName, lamp)).toBe(false)

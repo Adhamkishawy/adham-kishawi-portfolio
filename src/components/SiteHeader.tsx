@@ -10,34 +10,69 @@ type SiteHeaderProps = {
   name: string
   /**
    * Current in-locale path, kept when switching language (defaults to the
-   * locale root). Pages below the home page pass their own path.
+   * locale root). Pages below the home page pass their own path — on `/work`
+   * it includes the query string so filters survive the switch.
    */
   path?: string
 }
 
-// Server component: both header controls get their localized strings here, so
-// the only client JS in the header is the lamp island itself.
+/** Primary navigation (contracts/routes.md §3): order follows the nav contract. */
+const NAV_ITEMS = [
+  { href: '/', labelKey: 'home' },
+  { href: '/work', labelKey: 'work' },
+  { href: '/about', labelKey: 'about' },
+  { href: '/services', labelKey: 'services' },
+  { href: '/resume', labelKey: 'resume' },
+  { href: '/faq', labelKey: 'faq' },
+] as const
+
+// Server component: both header controls and all nav links get their localized
+// strings here, so the only client JS in the header is the lamp island itself.
 export default async function SiteHeader({ locale, name, path = '/' }: SiteHeaderProps) {
-  const [t, tAppearance] = await Promise.all([
+  const [t, tNav, tAppearance] = await Promise.all([
     getTranslations({ locale, namespace: 'common' }),
+    getTranslations({ locale, namespace: 'nav' }),
     getTranslations({ locale, namespace: 'appearance' }),
   ])
+
+  // Active-route check (contracts/routes.md §3): the query string never
+  // identifies a page, so only the clean path decides which link is current.
+  const currentPath = path.split('?')[0] || '/'
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
       {/* First focusable element: visually hidden until focused. */}
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-3 focus:start-3 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:text-ink focus:shadow-sm"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-3 focus:start-3 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:text-ink focus:shadow-sm"
       >
         {t('skipToContent')}
       </a>
       <Link
         href="/"
-        className="font-[family-name:var(--font-display)] text-lg font-medium underline-offset-4 hover:underline"
+        className="inline-flex min-h-11 items-center font-[family-name:var(--font-display)] text-lg font-medium underline-offset-4 hover:underline"
       >
         {name}
       </Link>
+      {/* Full-width row below the brand on narrow screens (clean 320 px wrap),
+          back inline between brand and controls from `sm` up. */}
+      <nav aria-label={tNav('label')} className="order-last w-full sm:order-none sm:w-auto">
+        <ul className="flex list-none flex-wrap items-center gap-x-1 gap-y-1 p-0">
+          {NAV_ITEMS.map(({ href, labelKey }) => (
+            <li key={href}>
+              <Link
+                href={href}
+                aria-current={currentPath === href ? 'page' : undefined}
+                className={`inline-flex min-h-11 items-center rounded-md px-3 text-sm underline-offset-4 hover:underline ${
+                  currentPath === href ? 'font-semibold' : 'font-medium'
+                }`}
+              >
+                {tNav(labelKey)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <div className="flex items-center gap-2">
         {/* T071 (US5): the lamp pull-string — appearance toggle. */}
         <LampSwitch label={tAppearance('lamp')} />
