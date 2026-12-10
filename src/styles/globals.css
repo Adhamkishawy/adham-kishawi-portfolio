@@ -1,0 +1,64 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+/* Layout must use logical properties only (Principle II). Checked by scripts/check-logical-css.ts. */
+
+@layer base {
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body-latin);
+  }
+
+  body:lang(ar) {
+    font-family: var(--font-body-arabic);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+  }
+
+  a {
+    color: var(--accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /*
+   * LampSwitch (T071, US5): the pull-string decoration. The <button> is the
+   * control; this is only the tug on press — transform-only, no layout
+   * properties (gsap-performance rule). The knob grows downward from the
+   * ceiling mount, hence transform-origin at the top of the string.
+   */
+  .lamp-string-line {
+    transform-box: fill-box;
+    transform-origin: center top;
+  }
+
+  .lamp-string-line.lamp-tug {
+    animation: lamp-tug 350ms ease;
+  }
+
+  @keyframes lamp-tug {
+    40% {
+      transform: scaleY(1.25);
+    }
+  }
+
+  /* FR-023a: no tug with reduced motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .lamp-string-line.lamp-tug {
+      animation: none;
+    }
+  }
+}

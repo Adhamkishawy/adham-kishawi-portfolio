@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://adhamkishawi.dev/contracts/public-settings.schema.json",
+  "title": "PublicSiteSettings",
+  "description": "Locale-resolved site settings as consumed by public pages (one locale at a time). Produced server-side from the SiteSettings global; never exposes owner/auth data. See data-model.md §1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["locale", "dir", "owner", "contact", "social", "availability", "activeSeason", "updatedAt"],
+  "properties": {
+    "locale": { "enum": ["en", "ar"] },
+    "dir": { "enum": ["ltr", "rtl"] },
+    "owner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "role", "intro"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "intro": { "type": "string", "minLength": 1, "maxLength": 280 }
+      }
+    },
+    "contact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["email", "phone", "whatsappUrl"],
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string", "pattern": "^\\+[1-9]\\d{7,14}$" },
+        "whatsappUrl": { "type": "string", "pattern": "^https://wa\\.me/[1-9]\\d{7,14}\\?text=" }
+      }
+    },
+    "social": {
+      "description": "Only non-empty links are present (FR-014).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "linkedin": { "type": "string", "format": "uri" },
+        "github": { "type": "string", "format": "uri" },
+        "facebook": { "type": "string", "format": "uri" },
+        "instagram": { "type": "string", "format": "uri" }
+      }
+    },
+    "availability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["available", "limited", "unavailable"] },
+        "note": { "type": "string", "maxLength": 120 }
+      }
+    },
+    "activeSeason": { "enum": ["default", "winter", "spring", "summer", "autumn"] },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  }
+}

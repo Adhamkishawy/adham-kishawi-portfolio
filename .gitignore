@@ -1,5 +1,56 @@
-﻿__pycache__/
+__pycache__/
 *.pyc
 .venv/
 .DS_Store
 Thumbs.db
+
+# Claude Code local files
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Node / Next.js
+/node_modules
+/.next/
+/out/
+/build
+/coverage
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+*.log
+
+# Secrets and local env (FR-020): never commit
+.env
+.env*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+*.pem
+
+# Cloudflare / OpenNext
+.open-next
+.wrangler
+
+# Payload
+/media
+
+# Playwright / Lighthouse
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/.lighthouseci/
+
+# Editors
+.vscode/
+.idea/
+
+# MCP tool output
+.playwright-mcp/
+
+# Private personal photos (outfit reference only). Never commit or upload (CLAUDE.md).
+references/
+/.lighthouseci-out/
+
+.next-admin-e2e/

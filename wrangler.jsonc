@@ -1,0 +1,48 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // OpenNext custom worker (FR-008): wraps the generated .open-next/worker.js
+  // so a marked 200 from the not-found rewrite answers a real HTTP 404, and
+  // re-exports the Durable Object classes wrangler needs.
+  "main": "worker.ts",
+  "name": "adham-kishawi",
+  // Pinned to the adhamkishawi@gmail.com account, so a stray OAuth login can never deploy elsewhere.
+  "account_id": "06fc2a5b7a9969493be76e95e128e0f4",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  // Until launch the site lives only on the workers.dev preview (FR-025).
+  "workers_dev": true,
+  "preview_urls": true,
+  "d1_databases": [
+    {
+      // Payload data. database_id is filled in by T012 after `wrangler d1 create adham-portfolio`.
+      "binding": "D1",
+      "database_id": "5e21c85a-525d-45ba-a2aa-71c605ee4cba",
+      "database_name": "adham-portfolio",
+      "remote": true,
+    },
+    {
+      // OpenNext tag cache (table `revalidations`).
+      "binding": "NEXT_TAG_CACHE_D1",
+      "database_id": "c34202ae-3c2c-4e30-ba82-dd1a0ed2877d",
+      "database_name": "adham-portfolio-tags",
+    },
+  ],
+  // No R2: it needs a payment method on file (decided 2026-12-09, docs/rnd/00-decisions.md).
+  // OpenNext incremental cache on Workers KV instead (free: 100k reads + 1k writes per day, 1 GB).
+  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "1c1487062e42449cadc5fba3378a34b4" }],
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "adham-kishawi" }],
+  "durable_objects": {
+    "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  "vars": {
+    // Host allowed to be indexed. Empty until launch, so every host gets X-Robots-Tag: noindex.
+    "CANONICAL_HOST": "",
+    // "true" only at launch: controls the robots meta tag and sitemap (cached HTML is shared by all hosts).
+    "SITE_INDEXABLE": "false",
+  },
+}
