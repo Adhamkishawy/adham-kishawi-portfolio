@@ -23,6 +23,7 @@ import {
 } from '../../src/auth/backup-codes'
 import { decryptSecret } from '../../src/auth/totp'
 import { twoFactorCookieName, verifyTwoFactorSession } from '../../src/auth/two-factor-session'
+import { backupCodeEndpoints } from '../../src/endpoints/backup-code-login'
 import { twoFactorEndpoints } from '../../src/endpoints/two-factor'
 import type { AuthEvent, User } from '../../src/payload-types'
 import { POST as restPost } from '../../src/app/(payload)/api/[...slug]/route'
@@ -47,6 +48,14 @@ const endpoint = (path: string) => {
 const enrol = endpoint('/2fa/enrol')
 const confirm = endpoint('/2fa/confirm')
 const verify = endpoint('/2fa/verify')
+const status = endpoint('/2fa/status')
+const backup = (() => {
+  const found = backupCodeEndpoints.find((candidate) => candidate.path === '/2fa/backup')
+  if (!found) {
+    throw new Error('missing 2FA endpoint /2fa/backup')
+  }
+  return found.handler
+})()
 
 /** The code an authenticator app shows for this secret at `timestamp` (ms). */
 function totpCodeAt(secretBase32: string, timestamp: number): string {
@@ -104,11 +113,15 @@ const sessionUser = (id: number, twoFactor?: { enabled?: boolean }) => ({
   ...(twoFactor ? { twoFactor } : {}),
 })
 
+// Shared across the two describes below (the second runs after the first finishes).
+let payload: Payload
+let owner: User
+/** The `${cookiePrefix}-2fa` value a successful verify/confirm sets. */
+let verifiedCookieValue: string
+/** Plain backup codes issued by the enrolment test, reused by the T056 tests. */
+let plainBackupCodes: string[] = []
+
 describe('auth lockout and 2FA (US3: T050 / T055 / T057)', () => {
-  let payload: Payload
-  let owner: User
-  /** The `${cookiePrefix}-2fa` value a successful verify/confirm sets. */
-  let verifiedCookieValue: string
 
   beforeAll(async () => {
     payload = await getPayload({ config })
@@ -183,6 +196,7 @@ describe('auth lockout and 2FA (US3: T050 / T055 / T057)', () => {
     expect(confirmation.status).toBe(200)
     const { backupCodes } = (await confirmation.json()) as { backupCodes: string[] }
     expect(backupCodes).toHaveLength(10)
+    plainBackupCodes = backupCodes
 
     const enabled = await freshUser()
     expect(enabled.twoFactor?.enabled).toBe(true)
@@ -467,5 +481,211 @@ describe('auth lockout and 2FA (US3: T050 / T055 / T057)', () => {
     await expect(
       payload.delete({ collection: 'auth-events', id: target.id, overrideAccess: false }),
     ).rejects.toThrow()
+  })
+})
+
+describe('2FA status, backup-code login and password reset (US3 batch C: T050/T056/T058)', () => {
+  const fresh = () =>
+    payload.findByID({ collection: 'users', id: owner.id, overrideAccess: true, depth: 0 })
+  const cookie2fa = () =>
+    `${twoFactorCookieName(payload.config.cookiePrefix)}=${verifiedCookieValue}`
+  const countType = async (type: AuthEvent['type']) =>
+    (
+      await payload.count({
+        collection: 'auth-events',
+        where: { type: { equals: type } },
+        overrideAccess: true,
+      })
+    ).totalDocs
+  const rawLock = () =>
+    payload.db.findOne({
+      collection: 'users',
+      where: { id: { equals: owner.id } },
+      select: { loginAttempts: true, lockUntil: true },
+    }) as Promise<{ loginAttempts?: number | null; lockUntil?: string | null } | null>
+
+  it('status reports the three UI states and never a secret (batch C)', async () => {
+    // Anonymous: nothing about the account is revealed.
+    const anon = await status(makeReq(payload, {}))
+    expect(anon.status).toBe(200)
+    await expect(anon.json()).resolves.toEqual({
+      loggedIn: false,
+      enabled: false,
+      verified: false,
+      mustReEnrol: false,
+    })
+
+    // Logged in (password ok) but not verified: the second step is pending.
+    const unverified = await status(
+      makeReq(payload, { user: sessionUser(owner.id, { enabled: true }) }),
+    )
+    await expect(unverified.json()).resolves.toMatchObject({
+      loggedIn: true,
+      enabled: true,
+      verified: false,
+      mustReEnrol: false,
+    })
+
+    // With the verified cookie: fully through both factors.
+    const verified = await status(
+      makeReq(payload, {
+        user: sessionUser(owner.id, { enabled: true }),
+        cookie: cookie2fa(),
+      }),
+    )
+    const verifiedBody = (await verified.json()) as Record<string, unknown>
+    expect(verifiedBody).toMatchObject({
+      loggedIn: true,
+      enabled: true,
+      verified: true,
+      mustReEnrol: false,
+    })
+
+    // Exactly the four booleans — no secret, no codes, no lock columns.
+    expect(Object.keys(verifiedBody).sort()).toEqual(['enabled', 'loggedIn', 'mustReEnrol', 'verified'])
+  })
+
+  it('backup-code login shares the lock, works once, and flags re-enrolment (T056)', async () => {
+    expect(plainBackupCodes).toHaveLength(10)
+    await payload.db.updateOne({
+      id: owner.id,
+      collection: 'users',
+      data: { loginAttempts: 0, lockUntil: null },
+    })
+
+    // A wrong code is a wrong code: 401, logged, counted toward the shared lock.
+    const wrong = await backup(
+      makeReq(payload, { user: sessionUser(owner.id), body: { code: 'NO-SUCH-CODE' } }),
+    )
+    expect(wrong.status).toBe(401)
+    expect((await rawLock())?.loginAttempts).toBeGreaterThanOrEqual(1)
+
+    // A real code consumes itself, verifies the session and flags re-enrolment.
+    const good = await backup(
+      makeReq(payload, { user: sessionUser(owner.id), body: { code: plainBackupCodes[1]! } }),
+    )
+    expect(good.status).toBe(200)
+    const setCookie = good.headers.get('set-cookie') ?? ''
+    expect(setCookie).toContain(`${payload.config.cookiePrefix}-2fa=`)
+    await expect(good.json()).resolves.toMatchObject({ verified: true, mustReEnrol: true })
+
+    const after = await fresh()
+    expect(after.twoFactor?.enabled).toBe(true)
+    expect(after.twoFactor?.mustReEnrol).toBe(true)
+    expect((after.twoFactor?.backupCodes ?? []).filter((record) => record.usedAt)).toHaveLength(1)
+    // The successful sign-in reset the shared counter.
+    expect((await rawLock())?.loginAttempts).toBe(0)
+
+    // Status now shows a verified session that should re-enrol.
+    const state = await status(
+      makeReq(payload, {
+        user: sessionUser(owner.id, { enabled: true }),
+        cookie: cookie2fa(),
+      }),
+    )
+    await expect(state.json()).resolves.toMatchObject({ verified: true, mustReEnrol: true })
+
+    // The spent code never works twice.
+    const replay = await backup(
+      makeReq(payload, { user: sessionUser(owner.id), body: { code: plainBackupCodes[1]! } }),
+    )
+    expect(replay.status).toBe(401)
+
+    // Both failures and the use itself are in the log (T057): 5 wrong TOTP codes in
+    // the earlier suite + the two here; backup-code-used exactly once.
+    expect(await countType('login-failed-code')).toBe(7)
+    expect(await countType('backup-code-used')).toBe(1)
+  })
+
+  it('password reset: single-use token, expiry, and 2FA stays on (T050/T058)', async () => {
+    const token = await payload.forgotPassword({
+      collection: 'users',
+      data: { email: OWNER_EMAIL },
+      disableEmail: true,
+    })
+    expect(typeof token).toBe('string')
+    expect(token).toBeTruthy()
+
+    // Reset works, and leaves twoFactor exactly as it was.
+    const newPassword = 'a-new-not-real-password'
+    await expect(
+      payload.resetPassword({
+        collection: 'users',
+        data: { token, password: newPassword },
+        overrideAccess: true,
+      }),
+    ).resolves.toBeTruthy()
+    expect((await fresh()).twoFactor?.enabled).toBe(true)
+
+    // The old password is gone; the new one signs in.
+    await expect(
+      payload.login({ collection: 'users', data: { email: OWNER_EMAIL, password: OWNER_PASSWORD } }),
+    ).rejects.toThrow()
+    const relogin = await payload.login({
+      collection: 'users',
+      data: { email: OWNER_EMAIL, password: newPassword },
+    })
+    expect(relogin.user?.email).toBe(OWNER_EMAIL)
+
+    // Single use: the spent token is rejected.
+    await expect(
+      payload.resetPassword({
+        collection: 'users',
+        data: { token, password: 'yet-another-not-real-password-1' },
+        overrideAccess: true,
+      }),
+    ).rejects.toThrow()
+
+    // An expired token (expiration pushed into the past) is rejected too.
+    const freshToken = await payload.forgotPassword({
+      collection: 'users',
+      data: { email: OWNER_EMAIL },
+      disableEmail: true,
+    })
+    expect(typeof freshToken).toBe('string')
+    await payload.update({
+      collection: 'users',
+      id: owner.id,
+      overrideAccess: true,
+      data: { resetPasswordExpiration: new Date(Date.now() - 60_000).toISOString() },
+    })
+    await expect(
+      payload.resetPassword({
+        collection: 'users',
+        data: { token: freshToken as string, password: 'yet-another-not-real-password-2' },
+        overrideAccess: true,
+      }),
+    ).rejects.toThrow()
+    // Still untouched.
+    expect((await fresh()).twoFactor?.enabled).toBe(true)
+
+    // The reset requests were logged (T057): one per forgotPassword call.
+    expect(await countType('password-reset-requested')).toBe(2)
+  })
+
+  it('a fresh enrolment clears the re-enrolment flag (verified session required)', async () => {
+    // The backup login verified this session (the cookie is bound to owner+SID), so a
+    // re-enrolment is allowed and retires the flag with the new pending secret.
+    const response = await enrol(
+      makeReq(payload, {
+        user: sessionUser(owner.id, { enabled: true }),
+        cookie: cookie2fa(),
+      }),
+    )
+    expect(response.status).toBe(200)
+    const pending = await fresh()
+    expect(pending.twoFactor?.enabled).toBe(false)
+    expect(pending.twoFactor?.mustReEnrol).toBe(false)
+
+    // Without the verified cookie the same call is refused while 2FA is on.
+    // (Re-arm enabled first so the guard is exercised, like a real account.)
+    await payload.update({
+      collection: 'users',
+      id: owner.id,
+      overrideAccess: true,
+      data: { twoFactor: { ...pending.twoFactor, enabled: true } },
+    })
+    const refused = await enrol(makeReq(payload, { user: sessionUser(owner.id) }))
+    expect(refused.status).toBe(403)
   })
 })

@@ -1,5 +1,6 @@
 import type {
   Access,
+  CollectionAfterChangeHook,
   CollectionAfterErrorHook,
   CollectionAfterForgotPasswordHook,
   CollectionAfterLoginHook,
@@ -9,7 +10,9 @@ import type {
 
 import { ownerVerified } from '../auth/require-2fa'
 import { logAuthEvent } from '../auth/events'
+import { backupCodeEndpoints } from '../endpoints/backup-code-login'
 import { twoFactorEndpoints } from '../endpoints/two-factor'
+import { resetPasswordEmailHTML, resetPasswordEmailSubject } from '../email/reset-password'
 
 /**
  * The single owner account (data-model.md §2). No registration exists: the account is
@@ -71,9 +74,57 @@ const logLoginFailure: CollectionAfterErrorHook = async (hookArgs) => {
   }
 }
 
-/** T057: the password step succeeded. */
-const logLoginSuccess: CollectionAfterLoginHook = async ({ req }) => {
+/**
+ * T059: copy `preferredAdminLanguage` into the `${cookiePrefix}-lng` admin cookie —
+ * the one Payload's dashboard reads for its UI language. Setting a cookie needs an
+ * HTTP response context: `cookies()` throws without one (Local API: seed, tests), so
+ * the write is guarded and local calls simply skip it (spike T047, Q2). The cookie is
+ * deliberately not httpOnly — Payload's own language switcher writes it client-side.
+ */
+const setLanguageCookie = async (
+  req: PayloadRequest,
+  language: string | null | undefined,
+): Promise<void> => {
+  if (language !== 'en' && language !== 'ar') {
+    return
+  }
+  try {
+    const { cookies } = await import('next/headers')
+    const cookieStore = await cookies()
+    cookieStore.set(`${req.payload.config.cookiePrefix}-lng`, language, {
+      path: '/',
+      sameSite: 'lax',
+    })
+  } catch {
+    // No request context (Local API) — nothing to do.
+  }
+}
+
+/** T057 + T059: the password step succeeded — log it and apply the saved language. */
+const logLoginSuccess: CollectionAfterLoginHook = async ({ req, user }) => {
   await logAuthEvent(req, 'login-ok')
+  await setLanguageCookie(req, user?.preferredAdminLanguage)
+}
+
+/**
+ * T059: a language change on the account takes effect immediately for the session
+ * that made the edit. Only `update` can change it, and an unchanged value (the 2FA
+ * endpoints rewrite the user too) skips the write.
+ */
+const applyLanguageAfterChange: CollectionAfterChangeHook = async ({
+  req,
+  doc,
+  operation,
+  previousDoc,
+}) => {
+  if (operation !== 'update') {
+    return
+  }
+  const language = doc?.preferredAdminLanguage
+  if (previousDoc && language === previousDoc.preferredAdminLanguage) {
+    return
+  }
+  await setLanguageCookie(req, language)
 }
 
 /** T057: a reset was requested (the link goes only to the owner's email, FR-018). */
@@ -100,6 +151,15 @@ export const Users: CollectionConfig = {
     // account for 15 minutes.
     maxLoginAttempts: 5,
     lockTime: 900000,
+    // T058: the reset token is single-use and expires after one hour. The email is
+    // bilingual by the owner's preferredAdminLanguage (src/email/reset-password.ts);
+    // the adapter stays as configured in payload.config.ts (Resend only when its key
+    // is set, otherwise Payload logs the email to the console).
+    forgotPassword: {
+      expiration: 3600000,
+      generateEmailHTML: resetPasswordEmailHTML,
+      generateEmailSubject: resetPasswordEmailSubject,
+    },
   },
   access: {
     // FR-016: exactly one owner, no public sign-up. The seed bypasses this once.
@@ -113,12 +173,14 @@ export const Users: CollectionConfig = {
     delete: () => false,
     unlock: () => false,
   },
-  // T055: enrol / confirm / verify live under /api/users/2fa/* (custom endpoints get
-  // req.user from the session cookie but are NOT bound by collection access control).
-  endpoints: twoFactorEndpoints,
+  // T055/T056: enrol / confirm / verify / status / backup live under
+  // /api/users/2fa/* (custom endpoints get req.user from the session cookie but are
+  // NOT bound by collection access control).
+  endpoints: [...twoFactorEndpoints, ...backupCodeEndpoints],
   hooks: {
     afterError: [logLoginFailure],
     afterLogin: [logLoginSuccess],
+    afterChange: [applyLanguageAfterChange],
     afterForgotPassword: [logPasswordResetRequest],
   },
   fields: [
@@ -194,6 +256,14 @@ export const Users: CollectionConfig = {
           name: 'lastUsedStep',
           type: 'number',
           label: { en: 'Last used time step', ar: 'آخر خطوة زمنية اتستخدمت' },
+        },
+        {
+          // T056: set when a backup code was spent at login — the view then prompts a
+          // fresh enrolment (ten new codes). Cleared by the next successful enrol.
+          name: 'mustReEnrol',
+          type: 'checkbox',
+          defaultValue: false,
+          label: { en: 'Must re-enrol', ar: 'محتاج إعادة تفعيل' },
         },
       ],
     },

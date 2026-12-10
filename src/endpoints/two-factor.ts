@@ -20,14 +20,15 @@ import {
   type BackupCodeRecord,
 } from '../auth/backup-codes'
 import { logAuthEvent } from '../auth/events'
+import { getLockState, registerFailedCodeAttempt } from '../auth/lockout'
 import { ownerVerified } from '../auth/require-2fa'
 import { createEnrolment, decryptSecret, encryptSecret, verifyTotp } from '../auth/totp'
 import { buildTwoFactorCookie } from '../auth/two-factor-session'
 import type { User } from '../payload-types'
 
-type Bilingual = { en: string; ar: string }
+export type Bilingual = { en: string; ar: string }
 
-const MESSAGES = {
+export const MESSAGES = {
   notLoggedIn: {
     en: 'You must log in with your password first.',
     ar: 'لازم تسجل الدخول بكلمة السر الأول.',
@@ -56,14 +57,14 @@ const MESSAGES = {
   },
 } satisfies Record<string, Bilingual>
 
-function jsonError(status: number, message: Bilingual): Response {
+export function jsonError(status: number, message: Bilingual): Response {
   return new Response(JSON.stringify({ message }), {
     status,
     headers: { 'content-type': 'application/json' },
   })
 }
 
-function jsonOk(body: Record<string, unknown>, setCookie?: string): Response {
+export function jsonOk(body: Record<string, unknown>, setCookie?: string): Response {
   const headers: Record<string, string> = { 'content-type': 'application/json' }
   if (setCookie) {
     headers['set-cookie'] = setCookie
@@ -72,7 +73,7 @@ function jsonOk(body: Record<string, unknown>, setCookie?: string): Response {
 }
 
 /** Read the JSON body defensively: an empty or non-JSON body behaves like no code. */
-async function readBody(req: PayloadRequest): Promise<{ code?: unknown }> {
+export async function readBody(req: PayloadRequest): Promise<{ code?: unknown }> {
   try {
     if (typeof req.json !== 'function') {
       return {}
@@ -84,12 +85,12 @@ async function readBody(req: PayloadRequest): Promise<{ code?: unknown }> {
   }
 }
 
-function requireCode(body: { code?: unknown }): string | null {
+export function requireCode(body: { code?: unknown }): string | null {
   return typeof body.code === 'string' && body.code.trim() ? body.code : null
 }
 
 /** Ground truth for twoFactor state, bypassing the closed field access. */
-async function freshUser(req: PayloadRequest, id: string | number): Promise<User> {
+export async function freshUser(req: PayloadRequest, id: string | number): Promise<User> {
   return req.payload.findByID({
     collection: 'users',
     id,
@@ -105,7 +106,7 @@ function sessionId(req: PayloadRequest): string | null {
 }
 
 /** Serialize the session-verified cookie for the current login, or null without an id. */
-async function verifiedCookie(req: PayloadRequest, user: User): Promise<string | null> {
+export async function verifiedCookie(req: PayloadRequest, user: User): Promise<string | null> {
   const sid = sessionId(req)
   if (!sid) {
     return null
@@ -146,6 +147,9 @@ const enrolHandler: PayloadHandler = async (req) => {
       twoFactor: {
         ...(user.twoFactor ?? {}),
         enabled: false,
+        // A fresh enrolment retires the re-enrolment prompt from a spent backup code
+        // (T056): confirm will issue a whole new set of codes.
+        mustReEnrol: false,
         secret: await encryptSecret(enrolment.secretBase32),
       },
     },
@@ -207,47 +211,6 @@ const confirmHandler: PayloadHandler = async (req) => {
 }
 
 /**
- * Register one failed code attempt on the shared password/code lock (FR-017):
- * a direct $inc through the DB (race-safe, spike T047), an expired lock restarts
- * the count, the 5th failure sets lockUntil = now + 15 min and logs `locked`.
- */
-async function registerFailedCodeAttempt(req: PayloadRequest, user: User): Promise<void> {
-  const auth = req.payload.collections.users?.config.auth ?? {}
-  const maxLoginAttempts = auth.maxLoginAttempts ?? 5
-  const lockTime = auth.lockTime ?? 900000
-  const current = (await req.payload.db.findOne({
-    collection: 'users',
-    where: { id: { equals: user.id } },
-    select: { loginAttempts: true, lockUntil: true },
-  })) as { loginAttempts?: number | null; lockUntil?: string | null } | null
-  const lockUntil = current?.lockUntil ? new Date(current.lockUntil) : null
-  const lockExpired = Boolean(lockUntil && lockUntil.getTime() <= Date.now())
-  const attempts = typeof current?.loginAttempts === 'number' ? current.loginAttempts : 0
-
-  const data = lockExpired
-    ? // The lock served its time: restart the count at this failure (mirrors Payload's
-      // own incrementLoginAttempts for passwords).
-      { loginAttempts: 1, lockUntil: null }
-    : {
-        loginAttempts: { $inc: 1 },
-        // Only set the lock on the attempt that reaches the maximum.
-        ...(attempts + 1 >= maxLoginAttempts
-          ? { lockUntil: new Date(Date.now() + lockTime).toISOString() }
-          : {}),
-      }
-  const updated = await req.payload.db.updateOne({
-    id: user.id,
-    collection: 'users',
-    data,
-    select: { loginAttempts: true, lockUntil: true },
-  })
-  const newLockUntil = updated?.lockUntil ? new Date(updated.lockUntil) : null
-  if (newLockUntil && newLockUntil.getTime() > Date.now()) {
-    await logAuthEvent(req, 'locked')
-  }
-}
-
-/**
  * POST /api/users/2fa/verify { code } — the login second step. Wrong codes share the
  * password lock (FR-017): each one logs `login-failed-code` and increments
  * loginAttempts; the 5th locks for 15 minutes (423, bilingual). A correct code
@@ -269,13 +232,7 @@ const verifyHandler: PayloadHandler = async (req) => {
   }
   // lockUntil is an auth-internal column that normal reads sanitize away, so ask the
   // DB directly — exactly like Payload's own login flow does.
-  const lockState = (await req.payload.db.findOne({
-    collection: 'users',
-    where: { id: { equals: user.id } },
-    select: { loginAttempts: true, lockUntil: true },
-  })) as { loginAttempts?: number | null; lockUntil?: string | null } | null
-  const lockUntil = lockState?.lockUntil ? new Date(lockState.lockUntil) : null
-  if (lockUntil && lockUntil.getTime() > Date.now()) {
+  if ((await getLockState(req, user.id)).isLocked) {
     return jsonError(423, MESSAGES.locked)
   }
   const secretBase32 = await decryptSecret(user.twoFactor.secret)
@@ -286,7 +243,7 @@ const verifyHandler: PayloadHandler = async (req) => {
   })
   if (!result.ok) {
     await logAuthEvent(req, 'login-failed-code')
-    await registerFailedCodeAttempt(req, user)
+    await registerFailedCodeAttempt(req, user.id)
     return jsonError(401, MESSAGES.wrongCode)
   }
   // Success: clear the shared counter with a direct atomic UPDATE — simple columns
@@ -319,9 +276,33 @@ const verifyHandler: PayloadHandler = async (req) => {
   return jsonOk({ verified: true }, cookie)
 }
 
+/**
+ * GET /api/users/2fa/status — the admin view's only data source (T056/batch C). Tells
+ * the browser which of the three UI states to show: logged out, enrolment, or the
+ * second step. Never returns a secret, a code, or anything from the twoFactor group
+ * beyond the two booleans the UI needs.
+ */
+const statusHandler: PayloadHandler = async (req) => {
+  if (!req.user?.id) {
+    return jsonOk({ loggedIn: false, enabled: false, verified: false, mustReEnrol: false })
+  }
+  const user = await freshUser(req, req.user.id)
+  const enabled = Boolean(user.twoFactor?.enabled)
+  // "Verified" only has meaning with 2FA on: it checks the `${cookiePrefix}-2fa`
+  // cookie against the CURRENT login (ownerVerified fails closed without it).
+  const verified = enabled ? await ownerVerified({ req }) : false
+  return jsonOk({
+    loggedIn: true,
+    enabled,
+    verified,
+    mustReEnrol: Boolean(user.twoFactor?.mustReEnrol),
+  })
+}
+
 /** Collection endpoints are mounted at /api/users<path>. */
 export const twoFactorEndpoints: Omit<Endpoint, 'root'>[] = [
   { path: '/2fa/enrol', method: 'post', handler: enrolHandler },
   { path: '/2fa/confirm', method: 'post', handler: confirmHandler },
   { path: '/2fa/verify', method: 'post', handler: verifyHandler },
+  { path: '/2fa/status', method: 'get', handler: statusHandler },
 ]

@@ -13,6 +13,7 @@ import { GetPlatformProxyOptions } from 'wrangler'
 import { AuthEvents } from './collections/AuthEvents'
 import { Users } from './collections/Users'
 import { SiteSettings } from './globals/SiteSettings'
+import { withBilingualSendFailure } from './email/reset-password'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -64,6 +65,28 @@ const cloudflare =
 export default buildConfig({
   admin: {
     user: Users.slug,
+    components: {
+      // US3 batch C: the 2FA admin screen (enrolment / second step / backup codes).
+      // Registered as a custom view at /admin/two-factor — client component resolved
+      // through the import map (paths are relative to importMap.baseDir = src/).
+      views: {
+        twoFactor: {
+          Component: '/components/admin/TwoFactorView#TwoFactorView',
+          path: '/two-factor',
+          exact: true,
+          // MetaConfig takes one plain title (EN default — the screen itself is bilingual).
+          meta: { title: 'Two-step sign-in' },
+        },
+      },
+      // The FR-016a gate: on every admin route (except the auth screens and the 2FA
+      // view itself) an unverified-but-logged-in session is redirected there.
+      providers: [
+        {
+          path: '/components/admin/TwoFactorGate',
+          exportName: 'TwoFactorGate',
+        },
+      ],
+    },
     importMap: {
       baseDir: path.resolve(dirname),
     },
@@ -82,12 +105,17 @@ export default buildConfig({
     defaultLocale: 'en',
     fallback: false,
   },
+  // Resend only when its key is set; without one Payload falls back to console logging
+  // of emails (free local dev). The wrapper turns provider failures into a clear
+  // bilingual dashboard error (T058 edge case) instead of a raw provider message.
   email: resendApiKey
-    ? resendAdapter({
-        defaultFromAddress: process.env.EMAIL_FROM || '',
-        defaultFromName: process.env.EMAIL_FROM_NAME || '',
-        apiKey: resendApiKey,
-      })
+    ? withBilingualSendFailure(
+        resendAdapter({
+          defaultFromAddress: process.env.EMAIL_FROM || '',
+          defaultFromName: process.env.EMAIL_FROM_NAME || '',
+          apiKey: resendApiKey,
+        }),
+      )
     : undefined,
   // AuthEvents (T054): registered as a plain collection, before any plugin (none yet;
   // 2FA is custom per the T047 spike and arrives in batch B).

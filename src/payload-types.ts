@@ -142,6 +142,7 @@ export interface User {
         }[]
       | null;
     lastUsedStep?: number | null;
+    mustReEnrol?: boolean | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -270,6 +271,7 @@ export interface UsersSelect<T extends boolean = true> {
               id?: T;
             };
         lastUsedStep?: T;
+        mustReEnrol?: T;
       };
   updatedAt?: T;
   createdAt?: T;
