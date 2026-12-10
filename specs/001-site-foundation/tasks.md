@@ -143,7 +143,7 @@ description: "Task list for 001 Site Foundation"
   - `SiteSettings.availability.note` with only one locale set is rejected
   - out-of-range `SiteSettings.activeSeason` and `SiteSettings.availability.status` values are rejected
   - `afterChange` calls `revalidateTag('site-settings', { expire: 0 })`
-- [ ] T040 [P] [US2] E2E tests in `tests/e2e/us2-settings.spec.ts` for acceptance scenarios 1–5 through the admin UI, using the login helper `tests/e2e/helpers/login.ts`: the role change is visible on `/en` and `/ar` within 60 s, the missing-translation save is blocked, a cleared Facebook link disappears, availability is stored, and `data-season` on `<html>` changes
+- [X] T040 [P] [US2] E2E tests in `tests/e2e/us2-settings.spec.ts` for acceptance scenarios 1–5 through the admin UI, using the login helper `tests/e2e/helpers/login.ts`: the role change is visible on `/en` and `/ar` within 60 s, the missing-translation save is blocked, a cleared Facebook link disappears, availability is stored, and `data-season` on `<html>` changes
 
 ### Implementation for User Story 2
 
@@ -152,7 +152,7 @@ description: "Task list for 001 Site Foundation"
 - [X] T043 [US2] Add the SiteSettings `afterChange` hook in `src/globals/SiteSettings.ts` that calls `revalidateTag('site-settings', { expire: 0 })` (FR-013). **If T013 chose local-admin mode**, the hook instead POSTs an HMAC-SHA256-signed `{ tag }` to `${PUBLIC_SITE_URL}/api/revalidate`
 - [X] T044 [US2] **Only if T013 chose local-admin mode**: create `src/app/api/revalidate/route.ts`. It is POST-only, checks the HMAC against `REVALIDATE_SECRET` in constant time, rejects requests older than 5 minutes, calls `revalidateTag(tag, { expire: 0 })` for the allowed tag `site-settings` only, and returns 401 otherwise ([contracts/routes.md](contracts/routes.md)). Add `tests/int/revalidate.int.spec.ts`
 - [X] T045 [US2] Make public pages tolerate an unavailable data store (FR-022). `getPublicSettings` keeps the last cached value; on a cold miss with D1 down, `src/app/(frontend)/[locale]/error.tsx` shows a localized, friendly message, never a raw error or empty placeholders
-- [ ] T046 [US2] Create the e2e login helper `tests/e2e/helpers/login.ts` (password-only for now; it gets TOTP in T059), then run T038–T040 until they pass
+- [X] T046 [US2] Create the e2e login helper `tests/e2e/helpers/login.ts` (password-only for now; it gets TOTP in T059), then run T038–T040 until they pass
 
 **Checkpoint**: US1 + US2 together prove the content pipeline: edit in the dashboard, see it live.
 
@@ -187,7 +187,7 @@ description: "Task list for 001 Site Foundation"
   - a password reset doesn't disable 2FA, and its token works once and expires (data-model.md `OwnerAccount.resetPasswordToken`, `OwnerAccount.resetPasswordExpiration`)
   - each failure, lock and backup-code use writes an `AuthEvent` (data-model.md `AuthEvent.type`, `AuthEvent.at`)
   - `AuthEvent` can't be updated or deleted through the API
-- [ ] T051 [P] [US3] E2E tests in `tests/e2e/us3-auth.spec.ts` for acceptance scenarios 1–6:
+- [X] T051 [P] [US3] E2E tests in `tests/e2e/us3-auth.spec.ts` for acceptance scenarios 1–6:
   - unauthenticated `/admin/*` shows the login screen and no data
   - `/admin/create-first-user` is unreachable and no sign-up link exists
   - `GET /api/users`, `GET /api/auth-events` and `GET /api/globals/site-settings` without a session return 401/403

@@ -52,3 +52,5 @@ npm-debug.log*
 # Private personal photos (outfit reference only). Never commit or upload (CLAUDE.md).
 references/
 /.lighthouseci-out/
+
+.next-admin-e2e/
