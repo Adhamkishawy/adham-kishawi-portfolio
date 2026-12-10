@@ -17,6 +17,16 @@
     "instagram": "Instagram",
     "listLabel": "Contact and social links"
   },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "work": "Work",
+    "about": "About",
+    "services": "Services",
+    "resume": "Resume",
+    "faq": "FAQ",
+    "privacy": "Privacy"
+  },
   "home": {
     "contactHeading": "Get in touch",
     "socialHeading": "Find me online",
@@ -24,7 +34,122 @@
       "available": "Available for new work",
       "limited": "Limited availability",
       "unavailable": "Not taking new work right now"
+    },
+    "featuredProjectsHeading": "Featured projects",
+    "viewAllWork": "View all work",
+    "servicesHeading": "How I can help",
+    "viewAllServices": "View all services",
+    "testimonialsHeading": "What clients say",
+    "skillsHeading": "Skills",
+    "intentHeading": "What brings you here?",
+    "intentHiring": "I'm hiring for a team",
+    "intentClient": "I have a project in mind",
+    "intentBrowsing": "Just looking around"
+  },
+  "work": {
+    "title": "Work",
+    "description": "Projects and case studies by Adham Kishawi, web developer — filterable by category and skill.",
+    "allCategories": "All categories",
+    "allSkills": "All skills",
+    "filterCategoryLabel": "Filter by category",
+    "filterSkillLabel": "Filter by skill",
+    "clearFilters": "Clear filters",
+    "emptyFilterTitle": "Nothing matches these filters",
+    "emptyFilterBody": "Try removing a filter to see more projects.",
+    "categories": {
+      "client": "Client work",
+      "product": "Product",
+      "open-source": "Open source"
+    },
+    "readCaseStudy": "Read the case study",
+    "featuredBadge": "Featured"
+  },
+  "caseStudy": {
+    "tldrHeading": "TL;DR",
+    "clientLabel": "Client",
+    "ndaLabel": "Confidential (NDA)",
+    "yearLabel": "Year",
+    "durationLabel": "Duration",
+    "roleLabel": "Role",
+    "teamSizeLabel": "Team size",
+    "stackLabel": "Stack",
+    "liveLink": "Visit the live site",
+    "repoLink": "Source code",
+    "metricsHeading": "Results",
+    "contextHeading": "Context & problem",
+    "roleHeading": "My role",
+    "decisionsHeading": "Key decisions",
+    "decisionLabel": "Decision",
+    "alternativesLabel": "Alternatives considered",
+    "rationaleLabel": "Why",
+    "hardPartHeading": "The hard part",
+    "outcomeHeading": "Outcome",
+    "learningsHeading": "What I learned",
+    "visualsHeading": "Gallery",
+    "previousProject": "Previous project",
+    "nextProject": "Next project",
+    "ctaHeading": "Want results like this?",
+    "ctaBody": "Tell me about your project — I'll get back to you within two business days.",
+    "backToWork": "Back to all work"
+  },
+  "about": {
+    "title": "About",
+    "description": "About Adham Kishawi — the story, the values, the languages, the experience and the education.",
+    "storyHeading": "My story",
+    "valuesHeading": "My values",
+    "languagesHeading": "Languages",
+    "experienceHeading": "Experience",
+    "educationHeading": "Education"
+  },
+  "services": {
+    "title": "Services",
+    "description": "Web development services by Adham Kishawi — offers, process and common questions.",
+    "offersHeading": "What I offer",
+    "idealForLabel": "Ideal for",
+    "deliverablesLabel": "Deliverables",
+    "timelineLabel": "Timeline",
+    "processHeading": "How we'll work",
+    "faqHeading": "Common questions",
+    "ctaHeading": "Let's work together"
+  },
+  "resume": {
+    "title": "Resume",
+    "description": "Adham Kishawi's resume — experience, education and skills, ready to print or download.",
+    "summaryHeading": "Summary",
+    "experienceHeading": "Experience",
+    "educationHeading": "Education",
+    "skillsHeading": "Skills",
+    "downloadEn": "Download CV (English)",
+    "downloadAr": "Download CV (Arabic)",
+    "printHint": "Tip: use your browser's print dialog to save this page as a PDF."
+  },
+  "faq": {
+    "title": "FAQ",
+    "description": "Answers about hiring Adham, freelance work, pricing and the technical side.",
+    "topics": {
+      "hiring": "Hiring",
+      "freelance": "Freelance",
+      "pricing": "Pricing",
+      "technical": "Technical",
+      "general": "General"
     }
+  },
+  "privacy": {
+    "title": "Privacy",
+    "description": "Privacy policy — what this site collects and why.",
+    "lastUpdatedLabel": "Last updated"
+  },
+  "emptyStates": {
+    "workTitle": "Projects are on the way",
+    "workBody": "I'm putting the case studies together right now. Until then, the code lives on GitHub, and you can always reach out directly.",
+    "servicesTitle": "Services are being prepared",
+    "servicesBody": "I'm writing up the offers right now. Contact me and I'll tell you exactly how I can help.",
+    "faqTitle": "The FAQ is being prepared",
+    "faqBody": "The answers are on their way. Have a question right now? Send it over.",
+    "resumeTitle": "The resume is being prepared",
+    "resumeBody": "I'm updating my experience and skills. Ask me directly for the latest version.",
+    "githubCta": "See the code on GitHub",
+    "contactCta": "Contact me"
   },
   "notFound": {
     "title": "Page not found",

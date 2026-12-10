@@ -62,3 +62,52 @@
     }
   }
 }
+
+/*
+ * T003 (FR-012): print styles, mainly for /resume. Paper is white whatever the
+ * Lamp is doing, so ink turns black-on-white and the layout uses the whole
+ * sheet. Site chrome — the <header> nav, the switches, the <footer> — and any
+ * element carrying `.print-hidden` disappears; blocks carrying
+ * `.print-avoid-break` (timeline entries, highlights, skill groups) ask to stay
+ * on one page. Logical properties only: the Arabic resume mirrors exactly like
+ * the screen layout (Principle II).
+ */
+@media print {
+  header,
+  footer,
+  .print-hidden {
+    display: none !important;
+  }
+
+  /* Light-paper ink: black on white, at print-readable size and rhythm. */
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+
+  a {
+    color: #000;
+    text-decoration: underline;
+  }
+
+  /* Use the full sheet width. */
+  main {
+    margin-inline: 0;
+    max-inline-size: none;
+  }
+
+  /* Keep resume/timeline entries whole across page breaks. */
+  .print-avoid-break,
+  article,
+  li {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+}

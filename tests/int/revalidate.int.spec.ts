@@ -78,9 +78,48 @@ describe('POST /api/revalidate (T044)', () => {
     expect(revalidateTagMock).not.toHaveBeenCalled()
   })
 
-  it('answers 401 for a correctly signed request for another tag', async () => {
+  it('answers 401 for correctly signed request for another tag', async () => {
     const ts = Math.floor(Date.now() / 1000)
     const response = await postSigned(JSON.stringify({ tag: 'users' }), ts)
+
+    expect(response.status).toBe(401)
+    await expect(response.json()).resolves.toEqual({ ok: false })
+    expect(revalidateTagMock).not.toHaveBeenCalled()
+  })
+
+  it('revalidates each tag of a valid signed { tags } array', async () => {
+    const ts = Math.floor(Date.now() / 1000)
+    const response = await postSigned(JSON.stringify({ tags: ['projects', 'skills'] }), ts)
+
+    expect(response.status).toBe(200)
+    await expect(response.json()).resolves.toEqual({ ok: true })
+    expect(revalidateTagMock).toHaveBeenCalledTimes(2)
+    expect(revalidateTagMock).toHaveBeenNthCalledWith(1, 'projects', { expire: 0 })
+    expect(revalidateTagMock).toHaveBeenNthCalledWith(2, 'skills', { expire: 0 })
+  })
+
+  it('still accepts a single { tag } body (Feature 001 compatible)', async () => {
+    const ts = Math.floor(Date.now() / 1000)
+    const response = await postSigned(JSON.stringify({ tag: 'projects' }), ts)
+
+    expect(response.status).toBe(200)
+    await expect(response.json()).resolves.toEqual({ ok: true })
+    expect(revalidateTagMock).toHaveBeenCalledTimes(1)
+    expect(revalidateTagMock).toHaveBeenCalledWith('projects', { expire: 0 })
+  })
+
+  it('answers 401 for an empty tags array and never revalidates', async () => {
+    const ts = Math.floor(Date.now() / 1000)
+    const response = await postSigned(JSON.stringify({ tags: [] }), ts)
+
+    expect(response.status).toBe(401)
+    await expect(response.json()).resolves.toEqual({ ok: false })
+    expect(revalidateTagMock).not.toHaveBeenCalled()
+  })
+
+  it('answers 401 when any tag in the array is unknown and never revalidates', async () => {
+    const ts = Math.floor(Date.now() / 1000)
+    const response = await postSigned(JSON.stringify({ tags: ['projects', 'users'] }), ts)
 
     expect(response.status).toBe(401)
     await expect(response.json()).resolves.toEqual({ ok: false })

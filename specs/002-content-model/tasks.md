@@ -29,8 +29,8 @@ description: "Task list for 002 Portfolio Content Model & Public Pages"
 **Purpose**: Confirm Feature 001 baseline health and prepare bilingual message catalogs and print CSS rules.
 
 - [X] T001 Verify Feature 001 baseline checks (`pnpm typecheck`, `pnpm lint`, `pnpm check:parity`, `pnpm test:unit`) pass on branch `002-content-model` before making changes
-- [ ] T002 [P] Add Feature 002 UI copy namespaces (`nav`, `work`, `caseStudy`, `about`, `services`, `resume`, `faq`, `privacy`, `emptyStates`, `home` additions) with Egyptian Arabic tone for conversational copy and clear Arabic for UI labels in `messages/en.json` and `messages/ar.json`
-- [ ] T003 [P] Add `@media print` rules for `/resume` (hide header nav, switches, and footer; print contrast and `break-inside: avoid` using CSS logical properties only) in `src/styles/globals.css`
+- [X] T002 [P] Add Feature 002 UI copy namespaces (`nav`, `work`, `caseStudy`, `about`, `services`, `resume`, `faq`, `privacy`, `emptyStates`, `home` additions) with Egyptian Arabic tone for conversational copy and clear Arabic for UI labels in `messages/en.json` and `messages/ar.json`
+- [X] T003 [P] Add `@media print` rules for `/resume` (hide header nav, switches, and footer; print contrast and `break-inside: avoid` using CSS logical properties only) in `src/styles/globals.css`
 
 ---
 
@@ -40,12 +40,12 @@ description: "Task list for 002 Portfolio Content Model & Public Pages"
 
 **⚠️ CRITICAL**: No user story work begins until Phase 2 is complete.
 
-- [ ] T004 [P] Write unit tests for publish-gated bilingual validation (`bothOnPublish`, `bothIfAnyOnPublish`) in `tests/unit/bilingual-text.test.ts`
-- [ ] T005 [P] Write unit tests for `validateSlug`, `validateAssetRef`, and `validateHttpsUrl` in `tests/unit/content-validators.test.ts`
-- [ ] T006 Extend `src/fields/bilingualText.ts` to support `required: 'bothOnPublish' | 'bothIfAnyOnPublish'` checking `data?.status === 'published'` and naming the missing locale in EN/AR per `data-model.md` §1.2
-- [ ] T007 Extend `src/fields/validators.ts` with `validateSlug`, `validateAssetRef`, `validateHttpsUrl`, and publish-aware required/paired-alt validators per `data-model.md` §1.3
-- [ ] T008 Extract reusable HMAC-signed cache-tag invalidation helpers (`revalidateContentTags`, `makeRevalidateCollectionHooks`, `makeRevalidateGlobalHook`) in `src/hooks/revalidateContent.ts` and refactor `src/hooks/revalidateSiteSettings.ts` to delegate to it
-- [ ] T009 Generalize `src/app/api/revalidate/route.ts` to accept `{ tag }` or `{ tags: string[] }` validated against `ALLOWED_TAGS` per `contracts/routes.md` §6, and expand `tests/int/revalidate.int.spec.ts` for multi-tag and 401 unknown-tag cases
+- [X] T004 [P] Write unit tests for publish-gated bilingual validation (`bothOnPublish`, `bothIfAnyOnPublish`) in `tests/unit/bilingual-text.test.ts`
+- [X] T005 [P] Write unit tests for `validateSlug`, `validateAssetRef`, and `validateHttpsUrl` in `tests/unit/content-validators.test.ts`
+- [X] T006 Extend `src/fields/bilingualText.ts` to support `required: 'bothOnPublish' | 'bothIfAnyOnPublish'` checking `data?.status === 'published'` and naming the missing locale in EN/AR per `data-model.md` §1.2
+- [X] T007 Extend `src/fields/validators.ts` with `validateSlug`, `validateAssetRef`, `validateHttpsUrl`, and publish-aware required/paired-alt validators per `data-model.md` §1.3
+- [X] T008 Extract reusable HMAC-signed cache-tag invalidation helpers (`revalidateContentTags`, `makeRevalidateCollectionHooks`, `makeRevalidateGlobalHook`) in `src/hooks/revalidateContent.ts` and refactor `src/hooks/revalidateSiteSettings.ts` to delegate to it
+- [X] T009 Generalize `src/app/api/revalidate/route.ts` to accept `{ tag }` or `{ tags: string[] }` validated against `ALLOWED_TAGS` per `contracts/routes.md` §6, and expand `tests/int/revalidate.int.spec.ts` for multi-tag and 401 unknown-tag cases
 - [ ] T010 [P] Create `src/collections/SkillGroups.ts` with `verifiedOnly` access, `skills` revalidation hooks, and fields per `data-model.md`: `SkillGroups.slug`, `SkillGroups.name`, `SkillGroups.sortOrder`, `SkillGroups.status`
 - [ ] T011 [P] Create `src/collections/Skills.ts` with `verifiedOnly` access, `skills` revalidation hooks, zero percentage fields, and fields per `data-model.md`: `Skills.slug`, `Skills.name`, `Skills.group`, `Skills.sortOrder`, `Skills.status`
 - [ ] T012 [P] Create `src/collections/Projects.ts` with `verifiedOnly` access, `projects` revalidation hooks, and all fields per `data-model.md`: `Projects.slug`, `Projects.category`, `Projects.featured`, `Projects.sortOrder`, `Projects.status`, `Projects.title`, `Projects.summary`, `Projects.outcomeHeadline`, `Projects.isNda`, `Projects.clientOrContext`, `Projects.year`, `Projects.duration`, `Projects.role`, `Projects.teamSize`, `Projects.skills`, `Projects.liveUrl`, `Projects.repoUrl`, `Projects.metrics`, `Projects.metrics.value`, `Projects.metrics.label`, `Projects.metrics.source`, `Projects.contextProblem`, `Projects.roleAndAi`, `Projects.outcome`, `Projects.decisions`, `Projects.decisions.decision`, `Projects.decisions.alternatives`, `Projects.decisions.rationale`, `Projects.diagramSrc`, `Projects.diagramAlt`, `Projects.hardPart`, `Projects.hardPartSnippet`, `Projects.hardPartSnippetCaption`, `Projects.learnings`, `Projects.visuals`, `Projects.visuals.kind`, `Projects.visuals.layout`, `Projects.visuals.src`, `Projects.visuals.alt`, `Projects.visuals.caption`

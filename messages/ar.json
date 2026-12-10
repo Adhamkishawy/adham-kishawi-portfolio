@@ -17,6 +17,16 @@
     "instagram": "Instagram",
     "listLabel": "طرق التواصل والحسابات"
   },
+  "nav": {
+    "label": "التنقل الرئيسي",
+    "home": "الرئيسية",
+    "work": "الأعمال",
+    "about": "عني",
+    "services": "الخدمات",
+    "resume": "السيرة الذاتية",
+    "faq": "الأسئلة الشائعة",
+    "privacy": "الخصوصية"
+  },
   "home": {
     "contactHeading": "كلّمني",
     "socialHeading": "حساباتي",
@@ -24,7 +34,122 @@
       "available": "متاح لشغل جديد",
       "limited": "متاح بشكل محدود",
       "unavailable": "مش واخد شغل جديد دلوقتي"
+    },
+    "featuredProjectsHeading": "أبرز المشاريع",
+    "viewAllWork": "شوف كل الشغل",
+    "servicesHeading": "أقدر أساعدك إزاي",
+    "viewAllServices": "شوف كل الخدمات",
+    "testimonialsHeading": "العملاء بيقولوا إيه",
+    "skillsHeading": "المهارات",
+    "intentHeading": "إيه اللي جابك هنا؟",
+    "intentHiring": "بادور على مطور لفريقي",
+    "intentClient": "عندي مشروع في دماغي",
+    "intentBrowsing": "بستكشف وبس"
+  },
+  "work": {
+    "title": "الأعمال",
+    "description": "مشاريع ودراسات حالة لأدهم كيشاوي، مطور ويب — تقدر تفلترها حسب التصنيف والمهارة.",
+    "allCategories": "كل التصنيفات",
+    "allSkills": "كل المهارات",
+    "filterCategoryLabel": "تصفية حسب التصنيف",
+    "filterSkillLabel": "تصفية حسب المهارة",
+    "clearFilters": "مسح التصفية",
+    "emptyFilterTitle": "مفيش نتائج للتصفية دي",
+    "emptyFilterBody": "جرب تشيل فلتر من الفلاتر عشان تشوف مشاريع أكتر.",
+    "categories": {
+      "client": "شغل عملاء",
+      "product": "منتج",
+      "open-source": "مفتوح المصدر"
+    },
+    "readCaseStudy": "اقرا دراسة الحالة",
+    "featuredBadge": "مميز"
+  },
+  "caseStudy": {
+    "tldrHeading": "الزبدة",
+    "clientLabel": "العميل",
+    "ndaLabel": "سري (NDA)",
+    "yearLabel": "السنة",
+    "durationLabel": "المدة",
+    "roleLabel": "الدور",
+    "teamSizeLabel": "حجم الفريق",
+    "stackLabel": "التقنيات",
+    "liveLink": "شوف الموقع",
+    "repoLink": "الكود المصدري",
+    "metricsHeading": "النتائج",
+    "contextHeading": "السياق والمشكلة",
+    "roleHeading": "دوري في المشروع",
+    "decisionsHeading": "أهم القرارات",
+    "decisionLabel": "القرار",
+    "alternativesLabel": "البدايل المتاحة",
+    "rationaleLabel": "ليه",
+    "hardPartHeading": "أصعب جزء",
+    "outcomeHeading": "النتيجة",
+    "learningsHeading": "اتعلمت إيه",
+    "visualsHeading": "صور من المشروع",
+    "previousProject": "المشروع السابق",
+    "nextProject": "المشروع التالي",
+    "ctaHeading": "عايز نتايج زي دي؟",
+    "ctaBody": "احكيلي عن مشروعك، وهرد عليك خلال يومين شغل.",
+    "backToWork": "ارجع لكل الشغل"
+  },
+  "about": {
+    "title": "عني",
+    "description": "عن أدهم كيشاوي — القصة والقيم واللغات والخبرة والتعليم.",
+    "storyHeading": "قصتي",
+    "valuesHeading": "قيمي",
+    "languagesHeading": "اللغات",
+    "experienceHeading": "الخبرة",
+    "educationHeading": "التعليم"
+  },
+  "services": {
+    "title": "الخدمات",
+    "description": "خدمات تطوير الويب من أدهم كيشاوي — العروض وطريقة العمل والأسئلة المتكررة.",
+    "offersHeading": "بقدّم إيه",
+    "idealForLabel": "مناسب لـ",
+    "deliverablesLabel": "المخرجات",
+    "timelineLabel": "المدة",
+    "processHeading": "هنبقى شغالين إزاي",
+    "faqHeading": "أسئلة متكررة",
+    "ctaHeading": "يلا نشتغل مع بعض"
+  },
+  "resume": {
+    "title": "السيرة الذاتية",
+    "description": "السيرة الذاتية لأدهم كيشاوي — الخبرة والتعليم والمهارات، جاهزة للطباعة أو التحميل.",
+    "summaryHeading": "ملخص",
+    "experienceHeading": "الخبرة العملية",
+    "educationHeading": "التعليم",
+    "skillsHeading": "المهارات",
+    "downloadEn": "تحميل السيرة (إنجليزي)",
+    "downloadAr": "تحميل السيرة (عربي)",
+    "printHint": "نصيحة: استخدم أمر الطباعة في المتصفح عشان تحفظ الصفحة دي كملف PDF."
+  },
+  "faq": {
+    "title": "الأسئلة الشائعة",
+    "description": "إجابات عن التوظيف والفريلانس والأسعار والجانب التقني.",
+    "topics": {
+      "hiring": "التوظيف",
+      "freelance": "الفريلانس",
+      "pricing": "الأسعار",
+      "technical": "التقني",
+      "general": "عام"
     }
+  },
+  "privacy": {
+    "title": "الخصوصية",
+    "description": "سياسة الخصوصية — البيانات اللي الموقع بيجمعها والسبب.",
+    "lastUpdatedLabel": "آخر تحديث"
+  },
+  "emptyStates": {
+    "workTitle": "المشاريع جاية قريب",
+    "workBody": "بجهّز دراسات الحالة دلوقتي. لحد ما تجهز، الكود موجود على GitHub، وتقدر دايمًا تكلمني مباشرة.",
+    "servicesTitle": "الخدمات بتتجهز",
+    "servicesBody": "بكتب العروض دلوقتي. كلمني وأقولك أقدر أساعدك إزاي بالظبط.",
+    "faqTitle": "الأسئلة الشائعة بتتجهز",
+    "faqBody": "الإجابات في الطريق. عندك سؤال دلوقتي؟ ابعتهولي.",
+    "resumeTitle": "السيرة الذاتية بتتجهز",
+    "resumeBody": "بحدّث خبرتي ومهاراتي. اطلب مني آخر نسخة مباشرة.",
+    "githubCta": "شوف الكود على GitHub",
+    "contactCta": "كلّمني"
   },
   "notFound": {
     "title": "الصفحة دي مش موجودة",
