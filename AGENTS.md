@@ -45,12 +45,14 @@ Next.js 16.5 (App Router, TS) · Payload CMS 3.95 (in the same app) · Cloudflar
 - Checks: `pnpm typecheck` · `pnpm lint` (ESLint + logical-CSS check) · `pnpm check:parity` · `pnpm test:unit` · `pnpm test:int` · `pnpm test:e2e`.
 - Data: `pnpm payload migrate` · `pnpm seed` (owner + SiteSettings; never overwrites).
 - **Build and deploy run in GitHub Actions**, not on this machine (OpenNext doesn't support native Windows; Docker Desktop crashed on installs here). Workflow `.github/workflows/cloudflare.yml`, manual only: `gh workflow run cloudflare.yml -f action=build|deploy` (deploy only with Adham's approval). Use `pnpm run deploy`, never `pnpm deploy` (a built-in pnpm command).
+- Cloudflare KV free tier allows **1,000 writes/day** (resets 00:00 UTC): deploy cache-population (~40–70 writes) plus preview E2E/LHCI ISR writes consume it. On error `code 10048`, retry the deploy after the reset — the live Worker is unaffected (the failure happens before upload).
 - Plain wrangler commands (D1/KV create, `secret put`, `tail`) run on Windows with `CLOUDFLARE_API_TOKEN`/`CLOUDFLARE_ACCOUNT_ID` from `.env.deploy` (git-ignored). Never `wrangler logout`: the Windows OAuth login belongs to another account and stays untouched.
 - GitHub: account `Adhamkishawy` (adhamkishawi@gmail.com). `Adham-Kishawi` is an old account; never use it.
 - Validation guide for feature 001: `specs/001-site-foundation/quickstart.md`.
 
 ## Conventions
 - Commits: Conventional Commits (`feat(scope): …`, `chore: …`). Work on a branch. Don't push without being asked.
+- `GLM-REPORT.md` is tracked: commit its batch rows with the work they describe (this supersedes the older "keep uncommitted" note found in some feature `tasks.md` files).
 - When scaffolding with `create-next-app`, **merge** into this file and `CLAUDE.md`. Don't overwrite them. Keep the Next.js and spec-kit managed blocks intact.
 - Keep this file under about 150 lines. Put area-specific rules in `.claude/rules/`. Put principles in `.specify/memory/constitution.md`.
 

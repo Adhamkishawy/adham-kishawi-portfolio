@@ -31,3 +31,9 @@
 
 - CI build (`gh workflow run cloudflare.yml -f action=build`) & preview deploy verification (`E2E_BASE_URL=https://adham-kishawi.adhamkishawi.workers.dev`).
 - Lighthouse CI mobile check (`pnpm exec lhci autorun`) confirming LCP ≤ 2.5 s (with Hero `<h1>` text as LCP element), CLS ≤ 0.1, TBT/INP ≤ 200 ms.
+
+### Cloudflare KV free-tier daily-write limit (Constitution IV)
+
+- The Workers KV free plan allows **1,000 writes per account per day**, resetting at **00:00 UTC (02:00 Cairo)**. A deploy consumes it (`Populating remote KV incremental cache` writes ~40–70 entries), and preview verification traffic (ISR cache misses from `E2E_BASE_URL` Playwright runs and Lighthouse CI) consumes the rest.
+- A deploy that hits the limit fails with `code 10048` during cache population — **before** the Worker upload step, so the live preview stays untouched and healthy on its previous deploy.
+- **Fallback**: retry `action=deploy` after the 00:00 UTC reset. Budget the day accordingly: one deploy plus one full preview verification pass fits comfortably; two full deploy+verify passes on the same UTC day may not (observed 2026-12-11, run `48868674034`).
