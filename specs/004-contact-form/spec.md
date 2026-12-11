@@ -102,7 +102,7 @@ The form is protected by layered, invisible defenses: a privacy-friendly human-v
 
 ### Functional Requirements
 
-- **FR-001**: The contact form MUST present the fields: visitor name, email address, optional company or team, intent (`hiring` / `freelance project` / `other`), and message — each with a visible bilingual label, a live character counter where a maximum applies (message ≤ 2000 characters, name ≤ 100, company/team ≤ 100), and validation errors that are programmatically associated and announced.
+- **FR-001**: The contact form MUST present the fields: visitor name, email address, optional company or team, intent (`hiring` / `freelance_project` / `other`), and message — each with a visible bilingual label, a live character counter where a maximum applies (message ≤ 2000 characters, name ≤ 100, company/team ≤ 100), and validation errors that are programmatically associated and announced.
 - **FR-002**: The form MUST validate on both the client (fast feedback) and the server (authoritative), and the server MUST reject anything the client accepted wrongly; server-side validation rules MUST be shared, not duplicated in two places.
 - **FR-003**: On successful submit, the system MUST save the message to the dashboard inbox **before** attempting any email delivery, and MUST report delivery failure on the saved record instead of failing the submission.
 - **FR-004**: The system MUST send two emails per successfully submitted message: a bilingual auto-reply to the visitor confirming receipt (with the response-time promise) and a notification to Adham containing the full message and a one-click reply target — both respecting the language the visitor used.
@@ -121,7 +121,7 @@ The form is protected by layered, invisible defenses: a privacy-friendly human-v
 
 ### Key Entities
 
-- **ContactMessage**: One visitor submission — sender name, sender email, optional sender company or team, intent (`hiring` / `freelance project` / `other`), message body, submission locale, submission timestamp, read/unread flag, email delivery status (`sent` / `not delivered` / `not attempted`), and verification outcome. Lifecycle: retained until manually deleted (clarified 2026-12-12).
+- **ContactMessage**: One visitor submission — sender name, sender email, optional sender company or team, intent (`hiring` / `freelance_project` / `other`), message body, submission locale, submission timestamp, read/unread flag, email delivery status (`sent` / `not delivered` / `not attempted`), and verification outcome. Lifecycle: retained until manually deleted (clarified 2026-12-12).
 - **ContactSettings**: Dashboard-managed contact configuration — WhatsApp number and prefilled greeting template, public email, social channel links, and the response-time promise shown on success and in the auto-reply.
 - **SubmissionAttempt**: The ephemeral rate-limiting record per visitor (counter + window) — strictly necessary, disclosed in the privacy notice, and never part of the public site.
 

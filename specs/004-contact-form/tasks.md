@@ -27,7 +27,7 @@ description: "Task list for Feature 004: Contact Form & Message Inbox"
 - [ ] T001 Time-boxed spike (constitution VIII / research.md §1): create a minimal `'use server'` probe action + temporary probe page POST-able through the page route in `src/app/(frontend)/[locale]/contact/page.tsx` (stub), verify locally via `next dev` with `DASHBOARD_ENABLED` unset (proxy parity), record the result + any fallback decision in `specs/004-contact-form/research.md` §1 (the deployed-preview proof closes in T034)
 - [ ] T002 Install the free/OSS dependencies `resend`, `zod`, `react-email`, `@react-email/components` via `pnpm add` (no install scripts; update `package.json` only)
 - [ ] T003 [P] Add bilingual `contact.*` strings (labels, per-field errors, states: success/rate-limited/verification/unavailable, character counters, WhatsApp nudge) and `nav.contact` to `messages/en.json` and `messages/ar.json`
-- [ ] T004 [P] Register the public route and nav entry: add `'/contact'` to `PUBLIC_PAGES` in `src/lib/public-routes.ts`, update `specs/001-site-foundation/contracts/routes.md` §2 (pages) and §3 (nav order), and add the `contact` item to `NAV_ITEMS` in `src/components/SiteHeader.tsx`
+- [ ] T004 [P] Register the public route and nav entry: add `'/contact'` to `PUBLIC_PAGES` in `src/lib/public-routes.ts`, update `specs/001-site-foundation/contracts/routes.md` §2 (pages) and §3 (nav order — Contact goes last, after FAQ), and add the `contact` item to `NAV_ITEMS` in `src/components/SiteHeader.tsx`
 - [ ] T005 [P] Extend `.dev.vars.example` with `RESEND_API_KEY`, `CONTACT_FROM`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `RATE_LIMIT_SALT` (test-key values documented in `quickstart.md` §1)
 
 ---
@@ -65,12 +65,12 @@ description: "Task list for Feature 004: Contact Form & Message Inbox"
 
 ### Implementation for User Story 1
 
-- [ ] T015 [P] [US1] Create the bilingual React Email templates `src/emails/ContactAutoReplyEmail.tsx` and `src/emails/ContactNotificationEmail.tsx` per `contracts/email-notifications.md` §3–§4 (locale-selected subjects/bodies, `dir="rtl"` for AR, no tracking/external images, Reply-To = visitor on the notification)
+- [ ] T015 [P] [US1] Create the bilingual React Email templates `src/emails/ContactAutoReplyEmail.tsx` and `src/emails/ContactNotificationEmail.tsx` per `contracts/email-notifications.md` §3–§4 (locale-selected subjects/bodies, `dir="rtl"` for AR, no tracking/external images, Reply-To = visitor on the notification) with unit render tests in `tests/unit/contact-email-templates.test.ts` (EN/AR subjects + `dir`, SC-005)
 - [ ] T016 [US1] Implement Turnstile server verification in `src/lib/contact/turnstile.ts` per `contracts/contact-form.md` §4 step 2 — `siteverify` fetch, missing/expired/failed outcomes, and the honest `SERVICE_UNAVAILABLE`-style outage degrade
 - [ ] T017 [US1] Implement the email sender in `src/lib/contact/email.ts` per `contracts/email-notifications.md` §1/§5 — `CONTACT_FROM` sender, recipient `SiteSettings.contact.email`, two independent sends (a failed auto-reply never cancels the notification), delivery status returned, no retry in v1
 - [ ] T018 [US1] Implement the server action in `src/lib/contact/action.ts` per `contracts/contact-form.md` §2/§4 — exact pipeline order (rate limit → Turnstile → honeypot silent-discard → Zod → SAVE → email → envelope), counter increments only after the challenge passes
-- [ ] T019 [US1] Create the `ContactForm` client island in `src/components/contact/ContactForm.tsx` per `contracts/contact-form.md` §1–§3, §6 — `useActionState` progressive form, AT-hidden honeypot, live counters, deferred Turnstile widget mount, `VERIFICATION_FAILED` retry refreshing the widget with input preserved, WhatsApp nudge on `not_delivered`, honest no-JS notice
-- [ ] T020 [US1] Build the `/contact` page in `src/app/(frontend)/[locale]/contact/page.tsx` — response promise from public settings, `ContactForm`, reuse of the studio `contact-desk` prop zone (FR-012, zero new artwork) — then run `tests/e2e/us1-contact-form.spec.ts` across `--project=en-desktop --project=ar-desktop --project=mobile-360 --project=reduced-motion` and verify all scenarios pass
+- [ ] T019 [US1] Create the `ContactForm` client island in `src/components/contact/ContactForm.tsx` per `contracts/contact-form.md` §1–§3, §5–§6 — `useActionState` progressive form, AT-hidden honeypot, live counters, deferred Turnstile widget mount, `VERIFICATION_FAILED` retry refreshing the widget with input preserved, URL `?message=`/`?intent=` prefill parsed on mount and truncated to schema limits (FR-015), WhatsApp nudge on `not_delivered`, honest no-JS notice
+- [ ] T020 [US1] Build the `/contact` page in `src/app/(frontend)/[locale]/contact/page.tsx` — response promise from public settings, reads `TURNSTILE_SITE_KEY` server-side and passes it as a prop to `ContactForm` (research §4), reuse of the studio `contact-desk` prop zone (FR-012, zero new artwork) — then run `tests/e2e/us1-contact-form.spec.ts` across `--project=en-desktop --project=ar-desktop --project=mobile-360 --project=reduced-motion` and verify all scenarios pass
 
 **Checkpoint**: US1 (MVP form flow) is complete, bilingual, accessible, save-first, and independently verified.
 
@@ -129,7 +129,7 @@ description: "Task list for Feature 004: Contact Form & Message Inbox"
 ### Implementation for User Story 4
 
 - [ ] T028 [US4] Harden the action + form edge cases in `src/lib/contact/action.ts` and `src/components/contact/ContactForm.tsx`: double-submit idempotency, terminal reload-after-success (no resubmission), `SERVICE_UNAVAILABLE` honest state pointing to channels, Turnstile-outage degrade state (spec Edge Cases)
-- [ ] T029 [US4] Write integration tests in `tests/int/contact.int.spec.ts` — `ContactMessages` admin-only access (no public create/read via REST), rate-limit counter increments only after a passing challenge (ordering per `contracts/contact-form.md` §4) — then run `pnpm test:int`
+- [ ] T029 [US4] Write integration tests in `tests/int/contact.int.spec.ts` — `ContactMessages` admin-only access (no public create/read via REST), rate-limit counter increments only after a passing challenge (ordering per `contracts/contact-form.md` §4), and a failing email send still saves the message with `deliveryStatus = 'not_delivered'` (SC-002) — then run `pnpm test:int`
 - [ ] T030 [US4] Update the privacy baseline disclosure in `content/seed/portfolio-content.json` per `data-model.md` §6 (stored field groups, salted ephemeral rate-limit hash deleted ≤ 2 h, retention-until-manual-delete sentence) and run `pnpm check:parity`
 
 **Checkpoint**: Abuse defense verified end-to-end; the privacy notice matches reality.
