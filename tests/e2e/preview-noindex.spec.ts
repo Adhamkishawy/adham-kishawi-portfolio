@@ -13,17 +13,41 @@ import { expect, test } from '@playwright/test'
 // says the same, and robots.txt allows crawling without advertising a
 // sitemap. /en/nope then proves the custom worker (worker.ts) restores the
 // HTTP 404 that OpenNext would otherwise drop (spike-results.md known issue).
+//
+// T071: the noindex proof now covers representative Feature 002 routes, and
+// the 404 proof covers deep unknown URLs under /work/* in both locales
+// (robots.ts/proxy.ts already stamp X-Robots-Tag on every response).
 
 test.skip(!process.env.E2E_BASE_URL, 'preview-only: set E2E_BASE_URL to the deployed Worker URL')
 
-test.describe('preview noindex (FR-025 / SC-007a)', () => {
-  test('non-canonical host gets the X-Robots-Tag header and the robots meta', async ({ page }) => {
-    const response = await page.goto('/en')
+// The home pages plus one representative per Feature 002 surface (both
+// locales for the Work index, EN for the rest — the shared layout renders the
+// same head on every route).
+const NOINDEX_ROUTES: readonly string[] = [
+  '/en',
+  '/ar',
+  '/en/work',
+  '/ar/work',
+  '/en/about',
+  '/en/services',
+  '/en/resume',
+  '/en/faq',
+  '/en/privacy',
+]
 
-    expect(response?.status()).toBe(200)
-    expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow')
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow')
-  })
+test.describe('preview noindex (FR-025 / SC-007a)', () => {
+  for (const path of NOINDEX_ROUTES) {
+    test(`${path} gets the X-Robots-Tag header and the robots meta`, async ({ page }) => {
+      const response = await page.goto(path)
+
+      expect(response?.status()).toBe(200)
+      expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow')
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+        'content',
+        'noindex, nofollow',
+      )
+    })
+  }
 
   test('robots.txt allows crawling and lists no sitemap before launch', async ({ request }) => {
     const response = await request.get('/robots.txt')
@@ -47,5 +71,21 @@ test.describe('unknown page on the Worker (FR-008)', () => {
     expect(response?.headers()['content-language']).toBe('en')
     await expect(page.locator('main h1')).toHaveText('Page not found')
     await expect(page.locator('main a')).toHaveAttribute('href', '/en')
+  })
+
+  test('/en/work/nonexistent answers a real HTTP 404 with the localized page', async ({ page }) => {
+    const response = await page.goto('/en/work/nonexistent')
+
+    expect(response?.status()).toBe(404)
+    expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow')
+    await expect(page.locator('main h1')).toHaveText('Page not found')
+  })
+
+  test('/ar/work/nonexistent answers a real HTTP 404 with the localized page', async ({ page }) => {
+    const response = await page.goto('/ar/work/nonexistent')
+
+    expect(response?.status()).toBe(404)
+    expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow')
+    await expect(page.locator('main h1')).toHaveText('الصفحة دي مش موجودة')
   })
 })

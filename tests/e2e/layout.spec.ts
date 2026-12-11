@@ -10,6 +10,11 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 // H1 and the role element with `page.evaluate` after load, and the wrapping
 // checks re-run — what's under test is the layout CSS (wrap-anywhere,
 // flex-wrap, logical properties), which reacts to the DOM the same way.
+//
+// T070: every Feature 002 content route joins the width matrix with the
+// structural checks (no horizontal scroll + header/H1/footer stacking). The
+// seeded case study only exists in the admin-e2e fixtures on 3101, so it is
+// addressed by its absolute origin and skipped under E2E_BASE_URL.
 
 const WIDTHS = [320, 768, 1280, 1920] as const
 const LOCALES = ['en', 'ar'] as const
@@ -49,6 +54,22 @@ async function expectNoHorizontalScroll(page: Page): Promise<void> {
     )
     .toBeLessThanOrEqual(0)
 }
+
+// Fixture media is referenced by URL; fulfilling it with a tiny valid SVG
+// keeps the case-study layout deterministic (real image bytes never load).
+const TINY_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect width="16" height="16" fill="#666666"/></svg>'
+
+const CASE_STUDY_ORIGIN = 'http://localhost:3101'
+
+const CONTENT_TARGETS: readonly { path: string; origin?: string }[] = [
+  ...(['/work', '/about', '/services', '/resume', '/faq', '/privacy'] as const).map((path) => ({
+    path,
+  })),
+  ...(process.env.E2E_BASE_URL
+    ? []
+    : [{ path: '/work/case-beta', origin: CASE_STUDY_ORIGIN }]),
+]
 
 for (const locale of LOCALES) {
   for (const width of WIDTHS) {
@@ -105,5 +126,40 @@ for (const locale of LOCALES) {
       const roleAfter = await box(page.locator('main p').first())
       expect(below(roleAfter, footerAfter)).toBe(true)
     })
+  }
+}
+
+for (const locale of LOCALES) {
+  for (const { path, origin } of CONTENT_TARGETS) {
+    for (const width of WIDTHS) {
+      test(`/${locale}${path} at ${width}px: no scroll, no overlap`, async ({ page }) => {
+        test.skip(
+          test.info().project.name !== 'en-desktop' && test.info().project.name !== 'ar-desktop',
+          'the width matrix runs on the desktop projects; mobile-360 covers 360px and reduced motion does not change layout',
+        )
+
+        await page.setViewportSize({ width, height: 900 })
+        if (origin) {
+          await page.route('**/images/e2e/**', (route) =>
+            route.fulfill({ contentType: 'image/svg+xml', body: TINY_SVG }),
+          )
+        }
+        await page.goto(origin ? `${origin}/${locale}${path}` : `/${locale}${path}`, {
+          timeout: 90_000,
+        })
+        await expect(page.locator('main:visible h1').first()).toBeVisible()
+
+        await expectNoHorizontalScroll(page)
+
+        // Header, H1 and footer stack vertically without overlap.
+        // Scope to the site chrome so nested <header> elements inside <article>
+        // (such as on CaseStudyView) do not trip Playwright strict mode.
+        const header = await box(page.locator('header:visible').first())
+        const h1 = await box(page.locator('main:visible h1').first())
+        const footer = await box(page.locator('footer:visible').last())
+        expect(below(header, h1)).toBe(true)
+        expect(below(h1, footer)).toBe(true)
+      })
+    }
   }
 }

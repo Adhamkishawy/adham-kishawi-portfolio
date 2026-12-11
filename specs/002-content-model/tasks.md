@@ -204,11 +204,11 @@ description: "Task list for 002 Portfolio Content Model & Public Pages"
 
 **Purpose**: Verify WCAG 2.2 AA accessibility, responsive layouts (320–1920 px), preview `noindex` + HTTP 404 behavior, mobile Core Web Vitals budgets, and CI/preview readiness.
 
-- [ ] T069 [P] Expand `tests/e2e/a11y.spec.ts` to scan all 7 static routes and a published Case Study in EN/AR and Daylight/Lamp-on with `@axe-core/playwright` (0 serious/critical issues)
-- [ ] T070 [P] Expand `tests/e2e/layout.spec.ts` to assert zero horizontal overflow or overlap across 320/768/1280/1920 px viewports in EN and AR across all Feature 002 routes
-- [ ] T071 [P] Expand `tests/e2e/preview-noindex.spec.ts` to verify `X-Robots-Tag: noindex, nofollow`, robots meta, and real HTTP 404 on `/en/work/nonexistent` and `/ar/work/nonexistent`
-- [ ] T072 [P] Update `lighthouserc.json` to include representative Feature 002 routes (`/en/work`, `/ar/work`, `/en/about`, `/en/services`, `/en/resume`) within CWV budgets
-- [ ] T073 Run full local quality gate suite (`pnpm typecheck`, `pnpm lint`, `pnpm check:parity`, `pnpm test:unit`, `pnpm test:int`, `pnpm test:e2e`) per `quickstart.md` §3
+- [X] T069 [P] Expand `tests/e2e/a11y.spec.ts` to scan all 7 static routes and a published Case Study in EN/AR and Daylight/Lamp-on with `@axe-core/playwright` (0 serious/critical issues)
+- [X] T070 [P] Expand `tests/e2e/layout.spec.ts` to assert zero horizontal overflow or overlap across 320/768/1280/1920 px viewports in EN and AR across all Feature 002 routes
+- [X] T071 [P] Expand `tests/e2e/preview-noindex.spec.ts` to verify `X-Robots-Tag: noindex, nofollow`, robots meta, and real HTTP 404 on `/en/work/nonexistent` and `/ar/work/nonexistent`
+- [X] T072 [P] Update `lighthouserc.json` to include representative Feature 002 routes (`/en/work`, `/ar/work`, `/en/about`, `/en/services`, `/en/resume`) within CWV budgets
+- [X] T073 Run full local quality gate suite (`pnpm typecheck`, `pnpm lint`, `pnpm check:parity`, `pnpm test:unit`, `pnpm test:int`, `pnpm test:e2e`) per `quickstart.md` §3
 - [ ] T074 Run manual CI build check (`gh workflow run cloudflare.yml -f action=build` targeting `002-content-model`); only after Adham's explicit approval, run preview deploy + remote D1 migration + `pnpm seed:remote` + preview E2E (`E2E_BASE_URL`) and Lighthouse CI verification
 - [ ] T075 Update `AGENTS.md` status (keeping under ~150 lines) and record final verification evidence in `specs/002-content-model/validation.md`
 

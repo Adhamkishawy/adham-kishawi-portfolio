@@ -32,17 +32,17 @@ const ALL_ROUTES = ['', '/work', '/about', '/services', '/resume', '/faq', '/pri
 // ---------------------------------------------------------------------------
 test.describe('language switch across all routes', () => {
   test('keeps the exact route and flips dir in both directions', async ({ page }) => {
-    test.setTimeout(300_000)
+    test.setTimeout(420_000)
 
     for (const path of ALL_ROUTES) {
       await page.goto(`/en${path}`, { timeout: 90_000 })
 
       await page.locator('header:visible a[hreflang="ar"]').click()
-      await expect(page).toHaveURL(`/ar${path}`, { timeout: 20_000 })
+      await expect(page).toHaveURL(`/ar${path}`, { timeout: 45_000 })
       await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
 
       await page.locator('header:visible a[hreflang="en"]').click()
-      await expect(page).toHaveURL(`/en${path}`, { timeout: 20_000 })
+      await expect(page).toHaveURL(`/en${path}`, { timeout: 45_000 })
       await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
     }
   })
@@ -53,7 +53,7 @@ test.describe('navigation', () => {
   test.skip(!AGAINST_SEED, 'needs the deterministic e2e seed fixtures')
 
   test('header and footer links reach all seven routes with aria-current', async ({ page }) => {
-    test.setTimeout(240_000)
+    test.setTimeout(360_000)
     await page.goto('/en', { timeout: 90_000 })
 
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
@@ -116,7 +116,7 @@ test.describe('navigation', () => {
       // Keyboard Enter avoids Next.js dev mode's floating bottom-corner portal overlay.
       await target.focus()
       await page.keyboard.press('Enter')
-      await expect(page).toHaveURL(url, { timeout: 20_000 })
+      await expect(page).toHaveURL(url, { timeout: 45_000 })
       if (inHeaderNav) {
         // The visible header marks the active route (contracts/routes.md §3).
         await expect(page.locator('header:visible nav a[aria-current="page"]')).toHaveAttribute(

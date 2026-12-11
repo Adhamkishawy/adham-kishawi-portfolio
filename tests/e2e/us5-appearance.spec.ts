@@ -55,7 +55,9 @@ test.describe('the lamp switch', () => {
     page,
   }) => {
     await page.addInitScript(appearanceRecorderInitScript)
+    await page.addInitScript(appearanceEventListenerInitScript)
     await page.goto('/en')
+    await waitForLampHydration(page)
 
     const lamp = page.getByRole('button', { name: 'Lamp' })
     await expect(lamp).toBeVisible()
