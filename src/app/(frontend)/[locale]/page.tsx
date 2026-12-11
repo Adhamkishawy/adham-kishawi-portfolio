@@ -9,12 +9,14 @@ import AvailabilityBadge from '@/components/portfolio/AvailabilityBadge'
 import ProjectCard from '@/components/portfolio/ProjectCard'
 import ServiceCard from '@/components/portfolio/ServiceCard'
 import SkillBadgeList from '@/components/portfolio/SkillBadgeList'
+import TestimonialStrip from '@/components/portfolio/TestimonialStrip'
 import { routing } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { getPublicAboutProfileSafe } from '@/lib/content/about'
 import { getFeaturedProjectsSafe } from '@/lib/content/projects'
 import { getHomeServicesSafe } from '@/lib/content/services'
 import { getPublishedSkillGroupsSafe } from '@/lib/content/skills'
+import { getPublishedTestimonialsSafe } from '@/lib/content/testimonials'
 import { getPublicSettingsSafe } from '@/lib/settings'
 
 type HomePageProps = {
@@ -55,11 +57,12 @@ export default async function HomePage({ params }: HomePageProps) {
     )
   }
 
-  const [profile, featuredProjects, homeServices, skillGroups] = await Promise.all([
+  const [profile, featuredProjects, homeServices, skillGroups, testimonials] = await Promise.all([
     getPublicAboutProfileSafe(locale),
     getFeaturedProjectsSafe(locale),
     getHomeServicesSafe(locale),
     getPublishedSkillGroupsSafe(locale),
+    getPublishedTestimonialsSafe(locale),
   ])
 
   const t = await getTranslations('home')
@@ -198,8 +201,13 @@ export default async function HomePage({ params }: HomePageProps) {
           </section>
         ) : null}
 
-        {/* US4 (T063): the conditional Testimonials strip slots in here —
-            rendered only when ≥ 2 real published testimonials exist. */}
+        {/* US4 (T063, FR-021): the Testimonials strip — rendered only when ≥ 2
+            real published testimonials exist (the reader gates at < 2, the
+            component re-checks). */}
+
+        {testimonials.length >= 2 ? (
+          <TestimonialStrip testimonials={testimonials} locale={locale} />
+        ) : null}
 
         {/* Grouped skills summary: every chip opens /work pre-filtered (FR-016). */}
         {skillGroups.length > 0 ? (

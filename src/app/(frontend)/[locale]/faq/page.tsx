@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
+import EmptyCollectionNotice from '@/components/portfolio/EmptyCollectionNotice'
 import FaqList from '@/components/portfolio/FaqList'
 import { routing } from '@/i18n/routing'
 import { getPublishedFaqGroupsSafe } from '@/lib/content/faq'
@@ -59,9 +60,8 @@ export default async function FaqPage({ params }: FaqPageProps) {
     )
   }
 
-  const [t, tEmpty, groups] = await Promise.all([
+  const [t, groups] = await Promise.all([
     getTranslations({ locale, namespace: 'faq' }),
-    getTranslations({ locale, namespace: 'emptyStates' }),
     getPublishedFaqGroupsSafe(locale),
   ])
 
@@ -75,31 +75,13 @@ export default async function FaqPage({ params }: FaqPageProps) {
           </h1>
 
           {groups.length === 0 ? (
-            /* Zero published FAQs (FR-021): the honest bilingual notice. */
-            <section className="rounded-lg border border-muted/30 bg-surface p-6">
-              <h2 className="font-medium">{tEmpty('faqTitle')}</h2>
-              <p className="mt-2 text-muted">{tEmpty('faqBody')}</p>
-              <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
-                {s.social.github ? (
-                  <a
-                    href={s.social.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
-                  >
-                    {tEmpty('githubCta')}
-                  </a>
-                ) : null}
-                {s.contact.email ? (
-                  <a
-                    href={`mailto:${s.contact.email}`}
-                    className="inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
-                  >
-                    {tEmpty('contactCta')}
-                  </a>
-                ) : null}
-              </p>
-            </section>
+            /* Zero published FAQs (FR-021 / T063): the honest bilingual notice. */
+            <EmptyCollectionNotice
+              locale={locale}
+              collection="faq"
+              github={s.social.github}
+              email={s.contact.email}
+            />
           ) : (
             groups.map((group) => (
               <section key={group.topic} aria-labelledby={`faq-topic-${group.topic}`}>

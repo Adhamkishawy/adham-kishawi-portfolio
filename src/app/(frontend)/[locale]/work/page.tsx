@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
+import EmptyCollectionNotice from '@/components/portfolio/EmptyCollectionNotice'
 import ProjectCard from '@/components/portfolio/ProjectCard'
 import WorkFilterBar from '@/components/portfolio/WorkFilterBar'
 import { routing } from '@/i18n/routing'
@@ -88,9 +89,14 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
           </h1>
 
           {allProjects.length === 0 ? (
-            /* Zero published projects at all (US4 wires the full notice in
-               T063; the honest bilingual copy + GitHub/contact links exist). */
-            <EmptyWorkNotice locale={locale} github={s.social.github} email={s.contact.email} />
+            /* Zero published projects at all (US4, T063 / FR-021): the honest
+               bilingual notice with the GitHub + contact links. */
+            <EmptyCollectionNotice
+              locale={locale}
+              collection="work"
+              github={s.social.github}
+              email={s.contact.email}
+            />
           ) : (
             <>
               <WorkFilterBar filters={filters} skills={skills} locale={locale} />
@@ -128,44 +134,5 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
       </main>
       <SiteFooter contact={s.contact} social={s.social} />
     </>
-  )
-}
-
-/** Honest bilingual notice when the Work page exists but nothing is published yet. */
-async function EmptyWorkNotice({
-  locale,
-  github,
-  email,
-}: {
-  locale: (typeof routing.locales)[number]
-  github?: string
-  email: string
-}) {
-  const t = await getTranslations({ locale, namespace: 'emptyStates' })
-  return (
-    <section className="rounded-lg border border-muted/30 bg-surface p-6">
-      <h2 className="font-medium">{t('workTitle')}</h2>
-      <p className="mt-2 text-muted">{t('workBody')}</p>
-      <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
-        {github ? (
-          <a
-            href={github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
-          >
-            {t('githubCta')}
-          </a>
-        ) : null}
-        {email ? (
-          <a
-            href={`mailto:${email}`}
-            className="inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
-          >
-            {t('contactCta')}
-          </a>
-        ) : null}
-      </p>
-    </section>
   )
 }

@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
+import EmptyCollectionNotice from '@/components/portfolio/EmptyCollectionNotice'
 import Paragraphs from '@/components/portfolio/Paragraphs'
 import SkillBadgeList from '@/components/portfolio/SkillBadgeList'
 import TimelineList from '@/components/portfolio/TimelineList'
@@ -70,7 +71,6 @@ export default async function ResumePage({ params }: ResumePageProps) {
     getPublishedSkillGroupsSafe(locale),
   ])
   const t = await getTranslations({ locale, namespace: 'resume' })
-  const tEmpty = await getTranslations({ locale, namespace: 'emptyStates' })
 
   const summary = profile?.resumeSummary ?? ''
   const { experience, education } = timeline
@@ -212,31 +212,15 @@ export default async function ResumePage({ params }: ResumePageProps) {
               ) : null}
             </>
           ) : (
-            /* Honest bilingual notice (FR-021): no invented experience. */
-            <section className="rounded-lg border border-muted/30 bg-surface p-6 print-hidden">
-              <h2 className="font-medium">{tEmpty('resumeTitle')}</h2>
-              <p className="mt-2 text-muted">{tEmpty('resumeBody')}</p>
-              <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
-                {s.social.github ? (
-                  <a
-                    href={s.social.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
-                  >
-                    {tEmpty('githubCta')}
-                  </a>
-                ) : null}
-                {s.contact.email ? (
-                  <a
-                    href={`mailto:${s.contact.email}`}
-                    className="inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
-                  >
-                    {tEmpty('contactCta')}
-                  </a>
-                ) : null}
-              </p>
-            </section>
+            /* Honest bilingual notice (FR-021 / T063): no invented experience —
+               and it never prints (an empty CV page prints as just the header). */
+            <EmptyCollectionNotice
+              locale={locale}
+              collection="resume"
+              github={s.social.github}
+              email={s.contact.email}
+              className="print-hidden"
+            />
           )}
         </div>
       </main>

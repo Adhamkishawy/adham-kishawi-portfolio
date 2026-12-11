@@ -1,14 +1,26 @@
 /**
  * Pure Payload → public view-model mappers for timeline, services, process
- * steps, FAQ and the privacy policy (T041, US2, contracts/public-content.md §2).
+ * steps, FAQ, the privacy policy, the about profile and testimonials (T041/T059,
+ * US2/US4, contracts/public-content.md §2).
  *
  * PURE on purpose: no `next/cache`, no `@payload-config`, no request context —
  * only data in, data out. The cached readers in `src/lib/content/timeline.ts`,
- * `services.ts`, `faq.ts` and `privacy.ts` run the `depth: 0` queries through
- * these functions, and the unit tests import them directly.
+ * `services.ts`, `faq.ts`, `privacy.ts`, `about.ts` and `testimonials.ts` run
+ * the `depth: 0` queries through these functions, and the unit tests
+ * (tests/unit/content-mappers.test.ts, tests/unit/honesty-rules.test.ts)
+ * import them directly.
  */
 import type { Locale } from '@/i18n/routing'
-import type { FaqEntry, PrivacyPolicy, ProcessStep, Service, TimelineEntry } from '@/payload-types'
+import type {
+  AboutProfile,
+  FaqEntry,
+  PrivacyPolicy,
+  ProcessStep,
+  Project,
+  Service,
+  Testimonial,
+  TimelineEntry,
+} from '@/payload-types'
 
 import { bySortOrder, readBilingual } from './shared'
 
@@ -63,6 +75,29 @@ export interface PublicPrivacyPolicy {
   lastUpdated: string
   intro: string
   sections: Array<{ heading: string; body: string }>
+}
+
+export interface PublicAboutProfile {
+  heroHeadline: string
+  primaryCtaHiring: string
+  primaryCtaClient: string
+  story: string
+  photo?: { src: string; alt: string }
+  values: Array<{ title: string; description: string }>
+  spokenLanguages: Array<{ language: string; level: string }>
+  resumeSummary: string
+  cvPdfEn?: string
+  cvPdfAr?: string
+}
+
+export interface PublicTestimonial {
+  id: string
+  authorName: string
+  authorRole: string
+  quote: string
+  companyOrContext?: string
+  resultHighlight?: string
+  relatedProject?: { slug: string; title: string }
 }
 
 // --- Timeline ---
@@ -205,4 +240,106 @@ export function mapPrivacyPolicy(
 
   if (sections.length === 0) return null
   return { lastUpdated, intro, sections }
+}
+
+// --- About profile (moved here from about.ts so the honesty unit tests stay pure) ---
+
+/**
+ * Map the stored `about-profile` global. Honest omission (FR-021): a blank
+ * `photoSrc` (or one without alt), and blank `cvPdfEn` / `cvPdfAr` downloads
+ * never enter the view model — the Resume page renders no dead anchors.
+ */
+export function mapAboutProfile(doc: AboutProfile | null | undefined, locale: Locale): PublicAboutProfile {
+  const photoSrc = typeof doc?.photoSrc === 'string' ? doc.photoSrc.trim() : ''
+  const photoAlt = readBilingual(doc?.photoAlt, locale)
+  const cvPdfEn = typeof doc?.cvPdfEn === 'string' ? doc.cvPdfEn.trim() : ''
+  const cvPdfAr = typeof doc?.cvPdfAr === 'string' ? doc.cvPdfAr.trim() : ''
+
+  return {
+    heroHeadline: readBilingual(doc?.heroHeadline, locale),
+    primaryCtaHiring: readBilingual(doc?.primaryCtaHiring, locale),
+    primaryCtaClient: readBilingual(doc?.primaryCtaClient, locale),
+    story: readBilingual(doc?.story, locale),
+    // A photo always carries non-empty alt when it ships
+    // (contracts/public-content.md §1.4, FR-025).
+    ...(photoSrc && photoAlt ? { photo: { src: photoSrc, alt: photoAlt } } : {}),
+    values: (doc?.values ?? [])
+      .map((value) => ({
+        title: readBilingual(value.title, locale),
+        description: readBilingual(value.description, locale),
+      }))
+      .filter((value) => value.title && value.description),
+    spokenLanguages: (doc?.spokenLanguages ?? [])
+      .map((spoken) => ({
+        language: readBilingual(spoken.language, locale),
+        level: readBilingual(spoken.level, locale),
+      }))
+      .filter((spoken) => spoken.language && spoken.level),
+    resumeSummary: readBilingual(doc?.resumeSummary, locale),
+    ...(cvPdfEn ? { cvPdfEn } : {}),
+    ...(cvPdfAr ? { cvPdfAr } : {}),
+  }
+}
+
+// --- Testimonials (US4, T061) ---
+
+/** The `testimonial.relatedProject` reference at `depth: 0` (number; populated objects too). */
+function relatedProjectId(doc: Testimonial): number | null {
+  const ref = doc.relatedProject
+  if (typeof ref === 'number') return ref
+  if (ref && typeof ref === 'object') return ref.id
+  return null
+}
+
+/**
+ * Map published testimonials, ordered by ascending `sortOrder`.
+ *
+ * Honesty rules (FR-021, Principle VIII): drafts are dropped; blank
+ * `companyOrContext` / `resultHighlight` fields are omitted entirely; and the
+ * optional `relatedProject` joins ONLY against published projects — a draft or
+ * deleted project never leaves a public link pointing at a 404.
+ */
+export function mapTestimonials(
+  docs: Testimonial[],
+  projects: Project[],
+  locale: Locale,
+): PublicTestimonial[] {
+  const publishedProjectsById = new Map<number, { slug: string; title: string }>()
+  for (const project of projects) {
+    if (project.status !== 'published') continue
+    publishedProjectsById.set(project.id, {
+      slug: project.slug,
+      title: readBilingual(project.title, locale),
+    })
+  }
+
+  return docs
+    .filter((doc) => doc.status === 'published')
+    .sort(bySortOrder)
+    .map((doc) => {
+      const companyOrContext = readBilingual(doc.companyOrContext, locale).trim()
+      const resultHighlight = readBilingual(doc.resultHighlight, locale).trim()
+      const relatedId = relatedProjectId(doc)
+      const relatedProject = relatedId === null ? undefined : publishedProjectsById.get(relatedId)
+      return {
+        id: String(doc.id),
+        authorName: readBilingual(doc.authorName, locale),
+        authorRole: readBilingual(doc.authorRole, locale),
+        quote: readBilingual(doc.quote, locale),
+        ...(companyOrContext ? { companyOrContext } : {}),
+        ...(resultHighlight ? { resultHighlight } : {}),
+        ...(relatedProject ? { relatedProject } : {}),
+      }
+    })
+}
+
+/**
+ * The FR-021 honesty gate: with fewer than 2 published testimonials the public
+ * gets NOTHING — zero quotes read as "not yet collected" (the honest state),
+ * but exactly one reads as cherry-picking. The readers apply this BEFORE
+ * anything reaches a page, and `TestimonialStrip` re-checks it as a
+ * belt-and-suspenders guard.
+ */
+export function gateTestimonials(items: PublicTestimonial[]): PublicTestimonial[] {
+  return items.length >= 2 ? items : []
 }

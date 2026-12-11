@@ -164,15 +164,15 @@ description: "Task list for 002 Portfolio Content Model & Public Pages"
 
 > **Write these tests FIRST and verify they FAIL before implementing US4.**
 
-- [ ] T059 [P] [US4] Write unit tests for honesty rules (`< 2` vs `>= 2` testimonials threshold, NDA project redaction, missing CV links omission, empty Home band omission) in `tests/unit/honesty-rules.test.ts`
-- [ ] T060 [P] [US4] Write Playwright E2E tests for 0/1 vs. ≥ 2 testimonials, NDA case study rendering, empty Work filter reset state, empty dedicated page notices with GitHub/contact links, and HTTP 404 on draft/unknown `/work/<slug>` in `tests/e2e/us4-honesty-empty-states.spec.ts`
+- [X] T059 [P] [US4] Write unit tests for honesty rules (`< 2` vs `>= 2` testimonials threshold, NDA project redaction, missing CV links omission, empty Home band omission) in `tests/unit/honesty-rules.test.ts`
+- [X] T060 [P] [US4] Write Playwright E2E tests for 0/1 vs. ≥ 2 testimonials, NDA case study rendering, empty Work filter reset state, empty dedicated page notices with GitHub/contact links, and HTTP 404 on draft/unknown `/work/<slug>` in `tests/e2e/us4-honesty-empty-states.spec.ts`
 
 ### Implementation for User Story 4
 
-- [ ] T061 [US4] Create cached testimonials reader enforcing the `>= 2` published threshold and optional published `relatedProject` join in `src/lib/content/testimonials.ts` per `contracts/public-content.md`
-- [ ] T062 [P] [US4] Create `src/components/portfolio/TestimonialStrip.tsx` and `src/components/portfolio/EmptyCollectionNotice.tsx` (bilingual notice + GitHub and contact links)
-- [ ] T063 [US4] Wire conditional `TestimonialStrip` and empty-band omission into `src/app/(frontend)/[locale]/page.tsx`, and wire `EmptyCollectionNotice` into `src/app/(frontend)/[locale]/work/page.tsx`, `src/app/(frontend)/[locale]/services/page.tsx`, `src/app/(frontend)/[locale]/faq/page.tsx`, and `src/app/(frontend)/[locale]/resume/page.tsx`
-- [ ] T064 [US4] Run `tests/unit/honesty-rules.test.ts` and `tests/e2e/us4-honesty-empty-states.spec.ts` and verify all scenarios pass
+- [X] T061 [US4] Create cached testimonials reader enforcing the `>= 2` published threshold and optional published `relatedProject` join in `src/lib/content/testimonials.ts` per `contracts/public-content.md`
+- [X] T062 [P] [US4] Create `src/components/portfolio/TestimonialStrip.tsx` and `src/components/portfolio/EmptyCollectionNotice.tsx` (bilingual notice + GitHub and contact links)
+- [X] T063 [US4] Wire conditional `TestimonialStrip` and empty-band omission into `src/app/(frontend)/[locale]/page.tsx`, and wire `EmptyCollectionNotice` into `src/app/(frontend)/[locale]/work/page.tsx`, `src/app/(frontend)/[locale]/services/page.tsx`, `src/app/(frontend)/[locale]/faq/page.tsx`, and `src/app/(frontend)/[locale]/resume/page.tsx`
+- [X] T064 [US4] Run `tests/unit/honesty-rules.test.ts` and `tests/e2e/us4-honesty-empty-states.spec.ts` and verify all scenarios pass
 
 **Checkpoint**: Sparse, NDA, and empty-collection states behave honestly with zero fabricated data or broken controls.
 
@@ -188,13 +188,13 @@ description: "Task list for 002 Portfolio Content Model & Public Pages"
 
 > **Write this test FIRST and verify it FAILS before implementing US5.**
 
-- [ ] T065 [P] [US5] Write integration test verifying fresh baseline seed creation (including `status: 'draft'` template project staying hidden publicly) and non-destructive re-run preservation of edited records in `tests/int/seed-content.int.spec.ts`
+- [X] T065 [P] [US5] Write integration test verifying fresh baseline seed creation (including `status: 'draft'` template project staying hidden publicly) and non-destructive re-run preservation of edited records in `tests/int/seed-content.int.spec.ts`
 
 ### Implementation for User Story 5
 
-- [ ] T066 [P] [US5] Create `content/seed/portfolio-content.json` with baseline bilingual `about-profile`, `privacy-policy`, starter `skill-groups` + `skills`, `process-steps`, and 1 `status: 'draft'` template project per `data-model.md` §6
-- [ ] T067 [US5] Create idempotent non-destructive `seedContent` helper (`context: { skipRevalidate: true }`, checking empty state per entity before writing) in `src/seed/seed-content.ts`
-- [ ] T068 [US5] Integrate `seedContent` into `src/seed/run-seed.ts` and `src/seed/seed.ts` (logging only `created` / `kept` status per entity), and verify `tests/int/seed-content.int.spec.ts` + `tests/int/seed.int.spec.ts` pass
+- [X] T066 [P] [US5] Create `content/seed/portfolio-content.json` with baseline bilingual `about-profile`, `privacy-policy`, starter `skill-groups` + `skills`, `process-steps`, and 1 `status: 'draft'` template project per `data-model.md` §6
+- [X] T067 [US5] Create idempotent non-destructive `seedContent` helper (`context: { skipRevalidate: true }`, checking empty state per entity before writing) in `src/seed/seed-content.ts`
+- [X] T068 [US5] Integrate `seedContent` into `src/seed/run-seed.ts` and `src/seed/seed.ts` (logging only `created` / `kept` status per entity), and verify `tests/int/seed-content.int.spec.ts` + `tests/int/seed.int.spec.ts` pass
 
 **Checkpoint**: Fresh environment seeding and repeat runs are idempotent and preserve all owner edits.
 
