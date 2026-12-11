@@ -1,5 +1,5 @@
 import config from '@payload-config'
-import { cacheLife, cacheTag } from 'next/cache'
+import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 
 import type { Locale } from '@/i18n/routing'
@@ -12,7 +12,7 @@ export type { PublicTestimonial } from './content-mappers'
  * Cached published testimonials reader (T061, US4, FR-021,
  * contracts/public-content.md).
  *
- * The `'use cache'` queries are tagged `testimonials` **and** `projects`: the
+ * The `unstable_cache` query is tagged `testimonials` **and** `projects`: the
  * optional `relatedProject` join reads the published projects list, so a
  * project save/delete must refresh this reader too (data-model.md §1.4). Both
  * queries run at `depth: 0` with `overrideAccess` and
@@ -23,33 +23,33 @@ export type { PublicTestimonial } from './content-mappers'
  * The honesty gate runs INSIDE the cache: fewer than 2 published testimonials
  * returns `[]`, so no page ever caches or renders a single-quote section.
  */
-async function findGatedTestimonials(locale: Locale): Promise<PublicTestimonial[]> {
-  'use cache'
-  cacheTag('testimonials', 'projects')
-  cacheLife(CONTENT_CACHE_LIFE)
+const findGatedTestimonials = unstable_cache(
+  async (locale: Locale): Promise<PublicTestimonial[]> => {
+    const payload = await getPayload({ config })
+    const [testimonials, projects] = await Promise.all([
+      payload.find({
+        collection: 'testimonials',
+        depth: 0,
+        overrideAccess: true,
+        limit: 200,
+        sort: 'sortOrder',
+        where: { status: { equals: 'published' } },
+      }),
+      payload.find({
+        collection: 'projects',
+        depth: 0,
+        overrideAccess: true,
+        limit: 200,
+        sort: 'sortOrder',
+        where: { status: { equals: 'published' } },
+      }),
+    ])
 
-  const payload = await getPayload({ config })
-  const [testimonials, projects] = await Promise.all([
-    payload.find({
-      collection: 'testimonials',
-      depth: 0,
-      overrideAccess: true,
-      limit: 200,
-      sort: 'sortOrder',
-      where: { status: { equals: 'published' } },
-    }),
-    payload.find({
-      collection: 'projects',
-      depth: 0,
-      overrideAccess: true,
-      limit: 200,
-      sort: 'sortOrder',
-      where: { status: { equals: 'published' } },
-    }),
-  ])
-
-  return gateTestimonials(mapTestimonials(testimonials.docs, projects.docs, locale))
-}
+    return gateTestimonials(mapTestimonials(testimonials.docs, projects.docs, locale))
+  },
+  ['published-testimonials'],
+  { tags: ['testimonials', 'projects'], revalidate: CONTENT_CACHE_LIFE.revalidate },
+)
 
 /**
  * Published testimonials — but ONLY while at least 2 exist (FR-021); `[]`

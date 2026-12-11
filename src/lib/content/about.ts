@@ -1,5 +1,5 @@
 import config from '@payload-config'
-import { cacheLife, cacheTag } from 'next/cache'
+import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 
 import type { Locale } from '@/i18n/routing'
@@ -15,20 +15,24 @@ export type { PublicAboutProfile } from './content-mappers'
  * SiteSettings owner block (FR-021). The pure `mapAboutProfile` lives in
  * `content-mappers.ts` so the honesty unit tests stay node-only.
  */
+const readPublicAboutProfile = unstable_cache(
+  async (locale: Locale): Promise<PublicAboutProfile | null> => {
+    const payload = await getPayload({ config })
+    const doc = await payload.findGlobal({
+      slug: 'about-profile',
+      depth: 0,
+      overrideAccess: true,
+    })
+
+    if (!doc?.heroHeadline?.en || !doc?.heroHeadline?.[locale]) return null
+    return mapAboutProfile(doc, locale)
+  },
+  ['public-about-profile'],
+  { tags: ['about-profile'], revalidate: CONTENT_CACHE_LIFE.revalidate },
+)
+
 export async function getPublicAboutProfile(locale: Locale): Promise<PublicAboutProfile | null> {
-  'use cache'
-  cacheTag('about-profile')
-  cacheLife(CONTENT_CACHE_LIFE)
-
-  const payload = await getPayload({ config })
-  const doc = await payload.findGlobal({
-    slug: 'about-profile',
-    depth: 0,
-    overrideAccess: true,
-  })
-
-  if (!doc?.heroHeadline?.en || !doc?.heroHeadline?.[locale]) return null
-  return mapAboutProfile(doc, locale)
+  return readPublicAboutProfile(locale)
 }
 
 /** Safe variant: `null` on a transient data-store outage, error logged once per outage. */

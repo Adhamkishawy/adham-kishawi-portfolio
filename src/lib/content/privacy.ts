@@ -1,5 +1,5 @@
 import config from '@payload-config'
-import { cacheLife, cacheTag } from 'next/cache'
+import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 
 import type { Locale } from '@/i18n/routing'
@@ -11,25 +11,29 @@ export type { PublicPrivacyPolicy } from '@/lib/content/content-mappers'
 /**
  * Cached privacy-policy reader (T046, US2, contracts/public-content.md).
  *
- * Same contract as `getPublicAboutProfile`: a `'use cache'` function tagged
+ * Same contract as `getPublicAboutProfile`: an `unstable_cache` helper tagged
  * `privacy-policy` (the tag the global hook drops on every save) with the
- * shared content cache profile, reading the global at `depth: 0` with
+ * shared 60 s revalidate window, reading the global at `depth: 0` with
  * `overrideAccess`. Returns `null` while the global is not populated in the
  * active locale — the page renders its localized fallback (FR-021).
  */
+const readPublicPrivacyPolicy = unstable_cache(
+  async (locale: Locale): Promise<PublicPrivacyPolicy | null> => {
+    const payload = await getPayload({ config })
+    const doc = await payload.findGlobal({
+      slug: 'privacy-policy',
+      depth: 0,
+      overrideAccess: true,
+    })
+
+    return mapPrivacyPolicy(doc, locale)
+  },
+  ['public-privacy-policy'],
+  { tags: ['privacy-policy'], revalidate: CONTENT_CACHE_LIFE.revalidate },
+)
+
 export async function getPublicPrivacyPolicy(locale: Locale): Promise<PublicPrivacyPolicy | null> {
-  'use cache'
-  cacheTag('privacy-policy')
-  cacheLife(CONTENT_CACHE_LIFE)
-
-  const payload = await getPayload({ config })
-  const doc = await payload.findGlobal({
-    slug: 'privacy-policy',
-    depth: 0,
-    overrideAccess: true,
-  })
-
-  return mapPrivacyPolicy(doc, locale)
+  return readPublicPrivacyPolicy(locale)
 }
 
 /** Safe variant: `null` on a transient data-store outage, error logged once per outage. */

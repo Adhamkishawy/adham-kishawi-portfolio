@@ -22,12 +22,9 @@ type WorkPageProps = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
-// FR-003 / FR-005: filtered `/work` results and query-preserving headers must
-// stream/render synchronously in the initial HTML without a `<Suspense>` client
-// `$RC(...)` swap, so filtering and language switching work with JS disabled.
-// `instant = false` opts out of instant-navigation & static-shell validation
-// while projects and skills remain `'use cache'`-backed (building.md §instant).
-export const instant = false
+// FR-003 / FR-005: filtered `/work` renders synchronously from `searchParams`
+// and `unstable_cache`-backed readers so filtering and language switching work
+// with JS disabled.
 
 export async function generateMetadata({ params }: WorkPageProps): Promise<Metadata> {
   const { locale } = await params

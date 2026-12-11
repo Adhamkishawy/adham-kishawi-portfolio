@@ -18,31 +18,13 @@ type CaseStudyPageProps = {
 /**
  * T039 (US1, FR-007/008/009): the fixed 9-part Case Study detail page.
  *
- * `params` and the published-project lookup are awaited OUTSIDE any
- * `<Suspense>` boundary (research.md §5, node_modules/next/dist/docs/app/
- * api-reference/functions/not-found.md): a draft or unknown slug calls
- * `notFound()` before the response starts streaming, so the visitor gets the
- * localized 404 with a real HTTP 404 and a noindex tag (SC-005).
+ * `params` and the published-project lookup are awaited directly so a draft or
+ * unknown slug calls `notFound()` before rendering starts and answers with a
+ * real HTTP 404 and noindex tag (SC-005).
  */
-
-// Cache Components requires generateStaticParams to return at least one param
-// (an empty array fails `next build`). When no published project exists at
-// build time — e.g. D1 unreachable in CI — the placeholder renders the
-// localized 404 via notFound() and never a real page. `instant = false` allows
-// pre-stream `notFound()` checks on uncached/unknown slugs without dev-overlay
-// instant-navigation errors while still statically prerendering published slugs.
-export const instant = false
-
-const PLACEHOLDER_SLUG = '__placeholder__'
-
 export async function generateStaticParams(): Promise<Array<{ locale: string; slug: string }>> {
   const slugs = await getPublishedProjectSlugsSafe()
-  const params = routing.locales.flatMap((locale) =>
-    slugs.map((slug) => ({ locale, slug })),
-  )
-  return params.length > 0
-    ? params
-    : routing.locales.map((locale) => ({ locale, slug: PLACEHOLDER_SLUG }))
+  return routing.locales.flatMap((locale) => slugs.map((slug) => ({ locale, slug })))
 }
 
 export async function generateMetadata({ params }: CaseStudyPageProps): Promise<Metadata> {

@@ -1,5 +1,5 @@
 import config from '@payload-config'
-import { cacheLife, cacheTag } from 'next/cache'
+import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 
 import type { Locale } from '@/i18n/routing'
@@ -18,9 +18,9 @@ export type { PublicCaseStudy, PublicProjectCard } from '@/lib/content/projects-
 /**
  * Cached published project readers (T031, US1, contracts/public-content.md).
  *
- * Every reader is a `'use cache'` function tagged `projects` **and** `skills`
+ * Every reader uses `unstable_cache` tagged `projects` **and** `skills`
  * (cards join skills, so a skill save must refresh them too) with the shared
- * content cache profile. Queries run at `depth: 0` with `overrideAccess` and
+ * 60 s revalidate window. Queries run at `depth: 0` with `overrideAccess` and
  * `where: { status: { equals: 'published' } }` — drafts never enter a public
  * view model (FR-018) — and the skill relationship is joined in memory.
  */
@@ -62,15 +62,30 @@ async function findPublishedProjectDocs(locale: Locale) {
   }
 }
 
+const readPublishedProjects = unstable_cache(
+  async (locale: Locale): Promise<PublicProjectCard[]> => {
+    const { docs, skillsById } = await findPublishedProjectDocs(locale)
+    return docs.map((doc) => mapProjectCard(doc, skillsById, locale))
+  },
+  ['published-projects'],
+  { tags: ['projects', 'skills'], revalidate: CONTENT_CACHE_LIFE.revalidate },
+)
+
 /** All published projects as public cards, ordered by `sortOrder`. */
 export async function getPublishedProjects(locale: Locale): Promise<PublicProjectCard[]> {
-  'use cache'
-  cacheTag('projects', 'skills')
-  cacheLife(CONTENT_CACHE_LIFE)
-
-  const { docs, skillsById } = await findPublishedProjectDocs(locale)
-  return docs.map((doc) => mapProjectCard(doc, skillsById, locale))
+  return readPublishedProjects(locale)
 }
+
+const readPublishedProjectBySlug = unstable_cache(
+  async (slug: string, locale: Locale): Promise<PublicCaseStudy | null> => {
+    const { docs, skillsById } = await findPublishedProjectDocs(locale)
+    const doc = docs.find((candidate) => candidate.slug === slug)
+    if (!doc) return null
+    return mapCaseStudy(doc, docs, skillsById, locale)
+  },
+  ['published-project-by-slug'],
+  { tags: ['projects', 'skills'], revalidate: CONTENT_CACHE_LIFE.revalidate },
+)
 
 /**
  * One published case study by its language-neutral slug, with `prev` / `next`
@@ -82,32 +97,29 @@ export async function getPublishedProjectBySlug(
   slug: string,
   locale: Locale,
 ): Promise<PublicCaseStudy | null> {
-  'use cache'
-  cacheTag('projects', 'skills')
-  cacheLife(CONTENT_CACHE_LIFE)
-
-  const { docs, skillsById } = await findPublishedProjectDocs(locale)
-  const doc = docs.find((candidate) => candidate.slug === slug)
-  if (!doc) return null
-  return mapCaseStudy(doc, docs, skillsById, locale)
+  return readPublishedProjectBySlug(slug, locale)
 }
+
+const readPublishedProjectSlugs = unstable_cache(
+  async (): Promise<string[]> => {
+    const payload = await getPayload({ config })
+    const result = await payload.find({
+      collection: 'projects',
+      depth: 0,
+      overrideAccess: true,
+      limit: 200,
+      sort: 'sortOrder',
+      where: { status: { equals: 'published' } },
+    })
+    return result.docs.map((doc) => doc.slug)
+  },
+  ['published-project-slugs'],
+  { tags: ['projects'], revalidate: CONTENT_CACHE_LIFE.revalidate },
+)
 
 /** The language-neutral slugs of every published project (`generateStaticParams`). */
 export async function getPublishedProjectSlugs(): Promise<string[]> {
-  'use cache'
-  cacheTag('projects')
-  cacheLife(CONTENT_CACHE_LIFE)
-
-  const payload = await getPayload({ config })
-  const result = await payload.find({
-    collection: 'projects',
-    depth: 0,
-    overrideAccess: true,
-    limit: 200,
-    sort: 'sortOrder',
-    where: { status: { equals: 'published' } },
-  })
-  return result.docs.map((doc) => doc.slug)
+  return readPublishedProjectSlugs()
 }
 
 // --- Safe variants (withOutageFallback, src/lib/settings.ts contract) ---

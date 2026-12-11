@@ -13,6 +13,7 @@ import { mapSeedSettings, type SeedSettingsJson } from '../../src/seed/run-seed'
 const { revalidateTagMock } = vi.hoisted(() => ({ revalidateTagMock: vi.fn() }))
 vi.mock('next/cache', () => ({
   revalidateTag: revalidateTagMock,
+  unstable_cache: (fn: unknown) => fn,
   cacheTag: vi.fn(),
   cacheLife: vi.fn(),
 }))
