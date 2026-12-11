@@ -61,15 +61,15 @@ description: "Task list for Feature 003: Studio Hero, Reusable Section Props & S
 
 > **Write this test FIRST and verify it FAILS before implementing US1.**
 
-- [ ] T014 [P] [US1] Write Playwright E2E tests verifying desktop (`1280px`) & compact portrait mobile (`360px`) hero rendering, above-the-fold H1/badge/CTAs/intent links, unmirrored `dir="ltr"` illustration in AR, Daylight ↔ Lamp-on mood styling, `data-perch="hero-stage"`, and zero-JS usability in `tests/e2e/us1-studio-hero.spec.ts`
+- [x] T014 [P] [US1] Write Playwright E2E tests verifying desktop (`1280px`) & compact portrait mobile (`360px`) hero rendering, above-the-fold H1/badge/CTAs/intent links, unmirrored `dir="ltr"` illustration in AR, Daylight ↔ Lamp-on mood styling, `data-perch="hero-stage"`, and zero-JS usability in `tests/e2e/us1-studio-hero.spec.ts`
 
 ### Implementation for User Story 1
 
-- [ ] T015 [P] [US1] Create cel-shaded `StudioHeroDesktopScene` in `src/components/studio/StudioHeroDesktopScene.tsx` rendering desk/monitor/chair/shelf/lamp layers, 5 seasonal window views, seasonal desk props (cleared on `default`), warm Lamp-on glow overlay, uniform `--ink-line` (`#3A2A20`) strokes, and `dir="ltr"` `aria-hidden="true"` invariants per `contracts/studio-slots.md`
-- [ ] T016 [P] [US1] Create dedicated compact portrait mobile studio composition `StudioHeroMobileScene` in `src/components/studio/StudioHeroMobileScene.tsx` adapting all 5 seasons (`data-model.md` §3 `SeasonPreset`) & Daylight/Lamp-on moods per `contracts/studio-slots.md`
-- [ ] T017 [US1] Create Server Component `StudioHero` in `src/components/studio/StudioHero.tsx` wiring `resolveStudioSlot`, `StudioHeroDesktopScene`, `StudioHeroMobileScene`, `AvailabilityBadge`, optional localized Resume shortcut, primary CTAs, intent chips, and `data-perch="hero-stage"` over a logical reading grid
-- [ ] T018 [US1] Replace the plain Home hero in `src/app/(frontend)/[locale]/page.tsx` with `StudioHero`, passing `s`, `profile`, `activeSeason`, `locale`, and `hasFeaturedProjects={featuredProjects.length > 0}` while keeping `0` new client JS
-- [ ] T019 [US1] Run `tests/e2e/us1-studio-hero.spec.ts` across `--project=en-desktop --project=ar-desktop --project=mobile-360 --project=reduced-motion` and verify all scenarios pass
+- [x] T015 [P] [US1] Create cel-shaded `StudioHeroDesktopScene` in `src/components/studio/StudioHeroDesktopScene.tsx` rendering desk/monitor/chair/shelf/lamp layers, 5 seasonal window views, seasonal desk props (cleared on `default`), warm Lamp-on glow overlay, uniform `--ink-line` (`#3A2A20`) strokes, and `dir="ltr"` `aria-hidden="true"` invariants per `contracts/studio-slots.md`
+- [x] T016 [P] [US1] Create dedicated compact portrait mobile studio composition `StudioHeroMobileScene` in `src/components/studio/StudioHeroMobileScene.tsx` adapting all 5 seasons (`data-model.md` §3 `SeasonPreset`) & Daylight/Lamp-on moods per `contracts/studio-slots.md`
+- [x] T017 [US1] Create Server Component `StudioHero` in `src/components/studio/StudioHero.tsx` wiring `resolveStudioSlot`, `StudioHeroDesktopScene`, `StudioHeroMobileScene`, `AvailabilityBadge`, optional localized Resume shortcut, primary CTAs, intent chips, and `data-perch="hero-stage"` over a logical reading grid
+- [x] T018 [US1] Replace the plain Home hero in `src/app/(frontend)/[locale]/page.tsx` with `StudioHero`, passing `s`, `profile`, `activeSeason`, `locale`, and `hasFeaturedProjects={featuredProjects.length > 0}` while keeping `0` new client JS
+- [x] T019 [US1] Run `tests/e2e/us1-studio-hero.spec.ts` across `--project=en-desktop --project=ar-desktop --project=mobile-360 --project=reduced-motion` and verify all scenarios pass
 
 **Checkpoint**: User Story 1 (MVP Studio Hero) is complete, responsive, bilingual (unmirrored AR), theme-reactive, and verified independently.
 
