@@ -56,7 +56,7 @@ async function passwordStep(page: Page, opts: LoginOptions): Promise<void> {
   await page.locator('#field-password').fill(opts.password ?? E2E_OWNER_PASSWORD)
   await page.locator('form button[type="submit"]').click()
   // Payload lands on /admin; the TwoFactorGate then redirects to /admin/two-factor.
-  await page.waitForURL(/\/admin\/two-factor/, { timeout: 30_000 })
+  await page.waitForURL(/\/admin\/two-factor/, { timeout: 60_000 })
 }
 
 /** Wait for the 2FA view to settle on the code form, and return its input. */

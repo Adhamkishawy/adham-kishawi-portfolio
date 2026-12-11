@@ -15,7 +15,7 @@ function baseURL(): string {
 
 /** The footer contact/social anchors (excluding the in-page and locale links). */
 async function footerContactHrefs(page: Page): Promise<string[]> {
-  return page.locator('footer a').evaluateAll((anchors) =>
+  return page.locator('footer ul a').evaluateAll((anchors) =>
     anchors.map((a) => (a as HTMLAnchorElement).getAttribute('href') ?? ''),
   )
 }

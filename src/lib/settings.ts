@@ -1,5 +1,5 @@
 import config from '@payload-config'
-import { cacheLife, cacheTag } from 'next/cache'
+import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 
 import { buildWhatsAppUrl } from '@/lib/whatsapp'
@@ -124,19 +124,23 @@ export function mapSiteSettings(
 // because the REST endpoint is owner-only and rejects unauthenticated requests (FR-019).
 // It keeps throwing inside the cache so a failure is never cached (T045): every
 // request retries D1 instead of serving a cached error.
+const readPublicSettings = unstable_cache(
+  async (locale: 'en' | 'ar'): Promise<PublicSiteSettings> => {
+    const payload = await getPayload({ config })
+    const doc = await payload.findGlobal({
+      slug: 'site-settings',
+      depth: 0,
+      overrideAccess: true,
+    })
+
+    return mapSiteSettings(doc, locale)
+  },
+  ['public-site-settings'],
+  { tags: ['site-settings'], revalidate: 60 },
+)
+
 export async function getPublicSettings(locale: 'en' | 'ar'): Promise<PublicSiteSettings> {
-  'use cache'
-  cacheTag('site-settings')
-  cacheLife({ stale: 60, revalidate: 60, expire: 3600 })
-
-  const payload = await getPayload({ config })
-  const doc = await payload.findGlobal({
-    slug: 'site-settings',
-    depth: 0,
-    overrideAccess: true,
-  })
-
-  return mapSiteSettings(doc, locale)
+  return readPublicSettings(locale)
 }
 
 let settingsUnavailableLogged = false

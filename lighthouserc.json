@@ -1,7 +1,15 @@
 {
   "ci": {
     "collect": {
-      "numberOfRuns": 3
+      "numberOfRuns": 3,
+      "url": [
+        "http://localhost:3100/en",
+        "http://localhost:3100/en/work",
+        "http://localhost:3100/ar/work",
+        "http://localhost:3100/en/about",
+        "http://localhost:3100/en/services",
+        "http://localhost:3100/en/resume"
+      ]
     },
     "assert": {
       "assertions": {

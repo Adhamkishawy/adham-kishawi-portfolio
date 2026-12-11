@@ -69,6 +69,14 @@ export interface Config {
   collections: {
     users: User;
     'auth-events': AuthEvent;
+    'skill-groups': SkillGroup;
+    skills: Skill;
+    projects: Project;
+    'timeline-entries': TimelineEntry;
+    services: Service;
+    'process-steps': ProcessStep;
+    testimonials: Testimonial;
+    'faq-entries': FaqEntry;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -78,6 +86,14 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     'auth-events': AuthEventsSelect<false> | AuthEventsSelect<true>;
+    'skill-groups': SkillGroupsSelect<false> | SkillGroupsSelect<true>;
+    skills: SkillsSelect<false> | SkillsSelect<true>;
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    'timeline-entries': TimelineEntriesSelect<false> | TimelineEntriesSelect<true>;
+    services: ServicesSelect<false> | ServicesSelect<true>;
+    'process-steps': ProcessStepsSelect<false> | ProcessStepsSelect<true>;
+    testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
+    'faq-entries': FaqEntriesSelect<false> | FaqEntriesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -89,9 +105,13 @@ export interface Config {
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'ar') | ('en' | 'ar')[];
   globals: {
     'site-settings': SiteSetting;
+    'about-profile': AboutProfile;
+    'privacy-policy': PrivacyPolicy;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'about-profile': AboutProfileSelect<false> | AboutProfileSelect<true>;
+    'privacy-policy': PrivacyPolicySelect<false> | PrivacyPolicySelect<true>;
   };
   locale: 'en' | 'ar';
   widgets: {
@@ -185,6 +205,371 @@ export interface AuthEvent {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "skill-groups".
+ */
+export interface SkillGroup {
+  id: number;
+  slug: string;
+  name?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  sortOrder: number;
+  status: 'draft' | 'published';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "skills".
+ */
+export interface Skill {
+  id: number;
+  slug: string;
+  name?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  group?: (number | null) | SkillGroup;
+  sortOrder: number;
+  status: 'draft' | 'published';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects".
+ */
+export interface Project {
+  id: number;
+  slug: string;
+  category: 'client' | 'product' | 'open-source';
+  featured?: boolean | null;
+  sortOrder: number;
+  status: 'draft' | 'published';
+  title?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  /**
+   * Card summary shown on Home and Work.
+   */
+  summary?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  /**
+   * One crisp outcome line shown on cards (FR-004).
+   */
+  outcomeHeadline?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  isNda?: boolean | null;
+  /**
+   * Client name or an anonymized label, like "Confidential fintech client".
+   */
+  clientOrContext?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  year?: string | null;
+  duration?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  role?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  teamSize?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  skills?: (number | Skill)[] | null;
+  /**
+   * Optional https:// link. Leave empty for NDA projects.
+   */
+  liveUrl?: string | null;
+  /**
+   * Optional https:// link. Leave empty for NDA projects.
+   */
+  repoUrl?: string | null;
+  metrics?:
+    | {
+        /**
+         * E.g. "4.1s → 1.3s"
+         */
+        value?: {
+          en?: string | null;
+          ar?: string | null;
+        };
+        /**
+         * E.g. "Mobile LCP"
+         */
+        label?: {
+          en?: string | null;
+          ar?: string | null;
+        };
+        /**
+         * Where the number comes from / timeframe.
+         */
+        source?: {
+          en?: string | null;
+          ar?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  contextProblem?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  /**
+   * What Adham did and what AI tools did — stated explicitly (Principle VII).
+   */
+  roleAndAi?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  outcome?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  decisions?:
+    | {
+        decision?: {
+          en?: string | null;
+          ar?: string | null;
+        };
+        alternatives?: {
+          en?: string | null;
+          ar?: string | null;
+        };
+        rationale?: {
+          en?: string | null;
+          ar?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  diagramSrc?: string | null;
+  diagramAlt?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  hardPart?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  /**
+   * Code or before/after excerpt. Rendered left-to-right, never translated.
+   */
+  hardPartSnippet?: string | null;
+  hardPartSnippetCaption?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  learnings?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  visuals?:
+    | {
+        kind?: ('image' | 'video') | null;
+        layout?: ('standard' | 'mobile' | 'rtl-ltr') | null;
+        src: string;
+        alt?: {
+          en?: string | null;
+          ar?: string | null;
+        };
+        caption?: {
+          en?: string | null;
+          ar?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "timeline-entries".
+ */
+export interface TimelineEntry {
+  id: number;
+  entryType: 'experience' | 'education';
+  organization?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  /**
+   * The role (experience) or the degree (education).
+   */
+  title?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  /**
+   * E.g. "2024 – Present"
+   */
+  timeframe?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  location?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  highlights?:
+    | {
+        text?: {
+          en?: string | null;
+          ar?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * 0 = newest / top of timeline
+   */
+  sortOrder: number;
+  status: 'draft' | 'published';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services".
+ */
+export interface Service {
+  id: number;
+  title?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  /**
+   * Who this service fits best.
+   */
+  idealFor?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  summary?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  deliverables?:
+    | {
+        item?: {
+          en?: string | null;
+          ar?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * E.g. "Starting at $500". Hidden when empty.
+   */
+  startingPrice?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  timelineEstimate?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  featuredOnHome?: boolean | null;
+  sortOrder: number;
+  status: 'draft' | 'published';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "process-steps".
+ */
+export interface ProcessStep {
+  id: number;
+  stepNumber: number;
+  title?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  description?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  sortOrder: number;
+  status: 'draft' | 'published';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials".
+ */
+export interface Testimonial {
+  id: number;
+  authorName?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  authorRole?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  companyOrContext?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  quote?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  resultHighlight?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  relatedProject?: (number | null) | Project;
+  sortOrder: number;
+  status: 'draft' | 'published';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faq-entries".
+ */
+export interface FaqEntry {
+  id: number;
+  topic: 'hiring' | 'freelance' | 'pricing' | 'technical' | 'general';
+  question?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  answer?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  /**
+   * Alternative phrasings for the future "Ask me" search. Not shown on the site.
+   */
+  aliases?:
+    | {
+        phrase: string;
+        id?: string | null;
+      }[]
+    | null;
+  featuredOnServices?: boolean | null;
+  sortOrder: number;
+  status: 'draft' | 'published';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -206,10 +591,43 @@ export interface PayloadKv {
  */
 export interface PayloadLockedDocument {
   id: number;
-  document?: {
-    relationTo: 'users';
-    value: number | User;
-  } | null;
+  document?:
+    | ({
+        relationTo: 'users';
+        value: number | User;
+      } | null)
+    | ({
+        relationTo: 'skill-groups';
+        value: number | SkillGroup;
+      } | null)
+    | ({
+        relationTo: 'skills';
+        value: number | Skill;
+      } | null)
+    | ({
+        relationTo: 'projects';
+        value: number | Project;
+      } | null)
+    | ({
+        relationTo: 'timeline-entries';
+        value: number | TimelineEntry;
+      } | null)
+    | ({
+        relationTo: 'services';
+        value: number | Service;
+      } | null)
+    | ({
+        relationTo: 'process-steps';
+        value: number | ProcessStep;
+      } | null)
+    | ({
+        relationTo: 'testimonials';
+        value: number | Testimonial;
+      } | null)
+    | ({
+        relationTo: 'faq-entries';
+        value: number | FaqEntry;
+      } | null);
   globalSlug?: string | null;
   user: {
     relationTo: 'users';
@@ -302,6 +720,403 @@ export interface AuthEventsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "skill-groups_select".
+ */
+export interface SkillGroupsSelect<T extends boolean = true> {
+  slug?: T;
+  name?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  sortOrder?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "skills_select".
+ */
+export interface SkillsSelect<T extends boolean = true> {
+  slug?: T;
+  name?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  group?: T;
+  sortOrder?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects_select".
+ */
+export interface ProjectsSelect<T extends boolean = true> {
+  slug?: T;
+  category?: T;
+  featured?: T;
+  sortOrder?: T;
+  status?: T;
+  title?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  summary?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  outcomeHeadline?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  isNda?: T;
+  clientOrContext?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  year?: T;
+  duration?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  role?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  teamSize?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  skills?: T;
+  liveUrl?: T;
+  repoUrl?: T;
+  metrics?:
+    | T
+    | {
+        value?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        label?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        source?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        id?: T;
+      };
+  contextProblem?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  roleAndAi?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  outcome?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  decisions?:
+    | T
+    | {
+        decision?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        alternatives?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        rationale?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        id?: T;
+      };
+  diagramSrc?: T;
+  diagramAlt?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  hardPart?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  hardPartSnippet?: T;
+  hardPartSnippetCaption?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  learnings?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  visuals?:
+    | T
+    | {
+        kind?: T;
+        layout?: T;
+        src?: T;
+        alt?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        caption?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "timeline-entries_select".
+ */
+export interface TimelineEntriesSelect<T extends boolean = true> {
+  entryType?: T;
+  organization?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  title?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  timeframe?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  location?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  highlights?:
+    | T
+    | {
+        text?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        id?: T;
+      };
+  sortOrder?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services_select".
+ */
+export interface ServicesSelect<T extends boolean = true> {
+  title?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  idealFor?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  summary?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  deliverables?:
+    | T
+    | {
+        item?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        id?: T;
+      };
+  startingPrice?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  timelineEstimate?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  featuredOnHome?: T;
+  sortOrder?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "process-steps_select".
+ */
+export interface ProcessStepsSelect<T extends boolean = true> {
+  stepNumber?: T;
+  title?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  description?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  sortOrder?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials_select".
+ */
+export interface TestimonialsSelect<T extends boolean = true> {
+  authorName?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  authorRole?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  companyOrContext?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  quote?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  resultHighlight?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  relatedProject?: T;
+  sortOrder?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faq-entries_select".
+ */
+export interface FaqEntriesSelect<T extends boolean = true> {
+  topic?: T;
+  question?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  answer?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  aliases?:
+    | T
+    | {
+        phrase?: T;
+        id?: T;
+      };
+  featuredOnServices?: T;
+  sortOrder?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -391,6 +1206,107 @@ export interface SiteSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about-profile".
+ */
+export interface AboutProfile {
+  id: number;
+  heroHeadline?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  /**
+   * E.g. "For hiring teams"
+   */
+  primaryCtaHiring?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  /**
+   * E.g. "Start a project"
+   */
+  primaryCtaClient?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  story?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  /**
+   * A real public photo: /images/... path or an https:// link.
+   */
+  photoSrc?: string | null;
+  photoAlt?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  values?:
+    | {
+        title?: {
+          en?: string | null;
+          ar?: string | null;
+        };
+        description?: {
+          en?: string | null;
+          ar?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  spokenLanguages?:
+    | {
+        language?: {
+          en?: string | null;
+          ar?: string | null;
+        };
+        level?: {
+          en?: string | null;
+          ar?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  resumeSummary?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  cvPdfEn?: string | null;
+  cvPdfAr?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "privacy-policy".
+ */
+export interface PrivacyPolicy {
+  id: number;
+  /**
+   * YYYY-MM-DD, e.g. 2026-12-10
+   */
+  lastUpdated: string;
+  intro?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  sections?:
+    | {
+        heading?: {
+          en?: string | null;
+          ar?: string | null;
+        };
+        body?: {
+          en?: string | null;
+          ar?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
@@ -444,6 +1360,121 @@ export interface SiteSettingsSelect<T extends boolean = true> {
             };
       };
   activeSeason?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about-profile_select".
+ */
+export interface AboutProfileSelect<T extends boolean = true> {
+  heroHeadline?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  primaryCtaHiring?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  primaryCtaClient?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  story?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  photoSrc?: T;
+  photoAlt?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  values?:
+    | T
+    | {
+        title?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        description?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        id?: T;
+      };
+  spokenLanguages?:
+    | T
+    | {
+        language?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        level?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        id?: T;
+      };
+  resumeSummary?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  cvPdfEn?: T;
+  cvPdfAr?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "privacy-policy_select".
+ */
+export interface PrivacyPolicySelect<T extends boolean = true> {
+  lastUpdated?: T;
+  intro?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  sections?:
+    | T
+    | {
+        heading?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        body?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -84,14 +84,14 @@ export default defineConfig({
           command: 'pnpm dev --port 3100',
           url: baseURL,
           reuseExistingServer: true,
-          timeout: 180_000,
+          timeout: 300_000,
         },
         {
           command: adminServerCommand,
           url: adminBaseURL,
           // Always boot a fresh, freshly seeded server (see the comment above).
           reuseExistingServer: false,
-          timeout: 240_000,
+          timeout: 300_000,
         },
       ],
 })

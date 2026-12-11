@@ -1,11 +1,16 @@
 import { revalidateTag } from 'next/cache'
 
+import { ALLOWED_REVALIDATE_TAGS, type RevalidateTag } from '@/hooks/revalidateContent'
 import { verifyRevalidate } from '@/lib/revalidate-signature'
 
-// T044 (FR-013, contracts/routes.md): the one API route the deployed Worker answers.
-// A save in the LOCAL dashboard (which edits the production D1 through remote
-// bindings, T013 local-admin mode) POSTs here so the LIVE site drops its
-// `site-settings` cache at once instead of after the 60 s cacheLife.
+// T044 → T009 (FR-019, contracts/routes.md §6): the one API route the deployed
+// Worker answers. A save in the LOCAL dashboard (which edits the production D1
+// through remote bindings, T013 local-admin mode) POSTs here so the LIVE site
+// drops its cache at once instead of after the 60 s cacheLife.
+//
+// The body is either `{ tag }` (Feature 001 compatible) or `{ tags: [...] }`
+// (Feature 002 batches several collections in one save). Every entry must be in
+// ALLOWED_REVALIDATE_TAGS (src/hooks/revalidateContent.ts).
 //
 // Auth is an HMAC-SHA256 of `${ts}.${body}` with REVALIDATE_SECRET (never the secret
 // itself), replay-limited to a 5-minute window (src/lib/revalidate-signature.ts).
@@ -13,10 +18,33 @@ import { verifyRevalidate } from '@/lib/revalidate-signature'
 // so the route cannot be used as an oracle. Only POST is exported; Next answers the
 // other methods with 405.
 
-const ALLOWED_TAG = 'site-settings'
+const ALLOWED_TAGS: ReadonlySet<string> = new Set(ALLOWED_REVALIDATE_TAGS)
 
 function unauthorized(): Response {
   return Response.json({ ok: false }, { status: 401 })
+}
+
+/**
+ * `{ tag: string }` or `{ tags: string[] }` → deduplicated allowed tags, or null
+ * when the body is neither form, holds a non-string, an unknown tag, or an
+ * empty array.
+ */
+function parseTags(parsed: unknown): RevalidateTag[] | null {
+  if (typeof parsed !== 'object' || parsed === null) {
+    return null
+  }
+  const { tag, tags } = parsed as { tag?: unknown; tags?: unknown }
+
+  if (typeof tag === 'string') {
+    return ALLOWED_TAGS.has(tag) ? ([tag] as RevalidateTag[]) : null
+  }
+  if (Array.isArray(tags) && tags.length > 0) {
+    if (!tags.every((entry) => typeof entry === 'string' && ALLOWED_TAGS.has(entry))) {
+      return null
+    }
+    return [...new Set(tags)] as RevalidateTag[]
+  }
+  return null
 }
 
 export async function POST(request: Request): Promise<Response> {
@@ -44,12 +72,14 @@ export async function POST(request: Request): Promise<Response> {
     return unauthorized()
   }
 
-  const tag = (parsed as { tag?: unknown } | null)?.tag
-  if (tag !== ALLOWED_TAG) {
+  const tags = parseTags(parsed)
+  if (!tags) {
     return unauthorized()
   }
 
   // expire: 0 — never serve the stale entry; the next request re-reads D1 (T043).
-  revalidateTag(ALLOWED_TAG, { expire: 0 })
+  for (const tag of tags) {
+    revalidateTag(tag, { expire: 0 })
+  }
   return Response.json({ ok: true })
 }

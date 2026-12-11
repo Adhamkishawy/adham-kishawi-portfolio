@@ -11,7 +11,17 @@ import { CloudflareContext, getCloudflareContext } from '@opennextjs/cloudflare'
 import { GetPlatformProxyOptions } from 'wrangler'
 
 import { AuthEvents } from './collections/AuthEvents'
+import { FaqEntries } from './collections/FaqEntries'
+import { ProcessSteps } from './collections/ProcessSteps'
+import { Projects } from './collections/Projects'
+import { Services } from './collections/Services'
+import { SkillGroups } from './collections/SkillGroups'
+import { Skills } from './collections/Skills'
+import { Testimonials } from './collections/Testimonials'
+import { TimelineEntries } from './collections/TimelineEntries'
 import { Users } from './collections/Users'
+import { AboutProfile } from './globals/AboutProfile'
+import { PrivacyPolicy } from './globals/PrivacyPolicy'
 import { SiteSettings } from './globals/SiteSettings'
 import { withBilingualSendFailure } from './email/reset-password'
 
@@ -119,10 +129,23 @@ export default buildConfig({
     : undefined,
   // AuthEvents (T054): registered as a plain collection, before any plugin (none yet;
   // 2FA is custom per the T047 spike and arrives in batch B).
+  // Feature 002 content model (T010–T019): 8 owner-only collections + 2 globals,
+  // all behind the verified-2FA gate and revalidation hooks (data-model.md §2–§3).
   // No Media collection: uploads need object storage and R2 is off (docs/rnd/00-decisions.md, 2026-12-09).
   // Static images live in public/ and are served by Workers Static Assets.
-  collections: [Users, AuthEvents],
-  globals: [SiteSettings],
+  collections: [
+    Users,
+    AuthEvents,
+    SkillGroups,
+    Skills,
+    Projects,
+    TimelineEntries,
+    Services,
+    ProcessSteps,
+    Testimonials,
+    FaqEntries,
+  ],
+  globals: [SiteSettings, AboutProfile, PrivacyPolicy],
   // GraphQL is off: smaller Worker bundle and avoids workerd#5175 (research.md §1).
   graphQL: { disable: true },
   editor: lexicalEditor(),
