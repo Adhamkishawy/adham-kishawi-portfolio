@@ -34,15 +34,31 @@ export default function AmbientSeasonLoader({ season, ambientEffects }: AmbientS
       return
     }
 
-    let cancel: () => void
-    if (typeof window.requestIdleCallback === 'function') {
-      const handle = window.requestIdleCallback(() => setIdle(true), { timeout: 3_000 })
-      cancel = () => window.cancelIdleCallback(handle)
-    } else {
-      const handle = window.setTimeout(() => setIdle(true), 1_500)
-      cancel = () => window.clearTimeout(handle)
+    let cancelIdle: () => void
+    const scheduleIdle = (): void => {
+      if (typeof window.requestIdleCallback === 'function') {
+        const handle = window.requestIdleCallback(() => setIdle(true), { timeout: 3_000 })
+        cancelIdle = () => window.cancelIdleCallback(handle)
+      } else {
+        const handle = window.setTimeout(() => setIdle(true), 1_500)
+        cancelIdle = () => window.clearTimeout(handle)
+      }
     }
-    return cancel
+
+    // The particles are pure decoration, so they never even FETCH while the
+    // document is still loading: `requestIdleCallback` fires in any network
+    // wait, which put the canvas chunk inside the page's load window (and,
+    // under Lighthouse's throttled-CPU trace, merged its React commit with
+    // hydration into a single long task). Scheduling only after the `load`
+    // event keeps the fetch, the commit and the field boot strictly
+    // post-loading — the decoration arrives once the page itself is done.
+    if (document.readyState === 'complete') {
+      scheduleIdle()
+    } else {
+      window.addEventListener('load', scheduleIdle, { once: true })
+      cancelIdle = () => window.removeEventListener('load', scheduleIdle)
+    }
+    return () => cancelIdle()
   }, [ambientEffects])
 
   if (ambientEffects === 'off' || !idle) return null

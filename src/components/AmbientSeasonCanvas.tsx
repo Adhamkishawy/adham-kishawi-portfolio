@@ -15,6 +15,7 @@ import {
   drawParticles,
   resizeParticleState,
   stepParticles,
+  type AmbientParticleState,
   type MotifSprite,
 } from '@/lib/particles-engine'
 import {
@@ -63,19 +64,15 @@ export default function AmbientSeasonCanvas({ season, ambientEffects }: AmbientS
 
     const preset = getSeasonPreset(season)
     let dpr = clampDpr(window.devicePixelRatio || 1)
-    let sprites: MotifSprite[] = createOffscreenMotifSprites(
-      preset.particleMotif,
-      getAppearance(),
-      dpr,
-    )
-
-    const state = createParticleState({
-      season,
-      level: ambientEffects,
-      width: window.innerWidth,
-      height: window.innerHeight,
-      appearance: getAppearance(),
-    })
+    // The field is built PROGRESSIVELY inside the rAF loop, not in this
+    // effect body: sprite pre-rendering + particle state + the full-viewport
+    // (DPR-capped) buffer allocation all used to run synchronously inside the
+    // React commit, which Lighthouse's throttled-CPU trace merged with
+    // hydration into one long task (TBT regression over the 200 ms budget).
+    // One small piece per frame keeps every boot task far below the 50 ms
+    // long-task bar — even at 4× CPU throttle.
+    let sprites: MotifSprite[] | null = null
+    let state: AmbientParticleState | null = null
 
     const fitCanvas = (): void => {
       dpr = clampDpr(window.devicePixelRatio || 1)
@@ -83,9 +80,8 @@ export default function AmbientSeasonCanvas({ season, ambientEffects }: AmbientS
       canvas.height = Math.max(1, Math.round(window.innerHeight * dpr))
       // Drawing happens in CSS px on top of this one transform.
       context.setTransform(dpr, 0, 0, dpr, 0, 0)
-      resizeParticleState(state, window.innerWidth, window.innerHeight)
+      if (state) resizeParticleState(state, window.innerWidth, window.innerHeight)
     }
-    fitCanvas()
 
     let rafId = 0
     let lastTimestamp = 0
@@ -93,11 +89,32 @@ export default function AmbientSeasonCanvas({ season, ambientEffects }: AmbientS
     let offScreen = false
 
     const clearCanvas = (): void => {
+      if (!state) return
       context.clearRect(0, 0, state.width, state.height)
     }
 
     const frame = (timestamp: number): void => {
       if (!running) return
+      // Boot phases: (1) pre-render the motif sprites, (2) seed the particle
+      // state and size the buffer, (3+) the normal step-and-draw loop. Each
+      // phase returns before doing the next frame's work.
+      if (!sprites) {
+        sprites = createOffscreenMotifSprites(preset.particleMotif, getAppearance(), dpr)
+        rafId = window.requestAnimationFrame(frame)
+        return
+      }
+      if (!state) {
+        state = createParticleState({
+          season,
+          level: ambientEffects,
+          width: window.innerWidth,
+          height: window.innerHeight,
+          appearance: getAppearance(),
+        })
+        fitCanvas()
+        rafId = window.requestAnimationFrame(frame)
+        return
+      }
       // First frame after every (re)start has no predecessor: assume ~60 fps
       // instead of a giant jump (stepParticles clamps the rest anyway).
       const dtMs = lastTimestamp === 0 ? 16.7 : timestamp - lastTimestamp
@@ -152,6 +169,9 @@ export default function AmbientSeasonCanvas({ season, ambientEffects }: AmbientS
 
     const onAppearanceChange = (): void => {
       // Same simulation, re-inked sprites: the drift never resets on a lamp pull.
+      // Before the boot phases complete there is nothing to re-ink — the field
+      // will be created with the current appearance anyway.
+      if (!state) return
       const appearance = getAppearance()
       state.appearance = appearance
       sprites = createOffscreenMotifSprites(preset.particleMotif, appearance, dpr)
