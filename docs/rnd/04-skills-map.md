@@ -20,9 +20,12 @@ This map lists every skill available on this machine that serves the portfolio, 
 | Skill | What it does for us | When |
 |---|---|---|
 | `/ui-ux-pro-max` | Searchable UX database: 141 guidelines, palettes, font pairs, GSAP presets, RTL ratings, Next.js stack rules | Every UI feature (001, 003, 004, 008) — focused `--domain` searches |
-| `/frontend-design:frontend-design` | Gives the site its own identity. Lists the "AI-made" design tells to avoid (it flagged our first palette) | Before designing any page |
+| `frontend-design` | Production-grade aesthetic direction and AI-cliché avoidance (flagged our first palette) | Before designing any page |
+| `impeccable` / `unslop` / `awwwards-skill-main` | Jury-grade art direction, hierarchy polish, and anti-slop cleanup | 003 hero, visual polish passes |
 | `top-design` | Awwwards-level design direction | Studio hero (003) |
 | `build-awwwards-quality-sites` | Distinctive, motion-led sites: hero, GSAP choreography, one smooth-scroll engine, performance guards | 003 hero, 005–006 |
+| `create-svg-illustrations` | Bespoke vector illustration composition, layered scene craft, and palette harmony | 003 cel-shaded studio hero, window scenes & section props |
+| `canvas-design` | Visual poster/scene composition principles | 003 art direction reference |
 | `refactoring-ui` | Practical fixes for hierarchy, spacing, colour, depth | Reviewing any page |
 | `web-typography` | Type scale, line length, Arabic/Latin pairing | 001 tokens, all content pages |
 | `landing-page-design` | Section structure, CTAs, conversion copy | Home + Services (003, 004) |
@@ -39,6 +42,10 @@ This map lists every skill available on this machine that serves the portfolio, 
 | `microinteractions` | Small details: buttons, toggles (the lamp string), form feedback | 001 toggle, 004 form |
 | `emil-design-eng` | Interaction polish (press states, popovers, tooltips) | Bubbles and menus (006) |
 | `apple-design` | Spring motion and gesture feel (dragging the character) | 005–006 |
+| `svg-animation` | Crisp SVG stroke, morph, gradient, and CSS/GSAP vector animation | 003 window/lamp accents & 005–006 |
+| `svg-character-animation` | Cut-out character rig animation with GSAP and CSS transforms | 005–006 rig |
+| `vercel-react-view-transitions` | Page-transition patterns in Next.js (`<ViewTransition>`), so transitions and shared surfaces stay smooth between routes | 003–006 |
+| `vercel-react-best-practices` | React and Next.js Server Component / bundle performance optimization | Every Next.js feature |
 | `gsap-core` / `gsap-timeline` / `gsap-scrolltrigger` / `gsap-plugins` / `gsap-utils` / `gsap-react` | Official GSAP guidance | 003, 005, 006 |
 | `/gsap-performance` | Animate transform/opacity only, `quickTo` for the eyes following the cursor, pause off-screen animations | Any GSAP work |
 | `animation-performance` | Keeps motion within the frame budget; finds the cause of dropped frames | 005 rig, particles |
@@ -61,10 +68,9 @@ This map lists every skill available on this machine that serves the portfolio, 
 | `*-delegate` (glm, codex, cursor…) | Hand a task to another coding agent while Claude reviews. Optional |
 | `dataviz` | Only if we add numbers or charts (e.g. a performance-metrics card) |
 
-## 6. Missing skills worth adding (not installed)
-| Skill | Why | Install (needs your approval) |
+## 6. Missing / optional MCP tooling
+| Tool / MCP | Why | Install (needs your approval) |
 |---|---|---|
-| `vercel-react-view-transitions` | Page-transition patterns in Next.js, so the character stays live between pages | `npx skills add vercel-labs/agent-skills --skill vercel-react-view-transitions` |
 | Playwright MCP | Screenshots in both languages, RTL, mobile, reduced motion | `claude mcp add playwright npx @playwright/mcp@latest` |
 | next-devtools-mcp | Reads Next.js errors and state while it runs | `claude mcp add next-devtools npx next-devtools-mcp@latest` |
 | Context7 | Up-to-date library docs | Already installed; needs authorising via `/mcp` |
