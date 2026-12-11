@@ -2,7 +2,7 @@
 
 Personal portfolio for **Adham Kishawi, web developer (Egypt)**. An illustrated, cut-out-rigged 2D mascot of Adham lives on top of a normal, fast HTML site. It guides visitors (hiring companies **and** freelance clients) through a branching tour. Everything on the site is editable from a dashboard.
 
-**Status:** Features 001–003 implemented on branch `003-studio-hero-seasons`; 003 (studio hero, section props, seasons, ambient control) deployed to preview 2026-12-11 with one perf fix (`c4c9d92`, Lighthouse TBT) awaiting redeploy after the Cloudflare KV free-tier daily-write limit resets — evidence and pending steps in `specs/003-studio-hero-seasons/validation.md`. Preview: https://adham-kishawi.adhamkishawi.workers.dev (Worker `adham-kishawi`, noindex). Constitution: `.specify/memory/constitution.md`.
+**Status:** Features 001–003 complete on branch `003-studio-hero-seasons` — spec-kit workflow closed through converge (`T001`–`T046`); evidence in `specs/003-studio-hero-seasons/validation.md`. 003 = cel-shaded studio hero (desktop + mobile), 9 reusable section props, seasons infrastructure, ambient-effects visitor control. Preview (2026-12-11 deploy): https://adham-kishawi.adhamkishawi.workers.dev (Worker `adham-kishawi`, noindex) — the TBT perf fix `c4c9d92` is committed and CI-built; its preview redeploy + LHCI re-run deferred by Adham to the next deploy window (Cloudflare KV daily-write limit, see `quickstart.md` §3). Next: feature 004. Constitution: `.specify/memory/constitution.md`.
 
 ## Read first
 - `.specify/memory/constitution.md`: **non-negotiable principles. These win on any conflict.**
