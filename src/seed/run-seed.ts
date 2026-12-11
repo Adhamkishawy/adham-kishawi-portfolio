@@ -1,5 +1,7 @@
 import type { Payload } from 'payload'
 
+import { normalizeAmbientEffectsLevel, type AmbientEffectsLevel, type SeasonId } from '@/lib/seasons'
+
 import { seedContent, type SeedContentJson, type SeedContentResult } from './seed-content'
 
 /**
@@ -42,7 +44,8 @@ export type SeedSettingsJson = {
     status: 'available' | 'limited' | 'unavailable'
     note: { en: string; ar: string } | null
   }
-  activeSeason: 'default' | 'winter' | 'spring' | 'summer' | 'autumn'
+  activeSeason: SeasonId
+  ambientEffects?: AmbientEffectsLevel
 }
 
 export type SeedOptions = {
@@ -86,6 +89,7 @@ export function mapSeedSettings(json: SeedSettingsJson) {
       note: json.availability.note ?? { en: '', ar: '' },
     },
     activeSeason: json.activeSeason,
+    ambientEffects: normalizeAmbientEffectsLevel(json.ambientEffects),
   }
 }
 

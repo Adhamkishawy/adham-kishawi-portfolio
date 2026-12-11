@@ -55,10 +55,37 @@
     }
   }
 
-  /* FR-023a: no tug with reduced motion. */
+  /* FR-023a: no tug with reduced motion; hide ambient controls and canvas immediately. */
   @media (prefers-reduced-motion: reduce) {
     .lamp-string-line.lamp-tug {
       animation: none;
+    }
+
+    .ambient-toggle,
+    [data-ambient-canvas] {
+      display: none !important;
+    }
+  }
+
+  /* Studio lamp glow layer shifts smoothly between Daylight and Lamp-on without JS */
+  .studio-lamp-glow {
+    opacity: 0.14;
+    transition: opacity 240ms ease;
+  }
+
+  :root[data-appearance='night'] .studio-lamp-glow {
+    opacity: 0.52;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-appearance]) .studio-lamp-glow {
+      opacity: 0.52;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .studio-lamp-glow {
+      transition: none;
     }
   }
 }
@@ -75,7 +102,9 @@
 @media print {
   header,
   footer,
-  .print-hidden {
+  .print-hidden,
+  .studio-prop-ornament,
+  [data-ambient-canvas] {
     display: none !important;
   }
 

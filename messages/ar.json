@@ -166,6 +166,18 @@
   "appearance": {
     "lamp": "اللمبة"
   },
+  "season": {
+    "ambientPauseLabel": "حركة الجو",
+    "heroEyebrow": "استوديو — القاهرة، مصر",
+    "heroResumeCta": "شوف السيرة الذاتية",
+    "names": {
+      "default": "الاستوديو",
+      "winter": "الشتاء",
+      "spring": "الربيع",
+      "summer": "الصيف",
+      "autumn": "الخريف"
+    }
+  },
   "meta": {
     "notFoundTitle": "الصفحة مش موجودة"
   }

@@ -24,10 +24,10 @@ description: "Task list for Feature 003: Studio Hero, Reusable Section Props & S
 
 **Purpose**: Establish shared bilingual messages, verified secondary seasonal color tokens, print rules, and updated `PublicSiteSettings` contract schema.
 
-- [ ] T001 [P] Add bilingual `season.*` and ambient-control UI strings (`ambientPauseLabel`, season names, hero CV/studio labels) to `messages/en.json` and `messages/ar.json`
-- [ ] T002 [P] Add secondary seasonal highlight tokens (`--season`, `--on-season`, `--season-soft`, `--ink-line`) across all 5 `[data-season]` × 2 `[data-appearance]` combinations plus `@media (prefers-color-scheme: dark)` fallback and `@theme inline` exports in `src/styles/tokens.css` per `contracts/season-tokens.md` §1
-- [ ] T003 [P] Extend `@media print` in `src/styles/globals.css` to hide `.studio-prop-ornament` and `[data-ambient-canvas]` cleanly when printing (`FR-015`)
-- [ ] T004 [P] Add `ambientEffects` (`enum: ["off", "subtle", "normal"]`) to `specs/001-site-foundation/contracts/public-settings.schema.json` per `data-model.md` §2 (`PublicSiteSettings.ambientEffects`)
+- [x] T001 [P] Add bilingual `season.*` and ambient-control UI strings (`ambientPauseLabel`, season names, hero CV/studio labels) to `messages/en.json` and `messages/ar.json`
+- [x] T002 [P] Add secondary seasonal highlight tokens (`--season`, `--on-season`, `--season-soft`, `--ink-line`) across all 5 `[data-season]` × 2 `[data-appearance]` combinations plus `@media (prefers-color-scheme: dark)` fallback and `@theme inline` exports in `src/styles/tokens.css` per `contracts/season-tokens.md` §1
+- [x] T003 [P] Extend `@media print` in `src/styles/globals.css` to hide `.studio-prop-ornament` and `[data-ambient-canvas]` cleanly when printing (`FR-015`)
+- [x] T004 [P] Add `ambientEffects` (`enum: ["off", "subtle", "normal"]`) to `specs/001-site-foundation/contracts/public-settings.schema.json` per `data-model.md` §2 (`PublicSiteSettings.ambientEffects`)
 
 ---
 
@@ -37,15 +37,15 @@ description: "Task list for Feature 003: Studio Hero, Reusable Section Props & S
 
 **⚠️ CRITICAL**: No user story work (`US1`–`US4`) can begin until this phase is complete.
 
-- [ ] T005 [P] Create pure seasonal domain types, deterministic 5-season visual presets, normalizers, and runtime particle gating (`shouldRunAmbientParticles`, density caps) in `src/lib/seasons.ts` per `data-model.md` §3 (`SeasonPreset`, `SeasonId`, `AmbientEffectsLevel`) & §5
-- [ ] T006 [P] Create swappable `StudioSlot` asset manifest (`STUDIO_ASSET_MANIFEST`, `resolveStudioSlot`) and canonical `PerchId` constants/helpers in `src/lib/studio-assets.ts` per `contracts/studio-slots.md`
-- [ ] T007 [P] Create client visitor motion-preference store (`localStorage['ambient-effects']`, `<html data-ambient-paused>`, `'ambienteffectschange'` event) in `src/lib/ambient-effects.ts` per `data-model.md` §4 (`VisitorPreferences.ambient-effects`) & `contracts/season-tokens.md` §2
-- [ ] T008 Extend `src/globals/SiteSettings.ts` with `SiteSettings.ambientEffects` (paired with existing `SiteSettings.activeSeason`) per `data-model.md` §1, generate additive D1 migration in `src/migrations/` and register it in `src/migrations/index.ts`, then regenerate `src/payload-types.ts` (`pnpm generate:types`)
-- [ ] T009 Map `PublicSiteSettings.ambientEffects` with legacy `'subtle'` fallback in `src/lib/settings.ts` per `data-model.md` §2, and update `content/seed/site-settings.json`, `src/seed/run-seed.ts`, and `content/seed/portfolio-content.json` (Privacy Policy baseline disclosure for `VisitorPreferences.ambient-effects` per `data-model.md` §4)
-- [ ] T010 [P] Expand `tests/unit/contrast.test.ts` to parse all 5 `[data-season]` × 2 `[data-appearance]` blocks in `src/styles/tokens.css` and assert `--season`, `--on-season`, `--season-soft`, and `--ink` WCAG 2.2 AA contrast per `contracts/season-tokens.md` §1
-- [ ] T011 [P] Write unit tests for `SEASON_PRESETS`, normalizers, runtime particle gating matrix, and `STUDIO_ASSET_MANIFEST` / `ambient-effects` storage fallbacks in `tests/unit/seasons.test.ts`
-- [ ] T012 [P] Update `tests/unit/public-settings.test.ts` to validate `PublicSiteSettings.ambientEffects` across `'off'`, `'subtle'`, `'normal'`, and legacy missing-field `'subtle'` fallback against `specs/001-site-foundation/contracts/public-settings.schema.json`
-- [ ] T013 Expand `tests/int/site-settings.int.spec.ts` to test `SiteSettings.ambientEffects` default, enum validation, and `revalidateTag('site-settings', { expire: 0 })` on save, then run `pnpm typecheck`, `pnpm lint`, `pnpm check:parity`, `pnpm test:unit`, and `pnpm test:int`
+- [x] T005 [P] Create pure seasonal domain types, deterministic 5-season visual presets, normalizers, and runtime particle gating (`shouldRunAmbientParticles`, density caps) in `src/lib/seasons.ts` per `data-model.md` §3 (`SeasonPreset`, `SeasonId`, `AmbientEffectsLevel`) & §5
+- [x] T006 [P] Create swappable `StudioSlot` asset manifest (`STUDIO_ASSET_MANIFEST`, `resolveStudioSlot`) and canonical `PerchId` constants/helpers in `src/lib/studio-assets.ts` per `contracts/studio-slots.md`
+- [x] T007 [P] Create client visitor motion-preference store (`localStorage['ambient-effects']`, `<html data-ambient-paused>`, `'ambienteffectschange'` event) in `src/lib/ambient-effects.ts` per `data-model.md` §4 (`VisitorPreferences.ambient-effects`) & `contracts/season-tokens.md` §2
+- [x] T008 Extend `src/globals/SiteSettings.ts` with `SiteSettings.ambientEffects` (paired with existing `SiteSettings.activeSeason`) per `data-model.md` §1, generate additive D1 migration in `src/migrations/` and register it in `src/migrations/index.ts`, then regenerate `src/payload-types.ts` (`pnpm generate:types`)
+- [x] T009 Map `PublicSiteSettings.ambientEffects` with legacy `'subtle'` fallback in `src/lib/settings.ts` per `data-model.md` §2, and update `content/seed/site-settings.json`, `src/seed/run-seed.ts`, and `content/seed/portfolio-content.json` (Privacy Policy baseline disclosure for `VisitorPreferences.ambient-effects` per `data-model.md` §4)
+- [x] T010 [P] Expand `tests/unit/contrast.test.ts` to parse all 5 `[data-season]` × 2 `[data-appearance]` blocks in `src/styles/tokens.css` and assert `--season`, `--on-season`, `--season-soft`, and `--ink` WCAG 2.2 AA contrast per `contracts/season-tokens.md` §1
+- [x] T011 [P] Write unit tests for `SEASON_PRESETS`, normalizers, runtime particle gating matrix, and `STUDIO_ASSET_MANIFEST` / `ambient-effects` storage fallbacks in `tests/unit/seasons.test.ts`
+- [x] T012 [P] Update `tests/unit/public-settings.test.ts` to validate `PublicSiteSettings.ambientEffects` across `'off'`, `'subtle'`, `'normal'`, and legacy missing-field `'subtle'` fallback against `specs/001-site-foundation/contracts/public-settings.schema.json`
+- [x] T013 Expand `tests/int/site-settings.int.spec.ts` to test `SiteSettings.ambientEffects` default, enum validation, and `revalidateTag('site-settings', { expire: 0 })` on save, then run `pnpm typecheck`, `pnpm lint`, `pnpm check:parity`, `pnpm test:unit`, and `pnpm test:int`
 
 **Checkpoint**: Foundation ready — seasonal tokens, domain presets, slot registry, `SiteSettings` schema/migration, and unit/int gates verified green.
 

@@ -25,6 +25,34 @@
   --khaki: #CDB891;
   --brown: #5A3F2E;
   --lamp: #B26B12; /* decorative only — never used for text */
+  --ink-line: #3A2A20; /* consistent cel-shaded line ink across both moods */
+  --season: #0E5E5B;
+  --on-season: #FFFFFF;
+  --season-soft: #D6EAE8;
+}
+
+[data-season="winter"] {
+  --season: #2B5B84;
+  --on-season: #FFFFFF;
+  --season-soft: #DAE6F2;
+}
+
+[data-season="spring"] {
+  --season: #2F6332;
+  --on-season: #FFFFFF;
+  --season-soft: #DCECD9;
+}
+
+[data-season="summer"] {
+  --season: #7A4E00;
+  --on-season: #FFFFFF;
+  --season-soft: #F3E5C8;
+}
+
+[data-season="autumn"] {
+  --season: #963F18;
+  --on-season: #FFFFFF;
+  --season-soft: #F4DED3;
 }
 
 [data-appearance="night"] {
@@ -38,6 +66,34 @@
   --khaki: #CDB891;
   --brown: #8A6A55; /* decorative only — never used for text */
   --lamp: #F2B65A; /* decorative only — never used for text */
+  --ink-line: #3A2A20; /* illustrations stay un-inverted in night mood */
+  --season: #6EC4BE;
+  --on-season: #121921;
+  --season-soft: #1A3138;
+}
+
+[data-appearance="night"][data-season="winter"] {
+  --season: #8FB4DA;
+  --on-season: #121921;
+  --season-soft: #1D2C3D;
+}
+
+[data-appearance="night"][data-season="spring"] {
+  --season: #92C98A;
+  --on-season: #121921;
+  --season-soft: #1D3024;
+}
+
+[data-appearance="night"][data-season="summer"] {
+  --season: #F0BE4E;
+  --on-season: #121921;
+  --season-soft: #332917;
+}
+
+[data-appearance="night"][data-season="autumn"] {
+  --season: #E89264;
+  --on-season: #121921;
+  --season-soft: #36231C;
 }
 
 /* Fallback for dark-mode visitors without JS before `data-appearance` is set */
@@ -53,6 +109,34 @@
     --khaki: #CDB891;
     --brown: #8A6A55;
     --lamp: #F2B65A;
+    --ink-line: #3A2A20;
+    --season: #6EC4BE;
+    --on-season: #121921;
+    --season-soft: #1A3138;
+  }
+
+  :root:not([data-appearance])[data-season="winter"] {
+    --season: #8FB4DA;
+    --on-season: #121921;
+    --season-soft: #1D2C3D;
+  }
+
+  :root:not([data-appearance])[data-season="spring"] {
+    --season: #92C98A;
+    --on-season: #121921;
+    --season-soft: #1D3024;
+  }
+
+  :root:not([data-appearance])[data-season="summer"] {
+    --season: #F0BE4E;
+    --on-season: #121921;
+    --season-soft: #332917;
+  }
+
+  :root:not([data-appearance])[data-season="autumn"] {
+    --season: #E89264;
+    --on-season: #121921;
+    --season-soft: #36231C;
   }
 }
 
@@ -96,4 +180,8 @@
   --color-khaki: var(--khaki);
   --color-brown: var(--brown);
   --color-lamp: var(--lamp);
+  --color-ink-line: var(--ink-line);
+  --color-season: var(--season);
+  --color-on-season: var(--on-season);
+  --color-season-soft: var(--season-soft);
 }
