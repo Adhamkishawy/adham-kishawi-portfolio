@@ -71,3 +71,44 @@ Implementer: GLM (`glm-5.3`); reviewer, gates and commits: Claude. agy not neede
 | P perf | (budget) | ❌ max turns → ✅ rework 1 (19) | next-intl client runtime off the public pages (~73 KB less JS). Reverted a TEMP `wrangler.jsonc` edit GLM left |
 
 Lesson: GLM spends whole runs reading `node_modules` unless the brief caps research and lists the files to write in order. The "stop reading, write in this order" delta fixed it every time.
+
+---
+
+# Feature 002 · Portfolio Content Model & Public Pages (`002-content-model`)
+
+**Job:** Implement Feature 002 (`T001`–`T075`, leaving `T074` CI/deploy pending approval) via `/glm-delegate` (`glm-5.3` implementer; orchestrator manager/reviewer).  
+**Git:** Local branch `002-content-model`, 1 reviewed commit per batch, no push.  
+**Started:** 2026-12-10T14:08:00+02:00  
+
+## Summary (002)
+- Done: 2 (T001–T025) · Fixed by orchestrator: 0 · Blocked: 0 · Failed: 0
+
+## Tasks (002)
+| Batch | Tasks | Result | Implementer | Rework rounds | Gates | Commit | Notes |
+|---|---|---|---|---|---|---|---|
+| 0 (Baseline) | T001 | done | orchestrator | 0 | typecheck ✓ lint ✓ parity ✓ unit 117/117 ✓ | `a1ee824` (docs) | Specs committed; stale `.next` cleared + `fnm use 24.24.0` |
+| 1 | T002–T009 | done | GLM (`glm-5.3`, 54 turns) | 0 | typecheck ✓ lint ✓ parity ✓ unit 157/157 ✓ int 35/35 ✓ | `67f60f6` | Orchestrator fixed 3 minor Arabic typos in `messages/ar.json` before commit |
+| 2 | T010–T025 | done | GLM (`glm-5.3`, 22 turns on r1) | 1 (timeout on `migrate` prompt) | typecheck ✓ lint ✓ parity ✓ unit 180/180 ✓ int 35/35 ✓ | `8e707cd` | 8 collections + 2 globals + migration + `shared.ts` + `proxy.ts` + `SiteHeader`/`SiteFooter` |
+| 3 | T026–T040 | done | GLM (`glm-5.3`, 61 turns, max_turns) + orchestrator verify/fix | 0 (orchestrator fixed `/work` `instant = false` No-JS SSR & E2E locators) | typecheck ✓ lint ✓ parity ✓ unit 217/217 ✓ e2e `us1-work-case-study` 48/48 ✓ | `0117e8a` | Home overview, filterable `/work` (zero-JS), 9-part `/work/[slug]`, draft 404 isolation |
+| 4 | T041–T054 | done | GLM (`glm-5.3`, 61 turns, max_turns) + orchestrator verify/fix | 0 (orchestrator fixed `locale-parity.test` readFile & `us2-pages` test locators) | typecheck ✓ lint ✓ parity ✓ unit 243/243 ✓ e2e `us2-pages` 42/42 ✓ | `acaa3ba` | About, Services, print Resume, FAQ, Privacy, Home Services strip, localized `sitemap.ts` |
+| 5 | T055–T058 | done | GLM (`glm-5.3`, 1 rework) + orchestrator verify/fix | 1 (r1 timeout; fixed REST URL `/api/projects`, `.rs__control`, login/server timeouts) | typecheck ✓ lint ✓ int ✓ e2e `us3-content-dashboard` 6/6 ✓ | `5c7c2f2` | Full publish-gate integration specs across 8 collections + 2 globals, `PrivacyPolicy` ISO date check, Admin E2E |
+| 6 | T059–T068 | done | GLM (`glm-5.3`) | 0 | typecheck ✓ lint ✓ parity ✓ unit 19/19 (257) ✓ int 6/6 (57) ✓ e2e `us4-honesty-empty-states` 18/18 ✓ `us4-testimonials-gate` (`admin-en`) 1/1 ✓ | `fb3e1fc` | `>= 2` testimonials gate, honest `EmptyCollectionNotice`, US4 honesty specs, idempotent baseline `seedContent` + `portfolio-content.json` |
+| 7 | T069–T073 | done | GLM (`glm-5.3`) + orchestrator verify/fix | 0 | typecheck ✓ lint ✓ parity ✓ fixed public E2E 220 passed / 132 skipped ✓ admin E2E 34/34 ✓ (`unit` 257 & `int` 57 passed on unchanged `src/`) | `b27900c` | Expanded `a11y.spec.ts`, `layout.spec.ts` (scoped site `<header>`), `preview-noindex.spec.ts`, `lighthouserc.json`, hydration/timeout hardening |
+| 8 | T075 | done | Orchestrator | 0 | — | `89845ea` | Updated `AGENTS.md` status, recorded local validation in `specs/002-content-model/validation.md` |
+| 9 | T074 | done | Orchestrator | 0 | unit 19/19 (257) ✓ int 6/6 (57) ✓ local E2E 22+4 ✓ CI build `48703426631` ✓ deploy `48703660338` ✓ `seed:remote` ✓ preview E2E 126/126 ✓ LHCI 6 URLs (LCP ≤ 1521ms, CLS 0, TBT ≤ 85ms) ✓ | `b8d6b2d` | Replaced `cacheComponents: true` with `unstable_cache` + ISR (`export const revalidate = 60`), deployed preview, seeded remote D1, verified preview Playwright + Lighthouse CI |
+
+---
+
+# Feature 003 · Studio Hero, Reusable Section Props & Seasons Infrastructure (`003-studio-hero-seasons`)
+
+**Job:** Implement Feature 003 (`T001`–`T041`, `T043`; leaving `T042` CI/deploy pending approval) across local branch `003-studio-hero-seasons` (`glm-5.3` implementer via `/glm-delegate` + orchestrator manager/reviewer).
+
+## Tasks (003)
+| Batch | Tasks | Result | Implementer | Rework | Gates | Commit | Notes |
+|---|---|---|---|---|---|---|---|
+| 0 | Specs/Contracts | done | Orchestrator | 0 | analyze 0 CRITICAL/HIGH ✓ | `2f34158` | Spec, clarifications, plan, contracts, tasks, skills map |
+| 1 | T001–T013 | done | Orchestrator | 0 | typecheck ✓ lint ✓ parity ✓ unit 306/306 ✓ int 57/57 ✓ | `e03ce2e` | 5×2 seasonal tokens, `SiteSettings.ambientEffects` + D1 migration, seeds, helpers |
+| 2 | T014–T019 | done | Orchestrator | 0 | typecheck ✓ lint ✓ e2e `us1-studio-hero` 16/16 ✓ | `53df1d9` | Cel-shaded `StudioHero` desktop + portrait mobile scenes, 5 seasonal windows/props, zero JS |
+| 3 | T020–T027 | done | GLM (`glm-5.3`, 51 turns) + Orchestrator verify | 0 | typecheck ✓ lint ✓ e2e `us2-section-props` 15/15 ✓ | `486acc7` | 9 reusable cel-shaded props, `StudioPropFrame`, canonical `data-perch` across all populated surfaces + print/empty-state guards |
+| 4 | T028–T038 | done | GLM (`glm-5.3`, 74 turns) + Orchestrator verify | 0 | typecheck ✓ lint ✓ parity ✓ unit 325/325 ✓ e2e `us4-ambient-control` ✓ admin `us3-seasons-settings` 2/2 ✓ | `ceb5888` | Pure 2D particle engine (`particles-engine.ts`), `AmbientSeasonCanvas`, idle-deferred `AmbientSeasonLoader`, `AmbientEffectsToggle` + 8 `SiteHeader` callers |
+| 5 | T039–T040 | done | GLM (`glm-5.3`) + Orchestrator review/verify | 0 | e2e layout width matrix 16/16 ✓ a11y populated-studio 32/32 ✓ | this commit | Populated-studio axe scans (8 pages × day/night on the seeded 3101 origin) + hero-stage/toggle no-overlap guards in the width matrix. Review verified the toggle renders from SSR (probe on 3100) so the conditional `isVisible` check genuinely executes; restored a line-endings-only `payload-types.ts` |

@@ -16,6 +16,12 @@ import { formatViolations, scanSeriousViolations } from './helpers/axe'
 // .wrangler/e2e-state — the 3101 admin-e2e server — so it is addressed by its
 // absolute origin and skipped under E2E_BASE_URL (the preview hosts no seeded
 // case study).
+//
+// T039 (Feature 003): the populated Studio surfaces are scanned on the same
+// seeded 3101 origin — StudioHero (hero-stage) + AmbientEffectsToggle on Home,
+// and the populated StudioPropFrame perches across the sub-pages
+// (featured-monitor, skills-shelf, process-board, timeline-calendar,
+// about-photo, faq-notebook, contact-desk).
 
 const FEATURE_002_PAGES = [
   '/en/work',
@@ -43,6 +49,15 @@ const CASE_STUDY_ORIGIN = 'http://localhost:3101'
 const CASE_STUDY_PAGES: readonly string[] = process.env.E2E_BASE_URL
   ? []
   : ['/en/work/case-beta', '/ar/work/case-beta']
+
+// T039 (Feature 003): populated Home + prop surfaces, deterministically seeded
+// only on the 3101 admin-e2e origin (the local dev D1 may be empty and the
+// preview hosts no content), so they are skipped under E2E_BASE_URL. The sub
+// pages are an EN slice plus the bilingual Work index: every AR twin renders
+// the same components, and AR coverage of the shells already runs above.
+const POPULATED_STUDIO_PAGES: readonly string[] = process.env.E2E_BASE_URL
+  ? []
+  : ['/en', '/ar', '/en/work', '/ar/work', '/en/about', '/en/services', '/en/resume', '/en/faq']
 
 // Compact scans on mobile-360/reduced-motion: the home pages plus a
 // representative Feature 002 slice (the filterable Work index and the
@@ -103,6 +118,23 @@ for (const appearance of ['day', 'night'] as const) {
         route.fulfill({ contentType: 'image/svg+xml', body: TINY_SVG }),
       )
 
+      await page.goto(`${CASE_STUDY_ORIGIN}${path}`)
+
+      const violations = await scanSeriousViolations(page, { exclude: [] })
+      expect(formatViolations(violations)).toEqual([])
+    })
+  }
+
+  for (const path of POPULATED_STUDIO_PAGES) {
+    test(`axe: ${path} (${appearance}, populated studio)`, async ({ page }) => {
+      test.skip(!isDesktopProject(), 'populated pages are scanned on the desktop projects only')
+      test.setTimeout(120_000) // the 3101 dev server compiles the route on first hit
+
+      await page.addInitScript(seedStoredAppearance, appearance)
+
+      // No page.route needed here: the populated surfaces render inline
+      // StudioPropArtwork SVGs and text-only ProjectCards — fixture media
+      // (/images/e2e/**) is only referenced by the Case Study detail page.
       await page.goto(`${CASE_STUDY_ORIGIN}${path}`)
 
       const violations = await scanSeriousViolations(page, { exclude: [] })

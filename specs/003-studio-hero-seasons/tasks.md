@@ -152,8 +152,8 @@ description: "Task list for Feature 003: Studio Hero, Reusable Section Props & S
 
 **Purpose**: Verify full accessibility compliance, multi-viewport layout cleanliness across `320–1920 px`, CWV budgets on Cloudflare Workers preview, and project status documentation.
 
-- [ ] T039 [P] Expand `tests/e2e/a11y.spec.ts` to scan Home and inner prop pages in EN/AR and Daylight/Lamp-on (including `AmbientEffectsToggle` and active season states) with `@axe-core/playwright` (`0` serious/critical issues)
-- [ ] T040 [P] Expand `tests/e2e/layout.spec.ts` to assert zero horizontal overflow and zero overlap between `StudioHero`, `AmbientEffectsToggle`, `LampSwitch`, and section props across `320/768/1280/1920 px` in EN and AR
+- [x] T039 [P] Expand `tests/e2e/a11y.spec.ts` to scan Home and inner prop pages in EN/AR and Daylight/Lamp-on (including `AmbientEffectsToggle` and active season states) with `@axe-core/playwright` (`0` serious/critical issues)
+- [x] T040 [P] Expand `tests/e2e/layout.spec.ts` to assert zero horizontal overflow and zero overlap between `StudioHero`, `AmbientEffectsToggle`, `LampSwitch`, and section props across `320/768/1280/1920 px` in EN and AR
 - [ ] T041 Run full local quality gate suite (`pnpm typecheck`, `pnpm lint`, `pnpm check:parity`, `pnpm test:unit`, `pnpm test:int`, full Playwright public `--workers=2` and admin `--workers=1`) per `quickstart.md` §2
 - [ ] T042 Run manual CI build check (`gh workflow run cloudflare.yml --ref 003-studio-hero-seasons -f action=build`); only after Adham's explicit approval, run preview deploy (`action=deploy`), remote D1 migration, `pnpm seed:remote`, preview E2E (`E2E_BASE_URL`), and Lighthouse CI CWV check (`LCP ≤ 2.5 s`, `CLS ≤ 0.1`, `TBT ≤ 200 ms`)
 - [ ] T043 Update `AGENTS.md` status (keeping under ~150 lines and preserving Next.js managed blocks) and record final verification evidence in `specs/003-studio-hero-seasons/validation.md`
