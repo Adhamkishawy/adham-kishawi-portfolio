@@ -10,6 +10,7 @@ import ServiceCard from '@/components/portfolio/ServiceCard'
 import SkillBadgeList from '@/components/portfolio/SkillBadgeList'
 import TestimonialStrip from '@/components/portfolio/TestimonialStrip'
 import StudioHero from '@/components/studio/StudioHero'
+import StudioPropFrame from '@/components/studio/StudioPropFrame'
 import { routing } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { getPublicAboutProfileSafe } from '@/lib/content/about'
@@ -79,9 +80,12 @@ export default async function HomePage({ params }: HomePageProps) {
           hasFeaturedProjects={featuredProjects.length > 0}
         />
 
-        {/* ≤ 3 featured published case studies, each with its outcome line (FR-002). */}
+        {/* ≤ 3 featured published case studies, each with its outcome line (FR-002).
+            T023 (US2): framed as a plain `as="section"` wrapper — the section's
+            canonical `featured-monitor` perch lives deeper, on the LEAD card. */}
         {featuredProjects.length > 0 ? (
-          <section
+          <StudioPropFrame
+            as="section"
             id="featured-work"
             aria-labelledby="featured-work-heading"
             className="mx-auto w-full max-w-[60rem]"
@@ -93,9 +97,15 @@ export default async function HomePage({ params }: HomePageProps) {
               {t('featuredProjectsHeading')}
             </h2>
             <ul className="mt-6 grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
-              {featuredProjects.map((project) => (
+              {featuredProjects.map((project, index) => (
                 <li key={project.slug}>
-                  <ProjectCard project={project} locale={locale} />
+                  {index === 0 ? (
+                    <StudioPropFrame as="div" slot="prop-featured-monitor" className="h-full">
+                      <ProjectCard project={project} locale={locale} />
+                    </StudioPropFrame>
+                  ) : (
+                    <ProjectCard project={project} locale={locale} />
+                  )}
                 </li>
               ))}
             </ul>
@@ -105,7 +115,7 @@ export default async function HomePage({ params }: HomePageProps) {
             >
               {t('viewAllWork')}
             </Link>
-          </section>
+          </StudioPropFrame>
         ) : null}
 
         {/* US2 (T048, FR-011): the services summary strip — `featuredOnHome`
@@ -147,9 +157,12 @@ export default async function HomePage({ params }: HomePageProps) {
           <TestimonialStrip testimonials={testimonials} locale={locale} />
         ) : null}
 
-        {/* Grouped skills summary: every chip opens /work pre-filtered (FR-016). */}
+        {/* Grouped skills summary: every chip opens /work pre-filtered (FR-016).
+            T023 (US2): framed with the skills-shelf prop (omitted when empty). */}
         {skillGroups.length > 0 ? (
-          <section
+          <StudioPropFrame
+            as="section"
+            slot="prop-skills-shelf"
             id="skills"
             aria-labelledby="skills-heading"
             className="mx-auto w-full max-w-[60rem]"
@@ -163,11 +176,14 @@ export default async function HomePage({ params }: HomePageProps) {
             <div className="mt-6">
               <SkillBadgeList groups={skillGroups} />
             </div>
-          </section>
+          </StudioPropFrame>
         ) : null}
 
-        {/* Closing contact band (FR-002). */}
-        <section
+        {/* Closing contact band (FR-002) — always on, so its contact-desk prop
+            (T023, US2) renders on every Home visit. */}
+        <StudioPropFrame
+          as="section"
+          slot="prop-contact-desk"
           id="contact"
           aria-labelledby="contact-heading"
           className="mx-auto w-full max-w-[40rem] rounded-lg border border-muted/30 bg-surface p-6"
@@ -181,7 +197,7 @@ export default async function HomePage({ params }: HomePageProps) {
           <div className="mt-4">
             <ContactLinks contact={s.contact} social={s.social} />
           </div>
-        </section>
+        </StudioPropFrame>
       </main>
       <SiteFooter contact={s.contact} social={s.social} />
     </>

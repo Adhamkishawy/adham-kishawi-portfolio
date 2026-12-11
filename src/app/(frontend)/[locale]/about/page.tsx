@@ -7,6 +7,7 @@ import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
 import Paragraphs from '@/components/portfolio/Paragraphs'
 import TimelineList from '@/components/portfolio/TimelineList'
+import StudioPropFrame from '@/components/studio/StudioPropFrame'
 import { routing } from '@/i18n/routing'
 import { getPublicAboutProfileSafe } from '@/lib/content/about'
 import { getPublishedTimelineSafe } from '@/lib/content/timeline'
@@ -79,17 +80,21 @@ export default async function AboutPage({ params }: AboutPageProps) {
           {profile ? (
             <>
               {/* FR-025: the real photo, never mirrored in RTL — the `dir="ltr"`
-                  wrapper keeps its internal layout stable (Principle II). */}
+                  wrapper keeps its internal layout stable (Principle II).
+                  T024 (US2): framed with the desk photo-frame prop ONLY when a
+                  photo exists (contracts/studio-slots.md §2). */}
               {profile.photo ? (
-                <div dir="ltr" className="flex">
-                  <img
-                    src={profile.photo.src}
-                    alt={profile.photo.alt}
-                    width={160}
-                    height={160}
-                    className="size-32 rounded-full border border-muted/30 bg-surface object-cover sm:size-40"
-                  />
-                </div>
+                <StudioPropFrame as="div" slot="prop-about-photo">
+                  <div dir="ltr" className="flex">
+                    <img
+                      src={profile.photo.src}
+                      alt={profile.photo.alt}
+                      width={160}
+                      height={160}
+                      className="size-32 rounded-full border border-muted/30 bg-surface object-cover sm:size-40"
+                    />
+                  </div>
+                </StudioPropFrame>
               ) : null}
 
               {profile.story ? (
@@ -149,8 +154,11 @@ export default async function AboutPage({ params }: AboutPageProps) {
             </>
           ) : null}
 
+          {/* T024 (US2): the wall-calendar prop frames the FIRST populated
+              timeline section only — exactly one `timeline-calendar` perch per
+              page (contracts/studio-slots.md §2). */}
           {timeline.experience.length > 0 ? (
-            <section aria-labelledby="experience-heading">
+            <StudioPropFrame as="section" slot="prop-timeline-calendar" aria-labelledby="experience-heading">
               <h2
                 id="experience-heading"
                 className="font-[family-name:var(--font-display)] text-2xl font-medium"
@@ -160,21 +168,35 @@ export default async function AboutPage({ params }: AboutPageProps) {
               <div className="mt-4">
                 <TimelineList entries={timeline.experience} />
               </div>
-            </section>
+            </StudioPropFrame>
           ) : null}
 
           {timeline.education.length > 0 ? (
-            <section aria-labelledby="education-heading">
-              <h2
-                id="education-heading"
-                className="font-[family-name:var(--font-display)] text-2xl font-medium"
-              >
-                {t('educationHeading')}
-              </h2>
-              <div className="mt-4">
-                <TimelineList entries={timeline.education} />
-              </div>
-            </section>
+            timeline.experience.length > 0 ? (
+              <section aria-labelledby="education-heading">
+                <h2
+                  id="education-heading"
+                  className="font-[family-name:var(--font-display)] text-2xl font-medium"
+                >
+                  {t('educationHeading')}
+                </h2>
+                <div className="mt-4">
+                  <TimelineList entries={timeline.education} />
+                </div>
+              </section>
+            ) : (
+              <StudioPropFrame as="section" slot="prop-timeline-calendar" aria-labelledby="education-heading">
+                <h2
+                  id="education-heading"
+                  className="font-[family-name:var(--font-display)] text-2xl font-medium"
+                >
+                  {t('educationHeading')}
+                </h2>
+                <div className="mt-4">
+                  <TimelineList entries={timeline.education} />
+                </div>
+              </StudioPropFrame>
+            )
           ) : null}
         </div>
       </main>

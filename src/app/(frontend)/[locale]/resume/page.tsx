@@ -9,6 +9,7 @@ import EmptyCollectionNotice from '@/components/portfolio/EmptyCollectionNotice'
 import Paragraphs from '@/components/portfolio/Paragraphs'
 import SkillBadgeList from '@/components/portfolio/SkillBadgeList'
 import TimelineList from '@/components/portfolio/TimelineList'
+import StudioPropFrame from '@/components/studio/StudioPropFrame'
 import { routing } from '@/i18n/routing'
 import { getPublicAboutProfileSafe } from '@/lib/content/about'
 import { getPublishedTimelineSafe } from '@/lib/content/timeline'
@@ -200,15 +201,23 @@ export default async function ResumePage({ params }: ResumePageProps) {
                 </section>
               ) : null}
 
+              {/* T025 (US2): the skills-shelf prop frames the printed-CV skills
+                  block — its ornament carries `print-hidden`, so the shelf
+                  hides itself automatically in `@media print` (FR-015). */}
               {skillGroups.length > 0 ? (
-                <section aria-labelledby="resume-skills-heading" className="print-avoid-break">
+                <StudioPropFrame
+                  as="section"
+                  slot="prop-skills-shelf"
+                  aria-labelledby="resume-skills-heading"
+                  className="print-avoid-break"
+                >
                   <h2 id="resume-skills-heading" className={heading}>
                     {t('skillsHeading')}
                   </h2>
                   <div className={sectionGap}>
                     <SkillBadgeList groups={skillGroups} />
                   </div>
-                </section>
+                </StudioPropFrame>
               ) : null}
             </>
           ) : (

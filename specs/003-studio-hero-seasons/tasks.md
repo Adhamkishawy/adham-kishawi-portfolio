@@ -85,17 +85,17 @@ description: "Task list for Feature 003: Studio Hero, Reusable Section Props & S
 
 > **Write this test FIRST and verify it FAILS before implementing US2.**
 
-- [ ] T020 [P] [US2] Write Playwright E2E tests verifying all 9 reusable section props and `data-perch` attributes across populated sections, unmirrored `dir="ltr"` ornaments in AR, complete omission of props on unseeded/`< 2`-testimonial/no-photo states, and hidden `.studio-prop-ornament` under `print` emulation on `/resume` in `tests/e2e/us2-section-props.spec.ts`
+- [x] T020 [P] [US2] Write Playwright E2E tests verifying all 9 reusable section props and `data-perch` attributes across populated sections, unmirrored `dir="ltr"` ornaments in AR, complete omission of props on unseeded/`< 2`-testimonial/no-photo states, and hidden `.studio-prop-ornament` under `print` emulation on `/resume` in `tests/e2e/us2-section-props.spec.ts`
 
 ### Implementation for User Story 2
 
-- [ ] T021 [P] [US2] Create the 9 cel-shaded reusable section prop vector ornaments (`featured-monitor`, `skills-shelf`, `process-board`, `testimonials-cards`, `timeline-calendar`, `about-photo`, `faq-notebook`, `contact-desk`, `footer-doormat`) in `src/components/studio/StudioPropArtwork.tsx` with `dir="ltr"`, `aria-hidden="true"`, `.studio-prop-ornament`, and `.print-hidden` per `contracts/studio-slots.md`
-- [ ] T022 [US2] Create generic reusable Server Component `StudioPropFrame` in `src/components/studio/StudioPropFrame.tsx` integrating `resolveStudioSlot`, `data-perch` attribute output, and `StudioPropArtwork`
-- [ ] T023 [P] [US2] Wire `StudioPropFrame` (`featured-monitor` on lead featured project, `skills-shelf`, `testimonials-cards` inside `src/components/portfolio/TestimonialStrip.tsx`, and `contact-desk`) into `src/app/(frontend)/[locale]/page.tsx` and `src/components/portfolio/TestimonialStrip.tsx`
-- [ ] T024 [P] [US2] Wire `StudioPropFrame` into `src/app/(frontend)/[locale]/work/page.tsx` (`featured-monitor` on lead spotlight when populated) and `src/app/(frontend)/[locale]/about/page.tsx` (`about-photo` only when `photoUrl` present; `timeline-calendar` when timeline populated)
-- [ ] T025 [P] [US2] Wire `StudioPropFrame` into `src/app/(frontend)/[locale]/services/page.tsx` (`process-board` and `faq-notebook`), `src/app/(frontend)/[locale]/faq/page.tsx` (`faq-notebook`), and `src/app/(frontend)/[locale]/resume/page.tsx` (`skills-shelf` auto-hidden on print)
-- [ ] T026 [P] [US2] Wire `footer-doormat` accent and `data-perch="footer-doormat"` into `src/components/SiteFooter.tsx`
-- [ ] T027 [US2] Run `tests/e2e/us2-section-props.spec.ts` across `--project=en-desktop --project=ar-desktop --project=mobile-360` and verify all scenarios pass
+- [x] T021 [P] [US2] Create the 9 cel-shaded reusable section prop vector ornaments (`featured-monitor`, `skills-shelf`, `process-board`, `testimonials-cards`, `timeline-calendar`, `about-photo`, `faq-notebook`, `contact-desk`, `footer-doormat`) in `src/components/studio/StudioPropArtwork.tsx` with `dir="ltr"`, `aria-hidden="true"`, `.studio-prop-ornament`, and `.print-hidden` per `contracts/studio-slots.md`
+- [x] T022 [US2] Create generic reusable Server Component `StudioPropFrame` in `src/components/studio/StudioPropFrame.tsx` integrating `resolveStudioSlot`, `data-perch` attribute output, and `StudioPropArtwork`
+- [x] T023 [P] [US2] Wire `StudioPropFrame` (`featured-monitor` on lead featured project, `skills-shelf`, `testimonials-cards` inside `src/components/portfolio/TestimonialStrip.tsx`, and `contact-desk`) into `src/app/(frontend)/[locale]/page.tsx` and `src/components/portfolio/TestimonialStrip.tsx`
+- [x] T024 [P] [US2] Wire `StudioPropFrame` into `src/app/(frontend)/[locale]/work/page.tsx` (`featured-monitor` on lead spotlight when populated) and `src/app/(frontend)/[locale]/about/page.tsx` (`about-photo` only when `photoUrl` present; `timeline-calendar` when timeline populated)
+- [x] T025 [P] [US2] Wire `StudioPropFrame` into `src/app/(frontend)/[locale]/services/page.tsx` (`process-board` and `faq-notebook`), `src/app/(frontend)/[locale]/faq/page.tsx` (`faq-notebook`), and `src/app/(frontend)/[locale]/resume/page.tsx` (`skills-shelf` auto-hidden on print)
+- [x] T026 [P] [US2] Wire `footer-doormat` accent and `data-perch="footer-doormat"` into `src/components/SiteFooter.tsx`
+- [x] T027 [US2] Run `tests/e2e/us2-section-props.spec.ts` across `--project=en-desktop --project=ar-desktop --project=mobile-360` and verify all scenarios pass
 
 **Checkpoint**: All populated portfolio surfaces share cohesive, content-agnostic studio props with clean `data-perch` hooks and zero orphan frames.
 
