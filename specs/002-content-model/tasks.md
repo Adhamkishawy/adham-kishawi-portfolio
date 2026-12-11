@@ -210,7 +210,7 @@ description: "Task list for 002 Portfolio Content Model & Public Pages"
 - [X] T072 [P] Update `lighthouserc.json` to include representative Feature 002 routes (`/en/work`, `/ar/work`, `/en/about`, `/en/services`, `/en/resume`) within CWV budgets
 - [X] T073 Run full local quality gate suite (`pnpm typecheck`, `pnpm lint`, `pnpm check:parity`, `pnpm test:unit`, `pnpm test:int`, `pnpm test:e2e`) per `quickstart.md` §3
 - [ ] T074 Run manual CI build check (`gh workflow run cloudflare.yml -f action=build` targeting `002-content-model`); only after Adham's explicit approval, run preview deploy + remote D1 migration + `pnpm seed:remote` + preview E2E (`E2E_BASE_URL`) and Lighthouse CI verification
-- [ ] T075 Update `AGENTS.md` status (keeping under ~150 lines) and record final verification evidence in `specs/002-content-model/validation.md`
+- [X] T075 Update `AGENTS.md` status (keeping under ~150 lines) and record final verification evidence in `specs/002-content-model/validation.md`
 
 ---
 
