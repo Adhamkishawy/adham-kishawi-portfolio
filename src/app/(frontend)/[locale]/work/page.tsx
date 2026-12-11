@@ -79,7 +79,12 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
     <>
       {/* The active query rides along in `path`, so switching language preserves
           the filters even with JS disabled (SC-004, FR-003). */}
-      <SiteHeader locale={locale} name={s.owner.name} path={buildWorkHref(filters)} />
+      <SiteHeader
+        locale={locale}
+        name={s.owner.name}
+        path={buildWorkHref(filters)}
+        ambientEffects={s.ambientEffects}
+      />
       <main id="main" className="px-6 py-12 sm:py-16">
         <div className="mx-auto flex w-full max-w-[60rem] flex-col gap-8 wrap-anywhere">
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">

@@ -67,7 +67,12 @@ export default async function PrivacyPage({ params }: PrivacyPageProps) {
 
   return (
     <>
-      <SiteHeader locale={locale} name={s.owner.name} path="/privacy" />
+      <SiteHeader
+        locale={locale}
+        name={s.owner.name}
+        path="/privacy"
+        ambientEffects={s.ambientEffects}
+      />
       <main id="main" className="px-6 py-12 sm:py-16">
         <div className="mx-auto flex w-full max-w-[50rem] flex-col gap-10 wrap-anywhere">
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">

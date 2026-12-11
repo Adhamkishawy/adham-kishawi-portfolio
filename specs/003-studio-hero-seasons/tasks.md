@@ -111,16 +111,16 @@ description: "Task list for Feature 003: Studio Hero, Reusable Section Props & S
 
 > **Write these tests FIRST and verify they FAIL before implementing US3.**
 
-- [ ] T028 [P] [US3] Write unit tests verifying deterministic particle spawning, `subtle`/`normal` mobile & desktop caps, seasonal motif shapes, and step/pause behavior in `tests/unit/particles-engine.test.ts`
-- [ ] T029 [P] [US3] Write Admin E2E test verifying `SiteSettings.activeSeason` & `SiteSettings.ambientEffects` edits in Payload Admin update public `<html data-season>`, hero seasonal scene, and `[data-ambient-canvas]` within 60 s (restoring original fixture in `finally`) in `tests/e2e/admin/us3-seasons-settings.spec.ts`
+- [x] T028 [P] [US3] Write unit tests verifying deterministic particle spawning, `subtle`/`normal` mobile & desktop caps, seasonal motif shapes, and step/pause behavior in `tests/unit/particles-engine.test.ts`
+- [x] T029 [P] [US3] Write Admin E2E test verifying `SiteSettings.activeSeason` & `SiteSettings.ambientEffects` edits in Payload Admin update public `<html data-season>`, hero seasonal scene, and `[data-ambient-canvas]` within 60 s (restoring original fixture in `finally`) in `tests/e2e/admin/us3-seasons-settings.spec.ts`
 
 ### Implementation for User Story 3
 
-- [ ] T030 [US3] Implement pure 2D canvas seasonal particle engine with off-screen pre-rendered sprite buffers (`dust`, `snow`, `petals`, `sun-motes`, `leaves`), `subtle`/`normal` density caps, and DPR ≤ 2 scaling in `src/lib/particles-engine.ts` per `data-model.md` §3 (`SeasonPreset`)
-- [ ] T031 [US3] Create `<AmbientSeasonCanvas>` client component in `src/components/AmbientSeasonCanvas.tsx` running a single `rAF` loop pausing on `visibilitychange`, `IntersectionObserver` off-screen state, live `prefers-reduced-motion`, and `'ambienteffectschange'`, marked `pointer-events-none`, `aria-hidden="true"`, and `data-ambient-canvas`
-- [ ] T032 [US3] Create idle-deferred client wrapper `<AmbientSeasonLoader>` in `src/components/AmbientSeasonLoader.tsx` using `next/dynamic(..., { ssr: false })` + `requestIdleCallback` (`setTimeout` fallback) after runtime checks (`shouldRunAmbientParticles` per `data-model.md` §5)
-- [ ] T033 [US3] Mount `<AmbientSeasonLoader>` cleanly inside `src/app/(frontend)/[locale]/layout.tsx` passing `settings.activeSeason` & `settings.ambientEffects` (keeping `CLIENT_NAMESPACES = ['unavailable']` strictly unchanged)
-- [ ] T034 [US3] Run `tests/unit/particles-engine.test.ts` and `tests/e2e/admin/us3-seasons-settings.spec.ts` (`--project=admin-en --project=admin-ar --workers=1`) and verify all scenarios pass
+- [x] T030 [US3] Implement pure 2D canvas seasonal particle engine with off-screen pre-rendered sprite buffers (`dust`, `snow`, `petals`, `sun-motes`, `leaves`), `subtle`/`normal` density caps, and DPR ≤ 2 scaling in `src/lib/particles-engine.ts` per `data-model.md` §3 (`SeasonPreset`)
+- [x] T031 [US3] Create `<AmbientSeasonCanvas>` client component in `src/components/AmbientSeasonCanvas.tsx` running a single `rAF` loop pausing on `visibilitychange`, `IntersectionObserver` off-screen state, live `prefers-reduced-motion`, and `'ambienteffectschange'`, marked `pointer-events-none`, `aria-hidden="true"`, and `data-ambient-canvas`
+- [x] T032 [US3] Create idle-deferred client wrapper `<AmbientSeasonLoader>` in `src/components/AmbientSeasonLoader.tsx` using `next/dynamic(..., { ssr: false })` + `requestIdleCallback` (`setTimeout` fallback) after runtime checks (`shouldRunAmbientParticles` per `data-model.md` §5)
+- [x] T033 [US3] Mount `<AmbientSeasonLoader>` cleanly inside `src/app/(frontend)/[locale]/layout.tsx` passing `settings.activeSeason` & `settings.ambientEffects` (keeping `CLIENT_NAMESPACES = ['unavailable']` strictly unchanged)
+- [x] T034 [US3] Run `tests/unit/particles-engine.test.ts` and `tests/e2e/admin/us3-seasons-settings.spec.ts` (`--project=admin-en --project=admin-ar --workers=1`) and verify all scenarios pass
 
 **Checkpoint**: Dashboard season and ambient settings drive palette accents, hero window/props, and idle-deferred background particles end-to-end.
 
@@ -136,13 +136,13 @@ description: "Task list for Feature 003: Studio Hero, Reusable Section Props & S
 
 > **Write this test FIRST and verify it FAILS before implementing US4.**
 
-- [ ] T035 [P] [US4] Write Playwright E2E tests covering `AmbientEffectsToggle` placement next to `LampSwitch`, `44×44 px` hit target, constant EN/AR label, click/Enter/Space `aria-pressed` toggle, `VisitorPreferences.ambient-effects` persistence across reload, automatic hiding under `--project=reduced-motion`, and static JS-disabled fallback in `tests/e2e/us4-ambient-control.spec.ts`
+- [x] T035 [P] [US4] Write Playwright E2E tests covering `AmbientEffectsToggle` placement next to `LampSwitch`, `44×44 px` hit target, constant EN/AR label, click/Enter/Space `aria-pressed` toggle, `VisitorPreferences.ambient-effects` persistence across reload, automatic hiding under `--project=reduced-motion`, and static JS-disabled fallback in `tests/e2e/us4-ambient-control.spec.ts`
 
 ### Implementation for User Story 4
 
-- [ ] T036 [US4] Create `<AmbientEffectsToggle>` client island in `src/components/AmbientEffectsToggle.tsx` subscribing via `useSyncExternalStore` to `src/lib/ambient-effects.ts` (`VisitorPreferences.ambient-effects` in `data-model.md` §4) with server-passed constant bilingual label, `min-h-11 min-w-11`, and OS reduced-motion / `off` hiding per `contracts/season-tokens.md` §2
-- [ ] T037 [US4] Mount `<AmbientEffectsToggle>` next to `<LampSwitch>` inside `src/components/SiteHeader.tsx` (receiving `ambientEffects={s.ambientEffects}` and updating all 8 public callers: `page.tsx`, `work/page.tsx`, `work/[slug]/page.tsx`, `about/page.tsx`, `services/page.tsx`, `resume/page.tsx`, `faq/page.tsx`, and `privacy/page.tsx` cleanly while keeping zero client `next-intl` namespaces)
-- [ ] T038 [US4] Run `tests/e2e/us4-ambient-control.spec.ts` across `--project=en-desktop --project=ar-desktop --project=mobile-360 --project=reduced-motion` and verify all scenarios pass
+- [x] T036 [US4] Create `<AmbientEffectsToggle>` client island in `src/components/AmbientEffectsToggle.tsx` subscribing via `useSyncExternalStore` to `src/lib/ambient-effects.ts` (`VisitorPreferences.ambient-effects` in `data-model.md` §4) with server-passed constant bilingual label, `min-h-11 min-w-11`, and OS reduced-motion / `off` hiding per `contracts/season-tokens.md` §2
+- [x] T037 [US4] Mount `<AmbientEffectsToggle>` next to `<LampSwitch>` inside `src/components/SiteHeader.tsx` (receiving `ambientEffects={s.ambientEffects}` and updating all 8 public callers: `page.tsx`, `work/page.tsx`, `work/[slug]/page.tsx`, `about/page.tsx`, `services/page.tsx`, `resume/page.tsx`, `faq/page.tsx`, and `privacy/page.tsx` cleanly while keeping zero client `next-intl` namespaces)
+- [x] T038 [US4] Run `tests/e2e/us4-ambient-control.spec.ts` across `--project=en-desktop --project=ar-desktop --project=mobile-360 --project=reduced-motion` and verify all scenarios pass
 
 **Checkpoint**: Visitors have persistent, WCAG 2.2.2-compliant control over ambient motion across desktop, mobile, RTL, reduced-motion, and no-JS.
 

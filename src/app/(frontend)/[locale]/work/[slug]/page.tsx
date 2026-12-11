@@ -87,7 +87,12 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
     <>
       {/* The slug rides along in `path`, so the language switch stays on the
           same case study in the other language (FR-009, SC-004). */}
-      <SiteHeader locale={locale} name={s.owner.name} path={`/work/${slug}`} />
+      <SiteHeader
+        locale={locale}
+        name={s.owner.name}
+        path={`/work/${slug}`}
+        ambientEffects={s.ambientEffects}
+      />
       <main id="main" className="px-6 py-12 sm:py-16">
         <div className="mx-auto w-full max-w-[48rem]">
           <CaseStudyView study={study} locale={locale} contact={s.contact} social={s.social} />

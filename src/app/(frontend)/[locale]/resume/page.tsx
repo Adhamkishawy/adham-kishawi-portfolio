@@ -85,7 +85,12 @@ export default async function ResumePage({ params }: ResumePageProps) {
 
   return (
     <>
-      <SiteHeader locale={locale} name={s.owner.name} path="/resume" />
+      <SiteHeader
+        locale={locale}
+        name={s.owner.name}
+        path="/resume"
+        ambientEffects={s.ambientEffects}
+      />
       <main id="main" className="px-6 py-12 sm:py-16">
         <div className="mx-auto flex w-full max-w-[50rem] flex-col gap-10 wrap-anywhere">
           {/* CV header block — a <section> on purpose: the print styles hide

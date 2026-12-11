@@ -70,7 +70,7 @@ export default async function HomePage({ params }: HomePageProps) {
 
   return (
     <>
-      <SiteHeader locale={locale} name={s.owner.name} />
+      <SiteHeader locale={locale} name={s.owner.name} ambientEffects={s.ambientEffects} />
       <main id="main" className="flex flex-col gap-16 px-6 py-12 sm:py-20">
         <StudioHero
           s={s}
