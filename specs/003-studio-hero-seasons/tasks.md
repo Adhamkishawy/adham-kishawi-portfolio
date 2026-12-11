@@ -220,3 +220,11 @@ Task: "T016 [US1] StudioHeroMobileScene in src/components/studio/StudioHeroMobil
 - Zero external particle libraries or paid assets (`$0` stack); keep all artwork `aria-hidden="true"` inside `dir="ltr"` containers.
 - Keep `GLM-REPORT.md` uncommitted per repo convention.
 - Never deploy or run `git push` without Adham's explicit approval (`T042`).
+
+---
+
+## Phase 8: Convergence
+
+- [ ] T044 Complete the pending `T042` preview verification: after the Cloudflare KV daily-write quota resets (00:00 UTC), redeploy commit `c4c9d92` via `action=deploy` (Adham's approval for this redeploy is already recorded), re-run preview E2E (`E2E_BASE_URL`) and Lighthouse CI across the audited URLs, and confirm `LCP ≤ 2.5 s`, `CLS ≤ 0.1`, `TBT ≤ 200 ms` per SC-005 (Constitution VI) (partial)
+- [ ] T045 Document the Cloudflare KV free-tier daily-write limit (1,000 writes/day) that deploy cache-population and preview verification traffic consume, with the fallback strategy observed in practice (retry the deploy after the 00:00 UTC reset; a cache-population failure leaves the live Worker untouched), in `specs/003-studio-hero-seasons/quickstart.md` and the `AGENTS.md` deploy notes per Constitution IV (partial)
+- [ ] T046 Reconcile the `GLM-REPORT.md` commit convention: `tasks.md` Notes say to keep it uncommitted while the file is tracked and its 002/003 batch rows are committed; record the agreed rule once in `AGENTS.md` (unrequested)
