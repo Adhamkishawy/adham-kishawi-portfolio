@@ -31,6 +31,10 @@
     "contactHeading": "Get in touch",
     "socialHeading": "Find me online",
     "madeWithCoffee": "Made with lots of coffee",
+    "intro": {
+      "skip": "Skip the intro",
+      "welcome": "Welcome to the studio"
+    },
     "availability": {
       "available": "Available for new work",
       "limited": "Limited availability",
