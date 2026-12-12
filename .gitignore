@@ -54,3 +54,4 @@ references/
 /.lighthouseci-out/
 
 .next-admin-e2e/
+.claude/worktrees/
