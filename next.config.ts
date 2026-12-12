@@ -5,8 +5,9 @@ import createNextIntlPlugin from 'next-intl/plugin'
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts')
 
 const nextConfig: NextConfig = {
-  // Needed for 'use cache' + cacheTag (research.md §2). The T012 spike checks the admin still works.
-  cacheComponents: true,
+  // `@opennextjs/cloudflare` 1.20.20 does not yet support Cache Components /
+  // PPR resume streams in production Workers (postponed routes fail on the
+  // Worker), so public caching uses `unstable_cache` + `revalidateTag`.
   // e2e admin suites (tests/e2e/admin): Playwright runs a SECOND `next dev` on
   // 3101 next to the public one on 3100, and Next holds one dev-server lock per
   // dist dir — so the admin server gets its own. Set only by the admin webServer

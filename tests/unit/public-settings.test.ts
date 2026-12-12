@@ -51,6 +51,7 @@ const doc: SiteSetting = {
     note: { en: 'One slot left.', ar: 'مكان واحد فاضل.' },
   },
   activeSeason: 'winter',
+  ambientEffects: 'subtle',
   updatedAt: '2026-12-09T10:30:00.000Z',
 }
 
@@ -81,5 +82,18 @@ describe('mapSiteSettings', () => {
     const ar = mapSiteSettings(doc, 'ar')
     expect(ar.dir).toBe('rtl')
     expect(ar.owner.name).toBe('مالك تجريبي')
+  })
+
+  it('maps ambientEffects across off/subtle/normal and falls back to subtle when missing', () => {
+    for (const level of ['off', 'subtle', 'normal'] as const) {
+      const mapped = mapSiteSettings({ ...doc, ambientEffects: level }, 'en')
+      expect(mapped.ambientEffects).toBe(level)
+      expect(validate(mapped), `${level}: ${JSON.stringify(validate.errors)}`).toBe(true)
+    }
+
+    const { ambientEffects: _omitted, ...legacyDoc } = doc
+    const fallbackMapped = mapSiteSettings(legacyDoc as Partial<SiteSetting>, 'ar')
+    expect(fallbackMapped.ambientEffects).toBe('subtle')
+    expect(validate(fallbackMapped), `legacy fallback: ${JSON.stringify(validate.errors)}`).toBe(true)
   })
 })

@@ -65,12 +65,48 @@ const NON_TEXT_PAIRS = [
   ['--muted', '--bg', 3], // pull-string line
 ] as const
 
+const SEASONS = ['default', 'winter', 'spring', 'summer', 'autumn'] as const
+
+function parseDeclarations(body: string): Tokens {
+  const tokens: Tokens = {}
+  const declarations = body.replace(/\/\*[\s\S]*?\*\//g, '').split(';')
+  for (const declaration of declarations) {
+    const match = declaration.trim().match(/^(--[\w-]+)\s*:\s*(#[0-9a-fA-F]{6})/)
+    if (match) tokens[match[1]] = match[2].toLowerCase()
+  }
+  return tokens
+}
+
+function parseSeasonalTokens(
+  appearance: 'day' | 'night',
+  season: (typeof SEASONS)[number],
+): Tokens {
+  const base = parseAppearanceTokens(appearance)
+  if (season === 'default') return base
+
+  const pattern =
+    appearance === 'day'
+      ? new RegExp(`\\[data-season="${season}"\\]\\s*\\{([^}]*)\\}`)
+      : new RegExp(`\\[data-appearance="night"\\]\\[data-season="${season}"\\]\\s*\\{([^}]*)\\}`)
+
+  const match = TOKENS_CSS.match(pattern)
+  expect(match, `tokens.css: block for ${appearance} + ${season} not found`).toBeTruthy()
+  return { ...base, ...parseDeclarations(match![1]) }
+}
+
+const SEASONAL_PAIRS = [
+  ['--season', '--bg', 4.5],
+  ['--season', '--surface', 4.5],
+  ['--on-season', '--season', 4.5],
+  ['--ink', '--season-soft', 4.5],
+] as const
+
 describe('token contrast (T066)', () => {
   describe.each(['day', 'night'] as const)('%s appearance', (appearance) => {
     const tokens = parseAppearanceTokens(appearance)
 
     it('defines every token the pairs rely on', () => {
-      for (const name of ['--bg', '--surface', '--ink', '--muted', '--accent', '--on-accent', '--brown']) {
+      for (const name of ['--bg', '--surface', '--ink', '--muted', '--accent', '--on-accent', '--brown', '--ink-line', '--season', '--on-season', '--season-soft']) {
         expect(tokens[name], `${appearance}: ${name} missing or not a 6-digit hex`).toMatch(/^#[0-9a-f]{6}$/)
       }
     })
@@ -79,6 +115,23 @@ describe('token contrast (T066)', () => {
       const ratio = contrast(tokens[foreground], tokens[background])
       expect(ratio, `${appearance}: ${foreground} (${tokens[foreground]}) on ${background} (${tokens[background]})`).toBeGreaterThanOrEqual(minimum)
     })
+
+    describe.each(SEASONS)('%s season highlights', (season) => {
+      const seasonalTokens = parseSeasonalTokens(appearance, season)
+
+      it.each(SEASONAL_PAIRS)('%s on %s ≥ %s:1', (foreground, background, minimum) => {
+        const ratio = contrast(seasonalTokens[foreground], seasonalTokens[background])
+        expect(
+          ratio,
+          `${appearance} / ${season}: ${foreground} (${seasonalTokens[foreground]}) on ${background} (${seasonalTokens[background]})`,
+        ).toBeGreaterThanOrEqual(minimum)
+      })
+    })
+  })
+
+  it('keeps line ink un-inverted across appearances (Principle II)', () => {
+    expect(parseAppearanceTokens('day')['--ink-line']).toBe('#3a2a20')
+    expect(parseAppearanceTokens('night')['--ink-line']).toBe('#3a2a20')
   })
 
   it('keeps the light shift at or under 500 ms (FR-023a)', () => {

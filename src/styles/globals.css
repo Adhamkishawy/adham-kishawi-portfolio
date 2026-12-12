@@ -35,6 +35,67 @@
 
 @layer components {
   /*
+   * Alternating wall segments (feature 005, Adham's request 2026-12-12: "the
+   * site should read as sections, not one floating page — with differing
+   * shades so I know where I stand"). Every content section under <main>
+   * (after the hero, which opens the room) becomes a wall PANEL: a thin
+   * ink-line rail on top, alternating between a surface wash and a seasonal
+   * wash — the room stays continuous behind them (the bands are translucent,
+   * furniture in the gutters keeps showing through). Mood-aware via tokens.
+   */
+  main > section:not(:first-of-type) {
+    border-top: 2.5px solid color-mix(in srgb, var(--ink-line) 70%, transparent);
+    border-radius: 14px;
+    padding-block: 0.75rem;
+    scroll-margin-block-start: 5.5rem;
+  }
+
+  /* Visible alternation (Adham: "differing shades so I know where I stand"):
+     a light panel, then a clearly seasonal-tinted one. Solid mixes — the room
+     furniture lives in the gutters OUTSIDE these 60rem panels, so opaque tints
+     never hide it. */
+  main > section:not(:first-of-type):nth-of-type(odd) {
+    background: color-mix(in srgb, var(--bg) 82%, var(--surface) 18%);
+  }
+
+  main > section:not(:first-of-type):nth-of-type(even) {
+    background: color-mix(in srgb, var(--season-soft) 78%, var(--bg) 22%);
+  }
+
+  /* Print: panels disappear with the room (FR-015). */
+  @media print {
+    main > section:not(:first-of-type) {
+      background: none;
+      border: none;
+      border-radius: 0;
+    }
+  }
+
+  /*
+   * Sticky header + scrolled state (US3): the header rides along for long
+   * pages and gains a solid wall-colored plate + ink rail once scrolled, so
+   * the visitor always knows where they are. Transparent until then.
+   */
+  body > div > header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+
+  header[data-scrolled] {
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+    border-bottom: 2.5px solid color-mix(in srgb, var(--ink-line) 55%, transparent);
+  }
+
+  /* Active-page nav indicator (US3): the aria-current link gets a rail. */
+  nav a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 2.5px;
+    text-underline-offset: 7px;
+    text-decoration-color: var(--accent);
+  }
+
+  /*
    * LampSwitch (T071, US5): the pull-string decoration. The <button> is the
    * control; this is only the tug on press — transform-only, no layout
    * properties (gsap-performance rule). The knob grows downward from the
@@ -55,10 +116,126 @@
     }
   }
 
-  /* FR-023a: no tug with reduced motion. */
+  /* FR-023a: no tug with reduced motion; hide ambient controls and canvas immediately. */
   @media (prefers-reduced-motion: reduce) {
     .lamp-string-line.lamp-tug {
       animation: none;
     }
+
+    .ambient-toggle,
+    [data-ambient-canvas] {
+      display: none !important;
+    }
+
+    /* T011 (feature 005, contracts/room-dom.md §4): reduced motion keeps the
+       room a fully static frame — no transitions or animations on any layer
+       (the US3 parallax/reveal runtime additionally never registers). */
+    [data-room-stage],
+    [data-room-stage] * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  /* Studio lamp glow layer shifts smoothly between Daylight and Lamp-on without JS.
+     Daylight keeps the lamp IDLE (Adham's 2026-12-12 review: a lamp glowing at
+     full strength in daylight is not logical) — a 0.05 whisper of warm glass
+     at most; night is the lit cone. */
+  .studio-lamp-glow {
+    opacity: 0.05;
+    transition: opacity 240ms ease;
+  }
+
+  :root[data-appearance='night'] .studio-lamp-glow {
+    opacity: 0.52;
+  }
+
+  /*
+   * Continuous room life (US3, contracts/motion-layer.md §3): at night the
+   * lamp glow breathes ±15% over 6s — CSS only, zero JS per frame. Gated by
+   * the motion runtime's [data-motion-active] attribute (absent/off under
+   * reduced-motion, save-data, hidden tab or the ambient pause), plus the
+   * media query belt-and-braces.
+   */
+  html[data-motion-active='true'] :root[data-appearance='night'] .studio-lamp-glow,
+  html[data-motion-active='true'] :root:not([data-appearance]) .studio-lamp-glow {
+    animation: lamp-breathe 6s ease-in-out infinite;
+  }
+
+  @keyframes lamp-breathe {
+    50% {
+      opacity: 0.6;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .studio-lamp-glow {
+      animation: none !important;
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-appearance]) .studio-lamp-glow {
+      opacity: 0.52;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .studio-lamp-glow {
+      transition: none;
+    }
+  }
+}
+
+/*
+ * T003 (FR-012): print styles, mainly for /resume. Paper is white whatever the
+ * Lamp is doing, so ink turns black-on-white and the layout uses the whole
+ * sheet. Site chrome — the <header> nav, the switches, the <footer> — the
+ * decorative studio room stage (feature 005, FR-015) — and any
+ * element carrying `.print-hidden` disappears; blocks carrying
+ * `.print-avoid-break` (timeline entries, highlights, skill groups) ask to stay
+ * on one page. Logical properties only: the Arabic resume mirrors exactly like
+ * the screen layout (Principle II).
+ */
+@media print {
+  header,
+  footer,
+  .print-hidden,
+  .studio-prop-ornament,
+  [data-room-stage],
+  [data-ambient-canvas] {
+    display: none !important;
+  }
+
+  /* Light-paper ink: black on white, at print-readable size and rhythm. */
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+
+  a {
+    color: #000;
+    text-decoration: underline;
+  }
+
+  /* Use the full sheet width. */
+  main {
+    margin-inline: 0;
+    max-inline-size: none;
+  }
+
+  /* Keep resume/timeline entries whole across page breaks. */
+  .print-avoid-break,
+  article,
+  li {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
   }
 }

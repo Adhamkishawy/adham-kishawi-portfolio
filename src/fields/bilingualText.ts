@@ -19,8 +19,12 @@ export type BilingualTextOptions = {
    * - `both`: both languages are always required.
    * - `bothIfAny`: optional, but if either language is filled the other one is required
    *   (data-model.md `SiteSettings.availability.note`).
+   * - `bothOnPublish`: a draft may stay empty or single-language, but publishing
+   *   (`data.status === 'published'`) requires both (data-model.md §1.2, FR-018).
+   * - `bothIfAnyOnPublish`: optional overall; once published, a filled language
+   *   forces the other one to be filled too.
    */
-  required: 'both' | 'bothIfAny'
+  required: 'both' | 'bothIfAny' | 'bothOnPublish' | 'bothIfAnyOnPublish'
   textarea?: boolean
   description?: Labels
 }
@@ -52,15 +56,22 @@ function makeValidate(
   opts: BilingualTextOptions,
 ): TextFieldSingleValidation {
   const other: Lang = lang === 'en' ? 'ar' : 'en'
-  return (value, { siblingData, req }) => {
+  return (value, { data, siblingData, req }) => {
     const ui = req?.i18n?.language ?? 'en'
     const self = isFilled(value)
     const sibling = isFilled((siblingData as Record<string, unknown> | undefined)?.[other])
+    // Publish-gated modes (FR-018): drafts may stay partial, publishing cannot.
+    const published = (data as Record<string, unknown> | undefined)?.status === 'published'
 
     if (self && typeof value === 'string' && value.length > opts.maxLength) {
       return tooLongMessage(opts.maxLength, ui)
     }
-    if (!self && (opts.required === 'both' || sibling)) {
+    const mustBeFilled =
+      opts.required === 'both' ||
+      (opts.required === 'bothIfAny' && sibling) ||
+      (opts.required === 'bothOnPublish' && published) ||
+      (opts.required === 'bothIfAnyOnPublish' && published && sibling)
+    if (!self && mustBeFilled) {
       return missingMessage(lang, ui)
     }
     return true

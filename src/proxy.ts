@@ -4,11 +4,9 @@ import createMiddleware from 'next-intl/middleware'
 
 import { routing } from './i18n/routing'
 import { NOT_FOUND_HEADER } from './lib/not-found-status'
+import { isAllowedPublicSubpath } from './lib/public-routes'
 
 const handleI18nRouting = createMiddleware(routing)
-
-// Public pages that exist below /<locale>. Everything else is rewritten to the 404 page.
-const PUBLIC_PAGES = new Set(['/'])
 
 function withCommonHeaders(response: NextResponse, request: NextRequest): NextResponse {
   response.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains')
@@ -66,8 +64,9 @@ export function proxy(request: NextRequest): NextResponse {
 
   // Unknown pages get the localized 404 with a real HTTP 404, decided here before
   // rendering starts (Cache Components sends a 200 shell first, so notFound() in a
-  // page cannot set the status). Add every new public page to PUBLIC_PAGES.
-  if (isLocale && !PUBLIC_PAGES.has(`/${rest.join('/')}`.replace(/\/$/, '') || '/')) {
+  // page cannot set the status). The allowlist (static pages + /work/<slug>) lives
+  // in src/lib/public-routes.ts — add every new public page there.
+  if (isLocale && !isAllowedPublicSubpath(`/${rest.join('/')}`.replace(/\/$/, '') || '/')) {
     const url = request.nextUrl.clone()
     url.pathname = `/${firstSegment}/page-not-found`
     const notFoundResponse = NextResponse.rewrite(url, { status: 404 })

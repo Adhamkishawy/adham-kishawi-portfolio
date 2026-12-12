@@ -1,0 +1,245 @@
+{
+  "_note": "Baseline portfolio content for a fresh environment (US5, data-model.md §6). Seeded once by `pnpm seed` / `pnpm seed:remote`: every entity is created only while its collection/global is still empty and NEVER overwritten on re-run. Principle VIII — zero fabricated testimonials, clients or metrics: `testimonials` is not seeded at all, and the only project is a clearly-marked status:'draft' template that stays hidden publicly.",
+  "aboutProfile": {
+    "heroHeadline": {
+      "en": "Web developer building fast, bilingual websites",
+      "ar": "مطوّر ويب بيبني مواقع سريعة باللغتين"
+    },
+    "primaryCtaHiring": { "en": "For hiring teams", "ar": "لفريق التوظيف" },
+    "primaryCtaClient": { "en": "Start a project", "ar": "ابدأ مشروعك" },
+    "story": {
+      "en": "I'm Adham Kishawi, a web developer from Egypt. I build websites and web apps that stay fast and work fully in two languages — English and Egyptian Arabic, with right-to-left done properly.\n\nI care about what visitors actually feel: how quickly a page loads, how clear the writing is, and whether the site behaves the same for everyone. This portfolio is my own work — design, code and content.",
+      "ar": "أنا أدهم قيشاوي، مطوّر ويب من مصر. ببرمج مواقع وتطبيقات ويب بتفضل سريعة وشغالة بالكامل بلغتين — الإنجليزي والعربي المصري، والاتجاه من اليمين للشمال متظبط صح.\n\nبيهمني اللي الزائر بيحسه فعلًا: الصفحة بتفتح بسرعة قد إيه، الكلام واضح قد إيه، والموقع بيتصرف بنفس الطريقة مع الكل. البورتفوليو ده شغلي أنا — التصميم والكود والمحتوى."
+    },
+    "values": [
+      {
+        "title": { "en": "Clarity", "ar": "الوضوح" },
+        "description": {
+          "en": "Say the honest thing simply — in both languages.",
+          "ar": "قول الحقيقة ببساطة — وباللغتين."
+        }
+      },
+      {
+        "title": { "en": "Craft", "ar": "الصنعة" },
+        "description": {
+          "en": "Small details, done carefully, add up to a site people trust.",
+          "ar": "التفاصيل الصغيرة المتقنة بتتجمع وتعمل موقع الناس تثق فيه."
+        }
+      },
+      {
+        "title": { "en": "Speed", "ar": "السرعة" },
+        "description": {
+          "en": "Fast is a feature: every page has to earn its load time.",
+          "ar": "السرعة ميزة مش رفاهية: كل صفحة لازم تستاهل وقت فتحها."
+        }
+      }
+    ],
+    "spokenLanguages": [
+      {
+        "language": { "en": "Arabic", "ar": "العربية" },
+        "level": { "en": "Native (Egyptian)", "ar": "اللغة الأم (مصري)" }
+      },
+      {
+        "language": { "en": "English", "ar": "الإنجليزية" },
+        "level": { "en": "Fluent", "ar": "بطلاقة" }
+      }
+    ],
+    "resumeSummary": {
+      "en": "Web developer from Egypt building fast, bilingual (English / Egyptian Arabic) sites and web apps with Next.js, TypeScript and Cloudflare. I own my work end to end: design, code, content and deployment.",
+      "ar": "مطوّر ويب من مصر بيبني مواقع وتطبيقات سريعة بلغتين (إنجليزي / عربي مصري) بـ Next.js وTypeScript وCloudflare. بشتغل على شغلي من الأول للآخر: تصميم وكود ومحتوى ونشر."
+    }
+  },
+  "privacyPolicy": {
+    "lastUpdated": "2026-12-11",
+    "intro": {
+      "en": "This portfolio keeps data collection to the minimum needed to run the site and answer messages. This page explains, in plain language, what is collected and why.",
+      "ar": "البورتفوليو ده بيقلل جمع البيانات لأقل قدر محتاج لتشغيل الموقع والرد على الرسايل. الصفحة دي بتوضح بلغة بسيطة إيه اللي بيتجمع وليه."
+    },
+    "sections": [
+      {
+        "heading": { "en": "What this site collects", "ar": "إيه اللي الموقع بيخزنه" },
+        "body": {
+          "en": "The site itself sets no cookies and runs no advertising trackers. It uses Cloudflare Web Analytics, which counts page visits in aggregate, without cookies and without building personal profiles.\n\nTo remember your chosen language, Daylight or Lamp-on lighting mood, and seasonal ambient-motion pause preference, the site stores strictly necessary UI preferences locally in your browser.\n\nWhen you contact me by email, phone or WhatsApp, those services handle your message under their own policies. There is no account system and no comment section here, so the site stores no visitor profiles.",
+          "ar": "الموقع نفسه مش بيحط كوكيز ومش شغال بأي أدوات تتبع إعلانية. بيستخدم Cloudflare Web Analytics، وده بيعد زيارات الصفحات بشكل إجمالي، من غير كوكيز ومن غير بناء ملفات شخصية للزوار.\n\nعشان الموقع يفتكر اللغة اللي اخترتها، وإضاءة النهار أو اللمبة، وتفضيل إيقاف أو تشغيل حركة الجو الموسمية، بيحفظ الإعدادات الضرورية دي محليًا في متصفحك بس.\n\nلما تكلمني بالإيميل أو التليفون أو واتساب، الخدمات دي بتتعامل مع رسالتك حسب سياساتها هي. الموقع هنا مفيهوش نظام حسابات ولا قسم تعليقات، فمش بيخزن أي ملفات للزوار."
+        }
+      },
+      {
+        "heading": { "en": "Links to other sites", "ar": "لينكات لمواقع تانية" },
+        "body": {
+          "en": "Some links (GitHub, LinkedIn, WhatsApp) lead to third-party sites with their own privacy policies. I link to them for contact and work examples only.",
+          "ar": "فيه لينكات (GitHub وLinkedIn وواتساب) بتودي لمواقع تانية ليها سياسات خصوصية خاصة بيها. بحطها للتواصل وأمثلة الشغل بس."
+        }
+      },
+      {
+        "heading": { "en": "Contact", "ar": "التواصل" },
+        "body": {
+          "en": "Questions about anything on this page? Use the contact details in the site footer and I'll answer.",
+          "ar": "عندك سؤال عن أي حاجة في الصفحة دي؟ استخدم بيانات التواصل اللي في فوتر الموقع وهرد عليك."
+        }
+      }
+    ]
+  },
+  "skillGroups": [
+    {
+      "slug": "frontend",
+      "name": { "en": "Frontend", "ar": "الواجهة الأمامية" },
+      "sortOrder": 0
+    },
+    {
+      "slug": "backend",
+      "name": { "en": "Backend & CMS", "ar": "الخلفية ونظام المحتوى" },
+      "sortOrder": 1
+    },
+    {
+      "slug": "platform",
+      "name": { "en": "Platform & tooling", "ar": "المنصة والأدوات" },
+      "sortOrder": 2
+    }
+  ],
+  "skills": [
+    {
+      "slug": "nextjs",
+      "name": { "en": "Next.js", "ar": "Next.js" },
+      "group": "frontend",
+      "sortOrder": 0
+    },
+    {
+      "slug": "react",
+      "name": { "en": "React", "ar": "React" },
+      "group": "frontend",
+      "sortOrder": 1
+    },
+    {
+      "slug": "typescript",
+      "name": { "en": "TypeScript", "ar": "TypeScript" },
+      "group": "frontend",
+      "sortOrder": 2
+    },
+    {
+      "slug": "tailwind",
+      "name": { "en": "Tailwind CSS", "ar": "Tailwind CSS" },
+      "group": "frontend",
+      "sortOrder": 3
+    },
+    {
+      "slug": "payload",
+      "name": { "en": "Payload CMS", "ar": "Payload CMS" },
+      "group": "backend",
+      "sortOrder": 0
+    },
+    {
+      "slug": "nodejs",
+      "name": { "en": "Node.js", "ar": "Node.js" },
+      "group": "backend",
+      "sortOrder": 1
+    },
+    {
+      "slug": "sqlite",
+      "name": { "en": "SQL / SQLite (D1)", "ar": "SQL / SQLite (D1)" },
+      "group": "backend",
+      "sortOrder": 2
+    },
+    {
+      "slug": "cloudflare",
+      "name": { "en": "Cloudflare Workers", "ar": "Cloudflare Workers" },
+      "group": "platform",
+      "sortOrder": 0
+    },
+    {
+      "slug": "git",
+      "name": { "en": "Git & GitHub", "ar": "Git وGitHub" },
+      "group": "platform",
+      "sortOrder": 1
+    }
+  ],
+  "processSteps": [
+    {
+      "stepNumber": 1,
+      "title": { "en": "Scope call", "ar": "مكالمة تحديد النطاق" },
+      "description": {
+        "en": "One call to agree on scope, timeline and price — everything in writing before any work starts.",
+        "ar": "مكالمة واحدة نتفق فيها على النطاق والمدة والسعر — وكل حاجة مكتوبة قبل ما أي شغل يبدأ."
+      },
+      "sortOrder": 0
+    },
+    {
+      "stepNumber": 2,
+      "title": { "en": "Written proposal", "ar": "عرض مكتوب" },
+      "description": {
+        "en": "A short document listing deliverables, milestones and the exact cost, so there are no surprises later.",
+        "ar": "مستند قصير بيفصل المخرجات والمراحل والتكلفة بالظبط، فمفيش مفاجآت بعدين."
+      },
+      "sortOrder": 1
+    },
+    {
+      "stepNumber": 3,
+      "title": { "en": "Build with weekly demos", "ar": "بناء مع عرض أسبوعي" },
+      "description": {
+        "en": "You see progress on a preview link every week — real pages, not status reports.",
+        "ar": "بتشوف التقدم على لينك معاينة كل أسبوع — صفحات حقيقية، مش تقارير حالة."
+      },
+      "sortOrder": 2
+    },
+    {
+      "stepNumber": 4,
+      "title": { "en": "Launch & handover", "ar": "الإطلاق والتسليم" },
+      "description": {
+        "en": "Deployment, a walkthrough of how to edit your content, and support after launch.",
+        "ar": "النشر، وجلسة توضحلك تعدّل محتواك إزاي، ودعم بعد الإطلاق."
+      },
+      "sortOrder": 3
+    }
+  ],
+  "projects": [
+    {
+      "slug": "template-case-study",
+      "category": "client",
+      "featured": false,
+      "sortOrder": 100,
+      "status": "draft",
+      "title": {
+        "en": "TEMPLATE — replace with your first real project",
+        "ar": "قالب — استبدله بأول مشروع حقيقي ليك"
+      },
+      "summary": {
+        "en": "TEMPLATE (do not publish as-is): one or two sentences saying what this project is and who it was for.",
+        "ar": "قالب (متنشرش زي ما هو): جملة أو اتنين تقولوا المشروع ده إيه ومين كان ليه."
+      },
+      "outcomeHeadline": {
+        "en": "TEMPLATE — one honest outcome line: what got faster, cheaper or clearer",
+        "ar": "قالب — سطر نتيجة صادق واحد: إيه اللي بقى أسرع أو أوفر أو أوضح"
+      },
+      "isNda": false,
+      "clientOrContext": {
+        "en": "TEMPLATE — real client, anonymized label, or \"Self-initiated\"",
+        "ar": "قالب — العميل الحقيقي، أو وصف مبطّل، أو «مشروع شخصي»"
+      },
+      "year": "2026",
+      "duration": {
+        "en": "TEMPLATE — e.g. 6 weeks",
+        "ar": "قالب — مثلًا ٦ أسابيع"
+      },
+      "role": {
+        "en": "TEMPLATE — e.g. Solo web developer",
+        "ar": "قالب — مثلًا مطوّر ويب مستقل"
+      },
+      "teamSize": {
+        "en": "TEMPLATE — e.g. 1 developer + the client",
+        "ar": "قالب — مثلًا مطوّر واحد + العميل"
+      },
+      "skills": ["nextjs"],
+      "contextProblem": {
+        "en": "TEMPLATE — the context and the problem, in 2–4 paragraphs. What was the situation? What was broken or missing? Why did it matter to the people involved?\n\nMetrics: add 1–3 VERIFIED numbers to the TL;DR card with their source and timeframe, and leave them out entirely if you cannot verify a number. For confidential work, tick the NDA checkbox and leave the live/repo links empty — the site then shows no links instead of dead ones.",
+        "ar": "قالب — السياق والمشكلة، في ٢ إلى ٤ فقرات. الوضع كان إيه؟ إيه اللي كان بايظ أو ناقص؟ وليه كان مهم للناس المعنية؟\n\nالأرقام: ضيف من ١ إلى ٣ أرقام موثّقة في كارت الزبدة مع مصدر كل رقم وفترته، وسيبهم خالص لو مش قادر تتحقق من رقم. للشغل السري، علّم على خيار NDA وسيب لينكات الموقع والكود فاضية — الموقع ساعتها مش هيظهر لينكات أصلاً بدل ما يظهر لينكات ميتة."
+      },
+      "roleAndAi": {
+        "en": "TEMPLATE — what YOU did, and separately what AI tools did (drafting, translation, snippets). Be explicit; honesty here is a principle of this site.",
+        "ar": "قالب — إيه اللي أنت عملته، وبشكل منفصل إيه اللي أدوات الذكاء الاصطناعي عملته (صياغة، ترجمة، مقاطع كود). خُد واضح؛ الصراحة هنا مبدأ في الموقع ده."
+      },
+      "outcome": {
+        "en": "TEMPLATE — the honest result: qualitative proof in your own words, and any verified metrics explained with their source.",
+        "ar": "قالب — النتيجة الصادقة: إثبات نوعي بكلامك أنت، وأي أرقام موثّقة مشروحة بمصدرها."
+      }
+    }
+  ]
+}

@@ -5,6 +5,9 @@ import { NextIntlClientProvider, hasLocale } from 'next-intl'
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server'
 
 import { routing } from '@/i18n/routing'
+import AmbientSeasonLoader from '@/components/AmbientSeasonLoader'
+import StudioMotionLoader from '@/components/studio/StudioMotionLoader'
+import StudioRoomStage from '@/components/studio/StudioRoomStage'
 import { appearanceScript } from '@/lib/appearance-script'
 import { getPublicSettingsSafe } from '@/lib/settings'
 import '@/styles/globals.css'
@@ -19,6 +22,8 @@ type RootLayoutProps = {
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
 }
+
+export const revalidate = 60
 
 export async function generateMetadata({ params }: RootLayoutProps): Promise<Metadata> {
   const { locale } = await params
@@ -103,7 +108,29 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
         <script data-cfasync="false" dangerouslySetInnerHTML={{ __html: appearanceScript }} />
       </head>
       <body>
-        <NextIntlClientProvider messages={clientMessages}>{children}</NextIntlClientProvider>
+        {/* T009 (US1, contracts/room-dom.md §1, amended 2026-12-12): the
+            studio room spans the WHOLE PAGE — a relative wrapper around
+            header/main/footer with the stage absolutely filling it, so the
+            wall scrolls WITH the content and the floor meets the footer
+            (research.md §2 architecture B). `body { background: var(--bg) }`
+            remains the no-SVG wall fallback. Without settings (data store
+            down) the season falls back like every other surface on <html>. */}
+        <div className="relative pb-[clamp(72px,15vh,168px)]">
+          <StudioRoomStage season={settings?.activeSeason ?? 'default'} />
+          <NextIntlClientProvider messages={clientMessages}>{children}</NextIntlClientProvider>
+        </div>
+        {/* T033 (US3): the seasonal particle layer for every public route —
+            idle-deferred, suppressed by environment, and 'off' renders nothing.
+            A pure client island: no messages cross the RSC boundary for it. */}
+        <AmbientSeasonLoader
+          season={settings?.activeSeason ?? 'default'}
+          ambientEffects={settings?.ambientEffects ?? 'subtle'}
+        />
+        {/* US3 (contracts/motion-layer.md §1): the single motion runtime —
+            reveals, room parallax and the data-motion-active gate. Null-render
+            island; GSAP loads dynamically after idle, never on the critical
+            path, and never under a static gate. */}
+        <StudioMotionLoader />
       </body>
     </html>
   )

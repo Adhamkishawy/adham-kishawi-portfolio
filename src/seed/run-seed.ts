@@ -1,10 +1,16 @@
 import type { Payload } from 'payload'
 
+import { normalizeAmbientEffectsLevel, type AmbientEffectsLevel, type SeasonId } from '@/lib/seasons'
+
+import { seedContent, type SeedContentJson, type SeedContentResult } from './seed-content'
+
 /**
- * Idempotent seed for US4 (tasks T061/T063/T064): fills a fresh environment with the owner
- * account and the approved settings, and never overwrites anything that already exists
- * (FR-021). Called from `src/seed/seed.ts` (`pnpm seed` / `pnpm seed:remote`) and directly
- * from the integration tests.
+ * Idempotent seed for US4/US5 (tasks T061–T068): fills a fresh environment with the owner
+ * account, the approved settings and (optionally) the honest baseline content from
+ * `content/seed/portfolio-content.json`, and never overwrites anything that already exists
+ * (FR-021). Called from `src/seed/seed.ts` (`pnpm seed` / `pnpm seed:remote`), the 3101
+ * e2e seed (WITHOUT content — it ships its own fixtures) and directly from the
+ * integration tests.
  */
 
 /**
@@ -38,7 +44,8 @@ export type SeedSettingsJson = {
     status: 'available' | 'limited' | 'unavailable'
     note: { en: string; ar: string } | null
   }
-  activeSeason: 'default' | 'winter' | 'spring' | 'summer' | 'autumn'
+  activeSeason: SeasonId
+  ambientEffects?: AmbientEffectsLevel
 }
 
 export type SeedOptions = {
@@ -46,11 +53,19 @@ export type SeedOptions = {
   ownerEmail?: string
   ownerPassword?: string
   settings: SeedSettingsJson
+  /**
+   * Optional baseline portfolio content (US5, `portfolio-content.json`).
+   * Skipped entirely when absent — callers with their own fixtures (the e2e
+   * seed) and the older integration tests keep working unchanged.
+   */
+  content?: SeedContentJson
 }
 
 export type SeedResult = {
   settings: 'created' | 'kept'
   owner: 'created' | 'kept'
+  /** Present only when `content` was passed (US5 baseline, per entity). */
+  content?: SeedContentResult
 }
 
 /** What runSeed needs to know about the stored global (data-model.md §1). */
@@ -74,6 +89,7 @@ export function mapSeedSettings(json: SeedSettingsJson) {
       note: json.availability.note ?? { en: '', ar: '' },
     },
     activeSeason: json.activeSeason,
+    ambientEffects: normalizeAmbientEffectsLevel(json.ambientEffects),
   }
 }
 
@@ -115,8 +131,13 @@ export async function runSeed(payload: Payload, opts: SeedOptions): Promise<Seed
     })
   }
 
+  // US5 (T068): the optional baseline content — guarded per entity inside, so
+  // re-runs never overwrite owner edits.
+  const content = opts.content ? await seedContent(payload, opts.content) : undefined
+
   return {
     settings: createSettings ? 'created' : 'kept',
     owner: createOwner ? 'created' : 'kept',
+    ...(content ? { content } : {}),
   }
 }
