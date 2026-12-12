@@ -197,7 +197,7 @@ export function StudioRoomWindowLayer({ season }: { season: SeasonId }) {
     <div
       data-room-layer="window"
       data-room-season-slot="window"
-      className="pointer-events-none absolute top-[clamp(96px,10vh,150px)] left-[calc(50%_+_31rem)] w-[clamp(170px,13.5vw,216px)] hidden min-[1440px]:block" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
+      className="pointer-events-none absolute top-[clamp(96px,10vh,150px)] right-[calc(50%_+_31rem)] w-[clamp(160px,12.5vw,190px)] hidden min-[1440px]:block" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
     >
       <svg viewBox="0 0 200 260" shapeRendering="geometricPrecision" aria-hidden="true" focusable="false" className="h-auto w-full select-none">
         <rect x="0" y="244" width="200" height="16" rx="5" fill={WOOD} stroke={INK} strokeWidth="2.4" />
@@ -343,17 +343,21 @@ export function StudioRoomBookcaseLayer() {
         <line x1="24" y1="358" x2="276" y2="358" stroke={INK} strokeWidth="2.4" />
         <SpineRun x={36} top={248} bottom={356} />
 
-        {/* Shelf 4: the psychology corner — flat stacks resting on the 478 line */}
+        {/* Shelf 4: the psychology corner — real, verified titles resting on the
+            478 line (Adham's picks, 2026-12-12): «علاقات خطرة» by Dr. Mohamed
+            Taha (bestseller — Arabic Wikipedia + Amazon ISBN 9789776549180) and
+            Dr. Yousef Al-Hasany's «عقدك النفسية سجنك الأبدي» + «قوانين
+            التحرر من الصراع». */}
         <line x1="24" y1="478" x2="276" y2="478" stroke={INK} strokeWidth="2.4" />
         <g fontFamily="var(--font-body-arabic)">
           <rect x="44" y="446" width="104" height="16" rx="2" fill="var(--season)" stroke={INK} strokeWidth="2" />
-          <text x="96" y="458" direction="rtl" textAnchor="middle" fontSize="8.5" fill="var(--on-season)">محمد طه</text>
+          <text x="96" y="458" direction="rtl" textAnchor="middle" fontSize="7.5" fill="var(--on-season)">د. محمد طه — علم النفس</text>
           <rect x="36" y="462" width="112" height="16" rx="2" fill="var(--accent)" stroke={INK} strokeWidth="2" />
-          <text x="92" y="474" direction="rtl" textAnchor="middle" fontSize="8.5" fill="var(--on-accent)">محمد طه — علم النفس</text>
+          <text x="92" y="474" direction="rtl" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--on-accent)">علاقات خطرة</text>
           <rect x="168" y="446" width="104" height="16" rx="2" fill="var(--season)" stroke={INK} strokeWidth="2" />
-          <text x="220" y="458" direction="rtl" textAnchor="middle" fontSize="8.5" fill="var(--on-season)">يوسف الحسني</text>
+          <text x="220" y="458" direction="rtl" textAnchor="middle" fontSize="7.5" fill="var(--on-season)">قوانين التحرر من الصراع</text>
           <rect x="160" y="462" width="112" height="16" rx="2" fill="var(--accent)" stroke={INK} strokeWidth="2" />
-          <text x="216" y="474" direction="rtl" textAnchor="middle" fontSize="8.5" fill="var(--on-accent)">د. يوسف الحسني</text>
+          <text x="216" y="474" direction="rtl" textAnchor="middle" fontSize="7" fontWeight="700" fill="var(--on-accent)">عقدك النفسية سجنك الأبدي</text>
         </g>
 
         {/* Shelf 5 (bottom): dense run resting on the 598 line */}
