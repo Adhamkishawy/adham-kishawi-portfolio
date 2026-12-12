@@ -8,7 +8,7 @@
 - New deps: `pnpm add resend zod react-email @react-email/components` (all free/OSS; no install scripts).
 - Local secrets in `.dev.vars` (git-ignored; copy the pattern from `.dev.vars.example`):
   - `RESEND_API_KEY` (Resend dashboard → API keys)
-  - `CONTACT_FROM` (e.g. `Adham's Portfolio <contact@adham-kishawi.on.resend.com>` — research §2)
+  - `EMAIL_FROM` + `EMAIL_FROM_NAME` (already scaffolded since 001; e.g. `contact@adham-kishawi.on.resend.com` — research §2)
   - `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` — **Cloudflare official test keys for local + e2e**: pass = `1x00000000000000000000AA`, fail = `2x00000000000000000000AB` (site+secret pairs)
   - `RATE_LIMIT_SALT` (random string)
 - Production secrets: `wrangler secret put` for each (same names).

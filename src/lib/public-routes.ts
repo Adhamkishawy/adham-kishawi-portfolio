@@ -18,6 +18,7 @@ export const PUBLIC_PAGES: ReadonlySet<string> = new Set([
   '/services',
   '/resume',
   '/faq',
+  '/contact',
   '/privacy',
 ])
 

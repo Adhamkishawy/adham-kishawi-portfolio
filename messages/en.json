@@ -25,7 +25,49 @@
     "services": "Services",
     "resume": "Resume",
     "faq": "FAQ",
+    "contact": "Contact",
     "privacy": "Privacy"
+  },
+  "contact": {
+    "title": "Contact",
+    "form": {
+      "name": "Name",
+      "email": "Email",
+      "company": "Company or team (optional)",
+      "intent": "Why are you reaching out?",
+      "intentHiring": "Hiring",
+      "intentFreelance": "Freelance project",
+      "intentOther": "Something else",
+      "message": "Message",
+      "counter": "{count} / {max}",
+      "submit": "Send message",
+      "submitting": "Sending…"
+    },
+    "errors": {
+      "name": "Enter your name (up to 100 characters).",
+      "email": "Enter a valid email address.",
+      "company": "Company name is too long (up to 100 characters).",
+      "intent": "Choose why you're reaching out.",
+      "message": "Write your message (1 to 2000 characters).",
+      "generic": "Something went wrong — please try again."
+    },
+    "states": {
+      "success": "Message received — thank you!",
+      "successWhatsapp": "For the fastest reply, message me on WhatsApp.",
+      "rateLimited": "Too many messages — try again at {time}.",
+      "verification": "Verification expired — press Send again to retry. Your message is kept.",
+      "unavailable": "Something is wrong on my side — please use WhatsApp or email instead.",
+      "noJs": "The form needs JavaScript. The channels below work without it."
+    },
+    "channels": {
+      "title": "Or reach me directly",
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "copyEmail": "Copy email address",
+      "copied": "Copied!",
+      "linkedin": "LinkedIn",
+      "github": "GitHub"
+    }
   },
   "home": {
     "contactHeading": "Get in touch",

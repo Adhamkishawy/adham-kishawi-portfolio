@@ -6,8 +6,8 @@
 
 | Email | From | To | Reply-To |
 |---|---|---|---|
-| Auto-reply (visitor confirmation) | `CONTACT_FROM` env — `on.resend.com` subdomain until the custom domain exists | the visitor's `email` | — (do not invite replies to a no-reply-ish sender; the body carries the channels) |
-| Notification (Adham's alert) | `CONTACT_FROM` env | **`SiteSettings.contact.email`** (dashboard-driven, SC-007) | **the visitor's `email`** (one-click reply) |
+| Auto-reply (visitor confirmation) | `EMAIL_FROM` + `EMAIL_FROM_NAME` env (already scaffolded in 001) — `on.resend.com` subdomain until the custom domain exists | the visitor's `email` | — (do not invite replies to a no-reply-ish sender; the body carries the channels) |
+| Notification (Adham's alert) | `EMAIL_FROM` + `EMAIL_FROM_NAME` env | **`SiteSettings.contact.email`** (dashboard-driven, SC-007) | **the visitor's `email`** (one-click reply) |
 
 Both send only after the message is saved (pipeline §4 step 5→6); neither retries in v1.
 

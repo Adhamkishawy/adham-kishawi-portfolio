@@ -25,10 +25,10 @@ description: "Task list for Feature 004: Contact Form & Message Inbox"
 **Purpose**: Install the locked stack additions, scaffold secrets, register the `/contact` route and nav entry, and prove the one untested risk (a server action through the proxy) before anything is built on it.
 
 - [ ] T001 Time-boxed spike (constitution VIII / research.md §1): create a minimal `'use server'` probe action + temporary probe page POST-able through the page route in `src/app/(frontend)/[locale]/contact/page.tsx` (stub), verify locally via `next dev` with `DASHBOARD_ENABLED` unset (proxy parity), record the result + any fallback decision in `specs/004-contact-form/research.md` §1 (the deployed-preview proof closes in T034)
-- [ ] T002 Install the free/OSS dependencies `resend`, `zod`, `react-email`, `@react-email/components` via `pnpm add` (no install scripts; update `package.json` only)
-- [ ] T003 [P] Add bilingual `contact.*` strings (labels, per-field errors, states: success/rate-limited/verification/unavailable, character counters, WhatsApp nudge) and `nav.contact` to `messages/en.json` and `messages/ar.json`
-- [ ] T004 [P] Register the public route and nav entry: add `'/contact'` to `PUBLIC_PAGES` in `src/lib/public-routes.ts`, update `specs/001-site-foundation/contracts/routes.md` §2 (pages) and §3 (nav order — Contact goes last, after FAQ), and add the `contact` item to `NAV_ITEMS` in `src/components/SiteHeader.tsx`
-- [ ] T005 [P] Extend `.dev.vars.example` with `RESEND_API_KEY`, `CONTACT_FROM`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `RATE_LIMIT_SALT` (test-key values documented in `quickstart.md` §1)
+- [x] T002 Install the free/OSS dependencies `resend`, `zod`, `react-email`, `@react-email/components` via `pnpm add` (no install scripts; update `package.json` only)
+- [x] T003 [P] Add bilingual `contact.*` strings (labels, per-field errors, states: success/rate-limited/verification/unavailable, character counters, WhatsApp nudge) and `nav.contact` to `messages/en.json` and `messages/ar.json`
+- [x] T004 [P] Register the public route and nav entry: add `'/contact'` to `PUBLIC_PAGES` in `src/lib/public-routes.ts`, update `specs/001-site-foundation/contracts/routes.md` §2 (pages) and §3 (nav order — Contact goes last, after FAQ), and add the `contact` item to `NAV_ITEMS` in `src/components/SiteHeader.tsx`
+- [x] T005 [P] Extend `.dev.vars.example` with `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `RATE_LIMIT_SALT` (reusing the 001 `EMAIL_FROM`+`EMAIL_FROM_NAME`; test-key values documented in `quickstart.md` §1)
 
 ---
 

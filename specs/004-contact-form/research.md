@@ -11,7 +11,7 @@
 
 ## §2 Email sender strategy — Resend test subdomain now, custom domain later
 
-- **Decision**: send via **Resend** from its `on.resend.com` test subdomain (e.g. `Adham's Portfolio <contact@adham-kishawi.on.resend.com>`) until Adham buys the project domain (the one planned paid item). Sender + recipient live in env (`CONTACT_FROM`, with recipient = `SiteSettings.contact.email`), so migrating to a verified custom domain later is a config change, not code.
+- **Decision**: send via **Resend** from its `on.resend.com` test subdomain (e.g. `Adham's Portfolio <contact@adham-kishawi.on.resend.com>`) until Adham buys the project domain (the one planned paid item). Sender + recipient live in env (`EMAIL_FROM` + `EMAIL_FROM_NAME`, already scaffolded in `.dev.vars.example` since 001, with recipient = `SiteSettings.contact.email`), so migrating to a verified custom domain later is a config change, not code.
 - **Rationale**: Resend's free tier (3,000/month, 100/day) needs a DNS-verified domain for custom senders; `*.workers.dev` can't be verified. The test subdomain delivers reliably enough for a solo portfolio's volume and keeps $0 intact.
 - **Alternatives considered**: wait for the domain purchase (rejected: blocks the feature on an unrelated purchase); SMTP relay via Gmail (rejected: weaker deliverability + app-password handling); Worker `send_email` binding (rejected: only reaches verified account emails).
 

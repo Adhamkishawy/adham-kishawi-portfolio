@@ -23,7 +23,7 @@ type SiteHeaderProps = {
   ambientEffects?: AmbientEffectsLevel
 }
 
-/** Primary navigation (contracts/routes.md §3): order follows the nav contract. */
+/** Primary navigation (004: contact goes last, after FAQ — analyzer decision L2). */
 const NAV_ITEMS = [
   { href: '/', labelKey: 'home' },
   { href: '/work', labelKey: 'work' },
@@ -31,6 +31,7 @@ const NAV_ITEMS = [
   { href: '/services', labelKey: 'services' },
   { href: '/resume', labelKey: 'resume' },
   { href: '/faq', labelKey: 'faq' },
+  { href: '/contact', labelKey: 'contact' },
 ] as const
 
 // Server component: both header controls and all nav links get their localized
