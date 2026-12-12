@@ -8,8 +8,10 @@
  * that name is intentionally not used here.)
  *
  * Contrast & usage notes:
- * - `--accent` on Daylight gives white text (`--on-accent`) 7.58:1 contrast;
- *   on Lamp-on it gives dark text (`--on-accent`) 9.79:1 contrast.
+ * - `--accent` is the blueberry primary (feature 005, research.md §1): Daylight
+ *   `#3A4A9F` gives white text (`--on-accent`) 7.89:1 contrast; Lamp-on
+ *   `#93A7F7` gives dark text (`--on-accent`) 7.68:1 contrast. Both pairs clear
+ *   WCAG 2.2 AA and the 7:1 normal-text AAA bar (tests/unit/palette-contrast.test.ts).
  * - `--lamp` (both modes) and Lamp-on `--brown` are decorative only (never used
  *   for text).
  */
@@ -20,7 +22,7 @@
   --surface: #F8FAF8;
   --ink: #1C2629;
   --muted: #4E5C5F;
-  --accent: #0E5E5B; /* 7.58:1 with --on-accent (#FFFFFF) */
+  --accent: #3A4A9F; /* blueberry — 7.89:1 with --on-accent (#FFFFFF) */
   --on-accent: #FFFFFF;
   --khaki: #CDB891;
   --brown: #5A3F2E;
@@ -61,7 +63,7 @@
   --surface: #1B2430;
   --ink: #EDEFE8;
   --muted: #A7B0B3;
-  --accent: #F2B65A; /* 9.79:1 with --on-accent (#121921) */
+  --accent: #93A7F7; /* blueberry under the lamp — 7.68:1 with --on-accent (#121921) */
   --on-accent: #121921;
   --khaki: #CDB891;
   --brown: #8A6A55; /* decorative only — never used for text */
@@ -104,7 +106,7 @@
     --surface: #1B2430;
     --ink: #EDEFE8;
     --muted: #A7B0B3;
-    --accent: #F2B65A;
+    --accent: #93A7F7;
     --on-accent: #121921;
     --khaki: #CDB891;
     --brown: #8A6A55;

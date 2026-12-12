@@ -34,6 +34,33 @@ export default async function SiteFooter({ contact, social }: SiteFooterProps) {
       >
         {tNav('privacy')}
       </Link>
+      {/* Feature 005 (US4, contracts/coffee-footer.md): the bilingual coffee
+          signature — the very last line of every page. Real localized text; the
+          icon is decorative. `data-coffee-anchor` is the stable, INERT anchor
+          the future mascot feature binds its "holds a cup and drinks" moment
+          to: no handlers, no link semantics in v1, guaranteed single instance
+          per page, ≥ 44×44 px geometry available by wrapping without layout
+          change. */}
+      <p
+        data-coffee-anchor
+        className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm text-muted"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          className="shrink-0"
+        >
+          {/* Steam-line coffee cup, inked with currentColor so both moods keep AA. */}
+          <g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+            <path d="M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5V9Z" />
+            <path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16" />
+            <path d="M8.5 3.5c-.8.9-.8 1.7 0 2.6M12 3.5c-.8.9-.8 1.7 0 2.6" />
+          </g>
+        </svg>
+        <span>{t('madeWithCoffee')}</span>
+      </p>
     </footer>
   )
 }

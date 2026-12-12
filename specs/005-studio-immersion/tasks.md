@@ -26,7 +26,7 @@ Single Next.js app: `src/`, `tests/`, `messages/`, `docs/` at repository root (p
 
 **Purpose**: dependency + risk clearing before any story work
 
-- [ ] T001 Install `gsap` (core + ScrollTrigger, free/OSS, no install scripts) via `pnpm add gsap` and update `package.json` only — the constitutionally locked animation stack, currently absent
+- [X] T001 Install `gsap` (core + ScrollTrigger, free/OSS, no install scripts) via `pnpm add gsap` and update `package.json` only — the constitutionally locked animation stack, currently absent
 
 ---
 
@@ -36,8 +36,8 @@ Single Next.js app: `src/`, `tests/`, `messages/`, `docs/` at repository root (p
 
 - [ ] T002 Spike S1 — room stage: build a throwaway route `src/app/(frontend)/[locale]/room-spike/page.tsx` rendering the fixed layered stage (contracts/room-dom.md §2) with transform-only parallax on scroll; verify budgets locally (LCP/CLS on 3100, ≤ 120 KB decorative); record outcome + adjustments in `specs/005-studio-immersion/research.md` §5 and delete the spike route in T030
 - [ ] T003 Spike S2 — page transitions: evaluate cross-document transitions on the dev server (and Worker preview if needed): CSS `@view-transition` vs link-intercept overlay fade (contracts/motion-layer.md §3); record the decision + evidence in `specs/005-studio-immersion/research.md` §4 before T023 builds on it
-- [ ] T004 [P] Implement `src/lib/motion-gating.ts` — pure `MotionGate` resolution per data-model.md §2 (any of prefersReducedMotion / saveData / ambientPaused / hidden ⇒ `'static'`; re-evaluated on change; hidden pauses the loop) with exhaustive truth-table unit tests in `tests/unit/motion-gating.test.ts`
-- [ ] T005 [P] Implement `src/lib/studio-room.ts` — the `RoomLayer` manifest per data-model.md §2 (`id`, `mood`, `seasonSlot`, `parallax` ≤ 1 with displacement cap ≤ 24 px per research.md §5, `rtlInvariant: true` enforced by a unit test) in `tests/unit/studio-room.test.ts`
+- [X] T004 [P] Implement `src/lib/motion-gating.ts` — pure `MotionGate` resolution per data-model.md §2 (any of prefersReducedMotion / saveData / ambientPaused / hidden ⇒ `'static'`; re-evaluated on change; hidden pauses the loop) with exhaustive truth-table unit tests in `tests/unit/motion-gating.test.ts`
+- [X] T005 [P] Implement `src/lib/studio-room.ts` — the `RoomLayer` manifest per data-model.md §2 (`id`, `mood`, `seasonSlot`, `parallax` ≤ 1 with displacement cap ≤ 24 px per research.md §5, `rtlInvariant: true` enforced by a unit test) in `tests/unit/studio-room.test.ts`
 
 **Checkpoint**: risks proven, gating + manifest logic green — all stories unblocked
 
@@ -74,12 +74,12 @@ Single Next.js app: `src/`, `tests/`, `messages/`, `docs/` at repository root (p
 
 ### Tests for User Story 2
 
-- [ ] T013 [P] [US2] Write `tests/unit/palette-contrast.test.ts` — recompute research.md §1 ratios from `src/styles/tokens.css` literals: day `#3A4A9F` + `--on-accent` ≥ 7:1, on `--bg`/`--surface` ≥ 4.5:1; night `#93A7F7` + `--on-accent` ≥ 7:1, on `--bg`/`--surface` ≥ 4.5:1 — FAIL until T014 swaps the tokens
+- [X] T013 [P] [US2] Write `tests/unit/palette-contrast.test.ts` — recompute research.md §1 ratios from `src/styles/tokens.css` literals: day `#3A4A9F` + `--on-accent` ≥ 7:1, on `--bg`/`--surface` ≥ 4.5:1; night `#93A7F7` + `--on-accent` ≥ 7:1, on `--bg`/`--surface` ≥ 4.5:1 — FAIL until T014 swaps the tokens
 
 ### Implementation for User Story 2
 
-- [ ] T014 [US2] Swap `--accent` / `--on-accent` in all three blocks of `src/styles/tokens.css` (day, night, `prefers-color-scheme` no-JS fallback) to the research.md §1 values; `--lamp` stays amber (diegetic light, not brand)
-- [ ] T015 [US2] Amend `docs/rnd/00-decisions.md` §4 palette row with the blueberry values + reason + date (FR-008), and update `docs/design/theme-preview.html` swatches to the approved pair
+- [X] T014 [US2] Swap `--accent` / `--on-accent` in all three blocks of `src/styles/tokens.css` (day, night, `prefers-color-scheme` no-JS fallback) to the research.md §1 values; `--lamp` stays amber (diegetic light, not brand)
+- [X] T015 [US2] Amend `docs/rnd/00-decisions.md` §4 palette row with the blueberry values + reason + date (FR-008), and update `docs/design/theme-preview.html` swatches to the approved pair
 - [ ] T016 [US2] Season-harmony QA: capture the 20 combinations (5 seasons × 2 moods × 2 locales) on Home; if winter × blueberry genuinely clashes, apply the documented nudge (winter day `--season` → icier tone) in `src/styles/tokens.css` and record it in research.md §1; otherwise record "verified, unchanged"
 - [ ] T017 [US2] Extend `tests/e2e/a11y.spec.ts` to assert AA contrast on representative accent elements (links, buttons, badges, focus rings) in both moods; run with `en-desktop` + `ar-desktop`
 
@@ -119,11 +119,11 @@ Single Next.js app: `src/`, `tests/`, `messages/`, `docs/` at repository root (p
 
 ### Tests for User Story 4
 
-- [ ] T026 [P] [US4] Write Playwright spec `tests/e2e/us4-coffee-footer.spec.ts`: `data-coffee-anchor` present exactly once per route inside `<footer>`, inert (no handlers), strings localized EN/AR, AA contrast both moods
+- [X] T026 [P] [US4] Write Playwright spec `tests/e2e/us4-coffee-footer.spec.ts`: `data-coffee-anchor` present exactly once per route inside `<footer>`, inert (no handlers), strings localized EN/AR, AA contrast both moods
 
 ### Implementation for User Story 4
 
-- [ ] T027 [US4] Add `footer.madeWithCoffee` ("Made with lots of coffee" / "صُنع بالكثير من القهوة") to `messages/en.json` + `messages/ar.json`, and render the signature (icon `aria-hidden` + real localized text) with `data-coffee-anchor` in `src/components/SiteFooter.tsx` exactly per contracts/coffee-footer.md
+- [X] T027 [US4] Add `footer.madeWithCoffee` ("Made with lots of coffee" / "صُنع بالكثير من القهوة") to `messages/en.json` + `messages/ar.json`, and render the signature (icon `aria-hidden` + real localized text) with `data-coffee-anchor` in `src/components/SiteFooter.tsx` exactly per contracts/coffee-footer.md
 
 **Checkpoint**: the anchor contract is locked for the mascot feature
 
