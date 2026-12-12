@@ -87,20 +87,102 @@
     border-bottom: 2.5px solid color-mix(in srgb, var(--ink-line) 55%, transparent);
   }
 
-  /* Active-page nav indicator (US3): the aria-current link gets a rail. */
-  nav a[aria-current='page'] {
-    text-decoration: underline;
-    text-decoration-thickness: 2.5px;
-    text-underline-offset: 7px;
-    text-decoration-color: var(--accent);
+  /*
+   * Nav micro-interactions (Adham's 2026-12-12 round): every nav link carries
+   * an accent rail that GROWS from its reading-edge on hover/focus, and the
+   * active page's rail slides in once on load. Direction-aware (RTL flips the
+   * growth origin). The 44px targets stay; the header itself slimmed (py-1.5).
+   */
+  nav a {
+    position: relative;
+  }
+
+  nav a::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 12px;
+    bottom: 5px;
+    width: calc(100% - 24px);
+    height: 2.5px;
+    border-radius: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 220ms ease;
+  }
+
+  [dir='rtl'] nav a::after {
+    transform-origin: right center;
+  }
+
+  nav a:hover::after,
+  nav a:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  nav a[aria-current='page']::after {
+    transform: scaleX(1);
+    animation: nav-rail-in 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes nav-rail-in {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  /* The AK monogram's little lamp swings on logo hover (diegetic round). */
+  .ak-lamp {
+    transform-box: fill-box;
+    transform-origin: center top;
+    transition: transform 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  a:hover .ak-lamp,
+  a:focus-visible .ak-lamp {
+    transform: rotate(14deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    nav a::after {
+      transition: none;
+      animation: none;
+    }
   }
 
   /*
-   * LampSwitch (T071, US5): the pull-string decoration. The <button> is the
-   * control; this is only the tug on press — transform-only, no layout
-   * properties (gsap-performance rule). The knob grows downward from the
-   * ceiling mount, hence transform-origin at the top of the string.
+   * Cross-page transitions (US3, the S2 decision landed as progressive
+   * enhancement): same-origin view transitions where supported — a soft fade
+   * between navigations, free, no JS, nothing waits for it. Reduced-motion
+   * keeps hard cuts.
    */
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+  }
+
+  /*
+   * LampSwitch (T071 + Adham's diegetic round): the hanging studio lamp.
+   * The bulb's glow breathes with the mood — dim glass by day, lit amber at
+   * night with a soft halo ring. Transform-only, no layout properties.
+   */
+  .lamp-bulb {
+    transition:
+      fill 300ms ease,
+      filter 300ms ease;
+  }
+
+  :root[data-appearance='night'] .lamp-bulb,
+  :root:not([data-appearance]) .lamp-bulb {
+    filter: drop-shadow(0 0 6px var(--lamp));
+  }
+
+  .lamp-shade {
+    transition: transform 300ms ease;
+  }
+
+  /* The string tug — still transform-only (gsap-performance rule). */
   .lamp-string-line {
     transform-box: fill-box;
     transform-origin: center top;
@@ -120,6 +202,13 @@
   @media (prefers-reduced-motion: reduce) {
     .lamp-string-line.lamp-tug {
       animation: none;
+    }
+
+    .lamp-bulb,
+    .lamp-shade,
+    .season-dial-dial {
+      transition: none !important;
+      filter: none;
     }
 
     .ambient-toggle,

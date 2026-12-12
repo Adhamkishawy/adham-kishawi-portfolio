@@ -24,6 +24,51 @@ type SiteHeaderProps = {
   ambientEffects?: AmbientEffectsLevel
 }
 
+/**
+ * The AK monogram (Adham's 2026-12-12 round): his initials in the studio's cel
+ * language — a book-cover frame in the blueberry primary, display-face letters
+ * over a floor line, and a tiny hanging lamp swinging off the K's arm (the
+ * site's light switch motif, and the favicon's source). Decorative: the
+ * accessible name lives on the wrapping home link.
+ */
+function AkMonogram() {
+  return (
+    <svg
+      viewBox="0 0 72 48"
+      width="52"
+      height="34"
+      aria-hidden="true"
+      focusable="false"
+      shapeRendering="geometricPrecision"
+      className="shrink-0 select-none"
+    >
+      {/* Book-cover frame */}
+      <rect x="2" y="2" width="62" height="44" rx="9" fill="var(--accent)" stroke="var(--ink-line)" strokeWidth="2.8" />
+      <rect x="2" y="2" width="8" height="44" rx="4" fill="var(--ink-line)" opacity="0.2" />
+      {/* AK in the display face over a floor line */}
+      <text
+        x="33"
+        y="31"
+        textAnchor="middle"
+        fontFamily="var(--font-display)"
+        fontSize="20"
+        fontWeight="700"
+        letterSpacing="0.5"
+        fill="var(--on-accent)"
+      >
+        AK
+      </text>
+      <path d="M13 37 L51 37" stroke="var(--on-accent)" strokeWidth="2" strokeLinecap="round" opacity="0.55" />
+      {/* The little lamp hanging off the K's arm — swings on hover */}
+      <g className="ak-lamp">
+        <line x1="64" y1="6" x2="64" y2="16" stroke="var(--ink-line)" strokeWidth="1.8" />
+        <path d="M59 24 L69 24 L66.5 16.5 L61.5 16.5 Z" fill="var(--khaki)" stroke="var(--ink-line)" strokeWidth="1.8" strokeLinejoin="round" />
+        <circle cx="64" cy="26.5" r="2.6" fill="var(--lamp)" stroke="var(--ink-line)" strokeWidth="1.4" />
+      </g>
+    </svg>
+  )
+}
+
 /** Primary navigation (contracts/routes.md §3): order follows the nav contract. */
 const NAV_ITEMS = [
   { href: '/', labelKey: 'home' },
@@ -55,7 +100,7 @@ export default async function SiteHeader({
   const currentPath = path.split('?')[0] || '/'
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+    <header className="grid grid-cols-[auto_1fr_auto] items-center gap-x-4 px-4 py-1.5 max-sm:grid-cols-[auto_1fr]">
       {/* US3: the scrolled-state island (data-scrolled) — CSS does the look. */}
       <ScrolledHeaderIsland />
       {/* First focusable element: visually hidden until focused. */}
@@ -67,20 +112,25 @@ export default async function SiteHeader({
       </a>
       <Link
         href="/"
-        className="inline-flex min-h-11 items-center font-[family-name:var(--font-display)] text-lg font-medium underline-offset-4 hover:underline"
+        aria-label={`${name} — ${tNav('home')}`}
+        className="group inline-flex min-h-11 items-center gap-2 rounded-md px-1"
       >
-        {name}
+        <AkMonogram />
+        <span className="sr-only">{name}</span>
       </Link>
-      {/* Full-width row below the brand on narrow screens (clean 320 px wrap),
-          back inline between brand and controls from `sm` up. */}
-      <nav aria-label={tNav('label')} className="order-last w-full sm:order-none sm:w-auto">
-        <ul className="flex list-none flex-wrap items-center gap-x-1 gap-y-1 p-0">
+      {/* Centered links (Adham's layout round): the nav owns the middle
+          column on ≥sm; on 320px it wraps as a full-width second row. */}
+      <nav
+        aria-label={tNav('label')}
+        className="order-last row-start-2 col-span-2 max-sm:col-span-2 sm:order-none sm:row-start-1 sm:col-start-2 sm:justify-self-center"
+      >
+        <ul className="flex list-none flex-wrap items-center justify-center gap-x-0.5 gap-y-0.5 p-0">
           {NAV_ITEMS.map(({ href, labelKey }) => (
             <li key={href}>
               <Link
                 href={href}
                 aria-current={currentPath === href ? 'page' : undefined}
-                className={`inline-flex min-h-11 items-center rounded-md px-3 text-sm underline-offset-4 hover:underline ${
+                className={`inline-flex min-h-11 items-center rounded-lg px-3 text-sm underline-offset-4 transition-colors hover:bg-surface ${
                   currentPath === href ? 'font-semibold' : 'font-medium'
                 }`}
               >
@@ -90,15 +140,13 @@ export default async function SiteHeader({
           ))}
         </ul>
       </nav>
-      <div className="flex items-center gap-2">
-        {/* T036/T037 (US4): the ambient-motion pause control, adjacent to the
-            lamp. Server-passed constant label; hidden by the island itself
-            when the dashboard level is 'off' or the environment suppresses. */}
+      <div className="flex items-center gap-1.5 sm:col-start-3 sm:justify-self-end">
+        {/* The weather dial (ambient pause) — diegetic control. */}
         <AmbientEffectsToggle
           label={tSeason('ambientPauseLabel')}
           ambientEffects={ambientEffects}
         />
-        {/* T071 (US5): the lamp pull-string — appearance toggle. */}
+        {/* The hanging studio lamp — appearance toggle. */}
         <LampSwitch label={tAppearance('lamp')} />
         <LanguageSwitch locale={locale} path={path} />
       </div>
