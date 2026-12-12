@@ -39,6 +39,10 @@ const doc: SiteSetting = {
       en: 'Hello, I found your portfolio.',
       ar: 'أهلاً، وصلت للبورتفوليو بتاعك.',
     },
+    responseTimePromise: {
+      en: 'I reply within one business day.',
+      ar: 'بردّ خلال يوم عمل واحد.',
+    },
   },
   social: {
     linkedin: 'https://www.linkedin.com/in/test-owner',
@@ -95,5 +99,22 @@ describe('mapSiteSettings', () => {
     const fallbackMapped = mapSiteSettings(legacyDoc as Partial<SiteSetting>, 'ar')
     expect(fallbackMapped.ambientEffects).toBe('subtle')
     expect(validate(fallbackMapped), `legacy fallback: ${JSON.stringify(validate.errors)}`).toBe(true)
+  })
+
+  it('resolves responseTimePromise per locale and falls back safely for legacy rows', () => {
+    expect(mapSiteSettings(doc, 'en').contact.responseTimePromise).toBe(
+      'I reply within one business day.',
+    )
+    expect(mapSiteSettings(doc, 'ar').contact.responseTimePromise).toBe(
+      'بردّ خلال يوم عمل واحد.',
+    )
+
+    const legacyDoc: Partial<SiteSetting> = { ...doc, contact: { ...doc.contact! } }
+    delete legacyDoc.contact?.responseTimePromise
+    for (const locale of LOCALES) {
+      const mapped = mapSiteSettings(legacyDoc, locale)
+      expect(mapped.contact.responseTimePromise.length).toBeGreaterThan(0)
+      expect(validate(mapped), `legacy ${locale}: ${JSON.stringify(validate.errors)}`).toBe(true)
+    }
   })
 })

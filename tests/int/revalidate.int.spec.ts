@@ -45,7 +45,7 @@ describe('POST /api/revalidate (T044)', () => {
 
   afterEach(() => {
     if (originalSecret === undefined) {
-      delete process.env.REVALIDATE_SECRET
+      delete (process.env as Record<string, string | undefined>).REVALIDATE_SECRET
     } else {
       process.env.REVALIDATE_SECRET = originalSecret
     }
@@ -128,7 +128,7 @@ describe('POST /api/revalidate (T044)', () => {
   })
 
   it('answers 401 for everything when REVALIDATE_SECRET is unset', async () => {
-    delete process.env.REVALIDATE_SECRET
+    delete (process.env as Record<string, string | undefined>).REVALIDATE_SECRET
     const ts = Math.floor(Date.now() / 1000)
     const response = await postSigned(VALID_BODY, ts)
 

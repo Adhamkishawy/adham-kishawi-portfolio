@@ -5,6 +5,7 @@ import * as migration_20261209_235340_two_factor from './20261209_235340_two_fac
 import * as migration_20261210_003823_two_factor_must_reenrol from './20261210_003823_two_factor_must_reenrol';
 import * as migration_20261210_125751_portfolio_content_model from './20261210_125751_portfolio_content_model';
 import * as migration_20261211_140000_ambient_effects from './20261211_140000_ambient_effects';
+import * as migration_20261212_002801_004_contact_stack from './20261212_002801_004_contact_stack';
 
 export const migrations = [
   {
@@ -35,11 +36,16 @@ export const migrations = [
   {
     up: migration_20261210_125751_portfolio_content_model.up,
     down: migration_20261210_125751_portfolio_content_model.down,
-    name: '20261210_125751_portfolio_content_model'
+    name: '20261210_125751_portfolio_content_model',
   },
   {
     up: migration_20261211_140000_ambient_effects.up,
     down: migration_20261211_140000_ambient_effects.down,
     name: '20261211_140000_ambient_effects',
+  },
+  {
+    up: migration_20261212_002801_004_contact_stack.up,
+    down: migration_20261212_002801_004_contact_stack.down,
+    name: '20261212_002801_004_contact_stack'
   },
 ];

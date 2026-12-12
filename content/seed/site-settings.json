@@ -24,7 +24,11 @@
       }
     },
     "phone": "+201031445949",
-    "email": "adhamkishawi@gmail.com"
+    "email": "adhamkishawi@gmail.com",
+    "responseTimePromise": {
+      "en": "I usually reply within 24 hours.",
+      "ar": "بردّ عادةً خلال ٢٤ ساعة."
+    }
   },
   "social": {
     "linkedin": "https://www.linkedin.com/in/adham-kishawi/",

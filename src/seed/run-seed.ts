@@ -81,6 +81,12 @@ export function mapSeedSettings(json: SeedSettingsJson) {
       email: json.contact.email,
       phone: json.contact.phone,
       whatsappPrefill: json.contact.whatsapp.prefill,
+      // 004 data-model.md §2: seeded once; the migration backfills the same
+      // defaults for rows that already exist.
+      responseTimePromise: {
+        en: 'I usually reply within 24 hours.',
+        ar: 'بردّ عادةً خلال ٢٤ ساعة.',
+      },
     },
     social: json.social,
     availability: {

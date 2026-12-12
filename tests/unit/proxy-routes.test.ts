@@ -14,16 +14,16 @@ import {
  */
 
 describe('PUBLIC_PAGES', () => {
-  it('lists exactly the seven static routes', () => {
+  it('lists exactly the eight static routes', () => {
     expect([...PUBLIC_PAGES].sort()).toEqual(
-      ['/', '/about', '/faq', '/privacy', '/resume', '/services', '/work'].sort(),
+      ['/', '/about', '/contact', '/faq', '/privacy', '/resume', '/services', '/work'].sort(),
     )
   })
 })
 
 describe('isAllowedPublicSubpath', () => {
   it('allows every static public page', () => {
-    for (const page of ['/', '/work', '/about', '/services', '/resume', '/faq', '/privacy']) {
+    for (const page of ['/', '/work', '/about', '/services', '/resume', '/faq', '/contact', '/privacy']) {
       expect(isAllowedPublicSubpath(page)).toBe(true)
     }
   })

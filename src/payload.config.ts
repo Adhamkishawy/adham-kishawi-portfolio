@@ -11,6 +11,7 @@ import { CloudflareContext, getCloudflareContext } from '@opennextjs/cloudflare'
 import { GetPlatformProxyOptions } from 'wrangler'
 
 import { AuthEvents } from './collections/AuthEvents'
+import { ContactMessages } from './collections/ContactMessages'
 import { FaqEntries } from './collections/FaqEntries'
 import { ProcessSteps } from './collections/ProcessSteps'
 import { Projects } from './collections/Projects'
@@ -144,6 +145,9 @@ export default buildConfig({
     ProcessSteps,
     Testimonials,
     FaqEntries,
+    // Feature 004: the contact-form inbox (data-model.md §1) — admin-only,
+    // created exclusively by the server action via the local API.
+    ContactMessages,
   ],
   globals: [SiteSettings, AboutProfile, PrivacyPolicy],
   // GraphQL is off: smaller Worker bundle and avoids workerd#5175 (research.md §1).

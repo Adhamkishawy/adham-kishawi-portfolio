@@ -7,16 +7,6 @@
       "aria": "Read this page in Arabic"
     }
   },
-  "contact": {
-    "email": "Email",
-    "phone": "Phone",
-    "whatsapp": "WhatsApp",
-    "linkedin": "LinkedIn",
-    "github": "GitHub",
-    "facebook": "Facebook",
-    "instagram": "Instagram",
-    "listLabel": "Contact and social links"
-  },
   "nav": {
     "label": "Main navigation",
     "home": "Home",
@@ -29,6 +19,14 @@
     "privacy": "Privacy"
   },
   "contact": {
+    "email": "Email",
+    "phone": "Phone",
+    "whatsapp": "WhatsApp",
+    "linkedin": "LinkedIn",
+    "github": "GitHub",
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "listLabel": "Contact and social links",
     "title": "Contact",
     "form": {
       "name": "Name",

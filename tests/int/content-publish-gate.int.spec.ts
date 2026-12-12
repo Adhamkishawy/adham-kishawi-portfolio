@@ -96,8 +96,8 @@ describe('content publish gate (US3: T055)', () => {
     // Keep the test hermetic (same contract as site-settings.int.spec.ts).
     originalSiteUrl = process.env.PUBLIC_SITE_URL
     originalRevalidateSecret = process.env.REVALIDATE_SECRET
-    delete process.env.PUBLIC_SITE_URL
-    delete process.env.REVALIDATE_SECRET
+    delete (process.env as Record<string, string | undefined>).PUBLIC_SITE_URL
+    delete (process.env as Record<string, string | undefined>).REVALIDATE_SECRET
 
     payload = await getPayload({ config })
     // Canary: this file owns its own empty D1 and never touches users.

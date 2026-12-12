@@ -23,6 +23,8 @@ export interface PublicSiteSettings {
     email: string
     phone: string
     whatsappUrl: string
+    /** 004 FR-004/FR-009: shown on the contact success state + auto-reply. */
+    responseTimePromise: string
   }
   social: {
     linkedin?: string
@@ -42,6 +44,14 @@ export interface PublicSiteSettings {
 type BilingualField = { en?: string | null; ar?: string | null } | null | undefined
 
 const SOCIAL_KEYS = ['linkedin', 'github', 'facebook', 'instagram'] as const
+
+// 004 data-model.md §3: legacy rows created before the column exists (and any
+// unset value) fall back to this safe bilingual promise — the mapped shape is
+// always a non-empty string, exactly like the ambientEffects 'subtle' legacy.
+export const RESPONSE_PROMISE_FALLBACK = {
+  en: 'I usually reply within 24 hours.',
+  ar: 'بردّ عادةً خلال ٢٤ ساعة.',
+} as const
 
 function readString(value: unknown): string {
   return typeof value === 'string' ? value : ''
@@ -106,6 +116,9 @@ export function mapSiteSettings(
       email,
       phone,
       whatsappUrl,
+      responseTimePromise:
+        readBilingual(doc?.contact?.responseTimePromise, locale) ||
+        RESPONSE_PROMISE_FALLBACK[locale],
     },
     social,
     availability,

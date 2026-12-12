@@ -22,11 +22,12 @@
     "contact": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["email", "phone", "whatsappUrl"],
+      "required": ["email", "phone", "whatsappUrl", "responseTimePromise"],
       "properties": {
         "email": { "type": "string", "format": "email" },
         "phone": { "type": "string", "pattern": "^\\+[1-9]\\d{7,14}$" },
-        "whatsappUrl": { "type": "string", "pattern": "^https://wa\\.me/[1-9]\\d{7,14}\\?text=" }
+        "whatsappUrl": { "type": "string", "pattern": "^https://wa\\.me/[1-9]\\d{7,14}\\?text=" },
+        "responseTimePromise": { "type": "string", "minLength": 1, "maxLength": 100, "description": "004: locale-resolved reply promise; a safe fallback is applied at mapping time for legacy rows." }
       }
     },
     "social": {

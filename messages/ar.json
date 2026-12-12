@@ -7,16 +7,6 @@
       "aria": "اقرا الصفحة دي بالإنجليزي"
     }
   },
-  "contact": {
-    "email": "إيميل",
-    "phone": "تليفون",
-    "whatsapp": "واتساب",
-    "linkedin": "LinkedIn",
-    "github": "GitHub",
-    "facebook": "Facebook",
-    "instagram": "Instagram",
-    "listLabel": "طرق التواصل والحسابات"
-  },
   "nav": {
     "label": "التنقل الرئيسي",
     "home": "الرئيسية",
@@ -29,6 +19,14 @@
     "privacy": "الخصوصية"
   },
   "contact": {
+    "email": "إيميل",
+    "phone": "تليفون",
+    "whatsapp": "واتساب",
+    "linkedin": "LinkedIn",
+    "github": "GitHub",
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "listLabel": "طرق التواصل والحسابات",
     "title": "تواصل",
     "form": {
       "name": "الاسم",
