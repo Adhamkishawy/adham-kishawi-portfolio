@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server'
 import AmbientEffectsToggle from '@/components/AmbientEffectsToggle'
 import LampSwitch from '@/components/LampSwitch'
 import LanguageSwitch from '@/components/LanguageSwitch'
+import ScrolledHeaderIsland from '@/components/header/ScrolledHeaderIsland'
 import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import type { AmbientEffectsLevel } from '@/lib/seasons'
@@ -55,6 +56,8 @@ export default async function SiteHeader({
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+      {/* US3: the scrolled-state island (data-scrolled) — CSS does the look. */}
+      <ScrolledHeaderIsland />
       {/* First focusable element: visually hidden until focused. */}
       <a
         href="#main"

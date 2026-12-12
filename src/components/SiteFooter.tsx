@@ -19,7 +19,7 @@ export default async function SiteFooter({ contact, social }: SiteFooterProps) {
   const [t, tNav] = await Promise.all([getTranslations('home'), getTranslations('nav')])
 
   return (
-    <footer data-perch="footer-doormat" className="mx-auto w-full max-w-[60rem] px-4 py-8">
+    <footer data-perch="footer-doormat" className="mx-auto w-full max-w-[60rem] px-4 pt-8 pb-14">
       <StudioPropArtwork slot="prop-footer-doormat" className="mb-4 w-40" />
       <h2 className="font-[family-name:var(--font-display)] text-lg font-medium">
         {t('contactHeading')}

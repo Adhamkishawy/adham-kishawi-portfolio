@@ -197,7 +197,7 @@ export function StudioRoomWindowLayer({ season }: { season: SeasonId }) {
     <div
       data-room-layer="window"
       data-room-season-slot="window"
-      className="pointer-events-none absolute top-[clamp(96px,10vh,150px)] right-[calc(50%_+_31rem)] w-[clamp(160px,12.5vw,190px)] hidden min-[1440px]:block" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
+      className="pointer-events-none absolute top-[clamp(96px,10vh,150px)] right-[calc(50%_+_31.5rem)] w-[clamp(150px,12vw,176px)] hidden min-[1440px]:block" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
     >
       <svg viewBox="0 0 200 260" shapeRendering="geometricPrecision" aria-hidden="true" focusable="false" className="h-auto w-full select-none">
         <rect x="0" y="244" width="200" height="16" rx="5" fill={WOOD} stroke={INK} strokeWidth="2.4" />

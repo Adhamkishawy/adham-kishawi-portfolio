@@ -6,6 +6,7 @@ import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server
 
 import { routing } from '@/i18n/routing'
 import AmbientSeasonLoader from '@/components/AmbientSeasonLoader'
+import StudioMotionLoader from '@/components/studio/StudioMotionLoader'
 import StudioRoomStage from '@/components/studio/StudioRoomStage'
 import { appearanceScript } from '@/lib/appearance-script'
 import { getPublicSettingsSafe } from '@/lib/settings'
@@ -125,6 +126,11 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
           season={settings?.activeSeason ?? 'default'}
           ambientEffects={settings?.ambientEffects ?? 'subtle'}
         />
+        {/* US3 (contracts/motion-layer.md §1): the single motion runtime —
+            reveals, room parallax and the data-motion-active gate. Null-render
+            island; GSAP loads dynamically after idle, never on the critical
+            path, and never under a static gate. */}
+        <StudioMotionLoader />
       </body>
     </html>
   )
