@@ -51,7 +51,7 @@ Single Next.js app: `src/`, `tests/`, `messages/`, `docs/` at repository root (p
 
 ### Tests for User Story 1
 
-- [ ] T006 [P] [US1] Write Playwright spec `tests/e2e/us1-room.spec.ts`: room stage present on all 9 public routes in EN + AR; no plain-background gaps below hero; `data-room-layer` set matches the manifest; RTL run keeps identical layer orientation (screenshot diff EN vs AR art regions); print emulation hides the stage; JS-disabled run shows full static room — expected to FAIL until T007–T011 land
+- [X] T006 [P] [US1] Write Playwright spec `tests/e2e/us1-room.spec.ts`: room stage present on all 9 public routes in EN + AR; no plain-background gaps below hero; `data-room-layer` set matches the manifest; RTL run keeps identical layer orientation (screenshot diff EN vs AR art regions); print emulation hides the stage; JS-disabled run shows full static room — expected to FAIL until T007–T011 land
 
 ### Implementation for User Story 1
 
