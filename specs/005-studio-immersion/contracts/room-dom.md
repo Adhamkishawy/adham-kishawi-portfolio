@@ -4,22 +4,28 @@ The room stage's structural promise to pages, the mascot feature and tests. Cons
 
 ## §1 Mount point
 
-`src/app/(frontend)/[locale]/layout.tsx` renders `<StudioRoomStage />` as the first child of `<body>`, before header/main/footer. The stage is `position: fixed; inset: 0; z-index: -1` (behind all content, never scrollable, never interactive).
+`src/app/(frontend)/[locale]/layout.tsx` wraps the whole page (header/main/footer) in a RELATIVE wrapper with `padding-bottom` equal to the floor height; `<StudioRoomStage />` is its first child — `position: absolute; inset: 0; z-index: -1` — so the room spans exactly the rendered document height and scrolls WITH the content (architecture B, research.md §2).
 
 ## §2 Layer structure
 
 ```html
-<div data-room-stage aria-hidden="true">
-  <div data-room-layer="wall"    class="…">…SVG…</div>
-  <div data-room-layer="wainscot" />
-  <div data-room-layer="window"  data-room-season-slot="window" />
-  <div data-room-layer="door" />
-  <div data-room-layer="shelf"   data-room-season-slot="room-props" />
-  <div data-room-layer="floor"   data-room-season-slot="room-props" />
+<div class="relative pb-[floor-h]">        <!-- layout wrapper -->
+  <div data-room-stage aria-hidden="true">  <!-- absolute inset-0, z -1 -->
+    <div data-room-layer="wall" />          <!-- full-height wall wash -->
+    <div data-room-layer="ceiling" />       <!-- crown trim line -->
+    <div data-room-layer="wainscot" />      <!-- band above the floor -->
+    <div data-room-layer="floor" data-room-season-slot="room-props" />
+    <div data-room-layer="window"  data-room-season-slot="window" />   <!-- hung, top-right gutter -->
+    <div data-room-layer="gallery" />       <!-- hung cluster, mid-right gutter -->
+    <div data-room-layer="bookcase" data-room-season-slot="room-props" /> <!-- stands on floor, bottom-left -->
+    <div data-room-layer="door" />          <!-- stands on floor, bottom-right -->
+  </div>
+  …page content…
 </div>
 ```
 
 - Every layer: `pointer-events: none`, no focusables, `aria-hidden` inherited from the stage.
+- Anchoring: floor-standing pieces use `bottom: var(--room-floor-h)` with a cel contact-shadow ellipse; hung pieces need no contact. Furniture renders only ≥ 1440px and anchors to the content column edges (`calc(50% ± 31rem)`), so it can never overlap text in either locale or direction.
 - Mood: layers carry NO day/night duplication at the element level; SVG fills/strokes reference the existing CSS custom properties (`--bg`, `--surface`, `--khaki`, `--brown`, `--lamp`, `--ink-line`) so `data-appearance="night"` restyles them with zero JS (technique already proven by `.studio-lamp-glow`).
 - Season: `[data-season="…"]` selectors retint `data-room-season-slot` elements (window view + room prop accents), matching Feature 003's four-layer preset contract.
 - Physical coordinates only (`left/right/width/transform`), so Arabic RTL keeps identical art orientation.

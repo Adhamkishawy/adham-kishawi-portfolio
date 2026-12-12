@@ -65,11 +65,23 @@
     [data-ambient-canvas] {
       display: none !important;
     }
+
+    /* T011 (feature 005, contracts/room-dom.md §4): reduced motion keeps the
+       room a fully static frame — no transitions or animations on any layer
+       (the US3 parallax/reveal runtime additionally never registers). */
+    [data-room-stage],
+    [data-room-stage] * {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 
-  /* Studio lamp glow layer shifts smoothly between Daylight and Lamp-on without JS */
+  /* Studio lamp glow layer shifts smoothly between Daylight and Lamp-on without JS.
+     Daylight keeps the lamp IDLE (Adham's 2026-12-12 review: a lamp glowing at
+     full strength in daylight is not logical) — a 0.05 whisper of warm glass
+     at most; night is the lit cone. */
   .studio-lamp-glow {
-    opacity: 0.14;
+    opacity: 0.05;
     transition: opacity 240ms ease;
   }
 
@@ -93,7 +105,8 @@
 /*
  * T003 (FR-012): print styles, mainly for /resume. Paper is white whatever the
  * Lamp is doing, so ink turns black-on-white and the layout uses the whole
- * sheet. Site chrome — the <header> nav, the switches, the <footer> — and any
+ * sheet. Site chrome — the <header> nav, the switches, the <footer> — the
+ * decorative studio room stage (feature 005, FR-015) — and any
  * element carrying `.print-hidden` disappears; blocks carrying
  * `.print-avoid-break` (timeline entries, highlights, skill groups) ask to stay
  * on one page. Logical properties only: the Arabic resume mirrors exactly like
@@ -104,6 +117,7 @@
   footer,
   .print-hidden,
   .studio-prop-ornament,
+  [data-room-stage],
   [data-ambient-canvas] {
     display: none !important;
   }

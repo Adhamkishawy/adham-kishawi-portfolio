@@ -9,13 +9,15 @@ import {
 } from '@/lib/studio-room'
 
 describe('ROOM_LAYERS manifest (data-model.md §2, contracts/room-dom.md §2)', () => {
-  it('contains exactly the six contract layers, in stacking order', () => {
+  it('contains exactly the contract layers (architecture B, in-flow)', () => {
     expect(ROOM_LAYERS.map((layer) => layer.id)).toEqual([
       'wall',
+      'ceiling',
       'wainscot',
       'window',
+      'gallery',
+      'bookcase',
       'door',
-      'shelf',
       'floor',
     ])
   })
@@ -54,6 +56,6 @@ describe('ROOM_LAYERS manifest (data-model.md §2, contracts/room-dom.md §2)', 
     for (const id of ROOM_LAYERS.map((layer) => layer.id) as RoomLayerId[]) {
       expect(roomLayerById(id).id).toBe(id)
     }
-    expect(() => roomLayerById('ceiling' as RoomLayerId)).toThrow(/unknown room layer/)
+    expect(() => roomLayerById('chandelier' as RoomLayerId)).toThrow(/unknown room layer/)
   })
 })

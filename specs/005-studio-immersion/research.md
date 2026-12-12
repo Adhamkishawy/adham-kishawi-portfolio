@@ -24,13 +24,15 @@ All pairs clear WCAG 2.2 AA (4.5:1) and the normal-text AAA bar (7:1). A unit te
 
 **Season harmony note**: winter Day `--season #2B5B84` is the closest hue to the new primary. Presets stay unchanged (003 decision); implementation includes a visual QA pass over winter × blueberry with a documented fallback (nudge winter toward icier `#2E6B7E`) only if the clash is real. Recorded as a task, not a preset change now.
 
-## §2 Room architecture: fixed layered stage, not in-flow bands
+## §2 Room architecture: in-flow room (architecture B — amended after Adham's 2026-12-12 review)
 
-**Decision**: `StudioRoomStage` renders in the locale layout behind `<main>` as fixed, viewport-anchored decorative layers: (1) wall plane with wainscot line, (2) window + view slot, (3) door, (4) shelf strip, (5) floor band anchored to the viewport bottom. Content scrolls OVER the room; layers parallax at gentle differential rates via `transform: translate3d` only. Mobile gets a simplified portrait stage (wall + floor + window). The hero's existing desk scene stays as the opening furniture; its outer "card" chrome dissolves into the room (backdrop continues behind it).
+**Decision (amended)**: the first build used a viewport-FIXED stage; Adham's review + the visual-qa loop (5.5 → 8.5/10 over 4 cycles) showed it reads as "props floating in gray" — the wall never moves with the scroll. **Architecture B**: the stage is `position: absolute; inset: 0` inside a RELATIVE wrapper around the whole page (header/main/footer) in the locale layout, so it spans exactly the rendered document height. The wall scrolls WITH the content; the wainscot + floorboard bands anchor to the PAGE bottom (the wrapper gets `padding-bottom: floor-height` so the footer never sits on the tiles); a ceiling trim line tops the frame. Furniture is absolutely placed INSIDE the page at gutter positions — window hung top-right, a wall-gallery cluster (clock + frames + small shelf) mid-right, the library bookcase standing on the floor bottom-left, the door standing bottom-right — each floor piece with a cel contact-shadow ellipse. Furniture shows only ≥ 1440px (where the gutter ≥ 240px) and anchors to the CONTENT column edges (`calc(50% ± 31rem)`), so it can never sit behind text in either locale. The hero desk sits on a rug (not a private floor strip) with an angled front edge.
 
-**Rationale**: a fixed stage has **no page-length seams at all** (FR-005 for 200-px Privacy to 20k-px Resume), costs one compositing layer per band, and makes "inside the room" literally true — the room stays around you while content moves. In-flow wall bands would need per-page choreography and stitch visibly on short/long pages.
+**Rationale**: "scroll = walking along the studio wall" is the experience Adham asked for; absolute-in-flow gives exact page-height coverage (no seams on any page length, FR-005) with zero JS; gutter-anchored furniture makes collisions structurally impossible rather than tuned-away.
 
-**Alternatives**: repeating in-flow wall bands (seams, per-page tuning); a full-page SVG background-image (no parallax, no mood/season layering, harder print/no-JS control); canvas-drawn room (heavier, worse a11y/print story than DOM/SVG, duplicate of the ambient canvas idea).
+**Alternatives**: viewport-fixed stage (rejected — reads as floating props; kept only as a documented dead end); repeating in-flow SVG bands per section (per-page tuning, seams); canvas-drawn room (heavier, worse a11y/print story).
+
+**Review artifacts**: visual-qa cycles logged in the feature branch commits; final state 8.5/10 (EN 1920) with RTL pass (art unmirrored, bidi correct).
 
 **Coordinates/RTL**: room layers use physical `left/right` + `transform` (decorative, `aria-hidden`), never logical properties, so RTL mirrors layout only — art orientation is identical in AR (constitution II). The logical-CSS lint stays for content/layout code.
 

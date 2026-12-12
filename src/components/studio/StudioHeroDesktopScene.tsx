@@ -212,6 +212,13 @@ function DesktopSeasonalDeskProp({ season }: { season: SeasonId }) {
  * Desktop cel-shaded studio illustration (`640×460`). Always wrapped in
  * `dir="ltr"` and `aria-hidden="true"` so architectural proportions never mirror
  * in RTL (`Principle II` & `contracts/studio-slots.md`).
+ *
+ * T010 (feature 005): the scene OPENS INTO the fixed room stage — the old
+ * rounded-card backdrop and its in-card wainscot band are gone, and the
+ * furniture (window, shelf, note, lamp, monitor, desk, chair) now sits
+ * directly on the room wall behind it. The viewBox is unchanged so the
+ * perch layout, the reserved mascot zone and first-paint behavior are
+ * untouched (FR-003).
  */
 export default function StudioHeroDesktopScene({ season, className }: StudioHeroDesktopSceneProps) {
   return (
@@ -229,23 +236,8 @@ export default function StudioHeroDesktopScene({ season, className }: StudioHero
         shapeRendering="geometricPrecision"
         className="h-auto w-full select-none"
       >
-        {/* Studio room backdrop */}
-        <rect
-          x="12"
-          y="12"
-          width="616"
-          height="436"
-          rx="18"
-          fill="var(--surface)"
-          stroke="var(--ink-line)"
-          strokeWidth="2.5"
-        />
-        {/* Subtle wall wainscot band */}
-        <path
-          d="M14 276 L626 276 L626 334 L14 334 Z"
-          fill="var(--season-soft)"
-          opacity="0.55"
-        />
+        {/* T010: no card chrome — the room stage (`StudioRoomStage`) supplies
+            the wall and wainscot this furniture now lives against. */}
 
         {/* Framed studio window */}
         <rect
@@ -459,7 +451,10 @@ export default function StudioHeroDesktopScene({ season, className }: StudioHero
         {/* Seasonal desk prop slot */}
         <DesktopSeasonalDeskProp season={season} />
 
-        {/* Studio desk plank & legs */}
+        {/* Studio desk plank & legs — with a front EDGE face (T010 amendment:
+            Adham's 2026-12-12 review — the desk should sit at an angle, not
+            stare flat at the viewer; the parallelogram front + tilted chair
+            imply the turn within the cel language). */}
         <rect
           x="32"
           y="334"
@@ -470,45 +465,63 @@ export default function StudioHeroDesktopScene({ season, className }: StudioHero
           stroke="var(--ink-line)"
           strokeWidth="2.5"
         />
+        {/* Desk front edge: the angled face turning toward the room */}
+        <path
+          d="M44 356 L596 356 L584 372 L56 372 Z"
+          fill="color-mix(in srgb, var(--khaki) 72%, var(--ink) 28%)"
+          stroke="var(--ink-line)"
+          strokeWidth="2.4"
+          strokeLinejoin="round"
+        />
         <rect
           x="64"
-          y="356"
+          y="366"
           width="20"
-          height="92"
+          height="82"
           fill="var(--brown)"
           stroke="var(--ink-line)"
           strokeWidth="2.5"
         />
         <rect
           x="556"
-          y="356"
+          y="366"
           width="20"
-          height="92"
+          height="82"
           fill="var(--brown)"
           stroke="var(--ink-line)"
           strokeWidth="2.5"
         />
 
-        {/* Foreground studio chair silhouette */}
-        <rect
-          x="252"
-          y="376"
-          width="136"
-          height="58"
-          rx="14"
-          fill="var(--season)"
-          stroke="var(--ink-line)"
-          strokeWidth="2.5"
-        />
-        <rect
-          x="266"
-          y="388"
-          width="108"
-          height="10"
-          rx="5"
-          fill="var(--season-soft)"
-          opacity="0.7"
-        />
+        {/* The desk rug: grounds the furniture on the room's wall plane without
+            pretending a private floor (visual-qa cycle 2 — a hard floor strip
+            read as a floating collage; a rug is how a desk sits on a floor you
+            are looking at from across the room). */}
+        <rect x="96" y="424" width="448" height="34" rx="17" fill="color-mix(in srgb, var(--khaki) 55%, var(--surface) 45%)" stroke="var(--ink-line)" strokeWidth="2.4" />
+        <rect x="112" y="431" width="416" height="20" rx="10" fill="none" stroke="var(--ink-line)" strokeWidth="1.6" opacity="0.5" />
+        <ellipse cx="320" cy="452" rx="200" ry="5" fill="var(--ink-line)" opacity="0.1" />
+
+        {/* Foreground studio chair silhouette — slightly turned into the angle */}
+        <g transform="rotate(-5 320 405)">
+          <rect
+            x="252"
+            y="376"
+            width="136"
+            height="58"
+            rx="14"
+            fill="var(--season)"
+            stroke="var(--ink-line)"
+            strokeWidth="2.5"
+          />
+          <rect
+            x="266"
+            y="388"
+            width="108"
+            height="10"
+            rx="5"
+            fill="var(--season-soft)"
+            opacity="0.7"
+          />
+        </g>
       </svg>
     </div>
   )

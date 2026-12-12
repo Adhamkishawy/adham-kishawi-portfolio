@@ -55,11 +55,11 @@ Single Next.js app: `src/`, `tests/`, `messages/`, `docs/` at repository root (p
 
 ### Implementation for User Story 1
 
-- [ ] T007 [US1] Create `src/components/studio/StudioRoomBackdrop.tsx` — inline-SVG bands (wall, wainscot, window, door, shelf, floor) per contracts/room-dom.md §2: fills/strokes reference existing CSS custom properties (`--bg`, `--surface`, `--khaki`, `--brown`, `--lamp`, `--ink-line`), `data-room-season-slot` on window/room-props, physical coordinates only (never mirrored in RTL)
-- [ ] T008 [US1] Create `src/components/studio/StudioRoomStage.tsx` — server component: `position: fixed; inset: 0; z-index: -1`, `aria-hidden`, `pointer-events: none` on all layers (contract §2), simplified mobile portrait variant per research.md §2
-- [ ] T009 [US1] Mount `<StudioRoomStage />` in `src/app/(frontend)/[locale]/layout.tsx` as the first child of `<body>` (contract §1); keep `body { background: var(--bg) }` as the no-SVG fallback
-- [ ] T010 [US1] Dissolve the hero card: adapt `src/components/studio/StudioHero.tsx` (+ Desktop/Mobile scenes) so the studio scene opens into the room (drop the rounded-card chrome, keep the text-first reading area, the reserved mascot zone and FR-003 first-paint behavior)
-- [ ] T011 [US1] Suppression CSS in `src/styles/globals.css`: `@media print` hides `[data-room-stage]` alongside existing props; `prefers-reduced-motion` keeps the stage fully static (no transitions on layers)
+- [X] T007 [US1] Create `src/components/studio/StudioRoomBackdrop.tsx` — inline-SVG bands (wall, wainscot, window, door, shelf, floor) per contracts/room-dom.md §2: fills/strokes reference existing CSS custom properties (`--bg`, `--surface`, `--khaki`, `--brown`, `--lamp`, `--ink-line`), `data-room-season-slot` on window/room-props, physical coordinates only (never mirrored in RTL)
+- [X] T008 [US1] Create `src/components/studio/StudioRoomStage.tsx` — server component: `position: fixed; inset: 0; z-index: -1`, `aria-hidden`, `pointer-events: none` on all layers (contract §2), simplified mobile portrait variant per research.md §2
+- [X] T009 [US1] Mount `<StudioRoomStage />` in `src/app/(frontend)/[locale]/layout.tsx` as the first child of `<body>` (contract §1); keep `body { background: var(--bg) }` as the no-SVG fallback
+- [X] T010 [US1] Dissolve the hero card: adapt `src/components/studio/StudioHero.tsx` (+ Desktop/Mobile scenes) so the studio scene opens into the room (drop the rounded-card chrome, keep the text-first reading area, the reserved mascot zone and FR-003 first-paint behavior)
+- [X] T011 [US1] Suppression CSS in `src/styles/globals.css`: `@media print` hides `[data-room-stage]` alongside existing props; `prefers-reduced-motion` keeps the stage fully static (no transitions on layers)
 - [ ] T012 [US1] Run `us1-room.spec.ts` across `en-desktop`, `ar-desktop`, `mobile-360`, `reduced-motion`; fix until green; capture EN/AR full-page screenshots as evidence
 
 **Checkpoint**: the site IS the room — shippable MVP on its own

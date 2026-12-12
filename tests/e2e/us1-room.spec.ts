@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
 // Relative import (not the `@/` alias): no e2e spec relies on tsconfig path
 // resolution inside Playwright's transform, and this keeps the manifest the
