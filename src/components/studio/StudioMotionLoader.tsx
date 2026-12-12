@@ -27,7 +27,6 @@ export default function StudioMotionLoader() {
   useEffect(() => {
     let killed = false
     let context: { revert: () => void } | undefined
-    let unsub: (() => void) | undefined
     let idle: number | undefined
 
     const setFlag = (full: boolean) => {
@@ -89,7 +88,7 @@ export default function StudioMotionLoader() {
     }
 
     const env = motionEnvironment()
-    unsub = env.subscribe((gate) => {
+    const unsub = env.subscribe((gate) => {
       if (gate === 'static') {
         teardown()
         setFlag(false)
@@ -107,7 +106,7 @@ export default function StudioMotionLoader() {
 
     return () => {
       killed = true
-      unsub?.()
+      unsub()
       teardown()
       if (idle !== undefined) {
         if (typeof cancelIdleCallback === 'function') {
