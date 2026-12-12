@@ -1,0 +1,292 @@
+{
+  "_note": "TEMPORARY demo content for visualizing the final look of the preview deploy (agreed with Adham 2026-12-12, grill session). Every string is clearly marked DEMO so nothing here can be mistaken for a real client, testimonial or metric (constitution Principle VIII). Created by `pnpm seed:dummy:remote`, removed again by the same script with `--remove`. Never referenced by tests.",
+  "projects": [
+    {
+      "slug": "demo-atelier-bilingual-storefront",
+      "category": "client",
+      "featured": true,
+      "sortOrder": 0,
+      "title": {
+        "en": "DEMO — Atelier Rosa bilingual storefront",
+        "ar": "تجريبي — متجر أتيليه روزا بلغتين"
+      },
+      "summary": {
+        "en": "DEMO sample: a bilingual catalog and booking flow for a boutique studio, rendered here to preview how a featured case study sits inside the studio monitor frame.",
+        "ar": "نموذج تجريبي: كتالوج بلغتين ومسار حجز لاستوديو بوتيك، معروض هنا لمعاينة شكل دراسة الحالة المميزة جوه إطار المونيتور في الاستوديو."
+      },
+      "outcomeHeadline": {
+        "en": "DEMO outcome line — stands in for one honest, verified result sentence",
+        "ar": "سطر نتيجة تجريبي — بديل مؤقت لجملة نتيجة صادقة وموثقة واحدة"
+      },
+      "isNda": false,
+      "clientOrContext": { "en": "Sample client — demo data", "ar": "عميل تجريبي — بيانات عرض" },
+      "year": "2026",
+      "duration": { "en": "DEMO — 6 weeks", "ar": "تجريبي — ٦ أسابيع" },
+      "role": { "en": "DEMO — Solo web developer", "ar": "تجريبي — مطوّر ويب مستقل" },
+      "teamSize": { "en": "DEMO — 1 developer + the client", "ar": "تجريبي — مطوّر واحد + العميل" },
+      "skills": ["nextjs", "react", "typescript", "tailwind", "payload"],
+      "contextProblem": {
+        "en": "DEMO sample text. Two to four paragraphs would describe the real context here: what the situation was, what was broken or missing, and why it mattered to the people involved.\n\nThis dummy entry exists only so the featured-work monitor, the card grid and the case-study page can be seen with realistic amounts of text before any real project is added from the dashboard.",
+        "ar": "نص تجريبي. هنا كان هيكتب السياق الحقيقي في فقرتين إلى أربع فقرات: الوضع كان إيه، وإيه اللي كان ناقص أو بايظ، وليه كان مهم للأطراف المعنية.\n\nالمدخل الوهمي ده موجود بس عشان يتبان إطارات المونيتور والكروت وصفحة دراسة الحالة بكمية نص واقعية قبل إضافة أي مشروع حقيقي من الداشبورد."
+      },
+      "roleAndAi": {
+        "en": "DEMO sample text. The real entry would state what Adham did himself, and separately what AI tools helped with (drafting, translation, snippets) — honesty is a site principle.",
+        "ar": "نص تجريبي. المدخل الحقيقي هيوضح إيه اللي أدهم عمله بنفسه، وبشكل منفصل إيه اللي ساعدت فيه أدوات الذكاء الاصطناعي (صياغة، ترجمة، مقاطع كود) — الصراحة مبدأ في الموقع."
+      },
+      "outcome": {
+        "en": "DEMO sample text. The honest result in the owner's own words would live here, with any verified metrics explained alongside their source. No numbers are included in demo entries on purpose.",
+        "ar": "نص تجريبي. النتيجة الصادقة بكلام صاحب الشغل هتكون هنا، وأي أرقام موثقة هتتشرح مع مصدرها. عمدًا مفيش أرقام في المدخلات التجريبية."
+      }
+    },
+    {
+      "slug": "demo-workshop-orders-dashboard",
+      "category": "product",
+      "featured": true,
+      "sortOrder": 1,
+      "title": {
+        "en": "DEMO — Workshop orders dashboard",
+        "ar": "تجريبي — لوحة متابعة طلبات ورشة"
+      },
+      "summary": {
+        "en": "DEMO sample: an internal orders dashboard for a small workshop — a second card so the featured-work grid can be judged at a realistic density.",
+        "ar": "نموذج تجريبي: لوحة داخلية لمتابعة طلبات ورشة صغيرة — كارت تاني عشان يتقيم شكل جريد الشغل بكثافة واقعية."
+      },
+      "outcomeHeadline": {
+        "en": "DEMO outcome line — stands in for one honest, verified result sentence",
+        "ar": "سطر نتيجة تجريبي — بديل مؤقت لجملة نتيجة صادقة وموثقة واحدة"
+      },
+      "isNda": false,
+      "clientOrContext": { "en": "Self-initiated demo build", "ar": "مشروع تجريبي شخصي" },
+      "year": "2026",
+      "duration": { "en": "DEMO — 8 weeks", "ar": "تجريبي — ٨ أسابيع" },
+      "role": { "en": "DEMO — Solo web developer", "ar": "تجريبي — مطوّر ويب مستقل" },
+      "teamSize": { "en": "DEMO — 1 developer", "ar": "تجريبي — مطوّر واحد" },
+      "skills": ["react", "typescript", "nodejs", "sqlite"],
+      "contextProblem": {
+        "en": "DEMO sample text. The real entry would explain the workshop's paper-based order flow and what tracking problems it caused.\n\nDummy paragraphs fill the case-study page so its rhythm and typographic scale can be reviewed before real content exists.",
+        "ar": "نص تجريبي. المدخل الحقيقي هيشرح نظام الطلبات الورقي في الورشة ومشاكل المتابعة اللي كان بيسببها.\n\nالفقرات الوهمية بتملأ صفحة دراسة الحالة عشان يتراجع إيقاعها وتدرجها الطباعي قبل ما يحصل محتوى حقيقي."
+      },
+      "roleAndAi": {
+        "en": "DEMO sample text. What the owner built himself vs. what AI tooling assisted with would be separated here.",
+        "ar": "نص تجريبي. هنا هيتفصل اللي بناه صاحب الشغل بنفسه عن اللي ساعدت فيه أدوات الذكاء الاصطناعي."
+      },
+      "outcome": {
+        "en": "DEMO sample text. Qualitative proof and verified metrics with sources would appear here in a real case study.",
+        "ar": "نص تجريبي. الإثبات النوعي والأرقام الموثقة بمصادرها هتظهر هنا في دراسة حالة حقيقية."
+      }
+    },
+    {
+      "slug": "demo-rtl-layout-toolkit",
+      "category": "open-source",
+      "featured": true,
+      "sortOrder": 2,
+      "title": {
+        "en": "DEMO — RTL layout toolkit",
+        "ar": "تجريبي — أدوات تخطيط للعربية RTL"
+      },
+      "summary": {
+        "en": "DEMO sample: an open-source toolkit of logical-property layout helpers — the third featured card, completing the grid for preview purposes.",
+        "ar": "نموذج تجريبي: مجموعة أدوات مفتوحة المصدر لمساعدات التخطيط بالخصائص المنطقية — الكارت المميز التالت اللي بيكمّل الجريد لأغراض المعاينة."
+      },
+      "outcomeHeadline": {
+        "en": "DEMO outcome line — stands in for one honest, verified result sentence",
+        "ar": "سطر نتيجة تجريبي — بديل مؤقت لجملة نتيجة صادقة وموثقة واحدة"
+      },
+      "isNda": false,
+      "clientOrContext": { "en": "Self-initiated demo build", "ar": "مشروع تجريبي شخصي" },
+      "year": "2025",
+      "duration": { "en": "DEMO — 4 weeks", "ar": "تجريبي — ٤ أسابيع" },
+      "role": { "en": "DEMO — Solo web developer", "ar": "تجريبي — مطوّر ويب مستقل" },
+      "teamSize": { "en": "DEMO — 1 developer", "ar": "تجريبي — مطوّر واحد" },
+      "skills": ["typescript", "tailwind", "git"],
+      "contextProblem": {
+        "en": "DEMO sample text. A real entry would describe the repeating RTL bugs the toolkit set out to remove and who hits them.\n\nThis paragraph block exists purely to preview the case-study page layout.",
+        "ar": "نص تجريبي. المدخل الحقيقي هيوصف مشاكل الـ RTL المتكررة اللي الأدوات دي هدفها تشيلها ومين بيواجهها.\n\nكتلة الفقرات دي موجودة بس لمعاينة تخطيط صفحة دراسة الحالة."
+      },
+      "roleAndAi": {
+        "en": "DEMO sample text. Owner's own work and AI assistance would be split honestly here.",
+        "ar": "نص تجريبي. شغل صاحب الموقع ومساعدة الذكاء الاصطناعي هيتقسموا بصراحة هنا."
+      },
+      "outcome": {
+        "en": "DEMO sample text. The honest, sourced result of the real project would be written here.",
+        "ar": "نص تجريبي. النتيجة الصادقة والموثقة للمشروع الحقيقي هتكتب هنا."
+      }
+    }
+  ],
+  "services": [
+    {
+      "title": { "en": "DEMO — Bilingual business site", "ar": "تجريبي — موقع أعمال بلغتين" },
+      "idealFor": {
+        "en": "DEMO — small businesses that need a fast site working fully in English and Arabic",
+        "ar": "تجريبي — الأعمال الصغيرة اللي محتاجة موقع سريع شغال بالكامل بالإنجليزي والعربي"
+      },
+      "summary": {
+        "en": "DEMO sample service: a complete bilingual site with a dashboard the owner edits themselves — pages, blog-style updates and contact channels, all measured against the site's performance budgets.",
+        "ar": "خدمة تجريبية: موقع ثنائي اللغة كامل مع داشبورد المالك يعدّل منه بنفسه — صفحات وتحديثات وقنوات تواصل، وكلها مقاسة على ميزانيات أداء الموقع."
+      },
+      "deliverables": [
+        { "item": { "en": "DEMO — Design and build of up to 6 pages", "ar": "تجريبي — تصميم وبناء حتى ٦ صفحات" } },
+        { "item": { "en": "DEMO — Bilingual content structure (EN/AR, RTL)", "ar": "تجريبي — هيكل محتوى بلغتين (إنجليزي/عربي، RTL)" } },
+        { "item": { "en": "DEMO — Owner-editable dashboard", "ar": "تجريبي — داشبورد المالك يعدّل منه المحتوى" } },
+        { "item": { "en": "DEMO — Launch on Cloudflare free tier", "ar": "تجريبي — الإطلاق على الباقة المجانية من Cloudflare" } }
+      ],
+      "startingPrice": {},
+      "timelineEstimate": { "en": "DEMO — 3–5 weeks", "ar": "تجريبي — ٣ إلى ٥ أسابيع" },
+      "featuredOnHome": true,
+      "sortOrder": 0
+    },
+    {
+      "title": { "en": "DEMO — Web app MVP", "ar": "تجريبي — نسخة أولى لتطبيق ويب" },
+      "idealFor": {
+        "en": "DEMO — founders testing an idea with a working product, not a slide deck",
+        "ar": "تجريبي — المؤسسين اللي بيجربوا فكرة بمنتج شغال مش عرض تقديمي"
+      },
+      "summary": {
+        "en": "DEMO sample service: the smallest honest version of the real app — accounts if truly needed, the two or three flows that carry the idea, and a staging link from week one.",
+        "ar": "خدمة تجريبية: أصغر نسخة صادقة من التطبيق الحقيقي — حسابات لو كانت لازمة فعلًا، ومسارين أو تلاتة بيحملوا الفكرة، ولينك معاينة من الأسبوع الأول."
+      },
+      "deliverables": [
+        { "item": { "en": "DEMO — Core flows only, agreed in writing", "ar": "تجريبي — المسارات الأساسية بس، متفق عليها كتابةً" } },
+        { "item": { "en": "DEMO — Weekly demo links", "ar": "تجريبي — لينكات معاينة أسبوعية" } },
+        { "item": { "en": "DEMO — Handover with the code", "ar": "تجريبي — تسليم مع الكود" } }
+      ],
+      "startingPrice": {},
+      "timelineEstimate": { "en": "DEMO — 6–10 weeks", "ar": "تجريبي — ٦ إلى ١٠ أسابيع" },
+      "featuredOnHome": true,
+      "sortOrder": 1
+    },
+    {
+      "title": { "en": "DEMO — Performance & accessibility audit", "ar": "تجريبي — تفتيش الأداء والوصولية" },
+      "idealFor": {
+        "en": "DEMO — teams with an existing site that is slow or fails accessibility checks",
+        "ar": "تجريبي — الفرق اللي عندها موقع بطيء أو ساقط في فحوصات الوصولية"
+      },
+      "summary": {
+        "en": "DEMO sample service: a measured audit of load performance and WCAG 2.2 findings, ending with a prioritized fix list — the same gates this portfolio holds itself to.",
+        "ar": "خدمة تجريبية: تفتيش مقيس لأداء التحميل وملاحظات WCAG 2.2، بينتهي بقائمة إصلاح مرتبة بالأولوية — نفس بوابات الجودة اللي البورتفوليو ده بيحاسب نفسه بيها."
+      },
+      "deliverables": [
+        { "item": { "en": "DEMO — Field + lab measurements", "ar": "تجريبي — قياسات حقلية ومعملية" } },
+        { "item": { "en": "DEMO — Prioritized fix list", "ar": "تجريبي — قائمة إصلاح مرتبة" } }
+      ],
+      "startingPrice": {},
+      "timelineEstimate": { "en": "DEMO — 1–2 weeks", "ar": "تجريبي — أسبوع إلى اتنين" },
+      "featuredOnHome": true,
+      "sortOrder": 2
+    }
+  ],
+  "testimonials": [
+    {
+      "authorName": { "en": "Sample Client — Demo", "ar": "عميل تجريبي — Demo" },
+      "authorRole": { "en": "DEMO — Boutique owner", "ar": "تجريبي — صاحبة بوتيك" },
+      "companyOrContext": { "en": "Demo context", "ar": "سياق تجريبي" },
+      "quote": {
+        "en": "DEMO placeholder quote. This card exists only to preview how two postcards look on the wall — it will be deleted and replaced by a real client's words, never a fabricated endorsement.",
+        "ar": "اقتباس تجريبي مؤقت. الكارت ده موجود بس لمعاينة شكل بطاقتين بريديين على الحيطة — هيتمسح ويتستبدل بكلام عميل حقيقي، ومستحيل يبقى توصية مفبركة."
+      },
+      "resultHighlight": { "en": "DEMO — placeholder highlight", "ar": "تجريبي — أبرز نتيجة مؤقتة" },
+      "relatedProject": "demo-atelier-bilingual-storefront",
+      "sortOrder": 0
+    },
+    {
+      "authorName": { "en": "Sample Client — Demo", "ar": "عميل تجريبي — Demo" },
+      "authorRole": { "en": "DEMO — Workshop manager", "ar": "تجريبي — مدير ورشة" },
+      "companyOrContext": { "en": "Demo context", "ar": "سياق تجريبي" },
+      "quote": {
+        "en": "DEMO placeholder quote number two, written to be long enough to test the card's text rhythm in both directions and layouts.",
+        "ar": "اقتباس تجريبي مؤقت رقم اتنين، مكتوب بطول كفاية عشان يتحمل إيقاع النص في الكارت بالاتجاهين وفي كل التخطيطات."
+      },
+      "resultHighlight": { "en": "DEMO — placeholder highlight", "ar": "تجريبي — أبرز نتيجة مؤقتة" },
+      "relatedProject": "demo-workshop-orders-dashboard",
+      "sortOrder": 1
+    }
+  ],
+  "timeline": [
+    {
+      "entryType": "experience",
+      "organization": { "en": "DEMO — Software house", "ar": "تجريبي — شركة برمجيات" },
+      "title": { "en": "DEMO — Frontend developer", "ar": "تجريبي — مطوّر واجهات" },
+      "timeframe": { "en": "2025 – Present", "ar": "٢٠٢٥ – الآن" },
+      "location": { "en": "DEMO — Cairo, Egypt (remote-friendly)", "ar": "تجريبي — القاهرة، مصر (يصلح عن بُعد)" },
+      "highlights": [
+        { "text": { "en": "DEMO — Shipped bilingual client sites on a small team", "ar": "تجريبي — تسليم مواقع عملاء بلغتين في فريق صغير" } },
+        { "text": { "en": "DEMO — Owned the performance checklist end to end", "ar": "تجريبي — مسؤولية قائمة الأداء من الأول للآخر" } }
+      ],
+      "sortOrder": 0
+    },
+    {
+      "entryType": "experience",
+      "organization": { "en": "DEMO — Digital studio", "ar": "تجريبي — استوديو رقمي" },
+      "title": { "en": "DEMO — Junior web developer", "ar": "تجريبي — مطوّر ويب مبتدئ" },
+      "timeframe": { "en": "2024 – 2025", "ar": "٢٠٢٤ – ٢٠٢٥" },
+      "location": { "en": "DEMO — Alexandria, Egypt", "ar": "تجريبي — الإسكندرية، مصر" },
+      "highlights": [
+        { "text": { "en": "DEMO — Built landing pages and CMS-driven content", "ar": "تجريبي — بناء صفحات هبوط ومحتوى مُدار بنظام محتوى" } }
+      ],
+      "sortOrder": 1
+    },
+    {
+      "entryType": "education",
+      "organization": { "en": "DEMO — University", "ar": "تجريبي — جامعة" },
+      "title": { "en": "DEMO — BSc, Computer Science", "ar": "تجريبي — بكالوريوس علوم الحاسب" },
+      "timeframe": { "en": "2020 – 2024", "ar": "٢٠٢٠ – ٢٠٢٤" },
+      "location": { "en": "DEMO — Egypt", "ar": "تجريبي — مصر" },
+      "highlights": [
+        { "text": { "en": "DEMO — Graduation project: a bilingual web platform", "ar": "تجريبي — مشروع تخرج: منصة ويب بلغتين" } }
+      ],
+      "sortOrder": 2
+    }
+  ],
+  "faq": [
+    {
+      "topic": "hiring",
+      "question": { "en": "DEMO — What does your hiring process look like?", "ar": "تجريبي — إجراءات التوظيف بتاعتك شكلها إيه؟" },
+      "answer": {
+        "en": "DEMO answer. The real answer will be written by Adham and edited from the dashboard. This entry previews the notebook FAQ layout with a realistically long answer that wraps over several lines in both locales, so spacing, list rhythm and the collapsible behavior can be judged before real content exists.",
+        "ar": "إجابة تجريبية. الإجابة الحقيقية هيكتبها أدهم وتتعدل من الداشبورد. المدخل ده بيعاين تخطيط الأسئلة الشائعة بشكل الدفتر بإجابة واقعية الطول بتلف على شوية سطور في اللغتين، عشان يتحمل التباعد والإيقاع والطي قبل ما يحصل محتوى حقيقي."
+      },
+      "featuredOnServices": true,
+      "sortOrder": 0
+    },
+    {
+      "topic": "freelance",
+      "question": { "en": "DEMO — How do we start a project together?", "ar": "تجريبي — نبدأ مشروع مع بعض إزاي؟" },
+      "answer": {
+        "en": "DEMO answer. A real answer would walk through the scope call, the written proposal and the weekly demo links — the same four process steps shown on the Services page cork board.",
+        "ar": "إجابة تجريبية. الإجابة الحقيقية هتمشي على مكالمة التحديد والعرض المكتوب ولينكات المعاينة الأسبوعية — نفس خطوات العمل الأربعة اللي على اللوح الفليني في صفحة الخدمات."
+      },
+      "featuredOnServices": true,
+      "sortOrder": 1
+    },
+    {
+      "topic": "pricing",
+      "question": { "en": "DEMO — How is pricing decided?", "ar": "تجريبي — التسعير بيتحدد إزاي؟" },
+      "answer": {
+        "en": "DEMO answer. Pricing will always be stated honestly in writing before any work starts; no placeholder numbers are shown in demo entries on purpose.",
+        "ar": "إجابة تجريبية. التسعير هيتقال بصراحة كتابةً قبل بدء أي شغل دايمًا؛ وعمدًا مفيش أرقام مؤقتة في المدخلات التجريبية."
+      },
+      "featuredOnServices": false,
+      "sortOrder": 2
+    },
+    {
+      "topic": "technical",
+      "question": { "en": "DEMO — How do you handle Arabic RTL properly?", "ar": "تجريبي — بتعامل العربية RTL صح إزاي؟" },
+      "answer": {
+        "en": "DEMO answer. The real answer will cover CSS logical properties, never mirroring illustrations, and bilingual parity checks in CI — this site's own setup.",
+        "ar": "إجابة تجريبية. الإجابة الحقيقية هتغطي الخصائص المنطقية في CSS، وعدم عكس الرسومات أبدًا، وفحوصات التكافؤ بين اللغتين في الـ CI — نفس إعداد الموقع ده."
+      },
+      "featuredOnServices": false,
+      "sortOrder": 3
+    },
+    {
+      "topic": "general",
+      "question": { "en": "DEMO — Are you available right now?", "ar": "تجريبي — متاح للشغل دلوقتي؟" },
+      "answer": {
+        "en": "DEMO answer. Availability is always the live badge in the header and Home hero, read from the dashboard — never a hard-coded claim.",
+        "ar": "إجابة تجريبية. الإتاحة دايمًا هي شارة الحالة الحية في الهيدر والهيرو، بتتقرا من الداشبورد — مش ادعاء ثابت في الكود."
+      },
+      "featuredOnServices": false,
+      "sortOrder": 4
+    }
+  ]
+}
