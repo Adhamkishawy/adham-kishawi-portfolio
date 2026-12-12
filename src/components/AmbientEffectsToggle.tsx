@@ -12,6 +12,15 @@ import {
 } from '@/lib/ambient-effects'
 import { isAmbientSuppressedByEnvironment, type AmbientEffectsLevel } from '@/lib/seasons'
 
+/**
+ * The season never changes inside a loaded page (dashboard saves revalidate
+ * through ISR), so the dial's season snapshot needs no real subscription —
+ * a permanent no-op keeps `useSyncExternalStore` happy.
+ */
+function subscribeSeasonAttr() {
+  return () => {}
+}
+
 type AmbientEffectsToggleProps = {
   /**
    * Constant localized accessible name ("Ambient motion" / "حركة الجو"),
@@ -25,21 +34,25 @@ type AmbientEffectsToggleProps = {
 
 /**
  * T036 (US4): the visitor's pause control for ambient seasonal motion —
- * WAI-ARIA toggle-button pattern, mirroring LampSwitch:
+ * WAI-ARIA toggle-button pattern, mirroring LampSwitch.
+ *
+ * Adham's diegetic round (2026-12-12): the control is now a WEATHER DIAL —
+ * a brass-rimmed disc whose face carries the active season's glyph (snow,
+ * blossom, sun, leaf) and rotates a satisfying half-turn when pressed,
+ * with a stillness bar while paused. All store/a11y behavior unchanged:
  *
  * - The accessible name is the CONSTANT visible label; only `aria-pressed`
  *   changes (WCAG 2.5.3 Label in Name, contracts/season-tokens.md §2).
  * - The pressed state is the external `localStorage['ambient-effects']` store
- *   via `useSyncExternalStore`: neutral `false` on the server, corrected right
- *   after hydration — no hydration mismatch, no next-intl on the client.
+ *   via `useSyncExternalStore`: neutral `false` on the server, corrected
+ *   right after hydration — no hydration mismatch, no next-intl on the client.
  * - Hit area ≥ 44×44 px (`min-h-11 min-w-11`); the global `:focus-visible`
  *   ring in globals.css covers focus indication.
  * - Hidden entirely when the dashboard says `'off'` (server-side, zero
  *   markup) or the environment suppresses particles (reduced-motion is also
  *   instant via the `.ambient-toggle` CSS rule in globals.css — zero CLS).
- * - The icon is cel-shaded decoration (aria-hidden) inside a `dir="ltr"`
- *   wrapper: drifting motes hang the same way in every locale and must NOT
- *   mirror in RTL.
+ * - The dial is decoration (aria-hidden) in a `dir="ltr"` wrapper — it must
+ *   NOT mirror in RTL.
  */
 export default function AmbientEffectsToggle({ label, ambientEffects }: AmbientEffectsToggleProps) {
   const paused = useSyncExternalStore(
@@ -63,6 +76,16 @@ export default function AmbientEffectsToggle({ label, ambientEffects }: AmbientE
     applyAmbientPausedToDom(readStoredAmbientPaused())
   }, [])
 
+  // The dial's glyph mirrors the ACTIVE SEASON (set server-side on
+  // <html data-season>), so the weather the visitor pauses is the weather
+  // they see. Decorative only; read as an external store (server snapshot
+  // 'default', corrected after hydration — no effect-time setState).
+  const season = useSyncExternalStore(
+    subscribeSeasonAttr,
+    () => document.documentElement.dataset.season ?? 'default',
+    () => 'default' as const,
+  )
+
   const handleClick = useCallback(() => {
     writeStoredAmbientPaused(!readStoredAmbientPaused(), 'user')
   }, [])
@@ -76,64 +99,96 @@ export default function AmbientEffectsToggle({ label, ambientEffects }: AmbientE
       type="button"
       aria-pressed={paused}
       onClick={handleClick}
-      className="ambient-toggle inline-flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 rounded-md px-2 py-1 transition-colors hover:bg-surface"
+      className="ambient-toggle inline-flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 rounded-md px-2 py-1 transition-colors hover:bg-surface"
+      title={label}
     >
-      {/* direction is forced to ltr: the drifting motes never mirror in RTL */}
+      {/* direction is forced to ltr: the dial never mirrors */}
       <span dir="ltr" aria-hidden="true" className="inline-flex">
-        {paused ? <SettledMotesIcon /> : <DriftingMotesIcon />}
+        <SeasonDial season={season} paused={paused} />
       </span>
-      <span className="text-xs text-muted">{label}</span>
+      <span className="text-[10px] leading-tight text-muted">{label}</span>
     </button>
   )
 }
 
-/** Active: three motes wandering along a drift arc (season-tinted cel fills). */
-function DriftingMotesIcon() {
+/**
+ * The weather dial: a brass-rimmed disc whose face carries the active
+ * season's glyph; pressing (pausing) rotates the face a half-turn so the
+ * change is felt, and a stillness bar holds the weather calm.
+ */
+function SeasonDial({ season, paused }: { season: string; paused: boolean }) {
   return (
     <svg
-      width="22"
-      height="22"
-      viewBox="0 0 22 22"
+      width="30"
+      height="30"
+      viewBox="0 0 30 30"
       focusable="false"
       shapeRendering="geometricPrecision"
+      className="season-dial-dial"
+      style={{
+        transform: paused ? 'rotate(180deg)' : 'rotate(0deg)',
+        transition: 'transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1)',
+      }}
     >
-      {/* the drift arc the motes travel along */}
-      <path
-        d="M3 16 Q 11 8 19 13"
-        fill="none"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        className="stroke-muted"
-      />
-      <circle cx="5" cy="14.5" r="2" strokeWidth="1" className="fill-season stroke-ink-line" />
-      <circle cx="11" cy="11.5" r="2.6" strokeWidth="1" className="fill-season stroke-ink-line" />
-      <circle cx="17" cy="12.5" r="1.8" strokeWidth="1" className="fill-season-soft stroke-ink-line" />
+      {/* Rim */}
+      <circle cx="15" cy="15" r="13" strokeWidth="2.4" className="fill-khaki stroke-ink-line" />
+      {/* Face */}
+      <circle cx="15" cy="15" r="9.6" strokeWidth="2" className="fill-season-soft stroke-ink-line" />
+      {/* The seasonal glyph */}
+      <SeasonGlyph season={season} />
+      {/* The stillness bar — visible only while paused */}
+      {paused ? (
+        <line x1="9" y1="23.5" x2="21" y2="23.5" strokeWidth="2.4" strokeLinecap="round" className="stroke-ink-line" />
+      ) : null}
     </svg>
   )
 }
 
-/** Paused: the motes settle, and a calm bar holds them still. */
-function SettledMotesIcon() {
-  return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 22 22"
-      focusable="false"
-      shapeRendering="geometricPrecision"
-    >
-      <circle cx="7.5" cy="8" r="2" strokeWidth="1" className="fill-season stroke-ink-line" />
-      <circle cx="14.5" cy="6.5" r="2.6" strokeWidth="1" className="fill-season stroke-ink-line" />
-      {/* the stillness bar — nothing drifts while paused */}
-      <line
-        x1="4"
-        y1="17"
-        x2="18"
-        y2="17"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        className="stroke-muted"
-      />
-    </svg>
-  )
+/** The season's own mark, cel-inked in the season accent. */
+function SeasonGlyph({ season }: { season: string }) {
+  switch (season) {
+    case 'winter':
+      return (
+        <g>
+          <line x1="15" y1="8.5" x2="15" y2="21.5" strokeWidth="2" strokeLinecap="round" className="stroke-season" />
+          <line x1="8.5" y1="15" x2="21.5" y2="15" strokeWidth="2" strokeLinecap="round" className="stroke-season" />
+          <line x1="10.4" y1="10.4" x2="19.6" y2="19.6" strokeWidth="2" strokeLinecap="round" className="stroke-season" />
+          <line x1="19.6" y1="10.4" x2="10.4" y2="19.6" strokeWidth="2" strokeLinecap="round" className="stroke-season" />
+        </g>
+      )
+    case 'spring':
+      return (
+        <g>
+          <path d="M15 21 L15 13.5" strokeWidth="2" strokeLinecap="round" fill="none" className="stroke-season" />
+          <path d="M15 14 Q10 13 9.5 9.5 Q13.5 10 15 14" strokeWidth="1.8" strokeLinecap="round" fill="none" className="stroke-season" />
+          <path d="M15 14 Q20 13 20.5 9.5 Q16.5 10 15 14" strokeWidth="1.8" strokeLinecap="round" fill="none" className="stroke-season" />
+        </g>
+      )
+    case 'summer':
+      return (
+        <g>
+          <circle cx="15" cy="15" r="3.6" strokeWidth="2" className="fill-lamp stroke-ink-line" />
+          <line x1="15" y1="7.5" x2="15" y2="10" strokeWidth="2" strokeLinecap="round" className="stroke-season" />
+          <line x1="15" y1="20" x2="15" y2="22.5" strokeWidth="2" strokeLinecap="round" className="stroke-season" />
+          <line x1="7.5" y1="15" x2="10" y2="15" strokeWidth="2" strokeLinecap="round" className="stroke-season" />
+          <line x1="20" y1="15" x2="22.5" y2="15" strokeWidth="2" strokeLinecap="round" className="stroke-season" />
+        </g>
+      )
+    case 'autumn':
+      return (
+        <g>
+          <path d="M17.5 8 Q11 10 11 16 Q11 20 15 21 Q19 20 19 15 Q19 11 17.5 8 Z" strokeWidth="1.8" strokeLinejoin="round" fill="none" className="stroke-season" />
+          <line x1="15" y1="16" x2="16.5" y2="21.5" strokeWidth="1.6" strokeLinecap="round" fill="none" className="stroke-brown" />
+        </g>
+      )
+    case 'default':
+    default:
+      return (
+        <g>
+          <circle cx="15" cy="15" r="2.4" className="fill-season" />
+          <path d="M15 9.5 Q17.5 12.5 15 15" strokeWidth="1.8" strokeLinecap="round" fill="none" className="stroke-season" />
+          <path d="M15 15 Q12.5 17.5 15 20.5" strokeWidth="1.8" strokeLinecap="round" fill="none" className="stroke-season" />
+        </g>
+      )
+  }
 }
