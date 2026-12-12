@@ -65,8 +65,8 @@ export function StudioRoomWallLayer() {
 export function StudioRoomWainscotBand() {
   return (
     <div
-      data-room-layer="wainscot" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
-      className="pointer-events-none absolute right-0 bottom-[var(--room-floor-h)] left-0 h-[var(--room-wainscot-h)] border-t-[2.5px] border-ink-line"
+      data-room-layer="wainscot"
+      className="pointer-events-none absolute right-0 bottom-[var(--room-floor-h)] left-0 h-[var(--room-wainscot-h)] border-t-[2.5px] border-ink-line" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
       style={{
         backgroundColor: WAINSCOT,
         backgroundImage: `repeating-linear-gradient(90deg, transparent 0 159px, ${SEAM_SOFT} 159px 161px)`,
@@ -79,8 +79,8 @@ export function StudioRoomWainscotBand() {
 export function StudioRoomFloorBand() {
   return (
     <div
-      data-room-layer="floor" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
-      className="pointer-events-none absolute right-0 bottom-0 left-0 h-[var(--room-floor-h)]"
+      data-room-layer="floor"
+      className="pointer-events-none absolute right-0 bottom-0 left-0 h-[var(--room-floor-h)]" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
       style={{
         backgroundColor: FLOOR,
         backgroundImage: [
@@ -105,8 +105,8 @@ export function StudioRoomFloorBand() {
 export function StudioRoomCeilingLine() {
   return (
     <div
-      data-room-layer="ceiling" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
-      className="pointer-events-none absolute top-0 right-0 left-0 h-[clamp(8px,1.1vh,12px)] border-b-[2.5px]"
+      data-room-layer="ceiling"
+      className="pointer-events-none absolute top-0 right-0 left-0 h-[clamp(8px,1.1vh,12px)] border-b-[2.5px]" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
       style={{ backgroundColor: TRIM, borderColor: INK }}
     />
   )
@@ -195,9 +195,9 @@ function WindowViewArt({ season }: { season: SeasonId }) {
 export function StudioRoomWindowLayer({ season }: { season: SeasonId }) {
   return (
     <div
-      data-room-layer="window" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
+      data-room-layer="window"
       data-room-season-slot="window"
-      className="pointer-events-none absolute top-[clamp(96px,10vh,150px)] left-[calc(50%_+_31rem)] w-[clamp(170px,13.5vw,216px)] hidden min-[1440px]:block"
+      className="pointer-events-none absolute top-[clamp(96px,10vh,150px)] left-[calc(50%_+_31rem)] w-[clamp(170px,13.5vw,216px)] hidden min-[1440px]:block" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
     >
       <svg viewBox="0 0 200 260" shapeRendering="geometricPrecision" aria-hidden="true" focusable="false" className="h-auto w-full select-none">
         <rect x="0" y="244" width="200" height="16" rx="5" fill={WOOD} stroke={INK} strokeWidth="2.4" />
