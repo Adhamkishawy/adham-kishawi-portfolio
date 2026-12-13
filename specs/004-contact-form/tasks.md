@@ -42,10 +42,10 @@ description: "Task list for Feature 004: Contact Form & Message Inbox"
 - [x] T007 [P] Create the admin-only `ContactMessages` Payload collection in `src/collections/ContactMessages.ts` per `data-model.md` §1 — fields `name`, `email`, `company`, `intent`, `message`, `locale`, `readAt` (nullable timestamp), `deliveryStatus` (select, default `not_attempted`), `verifiedVia` (read-only, default `turnstile`); admin-only read/update/delete, no public create; register it in the Payload config
 - [x] T008 Extend `src/globals/SiteSettings.ts` with `contact.responseTimePromise` (localized en/ar text, required, ≤ 100 chars per locale) per `data-model.md` §2
 - [x] T009 [P] Map `responseTimePromise` onto `PublicSiteSettings` (safe bilingual fallback for legacy rows) in `src/lib/settings.ts`, add it to `specs/001-site-foundation/contracts/public-settings.schema.json`, and expand `tests/unit/public-settings.test.ts` per `data-model.md` §3
-- [x] T01- [ ] T010 Generate the additive D1 migration (Payload `contact_messages` table + raw `contact_rate_limits` table per `data-model.md` §4) in `src/migrations/`, register it in `src/migrations/index.ts`, then run `pnpm payload migrate` and `pnpm generate:types`
-- [x] T01- [ ] T011 [P] Implement the D1 sliding-window rate limiter in `src/lib/contact/rate-limit.ts` per `data-model.md` §4 — salted HMAC visitor hash (never raw IP/UA), 6 submissions per rolling hour, `retryAt` computation, lazy cleanup of rows older than 2 h
-- [x] T01- [ ] T012 [P] Write unit tests in `tests/unit/contact-schema.test.ts` (limits matrix, enums, locale, honeypot excluded from public shape) and `tests/unit/contact-rate-limit.test.ts` (window math, `count ≥ 6` rejection, `retryAt`, cleanup) per `data-model.md` §1/§4
-- [x] T01- [ ] T013 Run `pnpm typecheck`, `pnpm lint`, `pnpm check:parity`, `pnpm test:unit`, and `pnpm test:int` and verify all green
+- [x] T010 Generate the additive D1 migration (Payload `contact_messages` table + raw `contact_rate_limits` table per `data-model.md` §4) in `src/migrations/`, register it in `src/migrations/index.ts`, then run `pnpm payload migrate` and `pnpm generate:types`
+- [x] T011 [P] Implement the D1 sliding-window rate limiter in `src/lib/contact/rate-limit.ts` per `data-model.md` §4 — salted HMAC visitor hash (never raw IP/UA), 6 submissions per rolling hour, `retryAt` computation, lazy cleanup of rows older than 2 h
+- [x] T012 [P] Write unit tests in `tests/unit/contact-schema.test.ts` (limits matrix, enums, locale, honeypot excluded from public shape) and `tests/unit/contact-rate-limit.test.ts` (window math, `count ≥ 6` rejection, `retryAt`, cleanup) per `data-model.md` §1/§4
+- [x] T013 Run `pnpm typecheck`, `pnpm lint`, `pnpm check:parity`, `pnpm test:unit`, and `pnpm test:int` and verify all green
 
 **Checkpoint**: Data layer + validation + rate limiter verified; user stories can begin.
 
@@ -61,16 +61,16 @@ description: "Task list for Feature 004: Contact Form & Message Inbox"
 
 > **Write this test FIRST and verify it FAILS before implementing US1.**
 
-- [ ] T014 [P] [US1] Write Playwright E2E tests in `tests/e2e/us1-contact-form.spec.ts`: happy path (pass-key challenge → success + `responseTimePromise` + persisted row), per-field bilingual errors preserving typed input, expired/failed challenge retry preserving input, live character counters, `?message=`/`?intent=` prefill (contracts/contact-form.md §1–§3, §5)
+- [x] T014 [P] [US1] Write Playwright E2E tests in `tests/e2e/us1-contact-form.spec.ts`: happy path (pass-key challenge → success + `responseTimePromise` + persisted row), per-field bilingual errors preserving typed input, expired/failed challenge retry preserving input, live character counters, `?message=`/`?intent=` prefill (contracts/contact-form.md §1–§3, §5)
 
 ### Implementation for User Story 1
 
-- [ ] T015 [P] [US1] Create the bilingual React Email templates `src/emails/ContactAutoReplyEmail.tsx` and `src/emails/ContactNotificationEmail.tsx` per `contracts/email-notifications.md` §3–§4 (locale-selected subjects/bodies, `dir="rtl"` for AR, no tracking/external images, Reply-To = visitor on the notification) with unit render tests in `tests/unit/contact-email-templates.test.ts` (EN/AR subjects + `dir`, SC-005)
-- [ ] T016 [US1] Implement Turnstile server verification in `src/lib/contact/turnstile.ts` per `contracts/contact-form.md` §4 step 2 — `siteverify` fetch, missing/expired/failed outcomes, and the honest `SERVICE_UNAVAILABLE`-style outage degrade
-- [ ] T017 [US1] Implement the email sender in `src/lib/contact/email.ts` per `contracts/email-notifications.md` §1/§5 — `CONTACT_FROM` sender, recipient `SiteSettings.contact.email`, two independent sends (a failed auto-reply never cancels the notification), delivery status returned, no retry in v1
-- [ ] T018 [US1] Implement the server action in `src/lib/contact/action.ts` per `contracts/contact-form.md` §2/§4 — exact pipeline order (rate limit → Turnstile → honeypot silent-discard → Zod → SAVE → email → envelope), counter increments only after the challenge passes
-- [ ] T019 [US1] Create the `ContactForm` client island in `src/components/contact/ContactForm.tsx` per `contracts/contact-form.md` §1–§3, §5–§6 — `useActionState` progressive form, AT-hidden honeypot, live counters, deferred Turnstile widget mount, `VERIFICATION_FAILED` retry refreshing the widget with input preserved, URL `?message=`/`?intent=` prefill parsed on mount and truncated to schema limits (FR-015), WhatsApp nudge on `not_delivered`, honest no-JS notice
-- [ ] T020 [US1] Build the `/contact` page in `src/app/(frontend)/[locale]/contact/page.tsx` — response promise from public settings, reads `TURNSTILE_SITE_KEY` server-side and passes it as a prop to `ContactForm` (research §4), reuse of the studio `contact-desk` prop zone (FR-012, zero new artwork) — then run `tests/e2e/us1-contact-form.spec.ts` across `--project=en-desktop --project=ar-desktop --project=mobile-360 --project=reduced-motion` and verify all scenarios pass
+- [x] T015 [P] [US1] Create the bilingual React Email templates `src/emails/ContactAutoReplyEmail.tsx` and `src/emails/ContactNotificationEmail.tsx` per `contracts/email-notifications.md` §3–§4 (locale-selected subjects/bodies, `dir="rtl"` for AR, no tracking/external images, Reply-To = visitor on the notification) with unit render tests in `tests/unit/contact-email-templates.test.ts` (EN/AR subjects + `dir`, SC-005)
+- [x] T016 [US1] Implement Turnstile server verification in `src/lib/contact/turnstile.ts` per `contracts/contact-form.md` §4 step 2 — `siteverify` fetch, missing/expired/failed outcomes, and the honest `SERVICE_UNAVAILABLE`-style outage degrade
+- [x] T017 [US1] Implement the email sender in `src/lib/contact/email.ts` per `contracts/email-notifications.md` §1/§5 — `CONTACT_FROM` sender, recipient `SiteSettings.contact.email`, two independent sends (a failed auto-reply never cancels the notification), delivery status returned, no retry in v1
+- [x] T018 [US1] Implement the server action in `src/lib/contact/action.ts` per `contracts/contact-form.md` §2/§4 — exact pipeline order (rate limit → Turnstile → honeypot silent-discard → Zod → SAVE → email → envelope), counter increments only after the challenge passes
+- [x] T019 [US1] Create the `ContactForm` client island in `src/components/contact/ContactForm.tsx` per `contracts/contact-form.md` §1–§3, §5–§6 — `useActionState` progressive form, AT-hidden honeypot, live counters, deferred Turnstile widget mount, `VERIFICATION_FAILED` retry refreshing the widget with input preserved, URL `?message=`/`?intent=` prefill parsed on mount and truncated to schema limits (FR-015), WhatsApp nudge on `not_delivered`, honest no-JS notice
+- [x] T020 [US1] Build the `/contact` page in `src/app/(frontend)/[locale]/contact/page.tsx` — response promise from public settings, reads `TURNSTILE_SITE_KEY` server-side and passes it as a prop to `ContactForm` (research §4), reuse of the studio `contact-desk` prop zone (FR-012, zero new artwork) — then run `tests/e2e/us1-contact-form.spec.ts` across `--project=en-desktop --project=ar-desktop --project=mobile-360 --project=reduced-motion` and verify all scenarios pass
 
 **Checkpoint**: US1 (MVP form flow) is complete, bilingual, accessible, save-first, and independently verified.
 
@@ -86,12 +86,12 @@ description: "Task list for Feature 004: Contact Form & Message Inbox"
 
 > **Write this test FIRST and verify it FAILS before implementing US2.**
 
-- [ ] T021 [P] [US2] Write admin E2E tests in `tests/e2e/admin/us2-contact-inbox.spec.ts`: newest-first list with sender/intent/locale/time/delivery badge, intent + delivery + unread filters, open sets `readAt`, delete is final, empty state is honest (restoring fixtures in `finally`)
+- [x] T021 [P] [US2] Write admin E2E tests in `tests/e2e/admin/us2-contact-inbox.spec.ts`: newest-first list with sender/intent/locale/time/delivery badge, intent + delivery + unread filters, open sets `readAt`, delete is final, empty state is honest (restoring fixtures in `finally`)
 
 ### Implementation for User Story 2
 
-- [ ] T022 [US2] Finish the inbox admin UX in `src/collections/ContactMessages.ts` + e2e fixtures: bilingual admin field/filter labels, unread (`readAt` empty) default emphasis, `mailto:` reply affordance on the message view, and seeded `ContactMessages` rows in the 3101 e2e seed (honest empty when cleared)
-- [ ] T023 [US2] Run `tests/e2e/admin/us2-contact-inbox.spec.ts` (`--project=admin-en --project=admin-ar --workers=1`) and verify all scenarios pass
+- [x] T022 [US2] Finish the inbox admin UX in `src/collections/ContactMessages.ts` + e2e fixtures: bilingual admin field/filter labels, unread (`readAt` empty) default emphasis, `mailto:` reply affordance on the message view, and seeded `ContactMessages` rows in the 3101 e2e seed (honest empty when cleared)
+- [x] T023 [US2] Run `tests/e2e/admin/us2-contact-inbox.spec.ts` (`--project=admin-en --project=admin-ar --workers=1`) and verify all scenarios pass
 
 **Checkpoint**: The dashboard is the durable system of record — every submitted message is readable and manageable even with email fully down.
 
@@ -105,12 +105,12 @@ description: "Task list for Feature 004: Contact Form & Message Inbox"
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T024 [P] [US3] Write Playwright E2E tests in `tests/e2e/us3-contact-channels.spec.ts`: WhatsApp deep link carries the `whatsappPrefill` greeting, copy-email announces feedback, JS-disabled channels remain usable, Home contact band links to `/contact` (FR-016), Site Settings channel edit propagates ≤ 60 s (SC-007)
+- [x] T024 [P] [US3] Write Playwright E2E tests in `tests/e2e/us3-contact-channels.spec.ts`: WhatsApp deep link carries the `whatsappPrefill` greeting, copy-email announces feedback, JS-disabled channels remain usable, Home contact band links to `/contact` (FR-016), Site Settings channel edit propagates ≤ 60 s (SC-007)
 
 ### Implementation for User Story 3
 
-- [ ] T025 [US3] Create the server `ContactChannels` component in `src/components/contact/ContactChannels.tsx` (dashboard-driven channels per FR-009/FR-010: WhatsApp deep link, mailto + copy-email mini-island with announced feedback, socials) and mount it on `src/app/(frontend)/[locale]/contact/page.tsx` + link the Home contact band in `src/app/(frontend)/[locale]/page.tsx` to `/contact` per FR-016
-- [ ] T026 [US3] Run `tests/e2e/us3-contact-channels.spec.ts` across `--project=en-desktop --project=ar-desktop --project=mobile-360 --project=reduced-motion` (including the JS-disabled pass) and verify all scenarios pass
+- [x] T025 [US3] Create the server `ContactChannels` component in `src/components/contact/ContactChannels.tsx` (dashboard-driven channels per FR-009/FR-010: WhatsApp deep link, mailto + copy-email mini-island with announced feedback, socials) and mount it on `src/app/(frontend)/[locale]/contact/page.tsx` + link the Home contact band in `src/app/(frontend)/[locale]/page.tsx` to `/contact` per FR-016
+- [x] T026 [US3] Run `tests/e2e/us3-contact-channels.spec.ts` across `--project=en-desktop --project=ar-desktop --project=mobile-360 --project=reduced-motion` (including the JS-disabled pass) and verify all scenarios pass
 
 **Checkpoint**: Redundant, no-JS-safe contact paths wrap the form; every channel is dashboard-driven.
 
@@ -124,13 +124,13 @@ description: "Task list for Feature 004: Contact Form & Message Inbox"
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T027 [P] [US4] Write Playwright E2E tests in `tests/e2e/us4-contact-abuse.spec.ts`: honeypot filled → silent-ok envelope with nothing stored (admin inbox count 0), fail-key/missing token → `VERIFICATION_FAILED` with nothing stored, 7th submit within the hour → `RATE_LIMITED` with localized `retryAt` and nothing stored/sent, over-limit fields rejected per-field (SC-004)
+- [x] T027 [P] [US4] Write Playwright E2E tests in `tests/e2e/us4-contact-abuse.spec.ts`: honeypot filled → silent-ok envelope with nothing stored (admin inbox count 0), fail-key/missing token → `VERIFICATION_FAILED` with nothing stored, 7th submit within the hour → `RATE_LIMITED` with localized `retryAt` and nothing stored/sent, over-limit fields rejected per-field (SC-004)
 
 ### Implementation for User Story 4
 
-- [ ] T028 [US4] Harden the action + form edge cases in `src/lib/contact/action.ts` and `src/components/contact/ContactForm.tsx`: double-submit idempotency, terminal reload-after-success (no resubmission), `SERVICE_UNAVAILABLE` honest state pointing to channels, Turnstile-outage degrade state (spec Edge Cases)
-- [ ] T029 [US4] Write integration tests in `tests/int/contact.int.spec.ts` — `ContactMessages` admin-only access (no public create/read via REST), rate-limit counter increments only after a passing challenge (ordering per `contracts/contact-form.md` §4), and a failing email send still saves the message with `deliveryStatus = 'not_delivered'` (SC-002) — then run `pnpm test:int`
-- [ ] T030 [US4] Update the privacy baseline disclosure in `content/seed/portfolio-content.json` per `data-model.md` §6 (stored field groups, salted ephemeral rate-limit hash deleted ≤ 2 h, retention-until-manual-delete sentence) and run `pnpm check:parity`
+- [x] T028 [US4] Harden the action + form edge cases in `src/lib/contact/action.ts` and `src/components/contact/ContactForm.tsx`: double-submit idempotency, terminal reload-after-success (no resubmission), `SERVICE_UNAVAILABLE` honest state pointing to channels, Turnstile-outage degrade state (spec Edge Cases)
+- [x] T029 [US4] Write integration tests in `tests/int/contact.int.spec.ts` — `ContactMessages` admin-only access (no public create/read via REST), rate-limit counter increments only after a passing challenge (ordering per `contracts/contact-form.md` §4), and a failing email send still saves the message with `deliveryStatus = 'not_delivered'` (SC-002) — then run `pnpm test:int`
+- [x] T030 [US4] Update the privacy baseline disclosure in `content/seed/portfolio-content.json` per `data-model.md` §6 (stored field groups, salted ephemeral rate-limit hash deleted ≤ 2 h, retention-until-manual-delete sentence) and run `pnpm check:parity`
 
 **Checkpoint**: Abuse defense verified end-to-end; the privacy notice matches reality.
 
@@ -140,11 +140,11 @@ description: "Task list for Feature 004: Contact Form & Message Inbox"
 
 **Purpose**: Full accessibility/layout coverage, the complete local gate suite, remote verification with the free-tier ledger, and closing documentation.
 
-- [ ] T031 [P] Expand `tests/e2e/a11y.spec.ts` to scan `/contact` in EN/AR and Daylight/Lamp-on (form states included, `AmbientEffectsToggle` present) with `@axe-core/playwright` (`0` serious/critical)
-- [ ] T032 [P] Expand `tests/e2e/layout.spec.ts` to assert zero horizontal overflow and no overlap between the form island, channels, and header controls across `320/768/1280/1920 px` in EN and AR
-- [ ] T033 Run the full local quality gate suite (`pnpm typecheck`, `pnpm lint`, `pnpm check:parity`, `pnpm test:unit`, `pnpm test:int`, full Playwright public `--workers=2` and admin `--workers=1`) per `quickstart.md` §2
-- [ ] T034 Remote verification: run the CI build; then, only after Adham's explicit approval, deploy to the preview, run preview E2E (`E2E_BASE_URL`, production Turnstile keys) and Lighthouse CI on `/en` + `/en/contact` (LCP ≤ 2.5 s, CLS ≤ 0.1, TBT ≤ 200 ms), and close the T001 server-action spike proof on the deployed Worker per `research.md` §1 — minding the free-tier ledger in `quickstart.md` §3
-- [ ] T035 Update `AGENTS.md` status, add the Feature 004 row to `docs/rnd/04-skills-map.md`, and record the final verification evidence in `specs/004-contact-form/validation.md`
+- [x] T031 [P] Expand `tests/e2e/a11y.spec.ts` to scan `/contact` in EN/AR and Daylight/Lamp-on (form states included, `AmbientEffectsToggle` present) with `@axe-core/playwright` (`0` serious/critical)
+- [x] T032 [P] Expand `tests/e2e/layout.spec.ts` to assert zero horizontal overflow and no overlap between the form island, channels, and header controls across `320/768/1280/1920 px` in EN and AR
+- [x] T033 Run the full local quality gate suite (`pnpm typecheck`, `pnpm lint`, `pnpm check:parity`, `pnpm test:unit`, `pnpm test:int`, full Playwright public `--workers=2` and admin `--workers=1`) per `quickstart.md` §2
+- [ ] T034 Remote verification: run the CI build; then, only after Adham's explicit approval, deploy to the preview, run preview E2E (`E2E_BASE_URL`, production Turnstile keys) and Lighthouse CI on `/en` + `/en/contact` (LCP ≤ 2.5 s, CLS ≤ 0.1, TBT ≤ 200 ms), and close the T001 server-action spike proof on the deployed Worker per `research.md` §1 — minding the free-tier ledger in `quickstart.md` §3 (Blocked on Adham's explicit approval + Worker secrets `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `RATE_LIMIT_SALT`)
+- [x] T035 Update `AGENTS.md` status, add the Feature 004 row to `docs/rnd/04-skills-map.md`, and record the final verification evidence in `specs/004-contact-form/validation.md`
 
 ---
 
