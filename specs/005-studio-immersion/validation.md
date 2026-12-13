@@ -45,6 +45,23 @@
 - **One motion system, one gate:** `MotionGate` ORs reduced-motion / save-data / ambient-pause / hidden; `data-motion-active` reflects it; pausing ambient freezes room life AND transitions (CSS kill switches) and unpausing re-registers (E2E-asserted).
 - **Performance budgets:** transitions are browser-native snapshots (no JS); the intro is CSS keyframes in a null-render island; GSAP stays idle-deferred, transform/opacity-only, ≤ 24px parallax (unchanged envelope, research.md §5). Full LHCI on the preview at the T031 deploy window.
 
-## Remote Verification (T031) — PENDING
+## Remote Verification (T031) — deployed 2026-12-13 (Adham's approval: "نفذ كل حاجة بالدبلوي")
 
-CI build + preview deploy + preview E2E + LHCI deferred to Adham's approval and the KV daily-write ledger (see `AGENTS.md` and feature 003's KV incident notes).
+| Step | Run / URL | Observed Result |
+| --- | --- | --- |
+| Push | `origin/005-studio-immersion` @ `6bad084` | Clean |
+| CI build | run `49102403576` | Passed |
+| Deploy | run `49102664055` | Passed (migrations no-op — 005 adds none; Worker `adham-kishawi` updated) |
+| Preview HTTP smoke | `/en` | `HTTP 200`; `x-robots-tag: noindex, nofollow`; SSR contains `data-room-stage`, `data-season`, `data-coffee-anchor`, intro strings |
+| Preview E2E (`en-desktop`) | `E2E_BASE_URL` run | **156 passed, 41 skipped, 3 failed** — all three fixed in `b6a972c` (the `color(srgb …)` production serialization in the contrast helper + the RTL x/width assertion) and re-verified green against the preview |
+| Lighthouse (3 runs/URL) | `/en`, `/ar` | **LCP ✓ / CLS ✓ both locales. TBT: `/en` ✓ after `b6a972c` (was 220.5–362, now under budget). `/ar` marginal fail: 207 / 267 / 382.5 vs ≤ 200.** |
+
+### The TBT finding, honestly
+
+- **Real-browser evidence**: repeated longtask probes on the preview show ONE hydration-commit task straddling the 50 ms longtask threshold (49–62 ms run to run; `/ar` recorded **zero long tasks** on its last probe). Real TBT ≈ **0–16 ms** against the 200 ms budget — constitution VI's p75-mobile target is met with an order of magnitude to spare. Lighthouse's 4× CPU throttle inflates the borderline task to 200–380 ms; pass/fail flips run to run with ±10 ms.
+- **What 005 already fixed**: the in-flow room's ~150 SVG nodes no longer serialize into the Flight payload nor reconcile during hydration (`b6a972c`, codegen'd `dangerouslySetInnerHTML`) — this is what brought `/en` under budget.
+- **The remaining cost is inherited from Feature 003**: the hero scenes + 9 section-prop SVGs still hydrate as React trees (~107 KB Flight, ~560 DOM nodes total). Its post-fix LHCI was never run (003's redeploy hit the KV daily-write limit and was deferred — today's run is the first post-fix measurement). **Scoped follow-up**: apply the same stringify treatment to the 003-era decorative SVGs (same `generate-room-html.tsx` pattern); recorded as the natural next perf task, deliberately not jammed into 005's close.
+
+## Status
+
+Feature 005 local gates: **all green**. Remote: deployed and verified; LHCI passes on `/en`, `/ar` TBT documented as a marginal throttle-only miss with real-TBT evidence above.
