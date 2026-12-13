@@ -1,9 +1,11 @@
 import { getTranslations } from 'next-intl/server'
 
+import AmbientEffectsToggle from '@/components/AmbientEffectsToggle'
 import LampSwitch from '@/components/LampSwitch'
 import LanguageSwitch from '@/components/LanguageSwitch'
 import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
+import type { AmbientEffectsLevel } from '@/lib/seasons'
 
 type SiteHeaderProps = {
   locale: Locale
@@ -14,6 +16,11 @@ type SiteHeaderProps = {
    * it includes the query string so filters survive the switch.
    */
   path?: string
+  /**
+   * Dashboard ambient particle level (T037, US4): `'off'` omits the visitor
+   * pause control entirely. Defaults to the dashboard `'subtle'`.
+   */
+  ambientEffects?: AmbientEffectsLevel
 }
 
 /** Primary navigation (contracts/routes.md §3): order follows the nav contract. */
@@ -27,12 +34,19 @@ const NAV_ITEMS = [
 ] as const
 
 // Server component: both header controls and all nav links get their localized
-// strings here, so the only client JS in the header is the lamp island itself.
-export default async function SiteHeader({ locale, name, path = '/' }: SiteHeaderProps) {
-  const [t, tNav, tAppearance] = await Promise.all([
+// strings here, so the only client JS in the header is the lamp + ambient
+// islands themselves (each receives its label as a plain prop).
+export default async function SiteHeader({
+  locale,
+  name,
+  path = '/',
+  ambientEffects = 'subtle',
+}: SiteHeaderProps) {
+  const [t, tNav, tAppearance, tSeason] = await Promise.all([
     getTranslations({ locale, namespace: 'common' }),
     getTranslations({ locale, namespace: 'nav' }),
     getTranslations({ locale, namespace: 'appearance' }),
+    getTranslations({ locale, namespace: 'season' }),
   ])
 
   // Active-route check (contracts/routes.md §3): the query string never
@@ -74,6 +88,13 @@ export default async function SiteHeader({ locale, name, path = '/' }: SiteHeade
         </ul>
       </nav>
       <div className="flex items-center gap-2">
+        {/* T036/T037 (US4): the ambient-motion pause control, adjacent to the
+            lamp. Server-passed constant label; hidden by the island itself
+            when the dashboard level is 'off' or the environment suppresses. */}
+        <AmbientEffectsToggle
+          label={tSeason('ambientPauseLabel')}
+          ambientEffects={ambientEffects}
+        />
         {/* T071 (US5): the lamp pull-string — appearance toggle. */}
         <LampSwitch label={tAppearance('lamp')} />
         <LanguageSwitch locale={locale} path={path} />

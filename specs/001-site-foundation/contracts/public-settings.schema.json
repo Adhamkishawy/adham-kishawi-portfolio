@@ -5,7 +5,7 @@
   "description": "Locale-resolved site settings as consumed by public pages (one locale at a time). Produced server-side from the SiteSettings global; never exposes owner/auth data. See data-model.md §1.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["locale", "dir", "owner", "contact", "social", "availability", "activeSeason", "updatedAt"],
+  "required": ["locale", "dir", "owner", "contact", "social", "availability", "activeSeason", "ambientEffects", "updatedAt"],
   "properties": {
     "locale": { "enum": ["en", "ar"] },
     "dir": { "enum": ["ltr", "rtl"] },
@@ -50,6 +50,7 @@
       }
     },
     "activeSeason": { "enum": ["default", "winter", "spring", "summer", "autumn"] },
+    "ambientEffects": { "enum": ["off", "subtle", "normal"] },
     "updatedAt": { "type": "string", "format": "date-time" }
   }
 }

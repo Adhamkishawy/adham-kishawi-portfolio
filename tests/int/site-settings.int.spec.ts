@@ -143,9 +143,12 @@ describe('SiteSettings validation (US2: dashboard saves)', () => {
     expect(text).toMatch(/Arabic|العربي/)
   })
 
-  it('rejects out-of-range season and availability values (FR-010 / FR-015)', async () => {
+  it('rejects out-of-range season, ambientEffects, and availability values (FR-010 / FR-015)', async () => {
     await expect(
       save({ ...validSettings(), activeSeason: 'monsoon' as SiteSetting['activeSeason'] }),
+    ).rejects.toThrow()
+    await expect(
+      save({ ...validSettings(), ambientEffects: 'extreme' as SiteSetting['ambientEffects'] }),
     ).rejects.toThrow()
     await expect(
       save({
@@ -158,9 +161,12 @@ describe('SiteSettings validation (US2: dashboard saves)', () => {
     ).rejects.toThrow()
   })
 
-  it('drops the site-settings cache after a successful save (T043 / FR-013)', async () => {
-    revalidateTagMock.mockClear()
-    await save(validSettings())
-    expect(revalidateTagMock).toHaveBeenCalledWith('site-settings', { expire: 0 })
+  it('persists SiteSettings.ambientEffects across off, subtle, normal and revalidates cache (T008)', async () => {
+    for (const level of ['off', 'normal', 'subtle'] as const) {
+      revalidateTagMock.mockClear()
+      const saved = await save({ ...validSettings(), ambientEffects: level })
+      expect(saved.ambientEffects).toBe(level)
+      expect(revalidateTagMock).toHaveBeenCalledWith('site-settings', { expire: 0 })
+    }
   })
 })

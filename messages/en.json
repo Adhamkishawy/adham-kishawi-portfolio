@@ -166,6 +166,18 @@
   "appearance": {
     "lamp": "Lamp"
   },
+  "season": {
+    "ambientPauseLabel": "Ambient motion",
+    "heroEyebrow": "Studio — Cairo, Egypt",
+    "heroResumeCta": "View resume",
+    "names": {
+      "default": "Studio",
+      "winter": "Winter",
+      "spring": "Spring",
+      "summer": "Summer",
+      "autumn": "Autumn"
+    }
+  },
   "meta": {
     "notFoundTitle": "Page not found"
   }

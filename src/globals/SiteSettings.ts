@@ -202,5 +202,24 @@ export const SiteSettings: GlobalConfig = {
         { value: 'autumn', label: { en: 'Autumn', ar: 'خريف' } },
       ],
     },
+    // Feature 003 data-model.md §1: SiteSettings.ambientEffects
+    {
+      name: 'ambientEffects',
+      type: 'select',
+      required: true,
+      defaultValue: 'subtle',
+      label: { en: 'Ambient seasonal effects', ar: 'التأثيرات الموسمية في الخلفية' },
+      admin: {
+        description: {
+          en: 'Controls subtle drifting seasonal particles across the site. "Off" disables particles and hides the visitor pause button.',
+          ar: 'بيتحكم في حركة الجزيئات الموسمية الخفيفة في الخلفية. خيار "متوقف" بيقفلها ويخفي زر الإيقاف للزوار.',
+        },
+      },
+      options: [
+        { value: 'off', label: { en: 'Off', ar: 'متوقف' } },
+        { value: 'subtle', label: { en: 'Subtle', ar: 'خفيف' } },
+        { value: 'normal', label: { en: 'Normal', ar: 'عادي' } },
+      ],
+    },
   ],
 }

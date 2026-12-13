@@ -2,6 +2,12 @@ import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 
+import {
+  normalizeAmbientEffectsLevel,
+  normalizeSeasonId,
+  type AmbientEffectsLevel,
+  type SeasonId,
+} from '@/lib/seasons'
 import { buildWhatsAppUrl } from '@/lib/whatsapp'
 import type { SiteSetting } from '@/payload-types'
 
@@ -28,7 +34,8 @@ export interface PublicSiteSettings {
     status: 'available' | 'limited' | 'unavailable'
     note?: string
   }
-  activeSeason: 'default' | 'winter' | 'spring' | 'summer' | 'autumn'
+  activeSeason: SeasonId
+  ambientEffects: AmbientEffectsLevel
   updatedAt: string
 }
 
@@ -60,19 +67,6 @@ function normalizeAvailabilityStatus(
       return value
     default:
       return 'available'
-  }
-}
-
-function normalizeActiveSeason(value: unknown): PublicSiteSettings['activeSeason'] {
-  switch (value) {
-    case 'default':
-    case 'winter':
-    case 'spring':
-    case 'summer':
-    case 'autumn':
-      return value
-    default:
-      return 'default'
   }
 }
 
@@ -115,7 +109,8 @@ export function mapSiteSettings(
     },
     social,
     availability,
-    activeSeason: normalizeActiveSeason(doc?.activeSeason),
+    activeSeason: normalizeSeasonId(doc?.activeSeason),
+    ambientEffects: normalizeAmbientEffectsLevel(doc?.ambientEffects),
     updatedAt: readIsoString(doc?.updatedAt),
   }
 }

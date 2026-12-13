@@ -15,6 +15,12 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 // structural checks (no horizontal scroll + header/H1/footer stacking). The
 // seeded case study only exists in the admin-e2e fixtures on 3101, so it is
 // addressed by its absolute origin and skipped under E2E_BASE_URL.
+//
+// T040 (Feature 003): on Home the width matrix also proves the header's new
+// AmbientEffectsToggle never overlaps its neighbours when visible, and that
+// the Studio hero stage ([data-perch="hero-stage"], mobile scene below `lg`,
+// desktop scene from `lg` up) stays inside the viewport width and clear of the
+// header and footer.
 
 const WIDTHS = [320, 768, 1280, 1920] as const
 const LOCALES = ['en', 'ar'] as const
@@ -95,12 +101,39 @@ for (const locale of LOCALES) {
       expect(intersects(siteName, language)).toBe(false)
       expect(intersects(lamp, language)).toBe(false)
 
+      // T040 (Feature 003): the ambient-motion pause control joins the header
+      // cluster when it renders (dashboard level ≠ 'off' and the environment
+      // doesn't suppress it — neither applies to the desktop projects with the
+      // seeded 'subtle' level). Conditional so a dashboard set to 'off' (or a
+      // suppressed environment) doesn't fail the matrix — the guarantee under
+      // test is "no overlap WHEN visible".
+      const ambientToggle = page.locator('header').getByRole('button', {
+        name: locale === 'ar' ? 'حركة الجو' : 'Ambient motion',
+      })
+      if (await ambientToggle.isVisible()) {
+        const ambient = await box(ambientToggle)
+        expect(intersects(siteName, ambient)).toBe(false)
+        expect(intersects(lamp, ambient)).toBe(false)
+        expect(intersects(language, ambient)).toBe(false)
+      }
+
       // Header, H1 and footer stack vertically without overlap.
       const header = await box(page.locator('header'))
       const h1 = await box(page.locator('main h1'))
       const footer = await box(page.locator('footer'))
       expect(below(header, h1)).toBe(true)
       expect(below(h1, footer)).toBe(true)
+
+      // T040 (Feature 003): the Studio hero stage never breaks the viewport
+      // horizontally (mobile scene below `lg`, desktop scene from `lg` up —
+      // both live inside the one hero-stage perch) and never runs over the
+      // header or the footer.
+      const heroStage = await box(page.locator('[data-perch="hero-stage"]'))
+      const viewportWidth = await page.evaluate(() => document.documentElement.clientWidth)
+      expect(heroStage.x).toBeGreaterThanOrEqual(-EPS)
+      expect(heroStage.x + heroStage.width).toBeLessThanOrEqual(viewportWidth + EPS)
+      expect(intersects(heroStage, header)).toBe(false)
+      expect(intersects(heroStage, footer)).toBe(false)
 
       // --- Long fixture texts (exactly 80 chars, no break opportunities) ---
       const longText = (locale === 'ar' ? 'أدهمقيشاوي'.repeat(10) : 'LongDisplayName'.repeat(6)).slice(

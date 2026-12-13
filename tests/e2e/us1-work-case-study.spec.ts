@@ -130,7 +130,10 @@ test.describe('Work filters', () => {
     const reset = page.locator('main a[href="/en/work"]', { hasText: 'Clear filters' })
     await expect(reset).toBeVisible()
     await reset.click()
-    await expect(page).toHaveURL(/\/en\/work$/)
+    // Generous timeout: the post-click navigation rides the 3101 dev server,
+    // which can be compiling other routes under a parallel full-suite run —
+    // the default 5 s expect timeout flaked there (T041).
+    await expect(page).toHaveURL(/\/en\/work$/, { timeout: 30_000 })
     await expect(page.locator('main article')).toHaveCount(3)
   })
 

@@ -1201,6 +1201,10 @@ export interface SiteSetting {
     };
   };
   activeSeason: 'default' | 'winter' | 'spring' | 'summer' | 'autumn';
+  /**
+   * Controls subtle drifting seasonal particles across the site. "Off" disables particles and hides the visitor pause button.
+   */
+  ambientEffects: 'off' | 'subtle' | 'normal';
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1360,6 +1364,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
             };
       };
   activeSeason?: T;
+  ambientEffects?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

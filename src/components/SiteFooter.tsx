@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server'
 
 import ContactLinks from '@/components/ContactLinks'
+import StudioPropArtwork from '@/components/studio/StudioPropArtwork'
 import type { PublicSiteSettings } from '@/lib/settings'
 import { Link } from '@/i18n/navigation'
 
@@ -11,11 +12,15 @@ type SiteFooterProps = {
 
 // Server component: everything here renders from localized message files and
 // the cached SiteSettings — zero client JS in the footer.
+//
+// T026 (US2): the studio doormat accent + the canonical `footer-doormat`
+// perch (present on every public route, contracts/studio-slots.md §2).
 export default async function SiteFooter({ contact, social }: SiteFooterProps) {
   const [t, tNav] = await Promise.all([getTranslations('home'), getTranslations('nav')])
 
   return (
-    <footer className="px-4 py-8">
+    <footer data-perch="footer-doormat" className="px-4 py-8">
+      <StudioPropArtwork slot="prop-footer-doormat" className="mb-4 w-40" />
       <h2 className="font-[family-name:var(--font-display)] text-lg font-medium">
         {t('contactHeading')}
       </h2>

@@ -7,6 +7,7 @@ import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
 import EmptyCollectionNotice from '@/components/portfolio/EmptyCollectionNotice'
 import FaqList from '@/components/portfolio/FaqList'
+import StudioPropFrame from '@/components/studio/StudioPropFrame'
 import { routing } from '@/i18n/routing'
 import { getPublishedFaqGroupsSafe } from '@/lib/content/faq'
 import { buildPageMetadata } from '@/lib/metadata'
@@ -67,7 +68,12 @@ export default async function FaqPage({ params }: FaqPageProps) {
 
   return (
     <>
-      <SiteHeader locale={locale} name={s.owner.name} path="/faq" />
+      <SiteHeader
+        locale={locale}
+        name={s.owner.name}
+        path="/faq"
+        ambientEffects={s.ambientEffects}
+      />
       <main id="main" className="px-6 py-12 sm:py-16">
         <div className="mx-auto flex w-full max-w-[50rem] flex-col gap-10 wrap-anywhere">
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">
@@ -83,19 +89,24 @@ export default async function FaqPage({ params }: FaqPageProps) {
               email={s.contact.email}
             />
           ) : (
-            groups.map((group) => (
-              <section key={group.topic} aria-labelledby={`faq-topic-${group.topic}`}>
-                <h2
-                  id={`faq-topic-${group.topic}`}
-                  className="font-[family-name:var(--font-display)] text-2xl font-medium"
-                >
-                  {t(`topics.${group.topic}`)}
-                </h2>
-                <div className="mt-6">
-                  <FaqList entries={group.entries} />
-                </div>
-              </section>
-            ))
+            /* T025 (US2): the spiral-notebook prop frames the WHOLE populated
+               groups container (keeps the parent's vertical rhythm) — exactly
+               one `faq-notebook` perch per page. */
+            <StudioPropFrame as="div" slot="prop-faq-notebook" className="flex flex-col gap-10">
+              {groups.map((group) => (
+                <section key={group.topic} aria-labelledby={`faq-topic-${group.topic}`}>
+                  <h2
+                    id={`faq-topic-${group.topic}`}
+                    className="font-[family-name:var(--font-display)] text-2xl font-medium"
+                  >
+                    {t(`topics.${group.topic}`)}
+                  </h2>
+                  <div className="mt-6">
+                    <FaqList entries={group.entries} />
+                  </div>
+                </section>
+              ))}
+            </StudioPropFrame>
           )}
         </div>
       </main>

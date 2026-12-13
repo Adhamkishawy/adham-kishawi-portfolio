@@ -5,11 +5,12 @@ import { notFound } from 'next/navigation'
 import ContactLinks from '@/components/ContactLinks'
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
-import AvailabilityBadge from '@/components/portfolio/AvailabilityBadge'
 import ProjectCard from '@/components/portfolio/ProjectCard'
 import ServiceCard from '@/components/portfolio/ServiceCard'
 import SkillBadgeList from '@/components/portfolio/SkillBadgeList'
 import TestimonialStrip from '@/components/portfolio/TestimonialStrip'
+import StudioHero from '@/components/studio/StudioHero'
+import StudioPropFrame from '@/components/studio/StudioPropFrame'
 import { routing } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { getPublicAboutProfileSafe } from '@/lib/content/about'
@@ -67,83 +68,24 @@ export default async function HomePage({ params }: HomePageProps) {
 
   const t = await getTranslations('home')
 
-  const ctaPrimary =
-    'inline-flex min-h-11 items-center justify-center rounded-md bg-accent px-5 font-medium text-on-accent underline-offset-4 hover:underline'
-  const ctaSecondary =
-    'inline-flex min-h-11 items-center justify-center rounded-md border border-accent px-5 font-medium text-accent underline-offset-4 hover:underline'
-  const intentChip =
-    'inline-flex min-h-11 items-center rounded-full border border-muted/50 bg-surface px-4 text-sm text-ink underline-offset-4 hover:underline'
-
-  // Without featured work the hiring CTA points at the Work index instead of a
-  // dead anchor (every optional band omits itself cleanly, FR-021).
-  const hiringCtaLabel = profile?.primaryCtaHiring || t('intentHiring')
-
   return (
     <>
-      <SiteHeader locale={locale} name={s.owner.name} />
-      <main id="main" className="flex flex-col gap-16 px-6 py-16 sm:py-24">
-        {/* Hero: the H1 is the LCP element — plain text, no image, no animation.
-            `wrap-anywhere` keeps a long headline or URL wrapping at 320 px. */}
-        <section className="mx-auto w-full max-w-[40rem] wrap-anywhere">
-          <h1 className="font-[family-name:var(--font-display)] text-balance text-4xl font-medium sm:text-5xl">
-            {profile?.heroHeadline || s.owner.name}
-          </h1>
-          <p className="mt-4 text-xl text-muted">{s.owner.role}</p>
-          <p className="mt-6 text-lg leading-relaxed">{s.owner.intro}</p>
-          <div className="mt-6">
-            <AvailabilityBadge availability={s.availability} locale={locale} />
-          </div>
+      <SiteHeader locale={locale} name={s.owner.name} ambientEffects={s.ambientEffects} />
+      <main id="main" className="flex flex-col gap-16 px-6 py-12 sm:py-20">
+        <StudioHero
+          s={s}
+          profile={profile}
+          activeSeason={s.activeSeason}
+          locale={locale}
+          hasFeaturedProjects={featuredProjects.length > 0}
+        />
 
-          {/* FR-002: two primary CTAs — hiring teams and freelance clients. */}
-          <p className="mt-8 flex flex-wrap gap-3">
-            {featuredProjects.length > 0 ? (
-              <a href="#featured-work" className={ctaPrimary}>
-                {hiringCtaLabel}
-              </a>
-            ) : (
-              <Link href="/work" className={ctaPrimary}>
-                {hiringCtaLabel}
-              </Link>
-            )}
-            <a href="#contact" className={ctaSecondary}>
-              {profile?.primaryCtaClient || t('intentClient')}
-            </a>
-          </p>
-
-          {/* Plain intent navigation: no scripts, just anchors. */}
-          <nav aria-label={t('intentHeading')} className="mt-10">
-            <h2 className="text-sm font-semibold tracking-wide text-muted">
-              {t('intentHeading')}
-            </h2>
-            <ul className="mt-3 flex list-none flex-wrap gap-2 p-0">
-              <li>
-                {featuredProjects.length > 0 ? (
-                  <a href="#featured-work" className={intentChip}>
-                    {t('intentHiring')}
-                  </a>
-                ) : (
-                  <Link href="/work" className={intentChip}>
-                    {t('intentHiring')}
-                  </Link>
-                )}
-              </li>
-              <li>
-                <a href="#contact" className={intentChip}>
-                  {t('intentClient')}
-                </a>
-              </li>
-              <li>
-                <Link href="/about" className={intentChip}>
-                  {t('intentBrowsing')}
-                </Link>
-              </li>
-            </ul>
-          </nav>
-        </section>
-
-        {/* ≤ 3 featured published case studies, each with its outcome line (FR-002). */}
+        {/* ≤ 3 featured published case studies, each with its outcome line (FR-002).
+            T023 (US2): framed as a plain `as="section"` wrapper — the section's
+            canonical `featured-monitor` perch lives deeper, on the LEAD card. */}
         {featuredProjects.length > 0 ? (
-          <section
+          <StudioPropFrame
+            as="section"
             id="featured-work"
             aria-labelledby="featured-work-heading"
             className="mx-auto w-full max-w-[60rem]"
@@ -155,9 +97,15 @@ export default async function HomePage({ params }: HomePageProps) {
               {t('featuredProjectsHeading')}
             </h2>
             <ul className="mt-6 grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
-              {featuredProjects.map((project) => (
+              {featuredProjects.map((project, index) => (
                 <li key={project.slug}>
-                  <ProjectCard project={project} locale={locale} />
+                  {index === 0 ? (
+                    <StudioPropFrame as="div" slot="prop-featured-monitor" className="h-full">
+                      <ProjectCard project={project} locale={locale} />
+                    </StudioPropFrame>
+                  ) : (
+                    <ProjectCard project={project} locale={locale} />
+                  )}
                 </li>
               ))}
             </ul>
@@ -167,7 +115,7 @@ export default async function HomePage({ params }: HomePageProps) {
             >
               {t('viewAllWork')}
             </Link>
-          </section>
+          </StudioPropFrame>
         ) : null}
 
         {/* US2 (T048, FR-011): the services summary strip — `featuredOnHome`
@@ -209,9 +157,12 @@ export default async function HomePage({ params }: HomePageProps) {
           <TestimonialStrip testimonials={testimonials} locale={locale} />
         ) : null}
 
-        {/* Grouped skills summary: every chip opens /work pre-filtered (FR-016). */}
+        {/* Grouped skills summary: every chip opens /work pre-filtered (FR-016).
+            T023 (US2): framed with the skills-shelf prop (omitted when empty). */}
         {skillGroups.length > 0 ? (
-          <section
+          <StudioPropFrame
+            as="section"
+            slot="prop-skills-shelf"
             id="skills"
             aria-labelledby="skills-heading"
             className="mx-auto w-full max-w-[60rem]"
@@ -225,11 +176,14 @@ export default async function HomePage({ params }: HomePageProps) {
             <div className="mt-6">
               <SkillBadgeList groups={skillGroups} />
             </div>
-          </section>
+          </StudioPropFrame>
         ) : null}
 
-        {/* Closing contact band (FR-002). */}
-        <section
+        {/* Closing contact band (FR-002) — always on, so its contact-desk prop
+            (T023, US2) renders on every Home visit. */}
+        <StudioPropFrame
+          as="section"
+          slot="prop-contact-desk"
           id="contact"
           aria-labelledby="contact-heading"
           className="mx-auto w-full max-w-[40rem] rounded-lg border border-muted/30 bg-surface p-6"
@@ -243,7 +197,7 @@ export default async function HomePage({ params }: HomePageProps) {
           <div className="mt-4">
             <ContactLinks contact={s.contact} social={s.social} />
           </div>
-        </section>
+        </StudioPropFrame>
       </main>
       <SiteFooter contact={s.contact} social={s.social} />
     </>

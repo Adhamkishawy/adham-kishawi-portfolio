@@ -8,6 +8,7 @@ import SiteHeader from '@/components/SiteHeader'
 import EmptyCollectionNotice from '@/components/portfolio/EmptyCollectionNotice'
 import ProjectCard from '@/components/portfolio/ProjectCard'
 import WorkFilterBar from '@/components/portfolio/WorkFilterBar'
+import StudioPropFrame from '@/components/studio/StudioPropFrame'
 import { routing } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { getPublishedProjectsSafe } from '@/lib/content/projects'
@@ -78,7 +79,12 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
     <>
       {/* The active query rides along in `path`, so switching language preserves
           the filters even with JS disabled (SC-004, FR-003). */}
-      <SiteHeader locale={locale} name={s.owner.name} path={buildWorkHref(filters)} />
+      <SiteHeader
+        locale={locale}
+        name={s.owner.name}
+        path={buildWorkHref(filters)}
+        ambientEffects={s.ambientEffects}
+      />
       <main id="main" className="px-6 py-12 sm:py-16">
         <div className="mx-auto flex w-full max-w-[60rem] flex-col gap-8 wrap-anywhere">
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">
@@ -118,9 +124,22 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
                 </section>
               ) : (
                 <ul className="grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
-                  {projects.map((project) => (
+                  {projects.map((project, index) => (
                     <li key={project.slug}>
-                      <ProjectCard project={project} locale={locale} headingLevel={2} />
+                      {/* T024 (US2): the lead spotlight card carries the
+                          featured-monitor perch; the rest stay plain. */}
+                      {index === 0 ? (
+                        <StudioPropFrame
+                          as="div"
+                          slot="prop-featured-monitor"
+                          perchId="featured-monitor"
+                          className="h-full"
+                        >
+                          <ProjectCard project={project} locale={locale} headingLevel={2} />
+                        </StudioPropFrame>
+                      ) : (
+                        <ProjectCard project={project} locale={locale} headingLevel={2} />
+                      )}
                     </li>
                   ))}
                 </ul>

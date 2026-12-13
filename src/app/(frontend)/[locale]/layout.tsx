@@ -5,6 +5,7 @@ import { NextIntlClientProvider, hasLocale } from 'next-intl'
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server'
 
 import { routing } from '@/i18n/routing'
+import AmbientSeasonLoader from '@/components/AmbientSeasonLoader'
 import { appearanceScript } from '@/lib/appearance-script'
 import { getPublicSettingsSafe } from '@/lib/settings'
 import '@/styles/globals.css'
@@ -106,6 +107,13 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
       </head>
       <body>
         <NextIntlClientProvider messages={clientMessages}>{children}</NextIntlClientProvider>
+        {/* T033 (US3): the seasonal particle layer for every public route —
+            idle-deferred, suppressed by environment, and 'off' renders nothing.
+            A pure client island: no messages cross the RSC boundary for it. */}
+        <AmbientSeasonLoader
+          season={settings?.activeSeason ?? 'default'}
+          ambientEffects={settings?.ambientEffects ?? 'subtle'}
+        />
       </body>
     </html>
   )

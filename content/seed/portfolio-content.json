@@ -59,8 +59,8 @@
       {
         "heading": { "en": "What this site collects", "ar": "إيه اللي الموقع بيخزنه" },
         "body": {
-          "en": "The site itself sets no cookies and runs no advertising trackers. It uses Cloudflare Web Analytics, which counts page visits in aggregate, without cookies and without building personal profiles.\n\nWhen you contact me by email, phone or WhatsApp, those services handle your message under their own policies. There is no account system and no comment section here, so the site stores no visitor profiles.",
-          "ar": "الموقع نفسه مش بيحط كوكيز ومش شغال بأي أدوات تتبع إعلانية. بيستخدم Cloudflare Web Analytics، وده بيعد زيارات الصفحات بشكل إجمالي، من غير كوكيز ومن غير بناء ملفات شخصية للزوار.\n\nلما تكلمني بالإيميل أو التليفون أو واتساب، الخدمات دي بتتعامل مع رسالتك حسب سياساتها هي. الموقع هنا مفيهوش نظام حسابات ولا قسم تعليقات، فمش بيخزن أي ملفات للزوار."
+          "en": "The site itself sets no cookies and runs no advertising trackers. It uses Cloudflare Web Analytics, which counts page visits in aggregate, without cookies and without building personal profiles.\n\nTo remember your chosen language, Daylight or Lamp-on lighting mood, and seasonal ambient-motion pause preference, the site stores strictly necessary UI preferences locally in your browser.\n\nWhen you contact me by email, phone or WhatsApp, those services handle your message under their own policies. There is no account system and no comment section here, so the site stores no visitor profiles.",
+          "ar": "الموقع نفسه مش بيحط كوكيز ومش شغال بأي أدوات تتبع إعلانية. بيستخدم Cloudflare Web Analytics، وده بيعد زيارات الصفحات بشكل إجمالي، من غير كوكيز ومن غير بناء ملفات شخصية للزوار.\n\nعشان الموقع يفتكر اللغة اللي اخترتها، وإضاءة النهار أو اللمبة، وتفضيل إيقاف أو تشغيل حركة الجو الموسمية، بيحفظ الإعدادات الضرورية دي محليًا في متصفحك بس.\n\nلما تكلمني بالإيميل أو التليفون أو واتساب، الخدمات دي بتتعامل مع رسالتك حسب سياساتها هي. الموقع هنا مفيهوش نظام حسابات ولا قسم تعليقات، فمش بيخزن أي ملفات للزوار."
         }
       },
       {

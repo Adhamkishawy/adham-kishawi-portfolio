@@ -10,6 +10,7 @@ import EmptyCollectionNotice from '@/components/portfolio/EmptyCollectionNotice'
 import FaqList from '@/components/portfolio/FaqList'
 import ProcessList from '@/components/portfolio/ProcessList'
 import ServiceCard from '@/components/portfolio/ServiceCard'
+import StudioPropFrame from '@/components/studio/StudioPropFrame'
 import { routing } from '@/i18n/routing'
 import { getServicesFaqEntriesSafe } from '@/lib/content/faq'
 import { getPublishedProcessStepsSafe, getPublishedServicesSafe } from '@/lib/content/services'
@@ -74,7 +75,12 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
 
   return (
     <>
-      <SiteHeader locale={locale} name={s.owner.name} path="/services" />
+      <SiteHeader
+        locale={locale}
+        name={s.owner.name}
+        path="/services"
+        ambientEffects={s.ambientEffects}
+      />
       <main id="main" className="px-6 py-12 sm:py-16">
         <div className="mx-auto flex w-full max-w-[60rem] flex-col gap-10 wrap-anywhere">
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">
@@ -108,8 +114,10 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
             </section>
           )}
 
+          {/* T025 (US2): the cork-board process prop and the notebook FAQ prop —
+              both framed only while their collections are populated. */}
           {steps.length > 0 ? (
-            <section aria-labelledby="process-heading">
+            <StudioPropFrame as="section" slot="prop-process-board" aria-labelledby="process-heading">
               <h2
                 id="process-heading"
                 className="font-[family-name:var(--font-display)] text-2xl font-medium"
@@ -119,11 +127,11 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
               <div className="mt-6">
                 <ProcessList steps={steps} />
               </div>
-            </section>
+            </StudioPropFrame>
           ) : null}
 
           {faqEntries.length > 0 ? (
-            <section aria-labelledby="services-faq-heading">
+            <StudioPropFrame as="section" slot="prop-faq-notebook" aria-labelledby="services-faq-heading">
               <h2
                 id="services-faq-heading"
                 className="font-[family-name:var(--font-display)] text-2xl font-medium"
@@ -133,7 +141,7 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
               <div className="mt-6">
                 <FaqList entries={faqEntries} />
               </div>
-            </section>
+            </StudioPropFrame>
           ) : null}
 
           <section

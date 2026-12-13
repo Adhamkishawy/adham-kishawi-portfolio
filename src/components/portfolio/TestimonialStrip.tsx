@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 
+import StudioPropFrame from '@/components/studio/StudioPropFrame'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import type { PublicTestimonial } from '@/lib/content/content-mappers'
@@ -19,6 +20,10 @@ type TestimonialStripProps = {
  * `null`, so Home never ships a one-quote section (which would read as
  * cherry-picking) or an empty band. Optional fields (company, result
  * highlight, related project) omit themselves cleanly when blank.
+ *
+ * T023 (US2): framed with the pinned-postcards prop — because the whole
+ * component returns `null` under the gate, the prop (and its perch) can never
+ * render as an orphan shell.
  */
 export default async function TestimonialStrip({ testimonials, locale }: TestimonialStripProps) {
   if (testimonials.length < 2) return null
@@ -26,7 +31,9 @@ export default async function TestimonialStrip({ testimonials, locale }: Testimo
   const t = await getTranslations({ locale, namespace: 'home' })
 
   return (
-    <section
+    <StudioPropFrame
+      as="section"
+      slot="prop-testimonials-cards"
       id="testimonials"
       aria-labelledby="testimonials-heading"
       className="mx-auto w-full max-w-[60rem]"
@@ -71,6 +78,6 @@ export default async function TestimonialStrip({ testimonials, locale }: Testimo
           </li>
         ))}
       </ul>
-    </section>
+    </StudioPropFrame>
   )
 }

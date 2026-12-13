@@ -4,6 +4,7 @@ import * as migration_20261209_232912_users_hardening from './20261209_232912_us
 import * as migration_20261209_235340_two_factor from './20261209_235340_two_factor';
 import * as migration_20261210_003823_two_factor_must_reenrol from './20261210_003823_two_factor_must_reenrol';
 import * as migration_20261210_125751_portfolio_content_model from './20261210_125751_portfolio_content_model';
+import * as migration_20261211_140000_ambient_effects from './20261211_140000_ambient_effects';
 
 export const migrations = [
   {
@@ -35,5 +36,10 @@ export const migrations = [
     up: migration_20261210_125751_portfolio_content_model.up,
     down: migration_20261210_125751_portfolio_content_model.down,
     name: '20261210_125751_portfolio_content_model'
+  },
+  {
+    up: migration_20261211_140000_ambient_effects.up,
+    down: migration_20261211_140000_ambient_effects.down,
+    name: '20261211_140000_ambient_effects',
   },
 ];
