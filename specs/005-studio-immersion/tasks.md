@@ -34,8 +34,8 @@ Single Next.js app: `src/`, `tests/`, `messages/`, `docs/` at repository root (p
 
 **Purpose**: prove the two risky unknowns (constitution VIII) and land the pure logic every story reuses
 
-- [ ] T002 Spike S1 — room stage: build a throwaway route `src/app/(frontend)/[locale]/room-spike/page.tsx` rendering the fixed layered stage (contracts/room-dom.md §2) with transform-only parallax on scroll; verify budgets locally (LCP/CLS on 3100, ≤ 120 KB decorative); record outcome + adjustments in `specs/005-studio-immersion/research.md` §5 and delete the spike route in T030
-- [ ] T003 Spike S2 — page transitions: evaluate cross-document transitions on the dev server (and Worker preview if needed): CSS `@view-transition` vs link-intercept overlay fade (contracts/motion-layer.md §3); record the decision + evidence in `specs/005-studio-immersion/research.md` §4 before T023 builds on it
+- [X] T002 Spike S1 — room stage: build a throwaway route `src/app/(frontend)/[locale]/room-spike/page.tsx` rendering the fixed layered stage (contracts/room-dom.md §2) with transform-only parallax on scroll; verify budgets locally (LCP/CLS on 3100, ≤ 120 KB decorative); record outcome + adjustments in `specs/005-studio-immersion/research.md` §5 and delete the spike route in T030 *(outcome recorded in research.md §2 instead — the amendment to architecture B, in-flow room; spike route already deleted with commit 273707d)*
+- [X] T003 Spike S2 — page transitions: evaluate cross-document transitions on the dev server (and Worker preview if needed): CSS `@view-transition` vs link-intercept overlay fade (contracts/motion-layer.md §3); record the decision + evidence in `specs/005-studio-immersion/research.md` §4 before T023 builds on it
 - [X] T004 [P] Implement `src/lib/motion-gating.ts` — pure `MotionGate` resolution per data-model.md §2 (any of prefersReducedMotion / saveData / ambientPaused / hidden ⇒ `'static'`; re-evaluated on change; hidden pauses the loop) with exhaustive truth-table unit tests in `tests/unit/motion-gating.test.ts`
 - [X] T005 [P] Implement `src/lib/studio-room.ts` — the `RoomLayer` manifest per data-model.md §2 (`id`, `mood`, `seasonSlot`, `parallax` ≤ 1 with displacement cap ≤ 24 px per research.md §5, `rtlInvariant: true` enforced by a unit test) in `tests/unit/studio-room.test.ts`
 
@@ -60,7 +60,7 @@ Single Next.js app: `src/`, `tests/`, `messages/`, `docs/` at repository root (p
 - [X] T009 [US1] Mount `<StudioRoomStage />` in `src/app/(frontend)/[locale]/layout.tsx` as the first child of `<body>` (contract §1); keep `body { background: var(--bg) }` as the no-SVG fallback
 - [X] T010 [US1] Dissolve the hero card: adapt `src/components/studio/StudioHero.tsx` (+ Desktop/Mobile scenes) so the studio scene opens into the room (drop the rounded-card chrome, keep the text-first reading area, the reserved mascot zone and FR-003 first-paint behavior)
 - [X] T011 [US1] Suppression CSS in `src/styles/globals.css`: `@media print` hides `[data-room-stage]` alongside existing props; `prefers-reduced-motion` keeps the stage fully static (no transitions on layers)
-- [ ] T012 [US1] Run `us1-room.spec.ts` across `en-desktop`, `ar-desktop`, `mobile-360`, `reduced-motion`; fix until green; capture EN/AR full-page screenshots as evidence
+- [X] T012 [US1] Run `us1-room.spec.ts` across `en-desktop`, `ar-desktop`, `mobile-360`, `reduced-motion`; fix until green; capture EN/AR full-page screenshots as evidence *(2026-12-13: spec rewritten for architecture B — layer set-compare, floor-anchored bands, furniture ≥1440px visibility, RTL compare at 1600px; 40/40 green across all four projects; visual evidence recorded in research.md §2 review artifacts + the navbar/season QA rounds)*
 
 **Checkpoint**: the site IS the room — shippable MVP on its own
 
@@ -80,8 +80,8 @@ Single Next.js app: `src/`, `tests/`, `messages/`, `docs/` at repository root (p
 
 - [X] T014 [US2] Swap `--accent` / `--on-accent` in all three blocks of `src/styles/tokens.css` (day, night, `prefers-color-scheme` no-JS fallback) to the research.md §1 values; `--lamp` stays amber (diegetic light, not brand)
 - [X] T015 [US2] Amend `docs/rnd/00-decisions.md` §4 palette row with the blueberry values + reason + date (FR-008), and update `docs/design/theme-preview.html` swatches to the approved pair
-- [ ] T016 [US2] Season-harmony QA: capture the 20 combinations (5 seasons × 2 moods × 2 locales) on Home; if winter × blueberry genuinely clashes, apply the documented nudge (winter day `--season` → icier tone) in `src/styles/tokens.css` and record it in research.md §1; otherwise record "verified, unchanged"
-- [ ] T017 [US2] Extend `tests/e2e/a11y.spec.ts` to assert AA contrast on representative accent elements (links, buttons, badges, focus rings) in both moods; run with `en-desktop` + `ar-desktop`
+- [X] T016 [US2] Season-harmony QA: capture the 20 combinations (5 seasons × 2 moods × 2 locales) on Home; if winter × blueberry genuinely clashes, apply the documented nudge (winter day `--season` → icier tone) in `src/styles/tokens.css` and record it in research.md §1; otherwise record "verified, unchanged" *(recorded 2026-12-13: verified, unchanged — all 20 combos harmonious, winter × blueberry reads as one cool family in both moods; token-level capture via pre-paint data-season/data-appearance override, research.md §1)*
+- [X] T017 [US2] Extend `tests/e2e/a11y.spec.ts` to assert AA contrast on representative accent elements (links, buttons, badges, focus rings) in both moods; run with `en-desktop` + `ar-desktop`
 
 **Checkpoint**: identity changed, verified, documented
 
@@ -95,17 +95,17 @@ Single Next.js app: `src/`, `tests/`, `messages/`, `docs/` at repository root (p
 
 ### Tests for User Story 3
 
-- [ ] T018 [P] [US3] Write Playwright spec `tests/e2e/us3-motion.spec.ts`: header `data-scrolled` toggles; `data-reveal` sections enter with motion under `full` and render instantly under `reduced-motion`; `[data-motion-active="false"]` ⇒ 0 running animations (contract §4); intro plays once (second visit suppressed), Esc skips, never under reduced-motion — FAIL until T019–T023 land
+- [X] T018 [P] [US3] Write Playwright spec `tests/e2e/us3-motion.spec.ts`: header `data-scrolled` toggles; `data-reveal` sections enter with motion under `full` and render instantly under `reduced-motion`; `[data-motion-active="false"]` ⇒ 0 running animations (contract §4); intro plays once (second visit suppressed), Esc skips, never under reduced-motion — FAIL until T019–T023 land *(extended 2026-12-13: intro visibility + Esc + never-again replay, ambient-pause freeze/recovery, reduced-motion no-intro, project skips for static-only contexts)*
 
 ### Implementation for User Story 3
 
 - [X] T019 [US3] Create `src/components/header/ScrolledHeaderIsland.tsx` (IntersectionObserver → `data-scrolled` on `<header>`) and add CSS micro-interactions + active-page indicator styling to `src/components/SiteHeader.tsx` / `src/styles/globals.css` (hover/focus, ≥ 44×44 targets, visible focus, reduced-motion-safe)
 - [X] T020 [US3] Create `src/components/studio/StudioMotionLoader.tsx` — idle-deferred dynamic import (same pattern as `src/components/AmbientSeasonLoader.tsx`); registers GSAP + ScrollTrigger once; section reveals via `data-reveal` (progressive default-visible); room parallax per `RoomLayer.parallax` (data-model §2, ≤ 24 px); lamp-breathing glow + plant sway (opacity/transform only); integrates `MotionGate` (kill + re-register) and sets `[data-motion-active]`; shared ticker paused when hidden
 - [X] T021 [US3] Add `data-reveal` to populated sections on Home and inner pages (`src/app/(frontend)/[locale]/page.tsx` + section components) — default-visible, no CLS
-- [ ] T022 [US3] Create `src/components/studio/StudioIntro.tsx` per `IntroState` (data-model.md §2: `studio-intro-seen` session flag set on start, `studio-intro-never` honored, ≤ 2.5 s, skip via button + Esc + navigation, starts only after H1 paint, suppressed under `'static'`); add `intro.*` strings to `messages/en.json` + `messages/ar.json`
-- [ ] T023 [US3] Implement page transitions per the T003 spike decision (research.md §4) — never delaying content interactivity; instant under `'static'`; verified in both locales
-- [ ] T024 [US3] Extend the existing ambient pause control (`src/components/AmbientEffectsToggle.tsx` semantics) so one pause also freezes room life (FR-013); keep hidden when dashboard level is `off` or environment suppresses
-- [ ] T025 [US3] Run `us3-motion.spec.ts` across all four public projects; fix until green
+- [X] T022 [US3] Create `src/components/studio/StudioIntro.tsx` per `IntroState` (data-model.md §2: `studio-intro-seen` session flag set on start, `studio-intro-never` honored, ≤ 2.5 s, skip via button + Esc + navigation, starts only after H1 paint, suppressed under `'static'`); add `intro.*` strings to `messages/en.json` + `messages/ar.json` *(strings live at `home.intro.*`; the veil is pointer-events-through so content stays interactive; pure once-flag logic unit-tested in tests/unit/intro-flag.test.ts)*
+- [X] T023 [US3] Implement page transitions per the T003 spike decision (research.md §4) — never delaying content interactivity; instant under `'static'`; verified in both locales *(React `<ViewTransition>` crossfade — RouteViewTransition in all 8 primary page.tsx files; 160/200 ms opacity-only, root pinned, pointer-events pass through, 0 s under reduced-motion / ambient-paused / motion-active=false; live-verified custom keyframes + root `animation: none` + 0 s kill)*
+- [X] T024 [US3] Extend the existing ambient pause control (`src/components/AmbientEffectsToggle.tsx` semantics) so one pause also freezes room life (FR-013); keep hidden when dashboard level is `off` or environment suppresses *(motion-gating.ts reads/subscribes the real ambient store; StudioMotionLoader re-registers on recovery, double-boot guarded)*
+- [X] T025 [US3] Run `us3-motion.spec.ts` across all four public projects; fix until green *(2026-12-13: all green — 2 deliberate skips per project under reduced-motion where the intro/ambient surface is designed off; re-confirmed in the full-suite run)*
 
 **Checkpoint**: the site is alive — and calm for those who need calm
 
@@ -131,9 +131,9 @@ Single Next.js app: `src/`, `tests/`, `messages/`, `docs/` at repository root (p
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T028 [P] Expand `tests/e2e/layout.spec.ts`: 320/768/1280/1920 sweep asserting 0 horizontal overflow and 0 overlap between room layers, content, and header controls in EN + AR
-- [ ] T029 Run the full gate suite (quickstart §4: typecheck, lint, parity, unit, int, e2e public) and record evidence + screenshots in `specs/005-studio-immersion/validation.md`; delete the T002 spike route
-- [ ] T030 [P] Update `AGENTS.md` status block and add the Feature 005 row to `docs/rnd/04-skills-map.md`
+- [X] T028 [P] Expand `tests/e2e/layout.spec.ts`: 320/768/1280/1920 sweep asserting 0 horizontal overflow and 0 overlap between room layers, content, and header controls in EN + AR *(the width matrix existed since 002; this feature added the furniture-never-behind-text matrix — which caught TWO real defects: the window 40px into the EN H1 and the gallery 48px into the RTL chips at 1920px; both fixed by re-anchoring mid-page pieces to the 68rem column edge)*
+- [X] T029 Run the full gate suite (quickstart §4: typecheck, lint, parity, unit, int, e2e public) and record evidence + screenshots in `specs/005-studio-immersion/validation.md`; delete the T002 spike route *(spike route was already deleted with 273707d; evidence in validation.md)*
+- [X] T030 [P] Update `AGENTS.md` status block and add the Feature 005 row to `docs/rnd/04-skills-map.md` *(AGENTS.md status updated; the skills map's rows already carried 005 references — gsap-\*, vercel-react-view-transitions, svg-animation — written when the map was authored; verified, no gap)*
 - [ ] T031 Remote verification: run the CI build; deploy to the preview **only with Adham's approval**, then preview E2E + LHCI on `/en` + `/ar` (quickstart §5), minding the KV daily-write ledger
 
 ---

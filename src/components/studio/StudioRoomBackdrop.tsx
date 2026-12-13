@@ -80,6 +80,7 @@ export function StudioRoomFloorBand() {
   return (
     <div
       data-room-layer="floor"
+      data-room-season-slot="room-props"
       className="pointer-events-none absolute right-0 bottom-0 left-0 h-[var(--room-floor-h)]" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
       style={{
         backgroundColor: FLOOR,
@@ -186,18 +187,24 @@ function WindowViewArt({ season }: { season: SeasonId }) {
 }
 
 /**
- * The framed studio window, HANGING on the left gutter wall. Anchored to the
- * CONTENT column's left edge (`right: calc(50% + 31rem)` = one rem clear of
- * the max-w-60rem column), so it can only ever live in the true gutter —
- * never behind the H1 or any text. Visible from 1440px up, where the gutter
- * (≥ 240px) can hold it whole.
+ * The framed studio window, HANGING on the left gutter wall. Anchored OUTSIDE
+ * the WIDEST content column (`right: calc(50% + 34.75rem)` clears the hero's
+ * max-w-68rem by three quarters of a rem), so it can only ever live in the
+ * true gutter — never behind the H1 or any text (T028's layout matrix guards
+ * exactly this). Visible from 1440px up.
  */
 export function StudioRoomWindowLayer({ season }: { season: SeasonId }) {
   return (
     <div
       data-room-layer="window"
       data-room-season-slot="window"
-      className="pointer-events-none absolute top-[clamp(96px,10vh,150px)] right-[calc(50%_+_31.5rem)] w-[clamp(150px,12vw,176px)] hidden min-[1440px]:block" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
+      /* T028 fix (2026-12-13): the anchor must clear the WIDEST content column
+         (the hero's max-w-68rem → half = 34rem), not the inner pages' 60rem —
+         at 31.5rem the window's right edge cut 40px into the H1's box at
+         1920px (caught by the layout furniture-never-behind-text matrix).
+         34.75rem keeps 12px clearance at 1920 and stays fully on-screen from
+         1440px up via the narrower low-end clamp. */
+      className="pointer-events-none absolute top-[clamp(96px,10vh,150px)] right-[calc(50%_+_34.75rem)] w-[clamp(132px,10.5vw,176px)] hidden min-[1440px]:block" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
     >
       <svg viewBox="0 0 200 260" shapeRendering="geometricPrecision" aria-hidden="true" focusable="false" className="h-auto w-full select-none">
         <rect x="0" y="244" width="200" height="16" rx="5" fill={WOOD} stroke={INK} strokeWidth="2.4" />
@@ -381,7 +388,12 @@ export function StudioRoomGalleryLayer() {
   return (
     <div
       data-room-layer="gallery"
-      className="pointer-events-none absolute top-[34%] left-[calc(50%_+_31rem)] w-[clamp(180px,14vw,260px)] hidden min-[1440px]:block" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
+      /* T028 fix (2026-12-13): mid-page pieces must clear the WIDEST content
+         column (the hero's 68rem half = 34rem) — at 31rem the cluster cut
+         48px into the RTL intent chips (whose column mirrors to this side).
+         Same 34.75rem anchor as the window, with a narrower low-end clamp so
+         it stays whole from 1440px up. */
+      className="pointer-events-none absolute top-[34%] left-[calc(50%_+_34.75rem)] w-[clamp(150px,11vw,260px)] hidden min-[1440px]:block" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
     >
       <svg viewBox="0 0 300 380" shapeRendering="geometricPrecision" aria-hidden="true" focusable="false" className="h-auto w-full select-none">
         {/* Wall clock */}

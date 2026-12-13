@@ -8,6 +8,9 @@ import { expect, test } from '@playwright/test'
 
 const LOCALES = ['en', 'ar'] as const
 
+/** The dedicated static test below owns the reduced-motion project's story. */
+const isReducedMotionProject = () => test.info().project.name === 'reduced-motion'
+
 /** Counts currently running CSS animations + Web Animations on the page. */
 async function runningAnimations(page: import('@playwright/test').Page): Promise<number> {
   return page.evaluate(() => {
@@ -34,6 +37,7 @@ test.describe('motion layer (US3)', () => {
     })
 
     test(`first visit plays the intro once; second visit none (${locale})`, async ({ browser }) => {
+      test.skip(isReducedMotionProject(), 'the intro never plays under a static gate')
       const context = await browser.newContext()
       const page = await context.newPage()
       await page.addInitScript(() => {
@@ -45,23 +49,53 @@ test.describe('motion layer (US3)', () => {
       // from existing in the DOM from first paint.
       await expect(page.locator('h1').first()).toBeAttached()
       const skipButton = page.getByRole('button', { name: new RegExp(locale === 'en' ? 'skip' : 'تخطَّ', 'i') })
-      if (await skipButton.isVisible().catch(() => false)) {
-        await page.keyboard.press('Escape')
-      }
+      // The veil renders shortly after the H1 paints (data-model §2).
+      await expect(skipButton).toBeVisible({ timeout: 5000 })
+      await page.keyboard.press('Escape')
+      await expect(skipButton).toBeHidden()
       await expect(page.locator('h1').first()).toBeVisible()
-      // Second navigation in the same tab session: no intro replay.
+      // Explicit skip persists: no replay on a later visit either.
       await page.goto(`/${locale}/work`)
+      await expect(page.locator('h1').first()).toBeAttached()
       const replay = await skipButton.isVisible().catch(() => false)
       expect(replay).toBe(false)
       await context.close()
     })
+
+    test(`ambient pause freezes room life and recovery restores it (${locale})`, async ({ page }) => {
+      // Under reduced-motion the ambient controls are display:none (the gate
+      // is already static there — covered by the dedicated test below).
+      test.skip(isReducedMotionProject(), 'ambient controls are hidden under reduced motion')
+      await page.addInitScript(() => {
+        sessionStorage.setItem('studio-intro-seen', '1') // keep the veil out of the way
+      })
+      await page.goto(`/${locale}`)
+      await expect(page.locator('html')).toHaveAttribute('data-motion-active', 'true')
+
+      // One control, one meaning (FR-013): pausing ambient effects ⇒ static gate.
+      const pauseLabel = locale === 'en' ? 'Ambient motion' : 'حركة الجو'
+      const toggle = page.getByRole('button', { name: pauseLabel })
+      await toggle.click()
+      await expect(page.locator('html')).toHaveAttribute('data-motion-active', 'false')
+
+      // Unpausing recovers to full motion (contract §2 re-registration).
+      await toggle.click()
+      await expect(page.locator('html')).toHaveAttribute('data-motion-active', 'true')
+    })
   }
 
-  test('reduced-motion: gate is static and zero animations run', async ({ browser }) => {
+  test('reduced-motion: gate is static, zero animations run, no intro', async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: 'reduce' })
     const page = await context.newPage()
+    await page.addInitScript(() => {
+      sessionStorage.removeItem('studio-intro-seen')
+      localStorage.removeItem('studio-intro-never')
+    })
     await page.goto('/en')
     await expect(page.locator('html')).toHaveAttribute('data-motion-active', 'false')
+    // The intro never starts under a static gate (data-model §2).
+    await page.waitForTimeout(1200)
+    await expect(page.locator('[data-intro-overlay]')).toHaveCount(0)
     // Give any (incorrectly started) animation a moment, then count.
     await page.waitForTimeout(800)
     expect(await runningAnimations(page)).toBe(0)
@@ -69,6 +103,7 @@ test.describe('motion layer (US3)', () => {
   })
 
   test('full motion: gate is full and reveals end visible', async ({ page }) => {
+    test.skip(isReducedMotionProject(), 'the reduced-motion gate is static by design')
     await page.goto('/en')
     await expect(page.locator('html')).toHaveAttribute('data-motion-active', 'true')
     // Whatever data-reveal sections exist, they must be visible after scroll.
