@@ -50,6 +50,8 @@ test.describe('US1: contact form — happy path, validation, counters & prefill'
 
   test('submits successfully and shows the response-time promise', async ({ page }) => {
     await page.goto(`/${locale()}/contact`)
+    // With JS on, the honest no-JS notice must be hidden pre-paint (T019).
+    await expect(page.getByText('The form needs JavaScript', { exact: false })).toBeHidden()
     await fillValidForm(page)
     await waitForTurnstileToken(page)
     await page.getByRole('button', { name: locale() === 'ar' ? 'أرسل الرسالة' : 'Send message' }).click()
@@ -95,14 +97,25 @@ test.describe('US1: contact form — happy path, validation, counters & prefill'
     await expect(page.getByLabel(l === 'ar' ? 'الرسالة' : 'Message')).toHaveValue('Now a valid message.')
   })
 
-  test('the character counter appears from 80% of the message limit', async ({ page }) => {
+  test('the character counters appear from 80% of each field limit', async ({ page }) => {
     await page.goto('/en/contact')
+
+    // Message: 2000 limit -> counter from 1600.
     const message = page.getByLabel('Message')
     await message.fill('short')
     await expect(page.getByText(/\d+ \/ 2000/)).toHaveCount(0)
 
     await message.fill('m'.repeat(1650))
     await expect(page.getByText('1650 / 2000')).toBeVisible({ timeout: 20_000 })
+
+    // Name and company: 100 each -> counters from 80 (T014 live counters).
+    await expect(page.locator('#contact-counter-name')).toHaveCount(0)
+    await page.getByLabel('Name').fill('n'.repeat(84))
+    await expect(page.locator('#contact-counter-name')).toHaveText('84 / 100')
+
+    await expect(page.locator('#contact-counter-company')).toHaveCount(0)
+    await page.getByLabel('Company or team (optional)').fill('c'.repeat(92))
+    await expect(page.locator('#contact-counter-company')).toHaveText('92 / 100')
   })
 
   test('a missing challenge token is rejected with input preserved, then recovers', async ({

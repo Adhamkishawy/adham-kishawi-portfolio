@@ -22,11 +22,25 @@ export default function CopyEmailButton({
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(email)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2500)
     } catch {
-      // Clipboard unavailable (permissions, http): the mailto sibling still works.
+      // Clipboard API unavailable or blocked (e.g. headless/http): try execCommand fallback.
+      try {
+        const el = document.createElement('textarea')
+        el.value = email
+        el.setAttribute('readonly', '')
+        el.style.position = 'fixed'
+        el.style.opacity = '0'
+        document.body.appendChild(el)
+        el.select()
+        const ok = document.execCommand('copy')
+        document.body.removeChild(el)
+        if (!ok) return
+      } catch {
+        return
+      }
     }
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2500)
   }
 
   return (

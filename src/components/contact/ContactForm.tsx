@@ -36,6 +36,8 @@ export type ContactFormLabels = {
 }
 
 type ContactFormProps = {
+  locale: 'en' | 'ar'
+  responsePromise: string
   labels: ContactFormLabels
   /** Public always-works-in-dev test key or the real site key (server env). */
   siteKey: string
@@ -104,9 +106,15 @@ function loadTurnstileScript(): Promise<TurnstileApi> {
  * The idle state lives client-side: a `'use server'` file may only export
  * async functions, so no constant can ride along from the action module.
  */
-const IDLE_STATE: ContactActionResult = { ok: false, code: 'SERVICE_UNAVAILABLE' }
+const IDLE_STATE: ContactActionResult = { ok: false, code: 'IDLE' }
 
-export default function ContactForm({ labels, siteKey, initial }: ContactFormProps) {
+export default function ContactForm({
+  locale,
+  responsePromise,
+  labels,
+  siteKey,
+  initial,
+}: ContactFormProps) {
   const [state, formAction, isPending] = useActionState(submitContactMessage, IDLE_STATE)
   // Controlled inputs: React 19 resets uncontrolled form fields after a form
   // action completes — controlled state is what preserves typed input across
@@ -153,6 +161,10 @@ export default function ContactForm({ labels, siteKey, initial }: ContactFormPro
     }
   }, [state])
 
+  const nameLength = values.name.length
+  const nameCounterVisible = nameLength >= Math.floor(CONTACT_LIMITS.name * COUNTER_FROM_RATIO)
+  const companyLength = values.company.length
+  const companyCounterVisible = companyLength >= Math.floor(CONTACT_LIMITS.company * COUNTER_FROM_RATIO)
   const messageLength = values.message.length
   const counterVisible = messageLength >= Math.floor(CONTACT_LIMITS.message * COUNTER_FROM_RATIO)
   const fieldError = (field: 'name' | 'email' | 'company' | 'intent' | 'message') =>
@@ -172,6 +184,7 @@ export default function ContactForm({ labels, siteKey, initial }: ContactFormPro
         className="flex flex-col gap-3 rounded-lg border border-muted/30 bg-surface p-6"
       >
         <p className="text-lg font-medium">{labels.states.success}</p>
+        <p className="text-muted">{responsePromise}</p>
         {state.deliveryStatus === 'not_delivered' ? (
           <p>
             {labels.states.successWhatsapp}{' '}
@@ -186,11 +199,13 @@ export default function ContactForm({ labels, siteKey, initial }: ContactFormPro
 
   return (
     <form action={formAction} className="flex flex-col gap-5" noValidate>
-      <noscript>
-        <p className="rounded-lg border border-muted/30 bg-surface p-4 text-muted">
-          {labels.states.noJs}
-        </p>
-      </noscript>
+      <input type="hidden" name="locale" value={locale} />
+      <p
+        data-nojs-only
+        className="rounded-lg border border-muted/30 bg-surface p-4 text-muted"
+      >
+        {labels.states.noJs}
+      </p>
 
       <div className={fieldShell}>
         <label htmlFor="contact-name">{labels.name}</label>
@@ -204,13 +219,29 @@ export default function ContactForm({ labels, siteKey, initial }: ContactFormPro
           onChange={(event) => setValues((v) => ({ ...v, name: event.target.value }))}
           required
           aria-invalid={fieldError('name') ? true : undefined}
-          aria-describedby={fieldError('name') ? errorId('name') : undefined}
+          aria-describedby={[
+            fieldError('name') ? errorId('name') : null,
+            nameCounterVisible ? 'contact-counter-name' : null,
+          ]
+            .filter(Boolean)
+            .join(' ') || undefined}
           className={inputShell}
         />
-        {fieldError('name') ? (
-          <p id={errorId('name')} role="alert" className="text-sm text-accent">
-            {fieldError('name')}
-          </p>
+        {(fieldError('name') || nameCounterVisible) ? (
+          <div className="flex flex-col gap-2">
+            {fieldError('name') ? (
+              <p id={errorId('name')} role="alert" className="text-sm text-accent">
+                {fieldError('name')}
+              </p>
+            ) : null}
+            {nameCounterVisible ? (
+              <p id="contact-counter-name" className="self-end text-sm text-muted" aria-live="polite">
+                {labels.counterTemplate
+                  .replace('{count}', String(nameLength))
+                  .replace('{max}', String(CONTACT_LIMITS.name))}
+              </p>
+            ) : null}
+          </div>
         ) : null}
       </div>
 
@@ -247,13 +278,33 @@ export default function ContactForm({ labels, siteKey, initial }: ContactFormPro
           value={values.company}
           onChange={(event) => setValues((v) => ({ ...v, company: event.target.value }))}
           aria-invalid={fieldError('company') ? true : undefined}
-          aria-describedby={fieldError('company') ? errorId('company') : undefined}
+          aria-describedby={[
+            fieldError('company') ? errorId('company') : null,
+            companyCounterVisible ? 'contact-counter-company' : null,
+          ]
+            .filter(Boolean)
+            .join(' ') || undefined}
           className={inputShell}
         />
-        {fieldError('company') ? (
-          <p id={errorId('company')} role="alert" className="text-sm text-accent">
-            {fieldError('company')}
-          </p>
+        {(fieldError('company') || companyCounterVisible) ? (
+          <div className="flex flex-col gap-2">
+            {fieldError('company') ? (
+              <p id={errorId('company')} role="alert" className="text-sm text-accent">
+                {fieldError('company')}
+              </p>
+            ) : null}
+            {companyCounterVisible ? (
+              <p
+                id="contact-counter-company"
+                className="self-end text-sm text-muted"
+                aria-live="polite"
+              >
+                {labels.counterTemplate
+                  .replace('{count}', String(companyLength))
+                  .replace('{max}', String(CONTACT_LIMITS.company))}
+              </p>
+            ) : null}
+          </div>
         ) : null}
       </div>
 

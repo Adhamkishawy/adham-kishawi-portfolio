@@ -44,11 +44,12 @@ async function freshTotpCode(): Promise<string> {
   }
 }
 
-type LoginOptions = { email?: string; password?: string }
+type LoginOptions = { email?: string; password?: string; origin?: string }
 
 /** The password step, shared by all helpers: ends on /admin/two-factor. */
 async function passwordStep(page: Page, opts: LoginOptions): Promise<void> {
-  await page.goto('/admin/login')
+  const base = opts.origin ?? ''
+  await page.goto(`${base}/admin/login`)
   // Payload's login form: field ids are `field-<name>` (the input name is the
   // field path), the submit is the form's only button[type=submit].
   await expect(page.locator('#field-email')).toBeVisible()
@@ -56,7 +57,9 @@ async function passwordStep(page: Page, opts: LoginOptions): Promise<void> {
   await page.locator('#field-password').fill(opts.password ?? E2E_OWNER_PASSWORD)
   await page.locator('form button[type="submit"]').click()
   // Payload lands on /admin; the TwoFactorGate then redirects to /admin/two-factor.
-  await page.waitForURL(/\/admin\/two-factor/, { timeout: 60_000 })
+  // 180 s: the first sign-in of a run on the 3101 dev server pays the admin
+  // route compile (30 s idle, >60 s under load), which a 60 s budget failed.
+  await page.waitForURL(/\/admin\/two-factor/, { timeout: 180_000 })
 }
 
 /** Wait for the 2FA view to settle on the code form, and return its input. */

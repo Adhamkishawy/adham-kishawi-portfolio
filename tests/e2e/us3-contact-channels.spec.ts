@@ -74,19 +74,20 @@ test.describe('US3: alternative contact channels', () => {
       test.info().project.name !== 'en-desktop',
       'the propagation scenario runs once, on en-desktop',
     )
+    test.setTimeout(120_000)
 
     const publicOrigin = 'http://localhost:3101'
     let originalPrefill: { en: string; ar: string } | null = null
 
     try {
-      await login(page)
-      await page.goto('/admin/globals/site-settings')
+      await login(page, { origin: publicOrigin })
+      await page.goto(`${publicOrigin}/admin/globals/site-settings`)
 
-      const enField = page.locator('#field-contact-whatsappPrefill-en')
+      const enField = page.locator('#field-contact__whatsappPrefill__en')
       await expect(enField).toBeVisible({ timeout: 30_000 })
       originalPrefill = {
         en: await enField.inputValue(),
-        ar: await page.locator('#field-contact-whatsappPrefill-ar').inputValue(),
+        ar: await page.locator('#field-contact__whatsappPrefill__ar').inputValue(),
       }
 
       await enField.fill(`${originalPrefill.en} (edited-by-us3)`)
@@ -104,8 +105,8 @@ test.describe('US3: alternative contact channels', () => {
       }).toPass({ timeout: 60_000 })
     } finally {
       if (originalPrefill) {
-        await page.goto('/admin/globals/site-settings')
-        const enField = page.locator('#field-contact-whatsappPrefill-en')
+        await page.goto(`${publicOrigin}/admin/globals/site-settings`)
+        const enField = page.locator('#field-contact__whatsappPrefill__en')
         await expect(enField).toBeVisible({ timeout: 30_000 })
         await enField.fill(originalPrefill.en)
         await page.getByRole('button', { name: /Save|حفظ/i }).first().click()

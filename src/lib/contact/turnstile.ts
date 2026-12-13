@@ -30,16 +30,23 @@ export async function verifyTurnstile(input: {
   const body = new URLSearchParams({ secret, response: token })
   if (input.ip) body.set('remoteip', input.ip)
 
-  try {
-    const response = await fetch(SITEVERIFY_URL, {
-      method: 'POST',
-      body,
-      signal: AbortSignal.timeout(10_000),
-    })
-    if (!response.ok) return 'outage'
-    const result = (await response.json()) as { success?: unknown }
-    return result.success === true ? 'passed' : 'failed'
-  } catch {
-    return 'outage'
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await fetch(SITEVERIFY_URL, {
+        method: 'POST',
+        body,
+        signal: AbortSignal.timeout(10_000),
+      })
+      if (response.ok) {
+        const result = (await response.json()) as { success?: unknown }
+        return result.success === true ? 'passed' : 'failed'
+      }
+    } catch {
+      // Transient network hiccup / timeout — retry once below before failing open/closed.
+    }
+    if (attempt === 0) {
+      await new Promise((resolve) => setTimeout(resolve, 250))
+    }
   }
+  return 'outage'
 }

@@ -26,12 +26,11 @@ import { ROOM_LAYERS } from '../../src/lib/studio-room'
  * Runs across `en-desktop`, `ar-desktop`, `mobile-360` and `reduced-motion`.
  */
 
-const ROUTES = ['', '/work', '/about', '/services', '/resume', '/faq', '/privacy'] as const
+const ROUTES = ['', '/work', '/about', '/services', '/resume', '/faq', '/privacy', '/contact'] as const
 const LOCALES = ['en', 'ar'] as const
 
 const MANIFEST_LAYER_IDS = ROOM_LAYERS.map((layer) => layer.id)
 
-const isMobileProject = () => test.info().project.name === 'mobile-360'
 const isArabicProject = () => test.info().project.name === 'ar-desktop'
 const localeOf = () => (isArabicProject() ? 'ar' : 'en')
 

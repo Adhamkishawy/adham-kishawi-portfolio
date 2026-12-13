@@ -36,6 +36,8 @@ const FEATURE_002_PAGES = [
   '/ar/faq',
   '/en/privacy',
   '/ar/privacy',
+  '/en/contact',
+  '/ar/contact',
 ] as const
 
 // Local-admin mode: the deployed Worker answers 404 for /admin, so the admin login is only
@@ -57,7 +59,19 @@ const CASE_STUDY_PAGES: readonly string[] = process.env.E2E_BASE_URL
 // the same components, and AR coverage of the shells already runs above.
 const POPULATED_STUDIO_PAGES: readonly string[] = process.env.E2E_BASE_URL
   ? []
-  : ['/en', '/ar', '/en/work', '/ar/work', '/en/about', '/en/services', '/en/resume', '/en/faq']
+  : [
+      '/en',
+      '/ar',
+      '/en/work',
+      '/ar/work',
+      '/en/about',
+      '/ar/about',
+      '/en/services',
+      '/en/resume',
+      '/en/faq',
+      '/en/contact',
+      '/ar/contact',
+    ]
 
 // Compact scans on mobile-360/reduced-motion: the home pages plus a
 // representative Feature 002 slice (the filterable Work index and the
@@ -236,5 +250,36 @@ for (const appearance of ['day', 'night'] as const) {
       bg: getComputedStyle(document.body).backgroundColor,
     }))
     expect(contrastRatio(ring.fg, ring.bg)).toBeGreaterThanOrEqual(3)
+  })
+}
+
+// 004 T031: /contact validation error state stays accessible in both moods + locales
+for (const appearance of ['day', 'night'] as const) {
+  test(`axe: /contact validation error state (${appearance})`, async ({ page }) => {
+    test.skip(!isDesktopProject(), 'contact form error-state scan runs on desktop projects')
+    test.setTimeout(120_000)
+
+    const locale = test.info().project.name === 'ar-desktop' ? 'ar' : 'en'
+    await page.addInitScript(seedStoredAppearance, appearance)
+    await page.addInitScript(() => {
+      try { sessionStorage.setItem('studio-intro-seen', '1') } catch {}
+    })
+
+    await page.goto(`/${locale}/contact`)
+    // Wait for Turnstile test token so submit reaches validation (not verification retry)
+    await expect(async () => {
+      const token = await page
+        .locator('input[name="cf-turnstile-response"]')
+        .first()
+        .inputValue()
+        .catch(() => '')
+      expect(token.length).toBeGreaterThan(0)
+    }).toPass({ timeout: 45_000 })
+
+    await page.getByRole('button', { name: locale === 'ar' ? 'أرسل الرسالة' : 'Send message' }).click()
+    await expect(page.locator('main form').getByRole('alert').first()).toBeVisible({ timeout: 45_000 })
+
+    const violations = await scanSeriousViolations(page, { exclude: [] })
+    expect(formatViolations(violations)).toEqual([])
   })
 }

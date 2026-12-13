@@ -46,7 +46,7 @@ export type ContactActionResult =
     }
   | {
       ok: false
-      code: ContactErrorCode
+      code: ContactErrorCode | 'IDLE'
       fieldErrors?: Partial<Record<ContactFieldKey, string>>
       retryAt?: string
     }
@@ -66,11 +66,8 @@ export async function submitContactMessage(
   _prev: ContactActionResult,
   formData: FormData,
 ): Promise<ContactActionResult> {
-  const t0 = Date.now()
-  const stamp = (label: string) => console.log(`[contact-action] ${label}: ${Date.now() - t0}ms`)
   const locale = readLocale(formData)
   const tErrors = await getTranslations({ locale, namespace: 'contact.errors' })
-  stamp('translations')
 
   // Step 1 — the human-verification challenge (before the limiter, so its
   // counter only ever counts challenge-passing traffic).
@@ -80,7 +77,6 @@ export async function submitContactMessage(
     token: typeof tokenValue === 'string' ? tokenValue : '',
     ip,
   })
-  stamp('turnstile')
   if (turnstile === 'outage') {
     return { ok: false, code: 'SERVICE_UNAVAILABLE' }
   }
@@ -92,11 +88,8 @@ export async function submitContactMessage(
   let settings: Awaited<ReturnType<typeof getPublicSettings>>
   try {
     settings = await getPublicSettings(locale)
-    stamp('settings')
     const payload = await getSharedPayload()
-    stamp('payload')
     const limit = await checkContactRateLimit(payload, { ip, userAgent })
-    stamp('rate-limit')
     if (!limit.allowed) {
       const retryAt = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
         hour: '2-digit',
@@ -120,16 +113,17 @@ export async function submitContactMessage(
       message: formData.get('message'),
       locale,
     })
-    stamp('zod')
     if (!parsed.success) {
       const messages: Partial<Record<ContactFieldKey, string>> = {}
       for (const key of CONTACT_FIELD_KEYS) {
-        messages[key] = tErrors(key)
+        if (key !== 'locale') {
+          messages[key] = tErrors(key)
+        }
       }
       const fieldErrors = contactFieldErrors(parsed.error)
       const localized: Partial<Record<ContactFieldKey, string>> = {}
       for (const key of Object.keys(fieldErrors) as ContactFieldKey[]) {
-        localized[key] = messages[key]
+        localized[key] = messages[key] ?? tErrors('generic')
       }
       return { ok: false, code: 'VALIDATION', fieldErrors: localized }
     }
@@ -145,7 +139,6 @@ export async function submitContactMessage(
         verifiedVia: 'turnstile',
       },
     })
-    stamp('create')
 
     // Step 6 — the independent best-effort emails, then the final status.
     const result = await sendContactEmails(payload, {
@@ -154,14 +147,12 @@ export async function submitContactMessage(
       ownerEmail: settings.contact.email,
       channels: { whatsappUrl: settings.contact.whatsappUrl, email: settings.contact.email },
     })
-    stamp('emails')
     await payload.update({
       collection: 'contact-messages',
       id: created.id,
       overrideAccess: true,
       data: { deliveryStatus: result.notificationDelivered ? 'sent' : 'not_delivered' },
     })
-    stamp('update')
 
     return {
       ok: true,

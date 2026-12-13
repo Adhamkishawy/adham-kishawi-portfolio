@@ -12,20 +12,24 @@ import { trimToEmpty, validateEmail, lowercaseTrim } from '../fields/validators'
 async function markReadOnOpen(args: {
   req: PayloadRequest
   doc: Record<string, unknown>
+  findMany?: boolean
 }): Promise<void> {
-  const { req, doc } = args
+  const { req, doc, findMany } = args
   const url = req.url ?? ''
-  const isSingleDocFetch = /\/api\/collections\/contact-messages\/\d+/.test(url)
+  const isSingleDocFetch =
+    findMany === false || /\/(?:admin\/collections|api)\/contact-messages\/\d+/.test(url)
   const alreadyRead = Boolean(doc.readAt)
   const id = typeof doc.id === 'number' ? doc.id : null
-  if (!isSingleDocFetch || alreadyRead || id === null) return
+  if (!isSingleDocFetch || !req.user || alreadyRead || id === null) return
+  const now = new Date().toISOString()
   try {
     await req.payload.update({
       collection: 'contact-messages',
       id,
       overrideAccess: true,
-      data: { readAt: new Date().toISOString() },
+      data: { readAt: now },
     })
+    doc.readAt = now
   } catch {
     // Reading must never fail because the mark did.
   }
@@ -44,13 +48,14 @@ const verifiedOnly = async ({ req }: { req: PayloadRequest }) => ownerVerified({
 
 export const ContactMessages: CollectionConfig = {
   slug: 'contact-messages',
+  defaultSort: '-createdAt',
   labels: {
     singular: { en: 'Contact message', ar: 'رسالة تواصل' },
     plural: { en: 'Contact messages', ar: 'رسائل التواصل' },
   },
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'email', 'intent', 'locale', 'deliveryStatus', 'readAt'],
+    defaultColumns: ['name', 'email', 'intent', 'locale', 'createdAt', 'deliveryStatus', 'readAt'],
     description: {
       en: 'Every contact-form submission, saved before email delivery. Newest first; the honest empty list means no messages yet.',
       ar: 'كل رسائل فورم التواصل، بتتخزن قبل أي محاولة إيميل. الأحدث أولًا؛ القائمة الفاضية معناها مفيش رسائل لسه.',
@@ -66,8 +71,8 @@ export const ContactMessages: CollectionConfig = {
   },
   hooks: {
     afterRead: [
-      async ({ req, doc }) => {
-        await markReadOnOpen({ req, doc: doc as Record<string, unknown> })
+      async ({ req, doc, findMany }) => {
+        await markReadOnOpen({ req, doc: doc as Record<string, unknown>, findMany })
       },
     ],
   },
@@ -90,7 +95,12 @@ export const ContactMessages: CollectionConfig = {
       // bilingual message is the only one shown (see SiteSettings.ts note).
       validate: validateEmail,
       hooks: { beforeValidate: [lowercaseTrim] },
-      admin: { autoComplete: 'off' },
+      admin: {
+        autoComplete: 'off',
+        components: {
+          afterInput: ['/components/admin/ContactReplyLink#ContactReplyLink'],
+        },
+      },
     },
     {
       name: 'company',

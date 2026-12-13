@@ -1,6 +1,7 @@
 import fs from 'fs'
 import path from 'path'
-import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
+import { sql, sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
+import { index, integer, primaryKey, sqliteTable, text } from '@payloadcms/db-d1-sqlite/drizzle/sqlite-core'
 import { resendAdapter } from '@payloadcms/email-resend'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { ar } from '@payloadcms/translations/languages/ar'
@@ -161,6 +162,30 @@ export default buildConfig({
     binding: cloudflare.env.D1,
     // Never dev-push the schema into the remote (production) D1: it changes only through migrations.
     push: process.env.PAYLOAD_REMOTE_BINDINGS !== 'true',
+    // Keep the raw rate-limit table in Drizzle's schema so dev push never drops it or stalls on a data-loss prompt.
+    afterSchemaInit: [
+      ({ schema }) => ({
+        ...schema,
+        tables: {
+          ...schema.tables,
+          contact_rate_limits: sqliteTable(
+            'contact_rate_limits',
+            {
+              visitor_hash: text('visitor_hash').notNull(),
+              window_start: text('window_start').notNull(),
+              count: integer('count').notNull().default(0),
+              updated_at: text('updated_at')
+                .notNull()
+                .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
+            },
+            (table) => [
+              primaryKey({ columns: [table.visitor_hash, table.window_start] }),
+              index('contact_rate_limits_window_start_idx').on(table.window_start),
+            ],
+          ),
+        },
+      }),
+    ],
   }),
   logger: isProduction ? cloudflareLogger : undefined,
   plugins: [

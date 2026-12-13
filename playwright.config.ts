@@ -24,7 +24,7 @@ const adminState = '.wrangler/e2e-state'
 const adminServerCommand = [
   `pnpm exec cross-env WRANGLER_PERSIST_PATH=${adminState} tsx tests/e2e/admin/wipe-e2e-state.ts`,
   `pnpm exec cross-env WRANGLER_PERSIST_PATH=${adminState} PAYLOAD_REMOTE_BINDINGS= payload run tests/e2e/admin/seed-e2e.ts`,
-  `pnpm exec cross-env WRANGLER_PERSIST_PATH=${adminState} DASHBOARD_ENABLED=true PUBLIC_SITE_URL= REVALIDATE_SECRET= PAYLOAD_REMOTE_BINDINGS= E2E_ADMIN_DIST=1 NODE_OPTIONS=--no-deprecation next dev --port 3101`,
+  `pnpm exec cross-env WRANGLER_PERSIST_PATH=${adminState} DASHBOARD_ENABLED=true PUBLIC_SITE_URL= REVALIDATE_SECRET= PAYLOAD_REMOTE_BINDINGS= E2E_ADMIN_DIST=1 TURNSTILE_SITE_KEY=1x00000000000000000000AA TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA RATE_LIMIT_SALT=e2e-rate-limit-salt NODE_OPTIONS=--no-deprecation next dev --port 3101`,
 ].join(' && ')
 
 // Admin specs match this pattern; the four public projects ignore it.

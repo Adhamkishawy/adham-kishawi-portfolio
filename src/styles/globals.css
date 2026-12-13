@@ -62,6 +62,11 @@
     background: color-mix(in srgb, var(--season-soft) 78%, var(--bg) 22%);
   }
 
+  /* Honest no-JS fallback notice (e.g. ContactForm): hidden pre-paint when JS runs. */
+  html[data-js='1'] [data-nojs-only] {
+    display: none;
+  }
+
   /* Print: panels disappear with the room (FR-015). */
   @media print {
     main > section:not(:first-of-type) {

@@ -7,6 +7,7 @@ import ContactChannels from '@/components/contact/ContactChannels'
 import ContactForm, { type ContactFormLabels } from '@/components/contact/ContactForm'
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
+import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import StudioPropFrame from '@/components/studio/StudioPropFrame'
 import { routing } from '@/i18n/routing'
 import { clampPrefill, CONTACT_LIMITS, isContactIntent } from '@/lib/contact/schema'
@@ -63,7 +64,8 @@ export default async function ContactPage({ params, searchParams }: ContactPageP
     )
   }
 
-  const [t, tStates, tChannels] = await Promise.all([
+  const [tContact, t, tStates, tChannels] = await Promise.all([
+    getTranslations({ locale, namespace: 'contact' }),
     getTranslations({ locale, namespace: 'contact.form' }),
     getTranslations({ locale, namespace: 'contact.states' }),
     getTranslations({ locale, namespace: 'contact.channels' }),
@@ -102,33 +104,37 @@ export default async function ContactPage({ params, searchParams }: ContactPageP
         path="/contact"
         ambientEffects={s.ambientEffects}
       />
-      <main id="main" className="px-6 py-12 sm:py-16">
-        <StudioPropFrame
-          as="section"
-          slot="prop-contact-desk"
-          id="contact"
-          className="mx-auto flex w-full max-w-[44rem] flex-col gap-8 wrap-anywhere"
-        >
-          <div className="flex flex-col gap-3">
-            <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">
-              {locale === 'ar' ? 'تواصل' : 'Contact'}
-            </h1>
-            {/* The response promise: the same trust line the auto-reply carries. */}
-            <p className="text-lg text-muted">{s.contact.responseTimePromise}</p>
-          </div>
+      <RouteViewTransition>
+        <main id="main" className="px-6 py-12 sm:py-16">
+          <StudioPropFrame
+            as="section"
+            slot="prop-contact-desk"
+            id="contact"
+            className="mx-auto flex w-full max-w-[44rem] flex-col gap-8 wrap-anywhere"
+          >
+            <div className="flex flex-col gap-3">
+              <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">
+                {tContact('title')}
+              </h1>
+              {/* The response promise: the same trust line the auto-reply carries. */}
+              <p className="text-lg text-muted">{s.contact.responseTimePromise}</p>
+            </div>
 
-          <ContactForm
-            labels={labels}
-            siteKey={process.env.TURNSTILE_SITE_KEY ?? ''}
-            initial={{
-              message: clampPrefill(message, CONTACT_LIMITS.message),
-              intent: isContactIntent(intent) ? intent : '',
-            }}
-          />
+            <ContactForm
+              locale={locale}
+              responsePromise={s.contact.responseTimePromise}
+              labels={labels}
+              siteKey={process.env.TURNSTILE_SITE_KEY ?? ''}
+              initial={{
+                message: clampPrefill(message, CONTACT_LIMITS.message),
+                intent: isContactIntent(intent) ? intent : '',
+              }}
+            />
 
-          <ContactChannels contact={s.contact} social={s.social} />
-        </StudioPropFrame>
-      </main>
+            <ContactChannels contact={s.contact} social={s.social} />
+          </StudioPropFrame>
+        </main>
+      </RouteViewTransition>
       <SiteFooter contact={s.contact} social={s.social} />
     </>
   )

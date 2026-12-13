@@ -1,6 +1,6 @@
 import config from '@payload-config'
 import { getPayload, type Payload } from 'payload'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { sendContactEmails } from '@/lib/contact/email'
 import { checkContactRateLimit, CONTACT_RATE_LIMIT_MAX } from '@/lib/contact/rate-limit'
@@ -47,17 +47,20 @@ describe('ContactMessages access (data-model.md §1)', () => {
   })
 
   it('rejects unauthenticated REST reads and creation outright', async () => {
-    // The REST surface of this local-API-first app: an unauthenticated request
-    // carries no cookie — the access functions must deny read, and create is
-    // closed for everyone by design (server action owns creation).
+    // Enforce access control (`overrideAccess: false`) as REST does for an
+    // unauthenticated request — read must deny and create is closed to all.
     const readDenied = await payload
-      .find({ collection: 'contact-messages' })
+      .find({ collection: 'contact-messages', overrideAccess: false })
       .then(() => false)
       .catch(() => true)
     expect(readDenied).toBe(true)
 
     const created = await payload
-      .create({ collection: 'contact-messages', data: { ...MESSAGE } as never })
+      .create({
+        collection: 'contact-messages',
+        overrideAccess: false,
+        data: { ...MESSAGE, readAt: null, deliveryStatus: 'not_attempted', verifiedVia: 'turnstile' },
+      })
       .then(
         () => true,
         () => false,
@@ -87,16 +90,44 @@ describe('the sliding-window rate limiter (data-model.md §4)', () => {
 
 describe('email failure honesty (SC-002, contracts/email-notifications.md §5)', () => {
   it('a failing email layer completes with both-not-delivered flags and never throws', async () => {
-    // No RESEND_API_KEY in this harness → the payload has no email adapter →
-    // sendEmail rejects → both independent attempts are caught and reported.
-    const result = await sendContactEmails(payload, {
-      ...MESSAGE,
-      responsePromise: 'I usually reply within 24 hours.',
-      ownerEmail: 'owner@example.test',
-      channels: { whatsappUrl: 'https://wa.me/201031445949?text=hi', email: 'owner@example.test' },
-    })
-    expect(result.notificationDelivered).toBe(false)
-    expect(result.autoReplyDelivered).toBe(false)
+    // Force sendEmail to reject (simulating a Resend outage) — both
+    // independent attempts are caught and reported honestly without throwing.
+    const spy = vi.spyOn(payload, 'sendEmail').mockRejectedValue(new Error('Resend 503'))
+    try {
+      const result = await sendContactEmails(payload, {
+        ...MESSAGE,
+        responsePromise: 'I usually reply within 24 hours.',
+        ownerEmail: 'owner@example.test',
+        channels: { whatsappUrl: 'https://wa.me/201031445949?text=hi', email: 'owner@example.test' },
+      })
+      expect(result.notificationDelivered).toBe(false)
+      expect(result.autoReplyDelivered).toBe(false)
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
+  it('a failing auto-reply never cancels the owner notification', async () => {
+    const spy = vi
+      .spyOn(payload, 'sendEmail')
+      .mockRejectedValueOnce(new Error('Visitor mailbox bounced'))
+      .mockResolvedValueOnce(undefined as never)
+    try {
+      const result = await sendContactEmails(payload, {
+        ...MESSAGE,
+        responsePromise: 'I usually reply within 24 hours.',
+        ownerEmail: 'owner@example.test',
+        channels: { whatsappUrl: 'https://wa.me/201031445949?text=hi', email: 'owner@example.test' },
+      })
+      expect(result.autoReplyDelivered).toBe(false)
+      expect(result.notificationDelivered).toBe(true)
+      expect(spy).toHaveBeenCalledTimes(2)
+      expect((spy.mock.calls[1]?.[0] as { html?: string })?.html).toContain(
+        'Auto-reply could not be delivered',
+      )
+    } finally {
+      spy.mockRestore()
+    }
   })
 
   it('the action-equivalent flow saves first and flags the row not_delivered afterwards', async () => {

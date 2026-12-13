@@ -1232,6 +1232,9 @@ export interface SiteSetting {
       en?: string | null;
       ar?: string | null;
     };
+    /**
+     * Shown after a form submit and in the auto-reply, e.g. "I reply within 24 hours".
+     */
     responseTimePromise?: {
       en?: string | null;
       ar?: string | null;

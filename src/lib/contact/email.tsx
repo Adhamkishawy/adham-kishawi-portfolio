@@ -39,6 +39,11 @@ export async function sendContactEmails(
   payload: Payload,
   input: ContactEmailInput,
 ): Promise<ContactEmailResult> {
+  if (process.env.NODE_ENV === 'production' && !process.env.RESEND_API_KEY?.trim()) {
+    console.error('contact email failed honestly: RESEND_API_KEY is not configured in production')
+    return { notificationDelivered: false, autoReplyDelivered: false }
+  }
+
   const locale: EmailLocale = input.locale
   const submittedAt = new Date().toISOString()
 
@@ -48,18 +53,6 @@ export async function sendContactEmails(
       name={input.name}
       responsePromise={input.responsePromise}
       channels={input.channels}
-    />,
-  )
-  const notificationHtml = await render(
-    <ContactNotificationEmail
-      locale={locale}
-      name={input.name}
-      email={input.email}
-      company={input.company || undefined}
-      intent={input.intent}
-      message={input.message}
-      submittedAt={submittedAt}
-      autoReplyDelivered
     />,
   )
 
@@ -75,6 +68,21 @@ export async function sendContactEmails(
   } catch (error) {
     console.error('contact auto-reply could not be sent:', error instanceof Error ? error.message : error)
   }
+
+  // Render the notification after the auto-reply attempt so a failed
+  // auto-reply accurately sets the warning note in the owner email.
+  const notificationHtml = await render(
+    <ContactNotificationEmail
+      locale={locale}
+      name={input.name}
+      email={input.email}
+      company={input.company || undefined}
+      intent={input.intent}
+      message={input.message}
+      submittedAt={submittedAt}
+      autoReplyDelivered={autoReplyDelivered}
+    />,
+  )
 
   let notificationDelivered = false
   try {
