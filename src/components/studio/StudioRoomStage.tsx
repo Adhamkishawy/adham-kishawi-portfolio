@@ -1,17 +1,6 @@
-import type { ComponentType } from 'react'
-
 import type { SeasonId } from '@/lib/seasons'
 
-import {
-  StudioRoomBookcaseLayer,
-  StudioRoomCeilingLine,
-  StudioRoomDoorLayer,
-  StudioRoomFloorBand,
-  StudioRoomGalleryLayer,
-  StudioRoomWallLayer,
-  StudioRoomWainscotBand,
-  StudioRoomWindowLayer,
-} from './StudioRoomBackdrop'
+import { STAGE_HTML } from './StudioRoomStageHtml'
 
 /**
  * T008 (US1, amended after Adham's 2026-12-12 review): the studio room is
@@ -21,48 +10,26 @@ import {
  * meets the footer. Scrolling reads as walking along the studio wall
  * (research.md §2, architecture B).
  *
- * Anchoring model (contracts/room-dom.md §2): furniture pieces are absolutely
- * placed along the page (vh-sized, %-positioned) in the content gutters
- * (xl+ only, where the gutters are ≥ 160px) with contact shadows — nothing
- * floats and nothing sits behind text. Mobile keeps the architecture bands
- * (ceiling line, wall, wainscot, floor) and nothing else, so collisions are
- * impossible by construction.
+ * T031 perf amendment (2026-12-13): the stage markup ships as PRE-RENDERED
+ * HTML strings (scripts/generate-room-html.tsx regenerates them from
+ * StudioRoomBackdrop) embedded via dangerouslySetInnerHTML. React never
+ * serializes ~150 decorative SVG nodes into the Flight payload (they cost
+ * ~40 KB there) and never reconciles them during hydration — the Lighthouse
+ * TBT regression on the preview traced exactly to that hydration task.
+ * The rendered DOM is byte-identical to the JSX version; us1-room.spec
+ * asserts the layer/attribute contract on the resulting DOM.
  *
  * Purely decorative, forever: `aria-hidden`, `pointer-events: none` on the
  * stage and every layer, zero client JS, mood and season via CSS custom
  * properties (the `.studio-lamp-glow` technique applied to architecture).
  */
-type LayerArt = ComponentType<{ season: SeasonId }>
-
-/** Full-height architecture bands (wall wash → wainscot → floor, in order). */
-const BANDS: ReadonlyArray<[string, LayerArt]> = [
-  ['wall', StudioRoomWallLayer],
-  ['wainscot', StudioRoomWainscotBand],
-  ['floor', StudioRoomFloorBand],
-  ['ceiling', StudioRoomCeilingLine],
-]
-
-/** Anchored furniture, painting order back-to-front. */
-const FURNITURE: ReadonlyArray<[string, LayerArt]> = [
-  ['window', StudioRoomWindowLayer],
-  ['gallery', StudioRoomGalleryLayer],
-  ['bookcase', StudioRoomBookcaseLayer],
-  ['door', StudioRoomDoorLayer],
-]
-
 export default function StudioRoomStage({ season }: { season: SeasonId }) {
   return (
     <div
       data-room-stage
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 -z-[1] overflow-hidden [--room-floor-h:clamp(72px,15vh,168px)] [--room-wainscot-h:clamp(56px,12vh,132px)]"
-    >
-      {BANDS.map(([id, Band]) => (
-        <Band key={id} season={season} />
-      ))}
-      {FURNITURE.map(([id, Piece]) => (
-        <Piece key={id} season={season} />
-      ))}
-    </div>
+      dangerouslySetInnerHTML={{ __html: STAGE_HTML[season] }}
+    />
   )
 }

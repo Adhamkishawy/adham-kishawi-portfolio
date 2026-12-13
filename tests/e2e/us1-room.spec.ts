@@ -225,8 +225,14 @@ test.describe('US1: RTL never mirrors the room art (FR-004)', () => {
       }
     }
 
-    // Physical (left/right) coordinates mean the AR boxes match EN exactly.
-    expect(boxesByLocale.ar).toEqual(boxesByLocale.en)
+    // FR-004 guards MIRRORING: the horizontal geometry (x + width) of every
+    // piece is identical in AR and EN — physical anchors never flip sides.
+    // Vertical positions legitimately differ between locales: percentage
+    // (gallery) and page-bottom (bookcase/door) anchors follow the document
+    // height, and Arabic text wraps the content taller or shorter.
+    const horizontal = (boxes: (Record<string, number> | null)[]) =>
+      boxes.map((box) => (box ? { x: box.x, width: box.width } : null))
+    expect(horizontal(boxesByLocale.ar)).toEqual(horizontal(boxesByLocale.en))
 
     // And no layer is ever scale-flipped (works attached, painted or not).
     for (const layerId of ['window', 'gallery', 'bookcase', 'door'] as const) {

@@ -162,16 +162,25 @@ for (const appearance of ['day', 'night'] as const) {
  * accent-as-text, text-on-accent, and the accent focus ring).          *
  * ------------------------------------------------------------------ */
 
-/** WCAG relative luminance + contrast ratio for two CSS rgb() colors. */
+/** WCAG relative luminance + contrast ratio for two CSS colors. Handles
+ *  both serializations Chromium emits: `rgb(r, g, b)` (dev) and the
+ *  wide-gamut `color(srgb r g b)` (production builds). */
 function contrastRatio(fg: string, bg: string): number {
   const channel = (value: number): number => {
     const s = value / 255
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
   }
   const lum = (color: string): number => {
-    const m = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/)
-    if (!m) throw new Error(`unparseable color: ${color}`)
-    const [r, g, b] = [Number(m[1]), Number(m[2]), Number(m[3])]
+    let r: number, g: number, b: number
+    const rgb = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/)
+    const srgb = color.match(/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/)
+    if (rgb) {
+      ;[r, g, b] = [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])]
+    } else if (srgb) {
+      ;[r, g, b] = [Number(srgb[1]), Number(srgb[2]), Number(srgb[3])].map((v) => v * 255)
+    } else {
+      throw new Error(`unparseable color: ${color}`)
+    }
     return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
   }
   const [l1, l2] = [lum(fg), lum(bg)].sort((a, b) => b - a)
