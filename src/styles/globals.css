@@ -143,6 +143,41 @@
     transform: rotate(14deg);
   }
 
+  /*
+   * Studio pill (Adham's 2026-12-13 navbar round 2): the ONE shared container
+   * for the header's small controls — the weather dial and the language
+   * switch. Replaces the previous loose icon+label stack: 44px touch height,
+   * surface glass with an ink-line rim, no sub-11px sub-labels (the accessible
+   * name lives in each control's sr-only text + title). One optical system,
+   * so the control row reads as a designed group, not clutter.
+   */
+  .studio-pill {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding-inline: 0.7rem;
+    border-radius: 9999px;
+    border: 2px solid color-mix(in srgb, var(--ink-line) 55%, transparent);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    transition:
+      border-color 200ms ease,
+      background-color 200ms ease,
+      transform 160ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .studio-pill:hover {
+      border-color: var(--ink-line);
+      background: var(--surface);
+    }
+  }
+
+  .studio-pill:active {
+    transform: translateY(1px);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     nav a::after {
       transition: none;
@@ -206,7 +241,8 @@
 
     .lamp-bulb,
     .lamp-shade,
-    .season-dial-dial {
+    .season-dial-dial,
+    .studio-pill {
       transition: none !important;
       filter: none;
     }

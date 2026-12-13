@@ -11,16 +11,22 @@ function subscribeToAppearance(onChange: () => void) {
 }
 
 /**
- * T071 (US5) + Adham's 2026-12-12 round: the diegetic studio lamp — a real
- * shaded lamp hanging from the header's top edge with a pull-cord you can
- * DRAG. The whole thing is one WAI-ARIA toggle button:
+ * T071 (US5) + Adham's 2026-12-12/13 rounds: the diegetic studio lamp — a real
+ * shaded lamp hanging UNDER the header bar's inline-end edge with a pull-cord
+ * you can DRAG. The whole thing is one WAI-ARIA toggle button:
  *
+ * - Round 2: the button is absolutely anchored at `top-full` of the sticky
+ *   header, so the lamp hangs INTO the room below the bar (its ceiling mount
+ *   touches the bar's bottom edge) instead of crowding the control row
+ *   against the viewport top. It travels with the sticky bar when scrolled.
+ *   Rendered ~53×88px — big enough to read as a lamp, with breathing room.
  * - Pointer drag on the cord knob stretches the cord live (clamped); release
  *   past the tug threshold pulls the switch — exactly like a real pull-chain.
  *   A plain click or keyboard activation toggles too, with the tug spring.
- * - The accessible name stays the CONSTANT visible label; only `aria-pressed`
- *   changes (WCAG 2.5.3). Pressed state = <html data-appearance> external
- *   store, server snapshot neutral `false` (no hydration mismatch).
+ * - The accessible name is the CONSTANT label, carried as sr-only text +
+ *   title (the tiny visible sub-label is gone — round 2 removed the clutter);
+ *   only `aria-pressed` changes (WCAG 2.5.3). Pressed state = <html
+ *   data-appearance> external store, server snapshot neutral `false`.
  * - The SVG is decoration (aria-hidden) in a `dir="ltr"` wrapper — a hanging
  *   lamp must never mirror in RTL.
  * - Hit area ≥ 44×44 px; focus ring from globals.css. Reduced-motion: the
@@ -93,7 +99,8 @@ export default function LampSwitch({ label }: { label: string }) {
       type="button"
       aria-pressed={night}
       onClick={handleClick}
-      className="lamp-switch group inline-flex min-h-11 min-w-11 flex-col items-center justify-start gap-0.5 rounded-md px-2 pt-0.5 transition-colors hover:bg-surface"
+      /* logical-css-ignore: hanging below the bar at the inline-end edge — `end` is logical, kept on one line for the checker */
+      className="lamp-switch group absolute end-8 top-full z-10 inline-flex min-h-11 min-w-11 flex-col items-center justify-start rounded-md max-sm:end-4"
       title={label}
     >
       {/* direction is forced to ltr: the lamp must never mirror in RTL */}
@@ -105,7 +112,7 @@ export default function LampSwitch({ label }: { label: string }) {
           height="76"
           viewBox="0 0 46 76"
           shapeRendering="geometricPrecision"
-          className="cursor-grab touch-none select-none active:cursor-grabbing"
+          className="h-[88px] w-[53px] cursor-grab touch-none select-none active:cursor-grabbing max-sm:h-[74px] max-sm:w-[45px]"
         >
           {/* Ceiling mount */}
           <rect x="17" y="0" width="12" height="5" rx="2" className="fill-brown stroke-ink-line" strokeWidth="1.6" />
@@ -148,7 +155,7 @@ export default function LampSwitch({ label }: { label: string }) {
           </g>
         </svg>
       </span>
-      <span className="text-[10px] leading-tight text-muted">{label}</span>
+      <span className="sr-only">{label}</span>
     </button>
   )
 }

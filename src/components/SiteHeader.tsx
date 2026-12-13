@@ -25,18 +25,20 @@ type SiteHeaderProps = {
 }
 
 /**
- * The AK monogram (Adham's 2026-12-12 round): his initials in the studio's cel
- * language — a book-cover frame in the blueberry primary, display-face letters
- * over a floor line, and a tiny hanging lamp swinging off the K's arm (the
- * site's light switch motif, and the favicon's source). Decorative: the
- * accessible name lives on the wrapping home link.
+ * The AK monogram (Adham's 2026-12-12 round, enlarged lamp 2026-12-13): his
+ * initials in the studio's cel language — a book-cover frame in the blueberry
+ * primary, display-face letters over a floor line, and a hanging lamp off the
+ * K's arm (the site's light switch motif, and the favicon's source). Round 2
+ * made the lamp bigger and heavier-inked: at 54px wide the old one read as a
+ * smudge on the badge edge. Decorative: the accessible name lives on the
+ * wrapping home link.
  */
 function AkMonogram() {
   return (
     <svg
-      viewBox="0 0 72 48"
-      width="52"
-      height="34"
+      viewBox="0 0 74 48"
+      width="54"
+      height="35"
       aria-hidden="true"
       focusable="false"
       shapeRendering="geometricPrecision"
@@ -59,11 +61,11 @@ function AkMonogram() {
         AK
       </text>
       <path d="M13 37 L51 37" stroke="var(--on-accent)" strokeWidth="2" strokeLinecap="round" opacity="0.55" />
-      {/* The little lamp hanging off the K's arm — swings on hover */}
+      {/* The lamp hanging off the K's arm — swings on hover */}
       <g className="ak-lamp">
-        <line x1="64" y1="6" x2="64" y2="16" stroke="var(--ink-line)" strokeWidth="1.8" />
-        <path d="M59 24 L69 24 L66.5 16.5 L61.5 16.5 Z" fill="var(--khaki)" stroke="var(--ink-line)" strokeWidth="1.8" strokeLinejoin="round" />
-        <circle cx="64" cy="26.5" r="2.6" fill="var(--lamp)" stroke="var(--ink-line)" strokeWidth="1.4" />
+        <line x1="68" y1="5" x2="68" y2="14" stroke="var(--ink-line)" strokeWidth="2" />
+        <path d="M61.5 26 L74.5 26 L71.5 14.5 L65 14.5 Z" fill="var(--khaki)" stroke="var(--ink-line)" strokeWidth="2" strokeLinejoin="round" />
+        <circle cx="68" cy="28.5" r="3.2" fill="var(--lamp)" stroke="var(--ink-line)" strokeWidth="1.6" />
       </g>
     </svg>
   )
@@ -112,7 +114,10 @@ export default async function SiteHeader({
       </a>
       <Link
         href="/"
-        aria-label={`${name} — ${tNav('home')}`}
+        /* WCAG 2.5.3 Label in Name (axe label-content-name-mismatch): the
+           monogram's visible "AK" SVG text must be part of the accessible
+           name, or voice-control users saying "AK" cannot activate the link. */
+        aria-label={`AK — ${name} — ${tNav('home')}`}
         className="group inline-flex min-h-11 items-center gap-2 rounded-md px-1"
       >
         <AkMonogram />
@@ -140,16 +145,21 @@ export default async function SiteHeader({
           ))}
         </ul>
       </nav>
-      <div className="flex items-center gap-1.5 sm:col-start-3 sm:justify-self-end">
-        {/* The weather dial (ambient pause) — diegetic control. */}
+      {/* Round 2 (2026-12-13): the control row keeps only the PILL pair —
+          weather dial + language — on one 44px optical line. The hanging lamp
+          moved OUT of the row: it anchors under the bar's inline-end edge
+          (inside LampSwitch) so it hangs into the room instead of crowding
+          the controls against the viewport top. */}
+      <div className="flex items-center gap-2 sm:col-start-3 sm:justify-self-end">
+        {/* The weather dial (ambient pause) — diegetic control in a pill. */}
         <AmbientEffectsToggle
           label={tSeason('ambientPauseLabel')}
           ambientEffects={ambientEffects}
         />
-        {/* The hanging studio lamp — appearance toggle. */}
-        <LampSwitch label={tAppearance('lamp')} />
         <LanguageSwitch locale={locale} path={path} />
       </div>
+      {/* The hanging studio lamp — appearance toggle, hanging below the bar. */}
+      <LampSwitch label={tAppearance('lamp')} />
     </header>
   )
 }

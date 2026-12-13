@@ -41,8 +41,9 @@ type AmbientEffectsToggleProps = {
  * blossom, sun, leaf) and rotates a satisfying half-turn when pressed,
  * with a stillness bar while paused. All store/a11y behavior unchanged:
  *
- * - The accessible name is the CONSTANT visible label; only `aria-pressed`
- *   changes (WCAG 2.5.3 Label in Name, contracts/season-tokens.md §2).
+ * - The accessible name is the CONSTANT label (sr-only text + title — round 2
+ *   replaced the tiny visible sub-label with the shared studio pill); only
+ *   `aria-pressed` changes (WCAG 2.5.3, contracts/season-tokens.md §2).
  * - The pressed state is the external `localStorage['ambient-effects']` store
  *   via `useSyncExternalStore`: neutral `false` on the server, corrected
  *   right after hydration — no hydration mismatch, no next-intl on the client.
@@ -99,14 +100,14 @@ export default function AmbientEffectsToggle({ label, ambientEffects }: AmbientE
       type="button"
       aria-pressed={paused}
       onClick={handleClick}
-      className="ambient-toggle inline-flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 rounded-md px-2 py-1 transition-colors hover:bg-surface"
+      className="ambient-toggle studio-pill px-2"
       title={label}
     >
       {/* direction is forced to ltr: the dial never mirrors */}
       <span dir="ltr" aria-hidden="true" className="inline-flex">
         <SeasonDial season={season} paused={paused} />
       </span>
-      <span className="text-[10px] leading-tight text-muted">{label}</span>
+      <span className="sr-only">{label}</span>
     </button>
   )
 }
