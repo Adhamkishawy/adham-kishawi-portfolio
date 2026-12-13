@@ -186,14 +186,146 @@
   }
 
   /*
-   * Cross-page transitions (US3, the S2 decision landed as progressive
-   * enhancement): same-origin view transitions where supported — a soft fade
-   * between navigations, free, no JS, nothing waits for it. Reduced-motion
-   * keeps hard cuts.
+   * Cross-page transitions (T023, US3 — research.md §4 spike decision):
+   * React <ViewTransition> (RouteViewTransition in every page.tsx)
+   * crossfades the page BODY between <Link> navigations. Deliberately
+   * subtle: opacity-only, ≤ 200 ms, and the ROOT pair (everything outside
+   * the wrapper — the room, header, footer) is pinned with no animation so
+   * the studio never flickers between pages. The overlay passes pointer
+   * events through: content stays clickable mid-transition. Browsers
+   * without View Transitions support navigate normally — nothing of ours
+   * runs for this. (The earlier `@view-transition { navigation: auto }`
+   * MPA rule was removed: the spike showed it never fires for App Router
+   * client-side Link navigations.)
    */
-  @media (prefers-reduced-motion: no-preference) {
-    @view-transition {
-      navigation: auto;
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+
+  @keyframes vt-body-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes vt-body-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  ::view-transition-old(page-body) {
+    animation: 160ms ease-out both vt-body-fade-out;
+  }
+
+  ::view-transition-new(page-body) {
+    animation: 200ms ease-in 60ms both vt-body-fade-in;
+  }
+
+  ::view-transition-group(page-body) {
+    animation-duration: 260ms;
+  }
+
+  /* Contract §2: 'static' ⇒ transitions instant. Three kill switches:
+     the OS reduced-motion preference, the ambient-pause mirror (set from
+     localStorage when the header toggle hydrates), and the motion
+     runtime's own gate flag (also covers saveData once booted). */
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(page-body),
+    ::view-transition-old(page-body),
+    ::view-transition-new(page-body) {
+      animation-duration: 0s !important;
+      animation-delay: 0s !important;
+    }
+  }
+
+  html[data-ambient-paused='true']::view-transition-group(page-body),
+  html[data-ambient-paused='true']::view-transition-old(page-body),
+  html[data-ambient-paused='true']::view-transition-new(page-body),
+  html[data-motion-active='false']::view-transition-group(page-body),
+  html[data-motion-active='false']::view-transition-old(page-body),
+  html[data-motion-active='false']::view-transition-new(page-body) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+
+  /*
+   * StudioIntro (T022, US3): the first-visit welcome veil — 2.2 s total
+   * (≤ the 2.5 s contract cap), opacity/transform only. The veil never
+   * intercepts the page: pointer-events pass through everything except
+   * the skip pill. The component never mounts under a static gate; the
+   * media query below is the second belt.
+   */
+  .studio-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    animation: studio-intro-veil 2.2s ease both;
+  }
+
+  .studio-intro-welcome {
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(1.5rem, 4vw, 2.25rem);
+    text-wrap: balance;
+    animation: studio-intro-line 2.2s ease both;
+  }
+
+  .studio-intro-skip {
+    pointer-events: auto;
+    min-height: 2.75rem;
+  }
+
+  @keyframes studio-intro-veil {
+    0% {
+      opacity: 0;
+    }
+
+    12%,
+    78% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes studio-intro-line {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    18%,
+    78% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    100% {
+      opacity: 0;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .studio-intro,
+    .studio-intro-welcome {
+      animation-duration: 0s !important;
     }
   }
 

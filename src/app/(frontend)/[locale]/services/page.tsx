@@ -10,6 +10,7 @@ import EmptyCollectionNotice from '@/components/portfolio/EmptyCollectionNotice'
 import FaqList from '@/components/portfolio/FaqList'
 import ProcessList from '@/components/portfolio/ProcessList'
 import ServiceCard from '@/components/portfolio/ServiceCard'
+import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import StudioPropFrame from '@/components/studio/StudioPropFrame'
 import { routing } from '@/i18n/routing'
 import { getServicesFaqEntriesSafe } from '@/lib/content/faq'
@@ -81,7 +82,8 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
         path="/services"
         ambientEffects={s.ambientEffects}
       />
-      <main id="main" className="px-6 py-12 sm:py-16">
+      <RouteViewTransition>
+        <main id="main" className="px-6 py-12 sm:py-16">
         <div className="mx-auto flex w-full max-w-[60rem] flex-col gap-10 wrap-anywhere">
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">
             {t('title')}
@@ -160,6 +162,7 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
           </section>
         </div>
       </main>
+      </RouteViewTransition>
       <SiteFooter contact={s.contact} social={s.social} />
     </>
   )

@@ -7,6 +7,7 @@ import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
 import Paragraphs from '@/components/portfolio/Paragraphs'
 import TimelineList from '@/components/portfolio/TimelineList'
+import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import StudioPropFrame from '@/components/studio/StudioPropFrame'
 import { routing } from '@/i18n/routing'
 import { getPublicAboutProfileSafe } from '@/lib/content/about'
@@ -76,7 +77,8 @@ export default async function AboutPage({ params }: AboutPageProps) {
         path="/about"
         ambientEffects={s.ambientEffects}
       />
-      <main id="main" className="px-6 py-12 sm:py-16">
+      <RouteViewTransition>
+        <main id="main" className="px-6 py-12 sm:py-16">
         <div className="mx-auto flex w-full max-w-[60rem] flex-col gap-10 wrap-anywhere">
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">
             {t('title')}
@@ -205,6 +207,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
           ) : null}
         </div>
       </main>
+      </RouteViewTransition>
       <SiteFooter contact={s.contact} social={s.social} />
     </>
   )

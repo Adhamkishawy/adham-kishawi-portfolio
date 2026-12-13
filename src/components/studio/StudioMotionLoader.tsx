@@ -28,6 +28,7 @@ export default function StudioMotionLoader() {
     let killed = false
     let context: { revert: () => void } | undefined
     let idle: number | undefined
+    let booting = false
 
     const setFlag = (full: boolean) => {
       document.documentElement.setAttribute('data-motion-active', full ? 'true' : 'false')
@@ -39,10 +40,13 @@ export default function StudioMotionLoader() {
     }
 
     const boot = async () => {
-      const { gsap } = await import('gsap')
-      const { ScrollTrigger } = await import('gsap/ScrollTrigger')
-      if (killed) return
-      gsap.registerPlugin(ScrollTrigger)
+      if (booting) return // one boot in flight at a time (double-register guard)
+      booting = true
+      try {
+        const { gsap } = await import('gsap')
+        const { ScrollTrigger } = await import('gsap/ScrollTrigger')
+        if (killed) return
+        gsap.registerPlugin(ScrollTrigger)
 
       context = gsap.context(() => {
         // Reveals: sections enter once, gently. `from` states only ever apply
@@ -81,9 +85,12 @@ export default function StudioMotionLoader() {
 
       // Re-check the gate in case it flipped while the chunk loaded.
       const input = motionEnvironment().read()
-      if (input.prefersReducedMotion || input.saveData || input.hidden) {
+      if (input.prefersReducedMotion || input.saveData || input.ambientPaused || input.hidden) {
         teardown()
         setFlag(false)
+      }
+      } finally {
+        booting = false
       }
     }
 
@@ -94,12 +101,25 @@ export default function StudioMotionLoader() {
         setFlag(false)
       } else {
         setFlag(true)
-        // Boot once; a later 'static' tears everything down again.
-        if (!context && idle === undefined) {
-          idle =
-            typeof requestIdleCallback === 'function'
-              ? window.requestIdleCallback(() => void boot(), { timeout: 2000 })
-              : window.setTimeout(() => void boot(), 400)
+        // Boot whenever nothing is registered — including RECOVERY after a
+        // 'static' teardown (contract §2: returning to 'full' re-registers).
+        // `idle` is cleared once the callback runs, so a later flip can
+        // schedule a fresh boot.
+        if (!context && !booting && idle === undefined) {
+          const clear = () => {
+            idle = undefined
+          }
+          if (typeof requestIdleCallback === 'function') {
+            idle = window.requestIdleCallback(() => {
+              clear()
+              void boot()
+            }, { timeout: 2000 })
+          } else {
+            idle = window.setTimeout(() => {
+              clear()
+              void boot()
+            }, 400)
+          }
         }
       }
     })

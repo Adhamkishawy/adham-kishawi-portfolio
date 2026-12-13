@@ -11,6 +11,8 @@ import SkillBadgeList from '@/components/portfolio/SkillBadgeList'
 import TestimonialStrip from '@/components/portfolio/TestimonialStrip'
 import StudioHero from '@/components/studio/StudioHero'
 import StudioPropFrame from '@/components/studio/StudioPropFrame'
+import StudioIntro from '@/components/studio/StudioIntro'
+import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import { routing } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { getPublicAboutProfileSafe } from '@/lib/content/about'
@@ -71,7 +73,8 @@ export default async function HomePage({ params }: HomePageProps) {
   return (
     <>
       <SiteHeader locale={locale} name={s.owner.name} ambientEffects={s.ambientEffects} />
-      <main id="main" className="flex flex-col gap-16 px-6 py-12 sm:py-20">
+      <RouteViewTransition>
+        <main id="main" className="flex flex-col gap-16 px-6 py-12 sm:py-20">
         <StudioHero
           s={s}
           profile={profile}
@@ -199,6 +202,9 @@ export default async function HomePage({ params }: HomePageProps) {
           </div>
         </StudioPropFrame>
       </main>
+      </RouteViewTransition>
+      {/* T022: the first-visit welcome veil — Home only, after the H1 paints. */}
+      <StudioIntro welcome={t('intro.welcome')} skip={t('intro.skip')} />
       <SiteFooter contact={s.contact} social={s.social} />
     </>
   )

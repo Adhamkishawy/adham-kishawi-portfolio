@@ -11,6 +11,11 @@
  * browser-side reader below only collects the four inputs.
  */
 
+// T024 (FR-013): the ambient-pause store is the SAME strictly-necessary
+// preference the seasonal particles use (src/lib/ambient-effects.ts). One
+// control, one meaning — pausing ambient effects also freezes room life.
+import { readStoredAmbientPaused, subscribeAmbientPaused } from './ambient-effects'
+
 export type MotionGateInput = {
   prefersReducedMotion: boolean
   saveData: boolean
@@ -52,10 +57,9 @@ export function motionEnvironment(): MotionEnvironment {
       typeof navigator !== 'undefined' &&
         (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData,
     ),
-    // The ambient pause store is owned by the existing ambient island; the
-    // runtime passes its CURRENT value in via `ambientPausedAtSubscribe` style
-    // wiring instead of this module reaching into another module's storage.
-    ambientPaused: false,
+    // T024: the real visitor choice, read from the shared store (guarded —
+    // storage can be blocked, and the module must also work outside windows).
+    ambientPaused: readStoredAmbientPaused(),
     hidden: typeof document !== 'undefined' ? document.hidden : false,
   })
 
@@ -73,10 +77,25 @@ export function motionEnvironment(): MotionEnvironment {
       const media = window.matchMedia(reducedMotionQuery)
       media.addEventListener('change', emit)
       document.addEventListener('visibilitychange', emit)
+      // T024: the ambient-pause choice flips the gate live (same tab + other
+      // tabs via the store's storage listener). saveData flips ride the
+      // NetworkInformation change event where the API exists.
+      const unsubscribeAmbient = subscribeAmbientPaused(emit)
+      const connection = (
+        navigator as Navigator & { connection?: EventTarget & { addEventListener?: unknown } }
+      ).connection
+      const connectionMutable = connection as EventTarget | undefined
+      if (connectionMutable && typeof connectionMutable.addEventListener === 'function') {
+        connectionMutable.addEventListener('change', emit)
+      }
       emit()
       return () => {
         media.removeEventListener('change', emit)
         document.removeEventListener('visibilitychange', emit)
+        unsubscribeAmbient()
+        if (connectionMutable && typeof connectionMutable.removeEventListener === 'function') {
+          connectionMutable.removeEventListener('change', emit)
+        }
       }
     },
   }
