@@ -9,6 +9,7 @@ import EmptyCollectionNotice from '@/components/portfolio/EmptyCollectionNotice'
 import ProjectCard from '@/components/portfolio/ProjectCard'
 import WorkFilterBar from '@/components/portfolio/WorkFilterBar'
 import StudioPropFrame from '@/components/studio/StudioPropFrame'
+import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import { routing } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { getPublishedProjectsSafe } from '@/lib/content/projects'
@@ -85,7 +86,8 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
         path={buildWorkHref(filters)}
         ambientEffects={s.ambientEffects}
       />
-      <main id="main" className="px-6 py-12 sm:py-16">
+      <RouteViewTransition>
+        <main id="main" className="px-6 py-12 sm:py-16">
         <div className="mx-auto flex w-full max-w-[60rem] flex-col gap-8 wrap-anywhere">
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">
             {t('title')}
@@ -148,6 +150,7 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
           )}
         </div>
       </main>
+      </RouteViewTransition>
       <SiteFooter contact={s.contact} social={s.social} />
     </>
   )

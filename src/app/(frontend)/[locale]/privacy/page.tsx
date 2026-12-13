@@ -7,6 +7,7 @@ import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
 import BidiText from '@/components/portfolio/BidiText'
 import Paragraphs from '@/components/portfolio/Paragraphs'
+import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import { routing } from '@/i18n/routing'
 import { getPublicPrivacyPolicySafe } from '@/lib/content/privacy'
 import { buildPageMetadata } from '@/lib/metadata'
@@ -73,7 +74,8 @@ export default async function PrivacyPage({ params }: PrivacyPageProps) {
         path="/privacy"
         ambientEffects={s.ambientEffects}
       />
-      <main id="main" className="px-6 py-12 sm:py-16">
+      <RouteViewTransition>
+        <main id="main" className="px-6 py-12 sm:py-16">
         <div className="mx-auto flex w-full max-w-[50rem] flex-col gap-10 wrap-anywhere">
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">
             {t('title')}
@@ -107,6 +109,7 @@ export default async function PrivacyPage({ params }: PrivacyPageProps) {
           )}
         </div>
       </main>
+      </RouteViewTransition>
       <SiteFooter contact={s.contact} social={s.social} />
     </>
   )

@@ -37,9 +37,19 @@ test.describe('placement, hit target & constant accessible name', () => {
     expect(box!.height).toBeGreaterThanOrEqual(44)
     expect(box!.width).toBeGreaterThanOrEqual(44)
 
-    // Adjacent to LampSwitch: both sit in the same header controls cluster.
+    // Navbar round 2 (2026-12-13): the controls row is the PILL PAIR — the
+    // ambient toggle sits with the language switch — while LampSwitch hangs
+    // UNDER the bar's inline-end edge (still inside <header>, below the row).
     const controls = page.locator('header div:has(> .ambient-toggle)')
-    await expect(controls.getByRole('button', { name: lampLabel() })).toBeVisible()
+    await expect(controls.locator('a[hreflang]')).toBeVisible()
+
+    const lamp = page.locator('header').getByRole('button', { name: lampLabel() })
+    await expect(lamp).toBeVisible()
+    const controlsBox = await controls.boundingBox()
+    const lampBox = await lamp.boundingBox()
+    // The lamp hangs strictly BELOW the controls row, inside the header band's
+    // inline-end half (never above it, never over the pills).
+    expect(lampBox!.y).toBeGreaterThanOrEqual(controlsBox!.y + controlsBox!.height - 0.5)
 
     // The decorative motes never mirror in RTL (constitution III).
     const icon = toggle.locator('span[dir="ltr"] > svg')

@@ -97,6 +97,10 @@ for (const appearance of ['day', 'night'] as const) {
       // script: the inline pre-paint script then paints the requested look
       // with no flash. (Payload's admin ignores it — still scanned as-is.)
       await page.addInitScript(seedStoredAppearance, appearance)
+      // Feature 005: skip the first-visit intro veil — the scan targets the steady state.
+      await page.addInitScript(() => {
+        try { sessionStorage.setItem('studio-intro-seen', '1') } catch {}
+      })
 
       await page.goto(path) // 404s intentionally return 404; the DOM is what matters
 
@@ -113,6 +117,10 @@ for (const appearance of ['day', 'night'] as const) {
       test.setTimeout(120_000) // the 3101 dev server compiles the route on first hit
 
       await page.addInitScript(seedStoredAppearance, appearance)
+      // Feature 005: skip the first-visit intro veil — the scan targets the steady state.
+      await page.addInitScript(() => {
+        try { sessionStorage.setItem('studio-intro-seen', '1') } catch {}
+      })
 
       await page.route('**/images/e2e/**', (route) =>
         route.fulfill({ contentType: 'image/svg+xml', body: TINY_SVG }),
@@ -131,6 +139,10 @@ for (const appearance of ['day', 'night'] as const) {
       test.setTimeout(120_000) // the 3101 dev server compiles the route on first hit
 
       await page.addInitScript(seedStoredAppearance, appearance)
+      // Feature 005: skip the first-visit intro veil — the scan targets the steady state.
+      await page.addInitScript(() => {
+        try { sessionStorage.setItem('studio-intro-seen', '1') } catch {}
+      })
 
       // No page.route needed here: the populated surfaces render inline
       // StudioPropArtwork SVGs and text-only ProjectCards — fixture media
@@ -141,4 +153,88 @@ for (const appearance of ['day', 'night'] as const) {
       expect(formatViolations(violations)).toEqual([])
     })
   }
+}
+
+/* ------------------------------------------------------------------ *
+ * T017 (US2, FR-007): AA contrast on representative ACCENT elements — *
+ * computed from the live DOM in both moods, complementing the axe text  *
+ * scan (axe proves text pairs; this proves the accent system itself:   *
+ * accent-as-text, text-on-accent, and the accent focus ring).          *
+ * ------------------------------------------------------------------ */
+
+/** WCAG relative luminance + contrast ratio for two CSS colors. Handles
+ *  both serializations Chromium emits: `rgb(r, g, b)` (dev) and the
+ *  wide-gamut `color(srgb r g b)` (production builds). */
+function contrastRatio(fg: string, bg: string): number {
+  const channel = (value: number): number => {
+    const s = value / 255
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+  }
+  const lum = (color: string): number => {
+    let r: number, g: number, b: number
+    const rgb = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/)
+    const srgb = color.match(/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/)
+    if (rgb) {
+      ;[r, g, b] = [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])]
+    } else if (srgb) {
+      ;[r, g, b] = [Number(srgb[1]), Number(srgb[2]), Number(srgb[3])].map((v) => v * 255)
+    } else {
+      throw new Error(`unparseable color: ${color}`)
+    }
+    return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+  }
+  const [l1, l2] = [lum(fg), lum(bg)].sort((a, b) => b - a)
+  return (l1 + 0.05) / (l2 + 0.05)
+}
+
+for (const appearance of ['day', 'night'] as const) {
+  test(`accent contrast: nav link, primary CTA, focus ring (${appearance})`, async ({ page }) => {
+    test.skip(
+      !isDesktopProject(),
+      'accent contrast runs on the desktop projects (en-desktop + ar-desktop)',
+    )
+
+    await page.addInitScript(seedStoredAppearance, appearance)
+    await page.addInitScript(() => {
+      try { sessionStorage.setItem('studio-intro-seen', '1') } catch {}
+    })
+
+    await page.goto('/en')
+
+    const readPair = (selector: string, colorProp: 'color' | 'outline-color', bgProp: string) =>
+      page.locator(selector).first().evaluate(
+        (el, { colorProp, bgProp }) => {
+          let node: Element | null = el
+          let bg = 'rgba(0, 0, 0, 0)'
+          while (node) {
+            bg = getComputedStyle(node)[bgProp as keyof CSSStyleDeclaration] as string
+            if (bg && bg !== 'rgba(0, 0, 0, 0)') break
+            node = node.parentElement
+          }
+          return {
+            fg: getComputedStyle(el)[colorProp as keyof CSSStyleDeclaration] as string,
+            bg,
+          }
+        },
+        { colorProp, bgProp },
+      )
+
+    // 1) Accent AS text: a nav link on the page background — ≥ 4.5:1 (AA).
+    const nav = await readPair('header nav a', 'color', 'backgroundColor')
+    expect(contrastRatio(nav.fg, nav.bg)).toBeGreaterThanOrEqual(4.5)
+
+    // 2) Text ON accent: the hero's filled CTA — ≥ 4.5:1 (AA).
+    const cta = await readPair('main a[href="/en/work"]', 'color', 'backgroundColor')
+    expect(contrastRatio(cta.fg, cta.bg)).toBeGreaterThanOrEqual(4.5)
+
+    // 3) Focus ring: the accent outline vs the page background — ≥ 3:1
+    //    (WCAG 2.2 non-text contrast, SC 2.4.11).
+    const link = page.locator('header nav a').first()
+    await link.focus()
+    const ring = await link.evaluate((el) => ({
+      fg: getComputedStyle(el).outlineColor,
+      bg: getComputedStyle(document.body).backgroundColor,
+    }))
+    expect(contrastRatio(ring.fg, ring.bg)).toBeGreaterThanOrEqual(3)
+  })
 }

@@ -25,6 +25,12 @@ interface StudioHeroProps {
  * `wrap-anywhere` reading column, paired with dedicated responsive desktop (`lg+`)
  * and compact portrait mobile (`< lg`) cel-shaded scenes inside unmirrored
  * `dir="ltr"` containers anchored by `data-perch="hero-stage"`.
+ *
+ * T010 (feature 005): the hero now opens INTO the fixed studio room
+ * (`StudioRoomStage`) — the scenes carry no card chrome, so the desk furniture
+ * reads as standing inside the room behind the text. The reading column, the
+ * `data-perch="hero-stage"` mascot zone and the first-paint text-first
+ * behavior are unchanged (FR-003).
  */
 export default async function StudioHero({
   s,

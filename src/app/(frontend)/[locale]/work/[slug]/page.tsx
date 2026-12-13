@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation'
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
 import CaseStudyView from '@/components/portfolio/CaseStudyView'
+import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import { routing } from '@/i18n/routing'
 import { getPublishedProjectBySlugSafe, getPublishedProjectSlugsSafe } from '@/lib/content/projects'
 import { buildPageMetadata } from '@/lib/metadata'
@@ -93,11 +94,13 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
         path={`/work/${slug}`}
         ambientEffects={s.ambientEffects}
       />
-      <main id="main" className="px-6 py-12 sm:py-16">
+      <RouteViewTransition>
+        <main id="main" className="px-6 py-12 sm:py-16">
         <div className="mx-auto w-full max-w-[48rem]">
           <CaseStudyView study={study} locale={locale} contact={s.contact} social={s.social} />
         </div>
       </main>
+      </RouteViewTransition>
       <SiteFooter contact={s.contact} social={s.social} />
     </>
   )
