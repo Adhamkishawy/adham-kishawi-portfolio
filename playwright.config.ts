@@ -81,7 +81,12 @@ export default defineConfig({
     ? undefined
     : [
         {
-          command: 'pnpm dev --port 3100',
+          // Cloudflare's official always-pass Turnstile test keys (public dummy
+          // values — note the SECRET is 35 chars, the site key 22) keep the
+          // contact-form challenge deterministic in e2e; the preview run uses
+          // the real keys from the deployed env instead.
+          command:
+            'pnpm exec cross-env TURNSTILE_SITE_KEY=1x00000000000000000000AA TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA RATE_LIMIT_SALT=e2e-rate-limit-salt CONTACT_RATE_LIMIT_MAX=100 pnpm dev --port 3100',
           url: baseURL,
           reuseExistingServer: true,
           timeout: 300_000,
@@ -91,7 +96,10 @@ export default defineConfig({
           url: adminBaseURL,
           // Always boot a fresh, freshly seeded server (see the comment above).
           reuseExistingServer: false,
-          timeout: 300_000,
+          // 004: the wipe→seed→boot chain boots Payload + Miniflare and can
+          // exceed 5 minutes on this shared machine while another feature's
+          // builds run alongside (observed 2026-12-12).
+          timeout: 600_000,
         },
       ],
 })

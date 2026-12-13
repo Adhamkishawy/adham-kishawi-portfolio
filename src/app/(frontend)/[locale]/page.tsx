@@ -197,6 +197,15 @@ export default async function HomePage({ params }: HomePageProps) {
           <div className="mt-4">
             <ContactLinks contact={s.contact} social={s.social} />
           </div>
+          {/* FR-016: the band links to the dedicated contact page — no embedded form. */}
+          <div className="mt-4">
+            <Link
+              href="/contact"
+              className="inline-flex min-h-11 items-center rounded-md border border-muted/50 px-4 text-sm underline-offset-4 hover:border-accent hover:underline"
+            >
+              {t('contactFormLink')}
+            </Link>
+          </div>
         </StudioPropFrame>
       </main>
       <SiteFooter contact={s.contact} social={s.social} />

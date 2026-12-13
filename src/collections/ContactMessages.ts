@@ -4,6 +4,34 @@ import { ownerVerified } from '../auth/require-2fa'
 import { trimToEmpty, validateEmail, lowercaseTrim } from '../fields/validators'
 
 /**
+ * US2 (T022): opening a message in the admin marks it read — the edit view's
+ * single-doc GET is discriminated from the list view by the trailing id in the
+ * request URL, so browsing the inbox never marks everything read. Fire and
+ * forget: a failed mark never blocks reading.
+ */
+async function markReadOnOpen(args: {
+  req: PayloadRequest
+  doc: Record<string, unknown>
+}): Promise<void> {
+  const { req, doc } = args
+  const url = req.url ?? ''
+  const isSingleDocFetch = /\/api\/collections\/contact-messages\/\d+/.test(url)
+  const alreadyRead = Boolean(doc.readAt)
+  const id = typeof doc.id === 'number' ? doc.id : null
+  if (!isSingleDocFetch || alreadyRead || id === null) return
+  try {
+    await req.payload.update({
+      collection: 'contact-messages',
+      id,
+      overrideAccess: true,
+      data: { readAt: new Date().toISOString() },
+    })
+  } catch {
+    // Reading must never fail because the mark did.
+  }
+}
+
+/**
  * The durable system of record for contact-form submissions (004 data-model.md
  * §1): saved BEFORE any email is attempted (FR-003), admin-only, honest empty
  * state (US2/AC3). Rows are created exclusively by the server action through
@@ -35,6 +63,13 @@ export const ContactMessages: CollectionConfig = {
     create: () => false,
     update: verifiedOnly,
     delete: verifiedOnly,
+  },
+  hooks: {
+    afterRead: [
+      async ({ req, doc }) => {
+        await markReadOnOpen({ req, doc: doc as Record<string, unknown> })
+      },
+    ],
   },
   fields: [
     {

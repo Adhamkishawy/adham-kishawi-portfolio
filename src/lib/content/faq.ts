@@ -1,6 +1,5 @@
-import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
-import { getPayload } from 'payload'
+import { getSharedPayload } from '@/lib/payload-singleton'
 
 import type { Locale } from '@/i18n/routing'
 import {
@@ -26,7 +25,7 @@ export type { PublicFaqEntry, PublicFaqGroup } from '@/lib/content/content-mappe
  */
 const findPublishedFaqEntries = unstable_cache(
   async (locale: Locale): Promise<PublicFaqEntry[]> => {
-    const payload = await getPayload({ config })
+    const payload = await getSharedPayload()
     const result = await payload.find({
       collection: 'faq-entries',
       depth: 0,

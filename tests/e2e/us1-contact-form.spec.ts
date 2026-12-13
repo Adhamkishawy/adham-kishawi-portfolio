@@ -1,0 +1,144 @@
+import { expect, test } from '@playwright/test'
+
+// 004 US1 (T014, test-first): the contact-form flow on /contact against the
+// public dev server (3100), which boots with Cloudflare's official
+// always-pass Turnstile test key (playwright.config.ts webServer env). The
+// challenge-failure path simulates a missing/expired token by clearing the
+// widget's hidden response — the server rejects exactly that (contracts/
+// contact-form.md §4 step 2) while the island preserves every typed value.
+
+const isArabicProject = () => test.info().project.name === 'ar-desktop'
+const locale = () => (isArabicProject() ? 'ar' : 'en')
+
+const VALID = {
+  name: 'Sara Recruiter',
+  email: 'sara@example.com',
+  company: 'Nile Digital',
+  message: 'We have a frontend role that fits your profile — are you open to a chat?',
+}
+
+async function fillValidForm(page: import('@playwright/test').Page) {
+  const l = locale()
+  await page.getByLabel(l === 'ar' ? 'الاسم' : 'Name').fill(VALID.name)
+  await page.getByLabel(l === 'ar' ? 'البريد الإلكتروني' : 'Email').fill(VALID.email)
+  await page
+    .getByLabel(l === 'ar' ? 'الشركة أو الجهة (اختياري)' : 'Company or team (optional)')
+    .fill(VALID.company)
+  await page
+    .getByLabel(l === 'ar' ? 'سبب التواصل' : 'Why are you reaching out?')
+    .selectOption('hiring')
+  await page.getByLabel(l === 'ar' ? 'الرسالة' : 'Message').fill(VALID.message)
+}
+
+/** The widget writes its token into its own hidden input inside the form. */
+async function waitForTurnstileToken(page: import('@playwright/test').Page) {
+  await expect(async () => {
+    const token = await page
+      .locator('input[name="cf-turnstile-response"]')
+      .first()
+      .inputValue()
+      .catch(() => '')
+    expect(token.length, 'turnstile token materialized').toBeGreaterThan(0)
+  }).toPass({ timeout: 45_000 })
+}
+
+test.describe('US1: contact form — happy path, validation, counters & prefill', () => {
+  // First-hit costs: the route AND the server-action module compile on the
+  // dev server during the first submit — observed 90 s cold under a loaded
+  // machine (POST completes exactly as the wait expires), so budget 150 s.
+  test.setTimeout(240_000)
+
+  test('submits successfully and shows the response-time promise', async ({ page }) => {
+    await page.goto(`/${locale()}/contact`)
+    await fillValidForm(page)
+    await waitForTurnstileToken(page)
+    await page.getByRole('button', { name: locale() === 'ar' ? 'أرسل الرسالة' : 'Send message' }).click()
+
+    const status = page.locator('main').getByRole('status')
+    await expect(status).toBeVisible({ timeout: 150_000 })
+    // The promise comes from SiteSettings (seeded: 24 hours / ٢٤ ساعة).
+    await expect(status).toContainText(locale() === 'ar' ? '٢٤' : '24')
+    // Terminal state: the submit button is gone (no resubmission).
+    await expect(page.getByRole('button', { name: /Send message|أرسل الرسالة/ })).toHaveCount(0)
+  })
+
+  test('per-field bilingual errors appear and typed input survives', async ({ page }) => {
+    await page.goto(`/${locale()}/contact`)
+    // Like a real visitor: the challenge is ready before the first submit —
+    // otherwise the pipeline (correctly) answers VERIFICATION_FAILED first.
+    await waitForTurnstileToken(page)
+    await page.getByRole('button', { name: locale() === 'ar' ? 'أرسل الرسالة' : 'Send message' }).click()
+
+    const l = locale()
+    const alert = page.locator('main form').getByRole('alert')
+    await expect(alert.first()).toBeVisible({ timeout: 45_000 })
+    await expect(alert.filter({ hasText: l === 'ar' ? 'اكتب اسمك' : 'Enter your name' })).toBeVisible()
+    await expect(
+      alert.filter({ hasText: l === 'ar' ? 'بريدًا إلكترونيًا صحيحًا' : 'valid email' }),
+    ).toBeVisible()
+    await expect(
+      alert.filter({ hasText: l === 'ar' ? 'اختر سبب التواصل' : 'Choose why' }),
+    ).toBeVisible()
+    await expect(alert.filter({ hasText: l === 'ar' ? 'اكتب رسالتك' : 'Write your message' })).toBeVisible()
+
+    // Fix one field at a time — the other values were never lost.
+    await page.getByLabel(l === 'ar' ? 'الاسم' : 'Name').fill(VALID.name)
+    await page.getByLabel(l === 'ar' ? 'البريد الإلكتروني' : 'Email').fill('fixed@example.com')
+    await page
+      .getByLabel(l === 'ar' ? 'سبب التواصل' : 'Why are you reaching out?')
+      .selectOption('other')
+    await page.getByLabel(l === 'ar' ? 'الرسالة' : 'Message').fill('Now a valid message.')
+    await page.getByLabel(l === 'ar' ? 'الاسم' : 'Name').fill('') // still one error left
+    await waitForTurnstileToken(page)
+    await page.getByRole('button', { name: locale() === 'ar' ? 'أرسل الرسالة' : 'Send message' }).click()
+    await expect(alert.filter({ hasText: l === 'ar' ? 'اكتب اسمك' : 'Enter your name' })).toBeVisible({ timeout: 45_000 })
+    await expect(page.getByLabel(l === 'ar' ? 'الرسالة' : 'Message')).toHaveValue('Now a valid message.')
+  })
+
+  test('the character counter appears from 80% of the message limit', async ({ page }) => {
+    await page.goto('/en/contact')
+    const message = page.getByLabel('Message')
+    await message.fill('short')
+    await expect(page.getByText(/\d+ \/ 2000/)).toHaveCount(0)
+
+    await message.fill('m'.repeat(1650))
+    await expect(page.getByText('1650 / 2000')).toBeVisible({ timeout: 20_000 })
+  })
+
+  test('a missing challenge token is rejected with input preserved, then recovers', async ({
+    page,
+  }) => {
+    await page.goto(`/${locale()}/contact`)
+    await fillValidForm(page)
+    await waitForTurnstileToken(page)
+    // Simulate an expired/missing token: the server must reject it while the
+    // island keeps everything typed and offers a clean retry.
+    await page.evaluate(() => {
+      const input = document.querySelector<HTMLInputElement>('input[name="cf-turnstile-response"]')
+      if (input) input.value = ''
+    })
+    await page.getByRole('button', { name: locale() === 'ar' ? 'أرسل الرسالة' : 'Send message' }).click()
+
+    const l = locale()
+    await expect(
+      page.locator('main form').getByRole('alert'),
+      `verification alert (${l})`,
+    ).toContainText(l === 'ar' ? 'انتهت صلاحية التحقق' : 'Verification expired', { timeout: 45_000 })
+    await expect(page.getByLabel(l === 'ar' ? 'الاسم' : 'Name')).toHaveValue(VALID.name)
+    await expect(page.getByLabel(l === 'ar' ? 'الرسالة' : 'Message')).toHaveValue(VALID.message)
+
+    // Retry after the widget refreshes its token: full success.
+    await waitForTurnstileToken(page)
+    await page.getByRole('button', { name: l === 'ar' ? 'أرسل الرسالة' : 'Send message' }).click()
+    await expect(page.getByRole('status')).toBeVisible({ timeout: 150_000 })
+  })
+
+  test('URL prefill fills the message and intent, truncated to the limit', async ({ page }) => {
+    await page.goto(
+      `/en/contact?intent=hiring&message=${encodeURIComponent('I have a question about '.repeat(140))}`,
+    )
+    await expect(page.getByLabel('Why are you reaching out?')).toHaveValue('hiring')
+    const message = page.getByLabel('Message')
+    await expect(message).toHaveValue('I have a question about '.repeat(140).slice(0, 2000).trimEnd())
+  })
+})

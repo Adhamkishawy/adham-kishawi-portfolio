@@ -71,6 +71,13 @@
         }
       },
       {
+        "heading": { "en": "The contact form", "ar": "فورم التواصل" },
+        "body": {
+          "en": "When you send a message through the contact form, it is stored in the site's private dashboard before any email is sent: your name, email address, optional company or team, the reason you picked, your message, the language you used, and the submission time — plus a read flag and an email delivery status so nothing gets lost. Messages stay there until I delete them manually; there is no automatic purging.\n\nTo protect the form from spam, a Cloudflare Turnstile check runs on submission, and a short-lived rate-limit counter keyed to a salted, hashed value derived from your IP address and browser is kept for at most two hours. That hash cannot be reversed into your IP.",
+          "ar": "لما تبعت رسالة من فورم التواصل، بتتخزن الأول في لوحة التحكم الخاصة بالموقع قبل أي إيميل: اسمك، وبريدك الإلكتروني، والشركة أو الجهة لو كتبتها، وسبب التواصل اللي اخترته، ورسالتك، واللغة اللي استخدمتها، ووقت الإرسال — مع علامة قراءة وحالة تسليم إيميل عشان ما يضيع أي حاجة. الرسايل بتفضل مخزنة لحد ما أمسحها بنفسي؛ مفيش أي مسح تلقائي.\n\nلحماية الفورم من السبام، بيشتغل تحقق Cloudflare Turnstile عند الإرسال، وبيتبقى عداد مؤقت لمنع الإرسال المفرط، مبني على قيمة مشفّرة (hash) من عنوان الـ IP بتاعك والمتصفح، وبيتمسح خلال ساعتين على الأكثر. الـ hash ده مستحيل يترجع لـ IP بتاعك."
+        }
+      },
+      {
         "heading": { "en": "Contact", "ar": "التواصل" },
         "body": {
           "en": "Questions about anything on this page? Use the contact details in the site footer and I'll answer.",

@@ -1,6 +1,5 @@
-import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
-import { getPayload } from 'payload'
+import { getSharedPayload } from '@/lib/payload-singleton'
 
 import type { Locale } from '@/i18n/routing'
 import { gateTestimonials, mapTestimonials, type PublicTestimonial } from './content-mappers'
@@ -25,7 +24,7 @@ export type { PublicTestimonial } from './content-mappers'
  */
 const findGatedTestimonials = unstable_cache(
   async (locale: Locale): Promise<PublicTestimonial[]> => {
-    const payload = await getPayload({ config })
+    const payload = await getSharedPayload()
     const [testimonials, projects] = await Promise.all([
       payload.find({
         collection: 'testimonials',

@@ -14,7 +14,15 @@ import type { Payload } from 'payload'
  * a victim's quota.
  */
 
-export const CONTACT_RATE_LIMIT_MAX = 6
+/**
+ * 6 per rolling hour (clarified 2026-12-12). `CONTACT_RATE_LIMIT_MAX` exists
+ * purely for e2e isolation: sequential public-server scenarios share one
+ * visitor window (same IP + UA), so the public e2e server raises the ceiling
+ * — the admin-e2e server keeps the real 6 (us4 proves the limit there) and
+ * the int tests pin the pure math to the default.
+ */
+export const CONTACT_RATE_LIMIT_MAX =
+  Number(process.env.CONTACT_RATE_LIMIT_MAX) > 0 ? Number(process.env.CONTACT_RATE_LIMIT_MAX) : 6
 export const CONTACT_RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000
 /** Lazy cleanup horizon: rows older than 2× the window are dead weight. */
 const CLEANUP_AFTER_MS = 2 * CONTACT_RATE_LIMIT_WINDOW_MS
@@ -23,9 +31,11 @@ export type RateLimitRow = { window_start: string; count: number }
 
 export type RateLimitDecision = { allowed: true } | { allowed: false; retryAtMs: number }
 
-/** Minimal structural type for the adapter's raw-SQL surface (execute). */
+/** The adapter's drizzle instance — the runtime-verified raw-SQL surface
+ * (scripts/introspect-db.ts, 2026-12-12): `payload.db.drizzle.run(sql)` is
+ * drizzle's own bound method, immune to the adapter-execute this-binding trap. */
 type RawSqlClient = {
-  execute: (args: { sql: unknown }) => Promise<unknown>
+  drizzle: { run: (query: unknown) => Promise<unknown> }
 }
 
 /** The hour bucket a timestamp falls into, as an ISO string (PK component). */
@@ -33,6 +43,13 @@ export function hourBucketIso(nowMs: number): string {
   const bucketMs = Math.floor(nowMs / CONTACT_RATE_LIMIT_WINDOW_MS) * CONTACT_RATE_LIMIT_WINDOW_MS
   return new Date(bucketMs).toISOString()
 }
+
+/**
+ * Development fallback when RATE_LIMIT_SALT is unset (no .dev.vars yet):
+ * keeps local dev + e2e working out of the box. Deployments set a real
+ * secret (`wrangler secret put RATE_LIMIT_SALT`) — quickstart.md §1.
+ */
+const FALLBACK_SALT = 'adham-portfolio-dev-rate-limit-salt'
 
 /** HMAC-SHA-256(visitor key, salt) as hex — deterministic, salt-sensitive. */
 export async function computeVisitorHash(
@@ -93,11 +110,14 @@ export function decideWindow(
 }
 
 function readRows(result: unknown): RateLimitRow[] {
+  // D1 results carry `.results`; drizzle's `.all()` variants carry `.rows`.
   const rows =
-    result && typeof result === 'object' && Array.isArray((result as { rows?: unknown }).rows)
-      ? ((result as { rows: unknown[] }).rows as RateLimitRow[])
-      : []
-  return rows.filter(
+    result && typeof result === 'object'
+      ? ((result as { results?: unknown; rows?: unknown }).results ??
+        (result as { rows?: unknown }).rows)
+      : null
+  if (!Array.isArray(rows)) return []
+  return (rows as RateLimitRow[]).filter(
     (row) => typeof row?.window_start === 'string' && typeof row?.count === 'number',
   )
 }
@@ -107,20 +127,47 @@ function readRows(result: unknown): RateLimitRow[] {
  * only on `allowed` upsert the current bucket + lazily delete dead rows.
  * Rejected submissions never write.
  */
+/**
+ * The dev server schema-pushes the DB to Payload's drizzle schema on boot and
+ * drops raw tables it does not know — so this table recreates itself
+ * idempotently on first use per process (the migration still creates it on
+ * the remote D1, where nothing ever pushes; runtime-verified 2026-12-12).
+ */
+let tableEnsured = false
+async function ensureTable(run: (query: unknown) => Promise<unknown>): Promise<void> {
+  if (tableEnsured) return
+  await run(
+    sql`CREATE TABLE IF NOT EXISTS \`contact_rate_limits\` (
+        \`visitor_hash\` text NOT NULL,
+        \`window_start\` text NOT NULL,
+        \`count\` integer DEFAULT 0 NOT NULL,
+        \`updated_at\` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
+        PRIMARY KEY (\`visitor_hash\`, \`window_start\`)
+      );`,
+  )
+  await run(
+    sql`CREATE INDEX IF NOT EXISTS \`contact_rate_limits_window_start_idx\` ON \`contact_rate_limits\` (\`window_start\`);`,
+  )
+  tableEnsured = true
+}
+
 export async function checkContactRateLimit(
   payload: Payload,
   input: { ip: string; userAgent: string; now?: number },
 ): Promise<RateLimitDecision & { visitorHash: string }> {
   const now = input.now ?? Date.now()
-  const salt = process.env.RATE_LIMIT_SALT ?? ''
+  const salt = process.env.RATE_LIMIT_SALT || FALLBACK_SALT
   const visitorHash = await computeVisitorHash(input.ip, input.userAgent, salt)
-  const raw = payload.db as unknown as RawSqlClient
+
+  const { drizzle } = payload.db as unknown as RawSqlClient
+  const run = drizzle.run.bind(drizzle)
+  await ensureTable(run)
 
   const sinceIso = new Date(now - CONTACT_RATE_LIMIT_WINDOW_MS).toISOString()
   const counted = readRows(
-    await raw.execute({
-      sql: sql`SELECT window_start, count FROM contact_rate_limits WHERE visitor_hash = ${visitorHash} AND window_start > ${sinceIso} ORDER BY window_start ASC`,
-    }),
+    await run(
+      sql`SELECT window_start, count FROM contact_rate_limits WHERE visitor_hash = ${visitorHash} AND window_start > ${sinceIso} ORDER BY window_start ASC`,
+    ),
   )
 
   const decision = decideWindow(counted, now)
@@ -130,14 +177,14 @@ export async function checkContactRateLimit(
 
   const bucket = hourBucketIso(now)
   const nowIso = new Date(now).toISOString()
-  await raw.execute({
-    sql: sql`INSERT INTO contact_rate_limits (visitor_hash, window_start, count, updated_at)
-             VALUES (${visitorHash}, ${bucket}, 1, ${nowIso})
-             ON CONFLICT (visitor_hash, window_start) DO UPDATE SET count = count + 1, updated_at = ${nowIso}`,
-  })
-  await raw.execute({
-    sql: sql`DELETE FROM contact_rate_limits WHERE window_start < ${new Date(now - CLEANUP_AFTER_MS).toISOString()}`,
-  })
+  await run(
+    sql`INSERT INTO contact_rate_limits (visitor_hash, window_start, count, updated_at)
+        VALUES (${visitorHash}, ${bucket}, 1, ${nowIso})
+        ON CONFLICT (visitor_hash, window_start) DO UPDATE SET count = count + 1, updated_at = ${nowIso}`,
+  )
+  await run(
+    sql`DELETE FROM contact_rate_limits WHERE window_start < ${new Date(now - CLEANUP_AFTER_MS).toISOString()}`,
+  )
 
   return { allowed: true, visitorHash }
 }

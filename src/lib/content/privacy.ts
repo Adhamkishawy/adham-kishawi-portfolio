@@ -1,6 +1,5 @@
-import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
-import { getPayload } from 'payload'
+import { getSharedPayload } from '@/lib/payload-singleton'
 
 import type { Locale } from '@/i18n/routing'
 import { mapPrivacyPolicy, type PublicPrivacyPolicy } from '@/lib/content/content-mappers'
@@ -19,7 +18,7 @@ export type { PublicPrivacyPolicy } from '@/lib/content/content-mappers'
  */
 const readPublicPrivacyPolicy = unstable_cache(
   async (locale: Locale): Promise<PublicPrivacyPolicy | null> => {
-    const payload = await getPayload({ config })
+    const payload = await getSharedPayload()
     const doc = await payload.findGlobal({
       slug: 'privacy-policy',
       depth: 0,

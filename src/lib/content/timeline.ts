@@ -1,6 +1,5 @@
-import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
-import { getPayload } from 'payload'
+import { getSharedPayload } from '@/lib/payload-singleton'
 
 import type { Locale } from '@/i18n/routing'
 import { mapTimelineEntries, type PublicTimelineEntry } from '@/lib/content/content-mappers'
@@ -28,7 +27,7 @@ const EMPTY_TIMELINE: PublicTimeline = { experience: [], education: [] }
  */
 const readPublishedTimeline = unstable_cache(
   async (locale: Locale): Promise<PublicTimeline> => {
-    const payload = await getPayload({ config })
+    const payload = await getSharedPayload()
     const result = await payload.find({
       collection: 'timeline-entries',
       depth: 0,

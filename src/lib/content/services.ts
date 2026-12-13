@@ -1,6 +1,5 @@
-import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
-import { getPayload } from 'payload'
+import { getSharedPayload } from '@/lib/payload-singleton'
 
 import type { Locale } from '@/i18n/routing'
 import {
@@ -27,7 +26,7 @@ export type { PublicProcessStep, PublicServiceOffer } from '@/lib/content/conten
  */
 const readPublishedServices = unstable_cache(
   async (locale: Locale): Promise<PublicServiceOffer[]> => {
-    const payload = await getPayload({ config })
+    const payload = await getSharedPayload()
     const result = await payload.find({
       collection: 'services',
       depth: 0,
@@ -49,7 +48,7 @@ export async function getPublishedServices(locale: Locale): Promise<PublicServic
 
 const readPublishedProcessSteps = unstable_cache(
   async (locale: Locale): Promise<PublicProcessStep[]> => {
-    const payload = await getPayload({ config })
+    const payload = await getSharedPayload()
     const result = await payload.find({
       collection: 'process-steps',
       depth: 0,

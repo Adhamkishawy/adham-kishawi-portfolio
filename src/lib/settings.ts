@@ -1,6 +1,4 @@
-import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
-import { getPayload } from 'payload'
 
 import {
   normalizeAmbientEffectsLevel,
@@ -8,6 +6,7 @@ import {
   type AmbientEffectsLevel,
   type SeasonId,
 } from '@/lib/seasons'
+import { getSharedPayload } from '@/lib/payload-singleton'
 import { buildWhatsAppUrl } from '@/lib/whatsapp'
 import type { SiteSetting } from '@/payload-types'
 
@@ -134,7 +133,7 @@ export function mapSiteSettings(
 // request retries D1 instead of serving a cached error.
 const readPublicSettings = unstable_cache(
   async (locale: 'en' | 'ar'): Promise<PublicSiteSettings> => {
-    const payload = await getPayload({ config })
+    const payload = await getSharedPayload()
     const doc = await payload.findGlobal({
       slug: 'site-settings',
       depth: 0,

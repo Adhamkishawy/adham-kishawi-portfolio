@@ -23,7 +23,7 @@
 
 ## §4 Turnstile integration — managed mode + official test keys
 
-- **Decision**: Cloudflare **Turnstile managed** widget (invisible when confident, interactive challenge only when suspicious), loaded with a deferred script on `/contact` only; server verifies via the `siteverify` REST endpoint. Local dev + e2e use Cloudflare's **official test keys** (always-pass `1x000…AA`, always-fail `2x000…AB`) — no mocking library needed; production keys are wrangler secrets + `.dev.vars`.
+- **Decision**: Cloudflare **Turnstile managed** widget (invisible when confident, interactive challenge only when suspicious), loaded with a deferred script on `/contact` only; server verifies via the `siteverify` REST endpoint. Local dev + e2e use Cloudflare's **official test keys** — site always-pass `1x00000000000000000000AA` (22 chars), secret always-pass `1x0000000000000000000000000000000AA` (35 chars — the short 22-char form is a SITE key and siteverify rejects it with `invalid-input-secret`; verified live 2026-12-12) — no mocking library needed; production keys are wrangler secrets + `.dev.vars`.
 - **Rationale**: managed mode keeps real visitors friction-free while remaining keyboard/SR operable (constitution V); the test keys make honest pass/fail e2e deterministic (SC-004) without fake-network interception.
 - **Alternatives considered**: invisible-only mode (rejected: fails closed on ambiguity, worse for AT users to recover); explicit checkbox (rejected: needless friction); honeypot-only (rejected: spec FR-006 requires the challenge).
 

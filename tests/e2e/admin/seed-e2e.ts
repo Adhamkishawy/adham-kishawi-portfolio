@@ -744,6 +744,59 @@ try {
     })
   }
 
+  // 004 T022: inbox fixtures — three messages (one read, one not delivered,
+  // both locales) for the us2 admin spec. Count-guarded like every other seed.
+  const messageCount = await payload.count({ collection: 'contact-messages', overrideAccess: true })
+  if (messageCount.totalDocs === 0) {
+    await Promise.all([
+      payload.create({
+        collection: 'contact-messages',
+        overrideAccess: true,
+        data: {
+          name: 'Sara Fixture',
+          email: 'sara-fixture@example.test',
+          company: 'Nile Digital',
+          intent: 'hiring',
+          message: 'Fixture: we have a frontend role — are you open to a chat?',
+          locale: 'en',
+          readAt: null,
+          deliveryStatus: 'sent',
+          verifiedVia: 'turnstile',
+        },
+      }),
+      payload.create({
+        collection: 'contact-messages',
+        overrideAccess: true,
+        data: {
+          name: 'Omar Fixture',
+          email: 'omar-fixture@example.test',
+          company: '',
+          intent: 'freelance_project',
+          message: 'Fixture: محتاج موقع لبيزنس صغير — ممكن نتكلم؟',
+          locale: 'ar',
+          readAt: '2026-12-12T09:15:00.000Z',
+          deliveryStatus: 'not_delivered',
+          verifiedVia: 'turnstile',
+        },
+      }),
+      payload.create({
+        collection: 'contact-messages',
+        overrideAccess: true,
+        data: {
+          name: 'Laila Fixture',
+          email: 'laila-fixture@example.test',
+          company: 'Studio Laila',
+          intent: 'other',
+          message: 'Fixture: quick question about your availability note.',
+          locale: 'en',
+          readAt: null,
+          deliveryStatus: 'not_attempted',
+          verifiedVia: 'turnstile',
+        },
+      }),
+    ])
+  }
+
   console.log(`e2e seed: settings ${result.settings}, owner ${result.owner}, 2FA enabled`)
   await payload.destroy()
   process.exit(0)
