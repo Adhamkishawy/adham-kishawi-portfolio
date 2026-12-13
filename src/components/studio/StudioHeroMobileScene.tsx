@@ -65,6 +65,9 @@ function MobileWindowView({ season }: { season: SeasonId }) {
  * `320px`–`640px` fold: pairs a framed studio window, monitor corner, desk
  * lamp cone, and seasonal desk accent in tight height so headline, CTAs, and
  * intent links remain unobstructed above the fold (`contracts/studio-slots.md`).
+ *
+ * T010 (feature 005): the rounded-card backdrop is dissolved — the furniture
+ * opens into the fixed room stage behind it. ViewBox unchanged (zero CLS).
  */
 export default function StudioHeroMobileScene({ season, className }: StudioHeroMobileSceneProps) {
   return (
@@ -82,16 +85,7 @@ export default function StudioHeroMobileScene({ season, className }: StudioHeroM
         shapeRendering="geometricPrecision"
         className="h-auto w-full select-none"
       >
-        <rect
-          x="6"
-          y="6"
-          width="348"
-          height="178"
-          rx="14"
-          fill="var(--surface)"
-          stroke="var(--ink-line)"
-          strokeWidth="2.5"
-        />
+        {/* T010: no card chrome — the room stage supplies the wall behind. */}
 
         {/* Framed studio window */}
         <rect

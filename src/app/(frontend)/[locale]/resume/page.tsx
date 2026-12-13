@@ -9,6 +9,7 @@ import EmptyCollectionNotice from '@/components/portfolio/EmptyCollectionNotice'
 import Paragraphs from '@/components/portfolio/Paragraphs'
 import SkillBadgeList from '@/components/portfolio/SkillBadgeList'
 import TimelineList from '@/components/portfolio/TimelineList'
+import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import StudioPropFrame from '@/components/studio/StudioPropFrame'
 import { routing } from '@/i18n/routing'
 import { getPublicAboutProfileSafe } from '@/lib/content/about'
@@ -91,7 +92,8 @@ export default async function ResumePage({ params }: ResumePageProps) {
         path="/resume"
         ambientEffects={s.ambientEffects}
       />
-      <main id="main" className="px-6 py-12 sm:py-16">
+      <RouteViewTransition>
+        <main id="main" className="px-6 py-12 sm:py-16">
         <div className="mx-auto flex w-full max-w-[50rem] flex-col gap-10 wrap-anywhere">
           {/* CV header block — a <section> on purpose: the print styles hide
               <header>/<footer>, and this block must print. */}
@@ -238,6 +240,7 @@ export default async function ResumePage({ params }: ResumePageProps) {
           )}
         </div>
       </main>
+      </RouteViewTransition>
       <SiteFooter contact={s.contact} social={s.social} />
     </>
   )

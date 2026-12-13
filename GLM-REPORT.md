@@ -116,3 +116,20 @@ Lesson: GLM spends whole runs reading `node_modules` unless the brief caps resea
 | 7 | T042 | done | Orchestrator | 0 | CI build `48860875458` ✓ (1m37s) deploy `48861376217` ✓ (3m02s, migration + seed:remote all `kept`) preview E2E 134/134 ✓ LHCI: LCP/CLS ✓ every URL, **TBT failed** → diagnosed (canvas boot merged with hydration under 4× throttle; real-browser blocking only 28 ms) and fixed | `c4c9d92` | Perf fix: ambient boot after `load` + frame-spread field init. Fix redeploy hit the KV daily-write limit (`code 10048`, run `48868674034`) — deferred by Adham to the next deploy window |
 | 8 | T043 | done | Orchestrator | 0 | `validation.md` written (commits, gates, remote evidence, diagnosis) + `AGENTS.md` status | `77ecd8f` + closing docs commit | First LHCI run + KV incident recorded honestly |
 | 9 | Converge + T044–T046 | done | Orchestrator | 0 | 16 FR + 7 SC + 13 AC + 7 edge cases + 8 constitution principles assessed; 3 findings (1 CRITICAL / 1 MEDIUM / 1 LOW) appended as Phase 8 | `c1e9a71` + `d59e67d` + closing docs commit | T045 (KV limit docs) + T046 (GLM-REPORT convention) executed; T044 closed locally per Adham's decision — preview redeploy + LHCI re-run at the next deploy window |
+
+---
+
+# Feature 005 · Studio Immersion (`005-studio-immersion`)
+
+**Job:** Implement Feature 005 (`T001`–`T031`) across local branch `005-studio-immersion` — the in-flow studio room around every page, blueberry primary, the gated motion layer, page transitions + first-visit intro, and the coffee footer.
+
+## Tasks (005)
+| Batch | Tasks | Result | Implementer | Rework | Gates | Commit | Notes |
+|---|---|---|---|---|---|---|---|
+| 0 | Specs/Contracts | done | Orchestrator | 0 | analyze 0 CRITICAL/HIGH ✓ | `893ed9a`+`b2bb434`+`84c03ae` | Spec, clarifications, plan, research, data model, contracts, tasks, quickstart |
+| 1 | T001, T004, T005, T013–T015, T026–T027 | done | Orchestrator | 0 | typecheck ✓ lint ✓ parity ✓ unit ✓ | `9b4aaec` | gsap dep, MotionGate + RoomLayer manifest with unit tests, blueberry tokens + palette-contrast guard, decisions/theme-preview amended, coffee footer |
+| 2 | T006, T007–T011 | done | Orchestrator + Adham's visual-QA rounds | 0 | e2e `us1-room` (after T012 true-up, see batch 6) | `74da123`+`273707d`+`7b1c543`+`82aa417` | Room architecture B (in-flow room, library bookcase, gutter furniture) after the fixed-stage spike read as floating props |
+| 3 | T018–T021 | done | Orchestrator | 1 (CI lint: const unsub) | typecheck ✓ lint ✓ | `e916d11`+`e8eb5a5`+`94ea6b3` | Motion layer: ScrolledHeaderIsland, StudioMotionLoader (idle GSAP, reveals + parallax), data-reveal sections |
+| 4 | T019 (navbar rounds) | done | Orchestrator + Adham's 2026-12-12/13 review rounds | 2 review rounds | typecheck ✓ lint ✓ parity ✓ unit 345/345 ✓ e2e layout ✓ e2e a11y 132 passed ✓ | `768f879`+`7d97d69` | Diegetic navbar; round 2 = studio pills + lamp under the bar + the WCAG 2.53 Label-in-Name aria-label fix found by the axe gate |
+| 5 | T002, T003, T016, T022–T024 | done | Orchestrator (`glm-5.3` session, 2026-12-13) | 1 (intro namespace → server props; SVGElement type) | typecheck ✓ lint ✓ parity ✓ unit 349/349 ✓ int 57/57 ✓ | this branch | T003 spike: React `<ViewTransition>` chosen (React 19.2.9→19.3.1, evidence in research.md §4); T023 transitions (8 pages, 160/200 ms opacity-only, triple kill switch); T022 StudioIntro veil (pure once-flag logic unit-tested); T024 ambient store wired into the MotionGate + loader re-registration; T016 season-harmony QA: 20 combos, verified unchanged |
+| 6 | T012, T017, T018 true-up, T025, T028 | done | Orchestrator (`glm-5.3` session) | 3 spec-vs-architecture-B fixes | e2e `us1-room` 40/40 ✓ `us3-motion` all green ✓ a11y+layout in full run | this branch | us1-room rewritten for architecture B (set-compare layers, floor-anchored bands, furniture ≥1440px visibility, RTL at 1600px); a11y accent-contrast assertions (text/CTA/focus-ring); layout furniture-never-behind-text matrix; floor season-slot attribute added to the DOM (manifest↔DOM mismatch found by the spec) |

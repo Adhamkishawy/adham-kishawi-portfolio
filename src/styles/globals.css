@@ -35,11 +35,321 @@
 
 @layer components {
   /*
-   * LampSwitch (T071, US5): the pull-string decoration. The <button> is the
-   * control; this is only the tug on press — transform-only, no layout
-   * properties (gsap-performance rule). The knob grows downward from the
-   * ceiling mount, hence transform-origin at the top of the string.
+   * Alternating wall segments (feature 005, Adham's request 2026-12-12: "the
+   * site should read as sections, not one floating page — with differing
+   * shades so I know where I stand"). Every content section under <main>
+   * (after the hero, which opens the room) becomes a wall PANEL: a thin
+   * ink-line rail on top, alternating between a surface wash and a seasonal
+   * wash — the room stays continuous behind them (the bands are translucent,
+   * furniture in the gutters keeps showing through). Mood-aware via tokens.
    */
+  main > section:not(:first-of-type) {
+    border-top: 2.5px solid color-mix(in srgb, var(--ink-line) 70%, transparent);
+    border-radius: 14px;
+    padding-block: 0.75rem;
+    scroll-margin-block-start: 5.5rem;
+  }
+
+  /* Visible alternation (Adham: "differing shades so I know where I stand"):
+     a light panel, then a clearly seasonal-tinted one. Solid mixes — the room
+     furniture lives in the gutters OUTSIDE these 60rem panels, so opaque tints
+     never hide it. */
+  main > section:not(:first-of-type):nth-of-type(odd) {
+    background: color-mix(in srgb, var(--bg) 82%, var(--surface) 18%);
+  }
+
+  main > section:not(:first-of-type):nth-of-type(even) {
+    background: color-mix(in srgb, var(--season-soft) 78%, var(--bg) 22%);
+  }
+
+  /* Print: panels disappear with the room (FR-015). */
+  @media print {
+    main > section:not(:first-of-type) {
+      background: none;
+      border: none;
+      border-radius: 0;
+    }
+  }
+
+  /*
+   * Sticky header + scrolled state (US3): the header rides along for long
+   * pages and gains a solid wall-colored plate + ink rail once scrolled, so
+   * the visitor always knows where they are. Transparent until then.
+   */
+  body > div > header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+
+  header[data-scrolled] {
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+    border-bottom: 2.5px solid color-mix(in srgb, var(--ink-line) 55%, transparent);
+  }
+
+  /*
+   * Nav micro-interactions (Adham's 2026-12-12 round): every nav link carries
+   * an accent rail that GROWS from its reading-edge on hover/focus, and the
+   * active page's rail slides in once on load. Direction-aware (RTL flips the
+   * growth origin). The 44px targets stay; the header itself slimmed (py-1.5).
+   */
+  nav a {
+    position: relative;
+  }
+
+  nav a::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 12px;
+    bottom: 5px;
+    width: calc(100% - 24px);
+    height: 2.5px;
+    border-radius: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 220ms ease;
+  }
+
+  [dir='rtl'] nav a::after {
+    transform-origin: right center;
+  }
+
+  nav a:hover::after,
+  nav a:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  nav a[aria-current='page']::after {
+    transform: scaleX(1);
+    animation: nav-rail-in 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes nav-rail-in {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  /* The AK monogram's little lamp swings on logo hover (diegetic round). */
+  .ak-lamp {
+    transform-box: fill-box;
+    transform-origin: center top;
+    transition: transform 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  a:hover .ak-lamp,
+  a:focus-visible .ak-lamp {
+    transform: rotate(14deg);
+  }
+
+  /*
+   * Studio pill (Adham's 2026-12-13 navbar round 2): the ONE shared container
+   * for the header's small controls — the weather dial and the language
+   * switch. Replaces the previous loose icon+label stack: 44px touch height,
+   * surface glass with an ink-line rim, no sub-11px sub-labels (the accessible
+   * name lives in each control's sr-only text + title). One optical system,
+   * so the control row reads as a designed group, not clutter.
+   */
+  .studio-pill {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding-inline: 0.7rem;
+    border-radius: 9999px;
+    border: 2px solid color-mix(in srgb, var(--ink-line) 55%, transparent);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    transition:
+      border-color 200ms ease,
+      background-color 200ms ease,
+      transform 160ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .studio-pill:hover {
+      border-color: var(--ink-line);
+      background: var(--surface);
+    }
+  }
+
+  .studio-pill:active {
+    transform: translateY(1px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    nav a::after {
+      transition: none;
+      animation: none;
+    }
+  }
+
+  /*
+   * Cross-page transitions (T023, US3 — research.md §4 spike decision):
+   * React <ViewTransition> (RouteViewTransition in every page.tsx)
+   * crossfades the page BODY between <Link> navigations. Deliberately
+   * subtle: opacity-only, ≤ 200 ms, and the ROOT pair (everything outside
+   * the wrapper — the room, header, footer) is pinned with no animation so
+   * the studio never flickers between pages. The overlay passes pointer
+   * events through: content stays clickable mid-transition. Browsers
+   * without View Transitions support navigate normally — nothing of ours
+   * runs for this. (The earlier `@view-transition { navigation: auto }`
+   * MPA rule was removed: the spike showed it never fires for App Router
+   * client-side Link navigations.)
+   */
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+
+  @keyframes vt-body-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes vt-body-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  ::view-transition-old(page-body) {
+    animation: 160ms ease-out both vt-body-fade-out;
+  }
+
+  ::view-transition-new(page-body) {
+    animation: 200ms ease-in 60ms both vt-body-fade-in;
+  }
+
+  ::view-transition-group(page-body) {
+    animation-duration: 260ms;
+  }
+
+  /* Contract §2: 'static' ⇒ transitions instant. Three kill switches:
+     the OS reduced-motion preference, the ambient-pause mirror (set from
+     localStorage when the header toggle hydrates), and the motion
+     runtime's own gate flag (also covers saveData once booted). */
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(page-body),
+    ::view-transition-old(page-body),
+    ::view-transition-new(page-body) {
+      animation-duration: 0s !important;
+      animation-delay: 0s !important;
+    }
+  }
+
+  html[data-ambient-paused='true']::view-transition-group(page-body),
+  html[data-ambient-paused='true']::view-transition-old(page-body),
+  html[data-ambient-paused='true']::view-transition-new(page-body),
+  html[data-motion-active='false']::view-transition-group(page-body),
+  html[data-motion-active='false']::view-transition-old(page-body),
+  html[data-motion-active='false']::view-transition-new(page-body) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+
+  /*
+   * StudioIntro (T022, US3): the first-visit welcome veil — 2.2 s total
+   * (≤ the 2.5 s contract cap), opacity/transform only. The veil never
+   * intercepts the page: pointer-events pass through everything except
+   * the skip pill. The component never mounts under a static gate; the
+   * media query below is the second belt.
+   */
+  .studio-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    animation: studio-intro-veil 2.2s ease both;
+  }
+
+  .studio-intro-welcome {
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(1.5rem, 4vw, 2.25rem);
+    text-wrap: balance;
+    animation: studio-intro-line 2.2s ease both;
+  }
+
+  .studio-intro-skip {
+    pointer-events: auto;
+    min-height: 2.75rem;
+  }
+
+  @keyframes studio-intro-veil {
+    0% {
+      opacity: 0;
+    }
+
+    12%,
+    78% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes studio-intro-line {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    18%,
+    78% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    100% {
+      opacity: 0;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .studio-intro,
+    .studio-intro-welcome {
+      animation-duration: 0s !important;
+    }
+  }
+
+  /*
+   * LampSwitch (T071 + Adham's diegetic round): the hanging studio lamp.
+   * The bulb's glow breathes with the mood — dim glass by day, lit amber at
+   * night with a soft halo ring. Transform-only, no layout properties.
+   */
+  .lamp-bulb {
+    transition:
+      fill 300ms ease,
+      filter 300ms ease;
+  }
+
+  :root[data-appearance='night'] .lamp-bulb,
+  :root:not([data-appearance]) .lamp-bulb {
+    filter: drop-shadow(0 0 6px var(--lamp));
+  }
+
+  .lamp-shade {
+    transition: transform 300ms ease;
+  }
+
+  /* The string tug — still transform-only (gsap-performance rule). */
   .lamp-string-line {
     transform-box: fill-box;
     transform-origin: center top;
@@ -61,20 +371,64 @@
       animation: none;
     }
 
+    .lamp-bulb,
+    .lamp-shade,
+    .season-dial-dial,
+    .studio-pill {
+      transition: none !important;
+      filter: none;
+    }
+
     .ambient-toggle,
     [data-ambient-canvas] {
       display: none !important;
     }
+
+    /* T011 (feature 005, contracts/room-dom.md §4): reduced motion keeps the
+       room a fully static frame — no transitions or animations on any layer
+       (the US3 parallax/reveal runtime additionally never registers). */
+    [data-room-stage],
+    [data-room-stage] * {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 
-  /* Studio lamp glow layer shifts smoothly between Daylight and Lamp-on without JS */
+  /* Studio lamp glow layer shifts smoothly between Daylight and Lamp-on without JS.
+     Daylight keeps the lamp IDLE (Adham's 2026-12-12 review: a lamp glowing at
+     full strength in daylight is not logical) — a 0.05 whisper of warm glass
+     at most; night is the lit cone. */
   .studio-lamp-glow {
-    opacity: 0.14;
+    opacity: 0.05;
     transition: opacity 240ms ease;
   }
 
   :root[data-appearance='night'] .studio-lamp-glow {
     opacity: 0.52;
+  }
+
+  /*
+   * Continuous room life (US3, contracts/motion-layer.md §3): at night the
+   * lamp glow breathes ±15% over 6s — CSS only, zero JS per frame. Gated by
+   * the motion runtime's [data-motion-active] attribute (absent/off under
+   * reduced-motion, save-data, hidden tab or the ambient pause), plus the
+   * media query belt-and-braces.
+   */
+  html[data-motion-active='true'] :root[data-appearance='night'] .studio-lamp-glow,
+  html[data-motion-active='true'] :root:not([data-appearance]) .studio-lamp-glow {
+    animation: lamp-breathe 6s ease-in-out infinite;
+  }
+
+  @keyframes lamp-breathe {
+    50% {
+      opacity: 0.6;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .studio-lamp-glow {
+      animation: none !important;
+    }
   }
 
   @media (prefers-color-scheme: dark) {
@@ -93,7 +447,8 @@
 /*
  * T003 (FR-012): print styles, mainly for /resume. Paper is white whatever the
  * Lamp is doing, so ink turns black-on-white and the layout uses the whole
- * sheet. Site chrome — the <header> nav, the switches, the <footer> — and any
+ * sheet. Site chrome — the <header> nav, the switches, the <footer> — the
+ * decorative studio room stage (feature 005, FR-015) — and any
  * element carrying `.print-hidden` disappears; blocks carrying
  * `.print-avoid-break` (timeline entries, highlights, skill groups) ask to stay
  * on one page. Logical properties only: the Arabic resume mirrors exactly like
@@ -104,6 +459,7 @@
   footer,
   .print-hidden,
   .studio-prop-ornament,
+  [data-room-stage],
   [data-ambient-canvas] {
     display: none !important;
   }
