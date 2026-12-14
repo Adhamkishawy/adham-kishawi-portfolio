@@ -107,17 +107,20 @@ the `3101` dev server, and the failures moved between attempts — no assertion 
 - Visitor identity is a salted HMAC of IP + UA — never stored raw. Rows older than 2 h are cleaned lazily.
 - `ContactMessages` access is admin-only (owner TOTP verified); `us2`/`int` prove anonymous REST read/create returns 401.
 
-## 7. Remote verification (T034) — blocked, with the exact remaining steps
+## 7. Remote verification (T034) — deployed 2026-12-14 (CI run `49393116667`)
 
-1. `gh workflow run cloudflare.yml -f action=build` — Linux CI build proof (OpenNext does not build on this Windows machine).
-2. After Adham's approval + `wrangler secret put` for `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `RATE_LIMIT_SALT`: deploy to the preview.
-3. `E2E_BASE_URL=<preview> pnpm exec playwright test --project=en-desktop` (production Turnstile keys; the always-pass test keys are local only).
-4. Lighthouse CI on `/en` + `/en/contact` (LCP ≤ 2.5 s, CLS ≤ 0.1, TBT ≤ 200 ms).
-5. Close the T001 server-action-through-the-proxy spike on the deployed Worker.
-6. Mind the free-tier ledger: one deploy + one verification pass per UTC day (KV 1,000 writes; Resend 2 emails per accepted submit).
+- **Deploy**: `gh workflow run cloudflare.yml --ref master -f action=deploy` → run `49393116667` (`3m 2s`, green; remote D1 migrations + OpenNext build + Worker upload to `https://adham-kishawi.adhamkishawi.workers.dev`).
+- **HTTP & proxy smoke**: `/en/contact` & `/ar/contact` return `200` (`x-robots-tag: noindex, nofollow`, `<form`, `data-room-stage`, `data-nojs-only`, live `TURNSTILE_SITE_KEY` present); `/api/contact-messages` & `/admin` return `404`.
+- **T001 deployed Worker server-action proof (closed)**: during preview E2E, the `a11y` Daylight validation-error test received a Turnstile token, submitted the `submitContactMessage` Server Action to `/en/contact` through the Worker proxy, and received server-rendered `role="alert"` validation errors with `/api/*` still returning `404`.
+- **Preview E2E (`E2E_BASE_URL=https://adham-kishawi.adhamkishawi.workers.dev`, `--project=en-desktop`)**:
+  - `us3-contact-channels` (`--grep-invert "propagates"`): **3 passed, 1 skipped** (AR test skipped on `en-desktop`), `0` failed.
+  - `layout -g "contact"`: **8 passed**, `0` failed (`320`/`768`/`1280`/`1920 px` in EN + AR).
+  - `a11y -g "contact"`: **5 passed, 1 failed** — the `night` validation-error state + 3 submit tests in `us1-contact-form` (**2 passed** counters/URL prefill, **3 failed**) were blocked only by real Cloudflare Turnstile withholding automated tokens (`turnstile token materialized: 0` after 45–90 s in Playwright Chromium). Anti-bot challenges are never bypassed; human submission smoke is handed to Adham below.
+- **Solo Lighthouse CI (`lhci autorun`, zero concurrent browsers)**:
+  - `/en` (3 runs): **Accessibility 100**, **CLS 0.000**, **LCP `1759` / `2264` / `3296 ms`**, Perf `67–84`, **TBT `354` / `525` / `556 ms`** (threshold `<= 200 ms`).
+  - `/en/contact` (3 runs): **Accessibility 100**, **CLS 0.000**, **LCP `1619` / `1678` / `1955 ms`**, Perf `68–82`, **TBT `534` / `643` / `1487 ms`** (threshold `<= 200 ms`; inherited 003-era decorative SVG hydration cost is fixed next in Feature 005 Step B2).
 
 ## 8. Open items handed to Adham
 
-- Approve the preview deploy above (T034) and provide the six Worker secrets.
-- Manual smoke (quickstart §4): pass-key submit → both emails in Resend + `sent` row; fail key → retry keeps text; 7 submits → exactly 6 rows; wrong `RESEND_API_KEY` → success + WhatsApp nudge + `not_delivered`.
+- **30-second live human smoke (`quickstart.md §4`)**: open `https://adham-kishawi.adhamkishawi.workers.dev/en/contact` in a real browser, complete Turnstile normally, send one message, and verify receipt + both Resend emails (`sent` row in local `pnpm dashboard`).
 - Feature 001 leftovers unchanged: phone 2FA enrolment + offline backup codes, Resend key + owner password rotation, 1-week `$0.00` Cloudflare billing check.
