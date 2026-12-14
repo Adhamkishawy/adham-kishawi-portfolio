@@ -30,6 +30,13 @@ const adminServerCommand = [
 // Admin specs match this pattern; the four public projects ignore it.
 const adminTestMatch = /admin\/.*\.spec\.ts/
 
+// The preview run faces the REAL Turnstile widget (no always-pass test key).
+// Cloudflare challenges headless browsers and `navigator.webdriver` (which
+// `--enable-automation` sets), so only that run switches to a headed browser
+// without the automation flag — a normal visitor's conditions. Local runs keep
+// the headless default and the deterministic test key.
+const isPreviewRun = Boolean(process.env.E2E_BASE_URL)
+
 // Constitution quality gate 2: both locales, a mobile viewport and reduced motion.
 export default defineConfig({
   testDir: './tests/e2e',
@@ -39,7 +46,19 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   // `next dev` compiles routes on first hit, which can take a while per project.
   timeout: 60_000,
-  use: { baseURL, trace: 'on-first-retry' },
+  use: {
+    baseURL,
+    trace: 'on-first-retry',
+    ...(isPreviewRun
+      ? {
+          headless: false,
+          launchOptions: {
+            ignoreDefaultArgs: ['--enable-automation'],
+            args: ['--disable-blink-features=AutomationControlled'],
+          },
+        }
+      : {}),
+  },
   projects: [
     {
       name: 'en-desktop',

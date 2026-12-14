@@ -108,6 +108,9 @@ function loadTurnstileScript(): Promise<TurnstileApi> {
  */
 const IDLE_STATE: ContactActionResult = { ok: false, code: 'IDLE' }
 
+/** The controlled fields, in a stable order (the post-reset re-sync list). */
+const CONTROLLED_FIELDS = ['name', 'email', 'company', 'intent', 'message'] as const
+
 export default function ContactForm({
   locale,
   responsePromise,
@@ -128,6 +131,38 @@ export default function ContactForm({
   })
   const widgetRef = useRef<HTMLDivElement | null>(null)
   const widgetId = useRef<string | null>(null)
+  const formRef = useRef<HTMLFormElement | null>(null)
+  // Latest typed values, readable from effects that must not re-run per keystroke.
+  const valuesRef = useRef(values)
+  useEffect(() => {
+    valuesRef.current = values
+  }, [values])
+
+  /**
+   * React 19 resets the <form> DOM after every action settles
+   * (`requestFormReset`). A controlled <input>/<textarea> is re-applied on the
+   * next render through React's value tracker, but a controlled <select> has
+   * no tracker: its selection is silently cleared while this island's state
+   * still says otherwise, so the retry posts an empty `intent` and fails
+   * validation with everything the visitor typed intact (defect found by the
+   * deployed preview E2E, 2026-12-14). Re-assert the controlled values after
+   * each settled action — never on success (the form unmounts).
+   */
+  useEffect(() => {
+    const form = formRef.current
+    if (!form || state.ok) return
+    const current = valuesRef.current
+    for (const key of CONTROLLED_FIELDS) {
+      const field = form.elements.namedItem(key)
+      if (
+        field instanceof HTMLInputElement ||
+        field instanceof HTMLTextAreaElement ||
+        field instanceof HTMLSelectElement
+      ) {
+        if (field.value !== current[key]) field.value = current[key]
+      }
+    }
+  }, [state])
 
   // Deferred widget mount: only after the island is interactive. The widget
   // injects its own hidden `cf-turnstile-response` input inside the container
@@ -198,7 +233,7 @@ export default function ContactForm({
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-5" noValidate>
+    <form ref={formRef} action={formAction} className="flex flex-col gap-5" noValidate>
       <input type="hidden" name="locale" value={locale} />
       <p
         data-nojs-only

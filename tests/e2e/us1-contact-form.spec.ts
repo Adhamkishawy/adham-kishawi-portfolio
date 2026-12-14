@@ -6,6 +6,13 @@ import { expect, test } from '@playwright/test'
 // challenge-failure path simulates a missing/expired token by clearing the
 // widget's hidden response — the server rejects exactly that (contracts/
 // contact-form.md §4 step 2) while the island preserves every typed value.
+//
+// The same spec also runs against the deployed preview (`E2E_BASE_URL`), where
+// the widget is the REAL managed challenge: solving it takes 15–40 s and needs
+// a headed browser without the automation flag (playwright.config.ts), so the
+// token budget below is sized for that. That run is what caught the controlled
+// `<select>` losing its value after the automatic React form reset (fixed in
+// ContactForm's post-action re-sync) — the intent assertion below guards it.
 
 const isArabicProject = () => test.info().project.name === 'ar-desktop'
 const locale = () => (isArabicProject() ? 'ar' : 'en')
@@ -33,13 +40,21 @@ async function fillValidForm(page: import('@playwright/test').Page) {
 /** The widget writes its token into its own hidden input inside the form. */
 async function waitForTurnstileToken(page: import('@playwright/test').Page) {
   await expect(async () => {
+    // Production Turnstile only runs the managed challenge while the widget is
+    // in view; the always-pass test key materializes a token regardless. Scroll
+    // the widget into view first so the same helper works on the preview.
+    await page
+      .locator('input[name="cf-turnstile-response"]')
+      .first()
+      .evaluate((el) => el.parentElement?.scrollIntoView({ block: 'center' }))
+      .catch(() => {})
     const token = await page
       .locator('input[name="cf-turnstile-response"]')
       .first()
       .inputValue()
       .catch(() => '')
     expect(token.length, 'turnstile token materialized').toBeGreaterThan(0)
-  }).toPass({ timeout: 45_000 })
+  }).toPass({ timeout: 90_000 })
 }
 
 test.describe('US1: contact form — happy path, validation, counters & prefill', () => {
@@ -139,6 +154,12 @@ test.describe('US1: contact form — happy path, validation, counters & prefill'
     ).toContainText(l === 'ar' ? 'انتهت صلاحية التحقق' : 'Verification expired', { timeout: 45_000 })
     await expect(page.getByLabel(l === 'ar' ? 'الاسم' : 'Name')).toHaveValue(VALID.name)
     await expect(page.getByLabel(l === 'ar' ? 'الرسالة' : 'Message')).toHaveValue(VALID.message)
+    // The <select> has no React value tracker: without the island's
+    // post-action re-sync it silently loses its selection and the retry posts
+    // an empty intent (found on the deployed preview, 2026-12-14).
+    await expect(
+      page.getByLabel(l === 'ar' ? 'سبب التواصل' : 'Why are you reaching out?'),
+    ).toHaveValue('hiring')
 
     // Retry after the widget refreshes its token: full success.
     await waitForTurnstileToken(page)
