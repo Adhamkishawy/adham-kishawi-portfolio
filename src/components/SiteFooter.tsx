@@ -19,32 +19,30 @@ export default async function SiteFooter({ contact, social }: SiteFooterProps) {
   const [t, tNav] = await Promise.all([getTranslations('home'), getTranslations('nav')])
 
   return (
-    <footer data-perch="footer-doormat" className="mx-auto w-full max-w-[60rem] px-4 pt-8 pb-14">
-      <StudioPropArtwork slot="prop-footer-doormat" className="mb-4 w-40" />
-      <h2 className="font-[family-name:var(--font-display)] text-lg font-medium">
-        {t('contactHeading')}
-      </h2>
-      <ContactLinks contact={contact} social={social} />
-      {/* contracts/routes.md §3: the Privacy page link sits next to the contact
-          list — outside ContactLinks' <ul>, because it is a site page, not a
-          contact channel. */}
-      <Link
-        href="/privacy"
-        className="mt-2 inline-flex min-h-11 items-center text-sm underline-offset-4 hover:underline"
-      >
-        {tNav('privacy')}
-      </Link>
-      {/* Feature 005 (US4, contracts/coffee-footer.md): the bilingual coffee
-          signature — the very last line of every page. Real localized text; the
-          icon is decorative. `data-coffee-anchor` is the stable, INERT anchor
-          the future mascot feature binds its "holds a cup and drinks" moment
-          to: no handlers, no link semantics in v1, guaranteed single instance
-          per page, ≥ 44×44 px geometry available by wrapping without layout
-          change. */}
-      <p
-        data-coffee-anchor
-        className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm text-muted"
-      >
+    <footer data-perch="footer-doormat" className="mx-auto w-full max-w-[60rem] px-6 pt-10 pb-8">
+      <div className="studio-card flex flex-col gap-5 p-6 sm:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ink/12 pb-4">
+          <StudioPropArtwork slot="prop-footer-doormat" className="w-36" />
+          <Link
+            href="/privacy"
+            className="inline-flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline"
+          >
+            {tNav('privacy')}
+          </Link>
+        </div>
+        <div className="flex flex-col gap-3">
+          <p className="text-sm font-semibold text-muted">
+            {t('contactHeading')}
+          </p>
+          <ContactLinks contact={contact} social={social} />
+        </div>
+        {/* Feature 005 (US4, contracts/coffee-footer.md): the bilingual coffee
+            signature — the very last line of every page. */}
+        <div className="border-t border-ink/10 pt-3">
+          <p
+            data-coffee-anchor
+            className="inline-flex min-h-11 items-center gap-2 text-sm text-muted"
+          >
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
@@ -60,7 +58,9 @@ export default async function SiteFooter({ contact, social }: SiteFooterProps) {
           </g>
         </svg>
         <span>{t('madeWithCoffee')}</span>
-      </p>
+          </p>
+        </div>
+      </div>
     </footer>
   )
 }

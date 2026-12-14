@@ -125,9 +125,9 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
                   </Link>
                 </section>
               ) : (
-                <ul className="grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="mt-12 grid list-none items-stretch gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
                   {projects.map((project, index) => (
-                    <li key={project.slug}>
+                    <li key={project.slug} className="h-full">
                       {/* T024 (US2): the lead spotlight card carries the
                           featured-monitor perch; the rest stay plain. */}
                       {index === 0 ? (
@@ -135,7 +135,8 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
                           as="div"
                           slot="prop-featured-monitor"
                           perchId="featured-monitor"
-                          className="h-full"
+                          className="relative h-full"
+                          ornamentClassName="pointer-events-none absolute -top-11 start-3 w-16"
                         >
                           <ProjectCard project={project} locale={locale} headingLevel={2} />
                         </StudioPropFrame>

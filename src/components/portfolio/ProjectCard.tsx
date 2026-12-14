@@ -33,24 +33,24 @@ export default async function ProjectCard({
   const Heading = (headingLevel === 2 ? 'h2' : 'h3') as 'h2' | 'h3'
 
   return (
-    <article className="flex h-full flex-col gap-3 rounded-lg border border-muted/30 bg-surface p-5 wrap-anywhere">
+    <article className="studio-card flex h-full flex-col gap-3 p-5 wrap-anywhere">
       <p className="flex flex-wrap items-center gap-2 text-sm">
         <span className="rounded-full bg-accent/15 px-2.5 py-0.5 font-medium text-accent">
           {t(`categories.${project.category}`)}
         </span>
         {project.featured ? (
-          <span className="rounded-full border border-accent px-2.5 py-0.5 font-medium text-accent">
+          <span className="rounded-full border border-accent/65 px-2.5 py-0.5 font-medium text-accent">
             {t('featuredBadge')}
           </span>
         ) : null}
         {project.year ? (
-          <span className="text-muted">
+          <span dir="ltr" className="ms-auto font-medium text-muted">
             <BidiText text={project.year} />
           </span>
         ) : null}
       </p>
 
-      <Heading className="font-[family-name:var(--font-display)] text-xl font-medium">
+      <Heading className="font-[family-name:var(--font-display)] text-pretty text-xl font-medium">
         <Link href={`/work/${project.slug}`} className="underline-offset-4 hover:underline">
           {project.title}
         </Link>

@@ -204,13 +204,15 @@ export function StudioRoomWindowLayer({ season }: { season: SeasonId }) {
          1920px (caught by the layout furniture-never-behind-text matrix).
          34.75rem keeps 12px clearance at 1920 and stays fully on-screen from
          1440px up via the narrower low-end clamp. */
-      className="pointer-events-none absolute top-[clamp(96px,10vh,150px)] right-[calc(50%_+_34.75rem)] w-[clamp(132px,10.5vw,176px)] hidden min-[1440px]:block" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
+      className="pointer-events-none absolute top-[clamp(168px,19vh,228px)] right-[calc(50%_+_35rem)] hidden w-[clamp(124px,10vw,168px)] min-[1440px]:block" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
     >
-      <svg viewBox="0 0 200 260" shapeRendering="geometricPrecision" aria-hidden="true" focusable="false" className="h-auto w-full select-none">
+      <svg viewBox="0 0 200 264" shapeRendering="geometricPrecision" aria-hidden="true" focusable="false" className="h-auto w-full select-none">
+        <rect x="4" y="254" width="192" height="7" rx="3.5" fill={SHADOW} opacity="0.12" />
         <rect x="0" y="244" width="200" height="16" rx="5" fill={WOOD} stroke={INK} strokeWidth="2.4" />
         <rect x="6" y="6" width="188" height="244" rx="10" fill={WOOD} stroke={INK} strokeWidth="2.5" />
         <rect x="18" y="18" width="164" height="220" rx="6" fill={PANEL} stroke={INK} strokeWidth="2.4" />
         <WindowViewArt season={season} />
+        <rect x="24" y="24" width="152" height="5" fill={SHADOW} opacity="0.12" />
         <rect x="24" y="24" width="152" height="208" fill="none" stroke={INK} strokeWidth="2.2" />
         <line x1="100" y1="24" x2="100" y2="232" stroke={INK} strokeWidth="2.5" />
         <line x1="24" y1="128" x2="176" y2="128" stroke={INK} strokeWidth="2.5" />
@@ -322,7 +324,7 @@ export function StudioRoomBookcaseLayer() {
     <div
       data-room-layer="bookcase"
       data-room-season-slot="room-props"
-      className="pointer-events-none absolute bottom-[var(--room-floor-h)] right-[calc(50%_+_31rem)] w-[clamp(200px,16vw,300px)] hidden min-[1440px]:block" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
+      className="pointer-events-none absolute bottom-[var(--room-floor-h)] right-[calc(50%_+_32rem)] hidden w-[clamp(176px,13vw,260px)] min-[1440px]:block" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
     >
       <svg viewBox="0 0 300 640" shapeRendering="geometricPrecision" aria-hidden="true" focusable="false" className="h-auto w-full select-none">
         {/* Contact shadow where the case meets the boards */}
@@ -393,10 +395,11 @@ export function StudioRoomGalleryLayer() {
          48px into the RTL intent chips (whose column mirrors to this side).
          Same 34.75rem anchor as the window, with a narrower low-end clamp so
          it stays whole from 1440px up. */
-      className="pointer-events-none absolute top-[34%] left-[calc(50%_+_34.75rem)] w-[clamp(150px,11vw,260px)] hidden min-[1440px]:block" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
+      className="pointer-events-none absolute top-[35%] left-[calc(50%_+_34.75rem)] hidden w-[clamp(132px,10.5vw,210px)] min-[1440px]:block" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
     >
       <svg viewBox="0 0 300 380" shapeRendering="geometricPrecision" aria-hidden="true" focusable="false" className="h-auto w-full select-none">
         {/* Wall clock */}
+        <circle cx="72" cy="62" r="42" fill={SHADOW} opacity="0.09" />
         <circle cx="70" cy="58" r="42" fill={PANEL} stroke={INK} strokeWidth="2.4" />
         <circle cx="70" cy="58" r="35" fill="none" stroke={SEAM} strokeWidth="2" />
         <line x1="70" y1="26" x2="70" y2="33" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
@@ -407,11 +410,13 @@ export function StudioRoomGalleryLayer() {
         <line x1="70" y1="58" x2="83" y2="65" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
         <circle cx="70" cy="58" r="2.8" fill={INK} />
         {/* Framed print: the little landscape */}
+        <rect x="153" y="20" width="96" height="76" rx="4" fill={SHADOW} opacity="0.09" />
         <rect x="150" y="16" width="96" height="76" rx="4" fill={WOOD} stroke={INK} strokeWidth="2.4" />
         <rect x="159" y="25" width="78" height="58" fill={PANEL} stroke={INK} strokeWidth="2" />
         <circle cx="216" cy="42" r="8" fill="var(--lamp)" stroke={INK} strokeWidth="1.8" />
         <path d="M161 64 Q180 50 194 58 Q210 66 235 54 L235 81 L161 81 Z" fill={GROUND} stroke={INK} strokeWidth="1.8" />
         {/* Framed print: the snippet */}
+        <rect x="173" y="122" width="110" height="86" rx="4" fill={SHADOW} opacity="0.09" />
         <rect x="170" y="118" width="110" height="86" rx="4" fill={WOOD} stroke={INK} strokeWidth="2.4" />
         <rect x="179" y="127" width="92" height="68" fill="var(--surface)" stroke={INK} strokeWidth="2" />
         <path d="M188 141 L204 141 M188 152 L222 152 M188 163 L212 163 M188 174 L229 174 M188 185 L198 185" stroke="var(--accent)" strokeWidth="3.4" strokeLinecap="round" />
@@ -436,7 +441,7 @@ export function StudioRoomDoorLayer() {
   return (
     <div
       data-room-layer="door"
-      className="pointer-events-none absolute bottom-[var(--room-floor-h)] left-[calc(50%_+_31rem)] h-[clamp(240px,46vh,440px)] hidden min-[1440px]:block" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
+      className="pointer-events-none absolute bottom-[var(--room-floor-h)] left-[calc(50%_+_32rem)] hidden h-[clamp(220px,42vh,400px)] min-[1440px]:block" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
     >
       <svg viewBox="0 0 190 430" shapeRendering="geometricPrecision" aria-hidden="true" focusable="false" className="h-full w-auto select-none">
         <ellipse cx="95" cy="424" rx="80" ry="7" fill={SHADOW} opacity="0.12" />

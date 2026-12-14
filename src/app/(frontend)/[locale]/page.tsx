@@ -100,11 +100,17 @@ export default async function HomePage({ params }: HomePageProps) {
             >
               {t('featuredProjectsHeading')}
             </h2>
-            <ul className="mt-6 grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-12 grid list-none items-stretch gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
               {featuredProjects.map((project, index) => (
-                <li key={project.slug}>
+                <li key={project.slug} className="h-full">
                   {index === 0 ? (
-                    <StudioPropFrame as="div" slot="prop-featured-monitor" className="h-full">
+                    <StudioPropFrame
+                      as="div"
+                      slot="prop-featured-monitor"
+                      perchId="featured-monitor"
+                      className="relative h-full"
+                      ornamentClassName="pointer-events-none absolute -top-11 start-3 w-16"
+                    >
                       <ProjectCard project={project} locale={locale} />
                     </StudioPropFrame>
                   ) : (
@@ -113,12 +119,14 @@ export default async function HomePage({ params }: HomePageProps) {
                 </li>
               ))}
             </ul>
-            <Link
-              href="/work"
-              className="mt-6 inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
-            >
-              {t('viewAllWork')}
-            </Link>
+            <div className="mt-6">
+              <Link
+                href="/work"
+                className="inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
+              >
+                {t('viewAllWork')}
+              </Link>
+            </div>
           </StudioPropFrame>
         ) : null}
 
@@ -138,19 +146,21 @@ export default async function HomePage({ params }: HomePageProps) {
             >
               {t('servicesHeading')}
             </h2>
-            <ul className="mt-6 grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-6 grid list-none items-stretch gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
               {homeServices.map((service) => (
-                <li key={service.id}>
+                <li key={service.id} className="h-full">
                   <ServiceCard service={service} locale={locale} />
                 </li>
               ))}
             </ul>
-            <Link
-              href="/services"
-              className="mt-6 inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
-            >
-              {t('viewAllServices')}
-            </Link>
+            <div className="mt-6">
+              <Link
+                href="/services"
+                className="inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
+              >
+                {t('viewAllServices')}
+              </Link>
+            </div>
           </section>
         ) : null}
 
@@ -192,7 +202,7 @@ export default async function HomePage({ params }: HomePageProps) {
           slot="prop-contact-desk"
           id="contact"
           aria-labelledby="contact-heading"
-          className="mx-auto w-full max-w-[40rem] rounded-lg border border-muted/30 bg-surface p-6"
+          className="studio-card mx-auto w-full max-w-[44rem] p-6 sm:p-8"
         >
           <h2
             id="contact-heading"

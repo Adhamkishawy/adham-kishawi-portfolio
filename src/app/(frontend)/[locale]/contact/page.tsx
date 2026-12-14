@@ -73,15 +73,20 @@ export default async function ContactPage({ params, searchParams }: ContactPageP
 
   const labels: ContactFormLabels = {
     name: t('name'),
+    namePlaceholder: t('namePlaceholder'),
     email: t('email'),
+    emailPlaceholder: t('emailPlaceholder'),
     company: t('company'),
+    companyPlaceholder: t('companyPlaceholder'),
     intent: t('intent'),
+    intentPlaceholder: t('intentPlaceholder'),
     intentOptions: [
       { value: 'hiring', label: t('intentHiring') },
       { value: 'freelance_project', label: t('intentFreelance') },
       { value: 'other', label: t('intentOther') },
     ],
     message: t('message'),
+    messagePlaceholder: t('messagePlaceholder'),
     counterTemplate: t('counter'),
     submit: t('submit'),
     submitting: t('submitting'),
