@@ -36,6 +36,7 @@ export default async function TestimonialStrip({ testimonials, locale }: Testimo
       slot="prop-testimonials-cards"
       id="testimonials"
       aria-labelledby="testimonials-heading"
+      data-reveal
       className="mx-auto w-full max-w-[60rem]"
     >
       <h2

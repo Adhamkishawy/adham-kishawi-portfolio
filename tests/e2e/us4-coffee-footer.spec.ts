@@ -9,10 +9,13 @@ import { expect, test } from '@playwright/test'
 // family) in both locales and both appearance moods; the anchor contract is
 // asserted on every public route.
 
-const ROUTES = ['/', '/work', '/about', '/services', '/resume', '/faq', '/privacy'] as const
+const ROUTES = ['/', '/work', '/about', '/services', '/resume', '/faq', '/privacy', '/contact'] as const
 const LOCALES = ['en', 'ar'] as const
 
 test.describe('coffee footer signature (US4)', () => {
+  test.beforeEach(() => {
+    test.setTimeout(180_000)
+  })
   for (const locale of LOCALES) {
     test(`anchor exists exactly once inside the footer on every route (${locale})`, async ({
       page,

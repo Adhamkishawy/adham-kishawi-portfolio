@@ -75,6 +75,18 @@ This map lists every skill available on this machine that serves the portfolio, 
 | next-devtools-mcp | Reads Next.js errors and state while it runs | `claude mcp add next-devtools npx next-devtools-mcp@latest` |
 | Context7 | Up-to-date library docs | Already installed; needs authorising via `/mcp` |
 
+## 7. Feature 004 — contact form: the skills we actually used
+| Skill / tool | Where it shaped Feature 004 |
+|---|---|
+| `/ui-ux-pro-max` | Form structure, field grouping and RTL behaviour of the labels and error rows |
+| `microinteractions` | Submit feedback (`Sending.`), the copy-email confirmation, live character counters, per-field error announcements |
+| `landing-page-design` | Contact-page hierarchy (promise above the form) and the channels band copy |
+| `accessibility` + `@axe-core/playwright` | Form-state scans in EN/AR and Daylight/Lamp-on (T031); programmatic label/error association; focus ring and contrast assertions |
+| `vercel-react-view-transitions` | `<RouteViewTransition>` around `/contact` so the page transition matches the rest of the studio |
+| `/security-review` | Layered abuse defenses: Turnstile before the limiter, salted visitor hash (never raw IP/UA), honeypot silent-discard, shared Zod, 6/hour D1 limit |
+| `speckit-converge` | Closed the gap between the 004 spec and the merged `005` architecture (page route, `contact-desk` prop zone, transitions) |
+| `/code-review` | Reviewed the save-first pipeline, the two independent email sends, and the admin inbox hooks before merge |
+
 ## What the first three skills said (2026-12-09)
 - **ui-ux-pro-max:**
   - The `--design-system` output (Brutalism + blue) **does not fit** our locked concept, so we didn't take it. We kept its general rules: contrast ≥ 4.5:1, focus ring of at least 2px at 3:1, 1–2 animated elements per view, respect reduced motion, and dark mode means **lighter desaturated tones, not inverted colours**.

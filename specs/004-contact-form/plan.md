@@ -10,7 +10,7 @@ Close the portfolio's conversion loop on a dedicated `/contact` page: a bilingua
 ## Technical Context
 
 **Language/Version**: TypeScript (Node `24.24.0`, `pnpm 11.29.0`)
-**Primary Dependencies**: Next.js `16.5.1` (App Router Server Action), Payload `3.95.0`, **new free/OSS deps**: `resend` (email API), `zod` (shared validation), `@react-email/components` + `react-email` (bilingual HTML templates); Cloudflare Turnstile via its widget script + `siteverify` REST (no SDK)
+**Primary Dependencies**: Next.js `16.5.1` (App Router Server Action), Payload `3.95.0` + its existing **`@payloadcms/email-resend` adapter** (emails go through `payload.sendEmail` — no separate Resend SDK), **new free/OSS deps**: `zod` (shared validation) and `react-email` v6 (bilingual HTML templates — the deprecated `@react-email/components` alias was removed); Cloudflare Turnstile via its widget script + `siteverify` REST (no SDK)
 **Storage**: D1 (new `contact_messages` Payload collection + `contact_rate_limits` sliding-window table — D1, not KV: 100k writes/day free vs KV's 1,000, the Feature 003 lesson); KV unchanged (ISR cache only)
 **Testing**: Vitest (`unit` + `int` on Miniflare D1), Playwright (`en-desktop`, `ar-desktop`, `mobile-360`, `reduced-motion`, `admin-en`, `admin-ar`) with Turnstile official test keys (always-pass / always-fail), Lighthouse CI
 **Target Platform**: Cloudflare Workers Free (public form must work deployed) + local two-factor dashboard (`DASHBOARD_ENABLED=true`)

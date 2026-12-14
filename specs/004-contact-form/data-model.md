@@ -34,8 +34,8 @@ The durable system of record — **saved before any email is attempted** (spec F
 
 ## §3 `PublicSiteSettings` mapping + 001 contract
 
-- `settings.ts` maps `responseTimePromise` (with a safe bilingual fallback string when unset/legacy rows miss it) alongside the existing contact/social fields.
-- `specs/001-site-foundation/contracts/public-settings.schema.json` gains `responseTimePromise: { en: string, ar: string }` (optional with fallback, mirroring the `ambientEffects` legacy pattern from 003).
+- `settings.ts` maps `responseTimePromise` as a **locale-resolved string** (with a safe bilingual fallback applied at mapping time for unset/legacy rows — mirroring the `ambientEffects` 'subtle' legacy pattern from 003) alongside the existing contact/social fields.
+- `specs/001-site-foundation/contracts/public-settings.schema.json` gains a locale-resolved `contact.responseTimePromise` (`string`, 1–100, required — the fallback guarantees it).
 - Unit tests extend `tests/unit/public-settings.test.ts` for the new field + legacy fallback.
 
 ## §4 `contact_rate_limits` (new D1 table, not a Payload collection)

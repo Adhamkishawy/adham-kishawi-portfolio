@@ -1,6 +1,5 @@
-import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
-import { getPayload } from 'payload'
+import { getSharedPayload } from '@/lib/payload-singleton'
 
 import type { Locale } from '@/i18n/routing'
 import {
@@ -25,7 +24,7 @@ export type { PublicCaseStudy, PublicProjectCard } from '@/lib/content/projects-
  * view model (FR-018) — and the skill relationship is joined in memory.
  */
 async function findPublishedProjectDocs(locale: Locale) {
-  const payload = await getPayload({ config })
+  const payload = await getSharedPayload()
   const [projects, skills, groups] = await Promise.all([
     payload.find({
       collection: 'projects',
@@ -102,7 +101,7 @@ export async function getPublishedProjectBySlug(
 
 const readPublishedProjectSlugs = unstable_cache(
   async (): Promise<string[]> => {
-    const payload = await getPayload({ config })
+    const payload = await getSharedPayload()
     const result = await payload.find({
       collection: 'projects',
       depth: 0,

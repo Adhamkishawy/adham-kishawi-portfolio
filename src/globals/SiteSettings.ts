@@ -101,6 +101,18 @@ export const SiteSettings: GlobalConfig = {
           maxLength: 160,
           required: 'both',
         }),
+        // Feature 004 data-model.md §2: shown on the contact success state and
+        // inside the auto-reply email (FR-004/FR-009).
+        bilingualText({
+          name: 'responseTimePromise',
+          label: { en: 'Response-time promise', ar: 'وعد وقت الرد' },
+          maxLength: 100,
+          required: 'both',
+          description: {
+            en: 'Shown after a form submit and in the auto-reply, e.g. "I reply within 24 hours".',
+            ar: 'بيظهر بعد إرسال الفورم وفي رد التأكيد، زي "بردّ خلال ٢٤ ساعة".',
+          },
+        }),
       ],
     },
     {

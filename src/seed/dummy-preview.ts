@@ -32,36 +32,35 @@ import { revalidateContentTags } from '@/hooks/revalidateContent'
 type Bi = { en: string; ar: string }
 
 type DummyJson = {
-  projects: Array<
-    Bi & {
-      slug: string
-      category: 'client' | 'product' | 'open-source'
-      featured: boolean
-      sortOrder: number
-      outcomeHeadline: Bi
-      isNda: boolean
-      clientOrContext: Bi
-      year: string
-      duration: Bi
-      role: Bi
-      teamSize: Bi
-      skills?: string[]
-      contextProblem: Bi
-      roleAndAi: Bi
-      outcome: Bi
-    }
-  >
-  services: Array<
-    Bi & {
-      idealFor: Bi
-      summary: Bi
-      deliverables: Array<{ item: Bi }>
-      startingPrice?: Partial<Bi>
-      timelineEstimate?: Bi
-      featuredOnHome: boolean
-      sortOrder: number
-    }
-  >
+  projects: Array<{
+    slug: string
+    category: 'client' | 'product' | 'open-source'
+    featured: boolean
+    sortOrder: number
+    title: Bi
+    summary: Bi
+    outcomeHeadline: Bi
+    isNda: boolean
+    clientOrContext: Bi
+    year: string
+    duration: Bi
+    role: Bi
+    teamSize: Bi
+    skills?: string[]
+    contextProblem: Bi
+    roleAndAi: Bi
+    outcome: Bi
+  }>
+  services: Array<{
+    title: Bi
+    idealFor: Bi
+    summary: Bi
+    deliverables: Array<{ item: Bi }>
+    startingPrice?: Partial<Bi>
+    timelineEstimate?: Bi
+    featuredOnHome: boolean
+    sortOrder: number
+  }>
   testimonials: Array<{
     authorName: Bi
     authorRole: Bi
@@ -117,7 +116,9 @@ async function findByTitle(
   en: string,
 ): Promise<boolean> {
   const { docs } = await payload.find({ collection, overrideAccess: true, limit: 500 })
-  return docs.some((doc) => ((doc[key] as Partial<Bi> | undefined)?.en ?? '') === en)
+  return docs.some(
+    (doc) => (((doc as unknown as { [k: string]: unknown })[key] as Partial<Bi> | undefined)?.en ?? '') === en,
+  )
 }
 
 async function createDummy(payload: Payload, dummy: DummyJson): Promise<void> {
@@ -274,7 +275,9 @@ async function removeDummy(payload: Payload): Promise<void> {
     key: TitleKey,
   ) => {
     const { docs } = await payload.find({ collection, overrideAccess: true, limit: 500 })
-    const ids = docs.filter((doc) => isDemo(doc, key)).map((doc) => doc.id)
+    const ids = docs
+      .filter((doc) => isDemo(doc as unknown as { [k: string]: unknown }, key))
+      .map((doc) => doc.id)
     if (ids.length > 0) {
       await payload.delete({
         collection,

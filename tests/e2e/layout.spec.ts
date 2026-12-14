@@ -69,9 +69,9 @@ const TINY_SVG =
 const CASE_STUDY_ORIGIN = 'http://localhost:3101'
 
 const CONTENT_TARGETS: readonly { path: string; origin?: string }[] = [
-  ...(['/work', '/about', '/services', '/resume', '/faq', '/privacy'] as const).map((path) => ({
-    path,
-  })),
+  ...(['/work', '/about', '/services', '/resume', '/faq', '/privacy', '/contact'] as const).map(
+    (path) => ({ path }),
+  ),
   ...(process.env.E2E_BASE_URL
     ? []
     : [{ path: '/work/case-beta', origin: CASE_STUDY_ORIGIN }]),
@@ -236,6 +236,16 @@ for (const locale of LOCALES) {
         const footer = await box(page.locator('footer:visible').last())
         expect(below(header, h1)).toBe(true)
         expect(below(h1, footer)).toBe(true)
+
+        // 004 T032: on /contact, assert form island, channels and header never overlap.
+        if (path === '/contact') {
+          const form = await box(page.locator('main form'))
+          const channels = await box(page.locator('section[aria-labelledby="contact-channels-heading"]'))
+          expect(intersects(header, form)).toBe(false)
+          expect(intersects(header, channels)).toBe(false)
+          expect(below(form, channels)).toBe(true)
+          expect(below(channels, footer)).toBe(true)
+        }
       })
     }
   }

@@ -5,6 +5,7 @@
 |---|---|---|
 | `/` | Redirects (307) to `/<locale>`. Resolution order: 1) `NEXT_LOCALE` cookie, 2) `Accept-Language` (Arabic above English → `ar`), 3) `en` | FR-001, FR-002 |
 | `/en`, `/ar` | Home page in that locale. Explicit locale in the URL always wins, regardless of the cookie | FR-001, FR-006, US1-4 |
+| `/<locale>/contact` | Contact page (004): always-SSR channels + the spam-protected form island; the Home contact band links here | 004 FR-016 |
 | `/<locale>/<path>` | Future pages use the same pattern | FR-001 |
 | unknown path | Localized 404 page with a link home. HTTP 404 | FR-008 |
 | `/robots.txt` | Live (canonical host): allow all and reference the sitemap. Any other host: `Allow: /`, so crawlers can read the noindex header. A `Disallow` would hide the noindex from them (research §8) | FR-025 |

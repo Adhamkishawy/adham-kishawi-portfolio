@@ -1,6 +1,5 @@
-import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
-import { getPayload } from 'payload'
+import { getSharedPayload } from '@/lib/payload-singleton'
 
 import type { Locale } from '@/i18n/routing'
 import {
@@ -23,7 +22,7 @@ export type { PublicSkillBadge, PublicSkillGroup } from '@/lib/content/projects-
  */
 const readPublishedSkillGroups = unstable_cache(
   async (locale: Locale): Promise<PublicSkillGroup[]> => {
-    const payload = await getPayload({ config })
+    const payload = await getSharedPayload()
     const [groups, skills] = await Promise.all([
       payload.find({
         collection: 'skill-groups',

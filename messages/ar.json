@@ -7,16 +7,6 @@
       "aria": "اقرا الصفحة دي بالإنجليزي"
     }
   },
-  "contact": {
-    "email": "إيميل",
-    "phone": "تليفون",
-    "whatsapp": "واتساب",
-    "linkedin": "LinkedIn",
-    "github": "GitHub",
-    "facebook": "Facebook",
-    "instagram": "Instagram",
-    "listLabel": "طرق التواصل والحسابات"
-  },
   "nav": {
     "label": "التنقل الرئيسي",
     "home": "الرئيسية",
@@ -25,10 +15,61 @@
     "services": "الخدمات",
     "resume": "السيرة الذاتية",
     "faq": "الأسئلة الشائعة",
+    "contact": "تواصل",
     "privacy": "الخصوصية"
+  },
+  "contact": {
+    "email": "إيميل",
+    "phone": "تليفون",
+    "whatsapp": "واتساب",
+    "linkedin": "LinkedIn",
+    "github": "GitHub",
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "listLabel": "طرق التواصل والحسابات",
+    "title": "تواصل",
+    "form": {
+      "name": "الاسم",
+      "email": "البريد الإلكتروني",
+      "company": "الشركة أو الجهة (اختياري)",
+      "intent": "سبب التواصل",
+      "intentHiring": "توظيف",
+      "intentFreelance": "مشروع فريلانس",
+      "intentOther": "شيء آخر",
+      "message": "الرسالة",
+      "counter": "'{'count'}' / '{'max'}'",
+      "submit": "أرسل الرسالة",
+      "submitting": "جارٍ الإرسال…"
+    },
+    "errors": {
+      "name": "اكتب اسمك (حتى 100 حرف).",
+      "email": "اكتب بريدًا إلكترونيًا صحيحًا.",
+      "company": "اسم الشركة طويل (حتى 100 حرف).",
+      "intent": "اختر سبب التواصل.",
+      "message": "اكتب رسالتك (من حرف إلى 2000 حرف).",
+      "generic": "حدث خطأ — جرّب مرة أخرى."
+    },
+    "states": {
+      "success": "وصلت رسالتك — شكرًا لك!",
+      "successWhatsapp": "لأسرع رد، كلّمني على واتساب.",
+      "rateLimited": "رسائل كثيرة — جرّب مرة أخرى الساعة '{'time'}'.",
+      "verification": "انتهت صلاحية التحقق — اضغط إرسال مرة أخرى. رسالتك محفوظة.",
+      "unavailable": "هناك مشكلة عندي — استخدم واتساب أو البريد الإلكتروني من فضلك.",
+      "noJs": "الفورم يحتاج تشغيل الجافاسكريبت. القنوات بالأسفل تعمل بدونه."
+    },
+    "channels": {
+      "title": "أو كلّمني مباشرة",
+      "whatsapp": "واتساب",
+      "email": "البريد الإلكتروني",
+      "copyEmail": "انسخ البريد الإلكتروني",
+      "copied": "تم النسخ!",
+      "linkedin": "لينكدإن",
+      "github": "جيت هاب"
+    }
   },
   "home": {
     "contactHeading": "كلّمني",
+    "contactFormLink": "ابعت رسالة من فورم التواصل",
     "socialHeading": "حساباتي",
     "madeWithCoffee": "صُنع بالكثير من القهوة",
     "intro": {

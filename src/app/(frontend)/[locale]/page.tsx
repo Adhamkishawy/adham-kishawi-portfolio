@@ -91,6 +91,7 @@ export default async function HomePage({ params }: HomePageProps) {
             as="section"
             id="featured-work"
             aria-labelledby="featured-work-heading"
+            data-reveal
             className="mx-auto w-full max-w-[60rem]"
           >
             <h2
@@ -128,6 +129,7 @@ export default async function HomePage({ params }: HomePageProps) {
           <section
             id="services"
             aria-labelledby="services-heading"
+            data-reveal
             className="mx-auto w-full max-w-[60rem]"
           >
             <h2
@@ -168,6 +170,7 @@ export default async function HomePage({ params }: HomePageProps) {
             slot="prop-skills-shelf"
             id="skills"
             aria-labelledby="skills-heading"
+            data-reveal
             className="mx-auto w-full max-w-[60rem]"
           >
             <h2
@@ -199,6 +202,15 @@ export default async function HomePage({ params }: HomePageProps) {
           </h2>
           <div className="mt-4">
             <ContactLinks contact={s.contact} social={s.social} />
+          </div>
+          {/* FR-016: the band links to the dedicated contact page — no embedded form. */}
+          <div className="mt-4">
+            <Link
+              href="/contact"
+              className="inline-flex min-h-11 items-center rounded-md border border-muted/50 px-4 text-sm underline-offset-4 hover:border-accent hover:underline"
+            >
+              {t('contactFormLink')}
+            </Link>
           </div>
         </StudioPropFrame>
       </main>

@@ -13,7 +13,9 @@ export default defineConfig({
         test: {
           name: 'unit',
           environment: 'node',
-          include: ['tests/unit/**/*.test.ts'],
+          // .test.tsx joined in Feature 004: the React Email template render
+          // tests need JSX (tests/unit/contact-email-templates.test.tsx).
+          include: ['tests/unit/**/*.test.ts', 'tests/unit/**/*.test.tsx'],
         },
       },
       {

@@ -69,7 +69,7 @@ The research reports (01–03) contain the evidence. **Where a report recommends
 5. Tier-1 FAQ search quality on Egyptian Arabic + Franco + English.
 
 ## 7. Suggested spec-kit feature order
-001 site shell + i18n + design tokens · 002 Payload dashboard + content model · 003 studio hero + section props + seasons infrastructure · 004 contact stack · 005 mascot runtime (rig + render + perches) · 006 mascot behaviours + tour (statechart) · 007 audio + voice · 008 "Ask me" Tier 1 · 009 a11y/perf modes + SEO. Keep the **art pipeline outside spec-kit** as manual milestones.
+001 site shell + i18n + design tokens · 002 Payload dashboard + content model · 003 studio hero + section props + seasons infrastructure · 004 contact stack · 005 studio immersion (whole-page room, blueberry primary, motion layer, coffee footer — pivoted 2026-12-12) · 006 mascot runtime (rig + render + perches) · 007 mascot behaviours + tour (statechart) · 008 audio + voice · 009 "Ask me" Tier 1 · 010 a11y/perf modes + SEO. Keep the **art pipeline outside spec-kit** as manual milestones.
 
 ## 8. Inputs Adham will provide
 Received so far (seeded in `content/seed/site-settings.json`): LinkedIn, Facebook, Instagram (`adham_kishawi`), phone/WhatsApp (+20 103 144 5949). Social links include Facebook + Instagram in addition to the contact channels above.

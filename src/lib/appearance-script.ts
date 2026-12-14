@@ -19,6 +19,7 @@ export const appearanceScript = `(function () {
     var night = saved === 'night' ||
       (saved !== 'day' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     var root = document.documentElement;
+    root.dataset.js = '1';
     root.dataset.appearance = night ? 'night' : 'day';
     root.style.colorScheme = night ? 'dark' : 'light';
   } catch (e) {}

@@ -1,6 +1,4 @@
-import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
-import { getPayload } from 'payload'
 
 import {
   normalizeAmbientEffectsLevel,
@@ -8,6 +6,7 @@ import {
   type AmbientEffectsLevel,
   type SeasonId,
 } from '@/lib/seasons'
+import { getSharedPayload } from '@/lib/payload-singleton'
 import { buildWhatsAppUrl } from '@/lib/whatsapp'
 import type { SiteSetting } from '@/payload-types'
 
@@ -23,6 +22,8 @@ export interface PublicSiteSettings {
     email: string
     phone: string
     whatsappUrl: string
+    /** 004 FR-004/FR-009: shown on the contact success state + auto-reply. */
+    responseTimePromise: string
   }
   social: {
     linkedin?: string
@@ -42,6 +43,14 @@ export interface PublicSiteSettings {
 type BilingualField = { en?: string | null; ar?: string | null } | null | undefined
 
 const SOCIAL_KEYS = ['linkedin', 'github', 'facebook', 'instagram'] as const
+
+// 004 data-model.md §3: legacy rows created before the column exists (and any
+// unset value) fall back to this safe bilingual promise — the mapped shape is
+// always a non-empty string, exactly like the ambientEffects 'subtle' legacy.
+export const RESPONSE_PROMISE_FALLBACK = {
+  en: 'I usually reply within 24 hours.',
+  ar: 'بردّ عادةً خلال ٢٤ ساعة.',
+} as const
 
 function readString(value: unknown): string {
   return typeof value === 'string' ? value : ''
@@ -106,6 +115,9 @@ export function mapSiteSettings(
       email,
       phone,
       whatsappUrl,
+      responseTimePromise:
+        readBilingual(doc?.contact?.responseTimePromise, locale) ||
+        RESPONSE_PROMISE_FALLBACK[locale],
     },
     social,
     availability,
@@ -121,7 +133,7 @@ export function mapSiteSettings(
 // request retries D1 instead of serving a cached error.
 const readPublicSettings = unstable_cache(
   async (locale: 'en' | 'ar'): Promise<PublicSiteSettings> => {
-    const payload = await getPayload({ config })
+    const payload = await getSharedPayload()
     const doc = await payload.findGlobal({
       slug: 'site-settings',
       depth: 0,

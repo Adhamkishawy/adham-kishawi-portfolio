@@ -77,6 +77,7 @@ export interface Config {
     'process-steps': ProcessStep;
     testimonials: Testimonial;
     'faq-entries': FaqEntry;
+    'contact-messages': ContactMessage;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -94,6 +95,7 @@ export interface Config {
     'process-steps': ProcessStepsSelect<false> | ProcessStepsSelect<true>;
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
     'faq-entries': FaqEntriesSelect<false> | FaqEntriesSelect<true>;
+    'contact-messages': ContactMessagesSelect<false> | ContactMessagesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -569,6 +571,32 @@ export interface FaqEntry {
   createdAt: string;
 }
 /**
+ * Every contact-form submission, saved before email delivery. Newest first; the honest empty list means no messages yet.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-messages".
+ */
+export interface ContactMessage {
+  id: number;
+  name: string;
+  email: string;
+  company?: string | null;
+  intent: 'hiring' | 'freelance_project' | 'other';
+  message: string;
+  locale: 'en' | 'ar';
+  /**
+   * Empty means unread.
+   */
+  readAt?: string | null;
+  /**
+   * Set by the system after the single send attempt — no retries in v1.
+   */
+  deliveryStatus: 'not_attempted' | 'sent' | 'not_delivered';
+  verifiedVia: 'turnstile';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -627,6 +655,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'faq-entries';
         value: number | FaqEntry;
+      } | null)
+    | ({
+        relationTo: 'contact-messages';
+        value: number | ContactMessage;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1117,6 +1149,23 @@ export interface FaqEntriesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-messages_select".
+ */
+export interface ContactMessagesSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  company?: T;
+  intent?: T;
+  message?: T;
+  locale?: T;
+  readAt?: T;
+  deliveryStatus?: T;
+  verifiedVia?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -1180,6 +1229,13 @@ export interface SiteSetting {
      */
     phone: string;
     whatsappPrefill?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    /**
+     * Shown after a form submit and in the auto-reply, e.g. "I reply within 24 hours".
+     */
+    responseTimePromise?: {
       en?: string | null;
       ar?: string | null;
     };
@@ -1338,6 +1394,12 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         email?: T;
         phone?: T;
         whatsappPrefill?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        responseTimePromise?:
           | T
           | {
               en?: T;
