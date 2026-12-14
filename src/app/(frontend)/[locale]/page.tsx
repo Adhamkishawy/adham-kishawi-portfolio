@@ -91,6 +91,7 @@ export default async function HomePage({ params }: HomePageProps) {
             as="section"
             id="featured-work"
             aria-labelledby="featured-work-heading"
+            data-reveal
             className="mx-auto w-full max-w-[60rem]"
           >
             <h2
@@ -128,6 +129,7 @@ export default async function HomePage({ params }: HomePageProps) {
           <section
             id="services"
             aria-labelledby="services-heading"
+            data-reveal
             className="mx-auto w-full max-w-[60rem]"
           >
             <h2
@@ -168,6 +170,7 @@ export default async function HomePage({ params }: HomePageProps) {
             slot="prop-skills-shelf"
             id="skills"
             aria-labelledby="skills-heading"
+            data-reveal
             className="mx-auto w-full max-w-[60rem]"
           >
             <h2

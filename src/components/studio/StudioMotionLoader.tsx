@@ -13,15 +13,17 @@ import { ROOM_LAYERS, parallaxDisplacementPx } from '@/lib/studio-room'
  *    (reduced-motion / save-data / hidden tab ⇒ "false" and every animation
  *    torn down — zero running updates).
  * 2. Under "full": registers GSAP + ScrollTrigger ONCE and owns
- *    - section reveals: every `main > section` after the hero fades/slides
+ *    - section reveals: every `main [data-reveal]` section (the opt-in
+ *      contract, contracts/room-dom.md §3 — the panel treatment uses the same
+ *      attribute, so Home and every inner template reveal alike) fades/slides
  *      in once on entry (progressive: elements are visible by default, so
  *      no-JS and pre-boot views are identical);
  *    - room parallax: each `[data-room-layer]` drifts by its manifest factor
  *      (≤ 24 px cumulative, scrubbed, transform-only).
  *
  * GSAP itself is dynamically imported — it is never on the critical path and
- * never loads under a static gate. The ambient-pause control's wiring into
- * the gate is T024 (tracked; it needs the toggle's store key).
+ * never loads under a static gate. The ambient-pause control is wired into the
+ * gate through src/lib/motion-gating.ts (one control, one meaning).
  */
 export default function StudioMotionLoader() {
   useEffect(() => {
@@ -51,7 +53,7 @@ export default function StudioMotionLoader() {
       context = gsap.context(() => {
         // Reveals: sections enter once, gently. `from` states only ever apply
         // inside this context — revert() restores the default-visible CSS.
-        gsap.utils.toArray<HTMLElement>('main > section:not(:first-of-type)').forEach((el) => {
+        gsap.utils.toArray<HTMLElement>('main [data-reveal]').forEach((el) => {
           gsap.fromTo(
             el,
             { autoAlpha: 0.001, y: 18 },

@@ -102,21 +102,3 @@ export async function sendContactEmails(
 
   return { notificationDelivered, autoReplyDelivered }
 }
-
-/** Re-render the notification with the warning note when only the auto-reply failed. */
-export async function renderNotificationWithNote(
-  input: ContactEmailInput,
-): Promise<string> {
-  return render(
-    <ContactNotificationEmail
-      locale={input.locale}
-      name={input.name}
-      email={input.email}
-      company={input.company || undefined}
-      intent={input.intent}
-      message={input.message}
-      submittedAt={new Date().toISOString()}
-      autoReplyDelivered={false}
-    />,
-  )
-}

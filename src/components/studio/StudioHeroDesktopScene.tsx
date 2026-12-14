@@ -314,18 +314,20 @@ export default function StudioHeroDesktopScene({ season, className }: StudioHero
           strokeWidth="2.5"
           strokeLinejoin="round"
         />
-        <path
-          d="M173 80 Q154 60 162 50 Q174 62 173 80 Z"
-          fill="#2F6332"
-          stroke="var(--ink-line)"
-          strokeWidth="2"
-        />
-        <path
-          d="M173 80 Q192 58 186 48 Q174 60 173 80 Z"
-          fill="#4A8650"
-          stroke="var(--ink-line)"
-          strokeWidth="2"
-        />
+        <g className="studio-plant-sway">
+          <path
+            d="M173 80 Q154 60 162 50 Q174 62 173 80 Z"
+            fill="#2F6332"
+            stroke="var(--ink-line)"
+            strokeWidth="2"
+          />
+          <path
+            d="M173 80 Q192 58 186 48 Q174 60 173 80 Z"
+            fill="#4A8650"
+            stroke="var(--ink-line)"
+            strokeWidth="2"
+          />
+        </g>
 
         {/* Pinned studio note card on wall */}
         <rect

@@ -336,7 +336,7 @@ export function StudioRoomBookcaseLayer() {
         <g>
           <path d="M196 82 L226 82 L222 104 L200 104 Z" fill="#B96846" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
           <path d="M226 86 Q238 92 226 99" fill="none" stroke={INK} strokeWidth="2.2" />
-          <path d="M211 82 Q198 66 204 58 Q213 68 211 82 Z" fill="var(--season)" stroke={INK} strokeWidth="2" />
+          <path d="M211 82 Q198 66 204 58 Q213 68 211 82 Z" fill="var(--season)" stroke={INK} strokeWidth="2" className="studio-plant-sway" />
         </g>
         <SpineRun x={36} top={20} bottom={116} />
 
@@ -422,7 +422,7 @@ export function StudioRoomGalleryLayer() {
         <rect x="76" y="254" width="12" height="40" rx="2" fill={PANEL} stroke={INK} strokeWidth="2" />
         <path d="M92 294 L101 250 L112 253 L104 294 Z" fill="var(--season)" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
         <rect x="118" y="256" width="13" height="38" rx="2" fill="color-mix(in srgb, var(--khaki) 70%, var(--ink) 30%)" stroke={INK} strokeWidth="2" />
-        <path d="M178 294 Q166 276 172 268 Q180 278 178 294 Z" fill="var(--season)" stroke={INK} strokeWidth="1.8" />
+        <path d="M178 294 Q166 276 172 268 Q180 278 178 294 Z" fill="var(--season)" stroke={INK} strokeWidth="1.8" className="studio-plant-sway" />
         <rect x="48" y="296" width="176" height="13" rx="4" fill={WOOD} stroke={INK} strokeWidth="2.4" />
       </svg>
     </div>

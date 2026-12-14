@@ -23,7 +23,7 @@ export default async function ContactChannels({ contact, social }: ContactChanne
   ])
 
   return (
-    <section aria-labelledby="contact-channels-heading" className="flex flex-col gap-4">
+    <section aria-labelledby="contact-channels-heading" data-reveal className="flex flex-col gap-4">
       <h2 id="contact-channels-heading" className="text-xl font-medium">
         {tChannels('title')}
       </h2>

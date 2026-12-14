@@ -18,6 +18,8 @@ interface StudioPropFrameProps {
   as?: StudioPropFrameAs
   id?: string
   'aria-labelledby'?: string
+  /** Opt into the 005 panel + reveal treatment (contracts/room-dom.md §3). */
+  'data-reveal'?: boolean
   className?: string
   /** Classes for the ornament wrapper (defaults to the `w-24` marker size). */
   ornamentClassName?: string
@@ -40,6 +42,7 @@ export default function StudioPropFrame({
   as = 'section',
   id,
   'aria-labelledby': labelledBy,
+  'data-reveal': reveal,
   className,
   ornamentClassName,
   children,
@@ -57,27 +60,27 @@ export default function StudioPropFrame({
   // element's exact intrinsic typing.
   if (as === 'section') {
     return (
-      <section id={id} aria-labelledby={labelledBy} data-perch={resolvedPerch} className={className}>
+      <section id={id} aria-labelledby={labelledBy} data-perch={resolvedPerch} data-reveal={reveal ? '' : undefined} className={className}>
         {content}
       </section>
     )
   }
   if (as === 'article') {
     return (
-      <article id={id} aria-labelledby={labelledBy} data-perch={resolvedPerch} className={className}>
+      <article id={id} aria-labelledby={labelledBy} data-perch={resolvedPerch} data-reveal={reveal ? '' : undefined} className={className}>
         {content}
       </article>
     )
   }
   if (as === 'li') {
     return (
-      <li id={id} aria-labelledby={labelledBy} data-perch={resolvedPerch} className={className}>
+      <li id={id} aria-labelledby={labelledBy} data-perch={resolvedPerch} data-reveal={reveal ? '' : undefined} className={className}>
         {content}
       </li>
     )
   }
   return (
-    <div id={id} aria-labelledby={labelledBy} data-perch={resolvedPerch} className={className}>
+    <div id={id} aria-labelledby={labelledBy} data-perch={resolvedPerch} data-reveal={reveal ? '' : undefined} className={className}>
       {content}
     </div>
   )

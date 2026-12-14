@@ -37,13 +37,16 @@
   /*
    * Alternating wall segments (feature 005, Adham's request 2026-12-12: "the
    * site should read as sections, not one floating page — with differing
-   * shades so I know where I stand"). Every content section under <main>
-   * (after the hero, which opens the room) becomes a wall PANEL: a thin
-   * ink-line rail on top, alternating between a surface wash and a seasonal
-   * wash — the room stays continuous behind them (the bands are translucent,
-   * furniture in the gutters keeps showing through). Mood-aware via tokens.
+   * shades so I know where I stand"). Sections OPT IN with `data-reveal`
+   * (contracts/room-dom.md §3) and become a wall PANEL: a thin ink-line rail
+   * on top, alternating between a surface wash and a seasonal wash — the room
+   * stays continuous behind them (the bands are translucent, furniture in the
+   * gutters keeps showing through). Mood-aware via tokens. The attribute (not
+   * a `main > section` positional selector) is what makes the treatment work
+   * on inner templates too: they wrap their content in one `<div>` so a
+   * positional selector never reached them (defect fixed 2026-12-14).
    */
-  main > section:not(:first-of-type) {
+  main [data-reveal] {
     border-top: 2.5px solid color-mix(in srgb, var(--ink-line) 70%, transparent);
     border-radius: 14px;
     padding-block: 0.75rem;
@@ -54,11 +57,11 @@
      a light panel, then a clearly seasonal-tinted one. Solid mixes — the room
      furniture lives in the gutters OUTSIDE these 60rem panels, so opaque tints
      never hide it. */
-  main > section:not(:first-of-type):nth-of-type(odd) {
+  main [data-reveal]:nth-of-type(odd) {
     background: color-mix(in srgb, var(--bg) 82%, var(--surface) 18%);
   }
 
-  main > section:not(:first-of-type):nth-of-type(even) {
+  main [data-reveal]:nth-of-type(even) {
     background: color-mix(in srgb, var(--season-soft) 78%, var(--bg) 22%);
   }
 
@@ -69,7 +72,7 @@
 
   /* Print: panels disappear with the room (FR-015). */
   @media print {
-    main > section:not(:first-of-type) {
+    main [data-reveal] {
       background: none;
       border: none;
       border-radius: 0;
@@ -188,6 +191,16 @@
       transition: none;
       animation: none;
     }
+
+    /* The logo lamp's swing is decoration too (FR-013 static frame). */
+    .ak-lamp {
+      transition: none;
+    }
+
+    a:hover .ak-lamp,
+    a:focus-visible .ak-lamp {
+      transform: none;
+    }
   }
 
   /*
@@ -237,10 +250,12 @@
     animation-duration: 260ms;
   }
 
-  /* Contract §2: 'static' ⇒ transitions instant. Three kill switches:
+  /* Contract §2: 'static' ⇒ transitions instant. Four kill switches:
      the OS reduced-motion preference, the ambient-pause mirror (set from
-     localStorage when the header toggle hydrates), and the motion
-     runtime's own gate flag (also covers saveData once booted). */
+     localStorage when the header toggle hydrates), the motion runtime's own
+     gate flag (also covers saveData once booted), and INVERSE gating: until
+     the runtime has confirmed 'full' the attribute is absent, so a save-data
+     or JS-failed visit never sees a crossfade on its first navigation. */
   @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(page-body),
     ::view-transition-old(page-body),
@@ -253,9 +268,9 @@
   html[data-ambient-paused='true']::view-transition-group(page-body),
   html[data-ambient-paused='true']::view-transition-old(page-body),
   html[data-ambient-paused='true']::view-transition-new(page-body),
-  html[data-motion-active='false']::view-transition-group(page-body),
-  html[data-motion-active='false']::view-transition-old(page-body),
-  html[data-motion-active='false']::view-transition-new(page-body) {
+  html:not([data-motion-active='true'])::view-transition-group(page-body),
+  html:not([data-motion-active='true'])::view-transition-old(page-body),
+  html:not([data-motion-active='true'])::view-transition-new(page-body) {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
   }
@@ -413,15 +428,29 @@
   }
 
   /*
-   * Continuous room life (US3, contracts/motion-layer.md §3): at night the
-   * lamp glow breathes ±15% over 6s — CSS only, zero JS per frame. Gated by
-   * the motion runtime's [data-motion-active] attribute (absent/off under
-   * reduced-motion, save-data, hidden tab or the ambient pause), plus the
-   * media query belt-and-braces.
+   * Continuous room life (US3, contracts/motion-layer.md §3, FR-013): the lamp
+   * glow breathes in BOTH moods — a visible ±40% of the day whisper, ±15% at
+   * night — CSS only, zero JS per frame. Gated by the motion runtime's
+   * [data-motion-active] attribute (absent/off under reduced-motion, save-data,
+   * hidden tab or the ambient pause), plus the media-query belt below.
+   *
+   * The selector must read `html[data-motion-active][data-appearance]`: `:root`
+   * IS `<html>`, so `html[…]:root[…]` (the 005 original) can never match — the
+   * animation was dead on every page until 2026-12-14.
    */
-  html[data-motion-active='true'] :root[data-appearance='night'] .studio-lamp-glow,
-  html[data-motion-active='true'] :root:not([data-appearance]) .studio-lamp-glow {
-    animation: lamp-breathe 6s ease-in-out infinite;
+  html[data-motion-active='true'] .studio-lamp-glow {
+    animation: lamp-breathe-day 7s ease-in-out infinite;
+  }
+
+  html[data-motion-active='true'][data-appearance='night'] .studio-lamp-glow,
+  html[data-motion-active='true']:not([data-appearance]) .studio-lamp-glow {
+    animation-name: lamp-breathe;
+  }
+
+  @keyframes lamp-breathe-day {
+    50% {
+      opacity: 0.09;
+    }
   }
 
   @keyframes lamp-breathe {
@@ -430,8 +459,34 @@
     }
   }
 
+  /*
+   * Plant sway (FR-013): the hero succulent and the room's shelf sprig lean a
+   * degree or two from their stem. Transform-only on an SVG group; the pivot is
+   * the stem attachment (bottom center of the leaf group's own box).
+   */
+  .studio-plant-sway {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  html[data-motion-active='true'] .studio-plant-sway {
+    animation: plant-sway 5.5s ease-in-out infinite;
+  }
+
+  @keyframes plant-sway {
+    0%,
+    100% {
+      transform: rotate(-1.6deg);
+    }
+
+    50% {
+      transform: rotate(2deg);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .studio-lamp-glow {
+    .studio-lamp-glow,
+    .studio-plant-sway {
       animation: none !important;
     }
   }

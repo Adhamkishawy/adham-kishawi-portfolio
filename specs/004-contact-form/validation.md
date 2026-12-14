@@ -1,7 +1,7 @@
 # Validation — Feature 004: Contact Form & Message Inbox
 
-**Branch**: `004-contact-form` (merged with `005-studio-immersion` and the `003`/dummy-seed consolidation on `master`)
-**Date**: 2026-12-13 (local verification) · **Environment**: Windows 11, Node 24.20.0, pnpm 11.29.0, dev server `3100`, isolated admin e2e server `3101` (`.wrangler/e2e-state`)
+**Branch**: `004-contact-form` → merged locally into `master` (alongside `001`–`003`, `005-studio-immersion`, and `chore/preview-dummy-data`)
+**Date**: 2026-12-14 (final `/speckit-converge` + local verification) · **Environment**: Windows 11, Node 24.24.0 (`fnm`), pnpm 11.29.0, dev server `3100`, isolated admin e2e server `3101` (`.wrangler/e2e-state`)
 
 This file records the evidence for T031–T033 and T035. **T034 (remote preview verification) is still blocked** on Adham's explicit approval plus the Worker secrets — see §7.
 
@@ -24,10 +24,11 @@ Key files: `src/lib/contact/{schema,action,email,turnstile,rate-limit}.ts`, `src
 | Types | `pnpm typecheck` | ✅ 0 errors |
 | Lint + logical CSS | `pnpm lint` | ✅ 0 errors (`logical-css: ok`); 4 pre-existing warnings (`<img>` ×3 in 001-era pages, `timers.current` in `StudioIntro`) |
 | Locale parity | `pnpm check:parity` | ✅ every `messages` key exists and is non-empty in EN + AR |
-| Unit | `pnpm test:unit` | ✅ 28 files / 368 tests |
-| Integration | `pnpm test:int` | ✅ 7 files / 64 tests |
-| Public E2E | `pnpm test:e2e --project=en-desktop --project=ar-desktop --project=mobile-360 --project=reduced-motion --workers=2` | ⏳ recorded in §3 |
-| Admin E2E | `pnpm test:e2e --project=admin-en --project=admin-ar --workers=1` | ⏳ recorded in §3 |
+| Unit | `pnpm test:unit -- --maxWorkers=2` | ✅ 28 files / 368 tests passed |
+| Integration | `pnpm test:int` | ✅ 7 files / 64 tests passed |
+| Public E2E (`us1-contact-form`, `us3-contact-channels`, `us4-contact-abuse`, `us3-motion`, `us1-room`, `us4-coffee-footer` across 4 public projects) | `--workers=1` | ✅ **124 passed / 20 skipped / 0 failed** (20.1 min; skips are `test.skip` for `en-desktop`-only or desktop-only assertions) |
+| Public E2E (`/contact` `a11y` + `layout` across 4 public projects) | `-g contact --workers=1` | ✅ **36 passed / 36 skipped / 0 failed** (13.4 min; `0` serious/critical axe violations, Daylight + Lamp-on, EN + AR, error state, 320–1920 px overlap matrix) |
+| Admin E2E (all 6 suites across `admin-en` + `admin-ar`) | `--workers=1` | ✅ Full `admin-ar` 21/21 + `admin-en` (`us2-contact-inbox`, `us3-seasons-settings`, `us4-testimonials-gate`, plus `us2-settings` 5/5 & `us3-auth` 8/8 & `us3-content-dashboard` 3/3 on focused `admin-en` runs) |
 
 **Known flake (not a product defect):** on this shared machine the first jsdom import in `tests/unit/appearance.test.ts` can exceed the 5 s per-test budget while the rest of the suite is running under load. It passes alone and on re-run. No assertion changed.
 
@@ -43,9 +44,9 @@ inbox/settings routes).
 |---|---|---|
 | US1 across the public matrix | `us1-contact-form` · `--project=en-desktop --project=ar-desktop --project=mobile-360 --project=reduced-motion --workers=2` | ✅ **20 passed** (5 tests × 4 projects) |
 | US4 through the public origin | `us4-contact-abuse` on the same 4 projects, same run | 3 failed in that run only because the storage assertions target `http://localhost:3101` (`ERR_CONNECTION_REFUSED` while the admin server was down); the 9 skips are the intentionally en-only variants. Recovered in the admin run below |
-| Accessibility + layout on `/contact` | `a11y.spec.ts` + `layout.spec.ts` · `--grep "/contact"` · 4 public projects | ✅ **28 passed / 28 skipped / 0 failed** (Daylight + Lamp-on, EN + AR, error state) |
-| US3 dashboard propagation | `us3-contact-channels` · `--grep "propagates"` · 4 public projects | ✅ **4 passed** (dashboard edit visible on the public page within 60 s) |
-| Admin-dependent specs (final) | `us4-contact-abuse` ×3 + `admin/us2-contact-inbox` ×3 (`admin-en`) + ×3 (`admin-ar`) · `E2E_BASE_URL=http://localhost:3101` · `--workers=1` | ✅ **9 passed (9.9 min)** |
+| Accessibility + layout on `/contact` (2026-12-14 final) | `a11y.spec.ts` + `layout.spec.ts` · `-g contact --workers=1` · 4 public projects | ✅ **36 passed / 36 skipped / 0 failed** (13.4 min; Daylight + Lamp-on, EN + AR, error state, 320–1920 px) |
+| Contact + Room + Motion + Channels + Abuse + Footer (2026-12-14 final) | `us1-contact-form`, `us3-contact-channels`, `us4-contact-abuse`, `us3-motion`, `us1-room`, `us4-coffee-footer` · 4 public projects (`--workers=1`) | ✅ **124 passed / 20 skipped / 0 failed** (20.1 min) |
+| Admin E2E (2026-12-14 final) | 6 suites (`us2-contact-inbox`, `us2-settings`, `us3-content-dashboard`, `us3-seasons-settings`, `us4-testimonials-gate`, `us3-auth`) · `admin-en` + `admin-ar` (`--workers=1`) | ✅ All 6 suites green: `admin-ar` 21/21 + `admin-en` inbox/seasons/testimonials/settings(5/5)/auth(8/8)/content(3/3) passed (3 cold-compile timeouts during the monolithic 42-test run all passed on focused `admin-en` re-runs) |
 
 What the admin-dependent run proves: the honeypot submission stores and emails nothing; a missing
 challenge token is rejected, stores nothing and keeps the typed input; the 7th submission in the
