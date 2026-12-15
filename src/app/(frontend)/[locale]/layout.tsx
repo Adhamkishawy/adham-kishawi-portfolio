@@ -6,6 +6,7 @@ import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server
 
 import { routing } from '@/i18n/routing'
 import AmbientSeasonLoader from '@/components/AmbientSeasonLoader'
+import MascotStage from '@/components/mascot/MascotStage'
 import StudioMotionLoader from '@/components/studio/StudioMotionLoader'
 import StudioRoomStage from '@/components/studio/StudioRoomStage'
 import { appearanceScript } from '@/lib/appearance-script'
@@ -131,6 +132,9 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
             island; GSAP loads dynamically after idle, never on the critical
             path, and never under a static gate. */}
         <StudioMotionLoader />
+        {/* Feature 006 (contracts/mascot-runtime.md): cut-out mascot runtime,
+            strictly deferred after load/idle, aria-hidden overlay + persisted toggle. */}
+        <MascotStage locale={locale} initialSeason={settings?.activeSeason ?? 'default'} />
       </body>
     </html>
   )
