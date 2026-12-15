@@ -231,5 +231,12 @@
   },
   "meta": {
     "notFoundTitle": "Page not found"
+  },
+  "mascot": {
+    "restAdham": "Rest Adham",
+    "callAdham": "Call Adham",
+    "statusResting": "Adham is resting",
+    "statusActive": "Adham companion active",
+    "stageLabel": "Adham studio companion"
   }
 }

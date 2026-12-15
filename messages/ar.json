@@ -231,5 +231,12 @@
   },
   "meta": {
     "notFoundTitle": "الصفحة مش موجودة"
+  },
+  "mascot": {
+    "restAdham": "ريّح أدهم",
+    "callAdham": "نادي أدهم",
+    "statusResting": "أدهم مستريّح",
+    "statusActive": "أدهم مرافق في الاستوديو",
+    "stageLabel": "مرافق أدهم في الاستوديو"
   }
 }

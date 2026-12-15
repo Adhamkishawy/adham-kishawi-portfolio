@@ -21,7 +21,7 @@ description: "Task list for feature 006 — mascot runtime"
 
 ## Phase 1: Setup (Shared Infrastructure & i18n Parity)
 
-- [ ] T001 Add bilingual `mascot.*` UI labels (`restAdham`, `callAdham`, `statusResting`, `statusActive`, `stageLabel`) to `messages/en.json` and `messages/ar.json` and verify `pnpm check:parity`
+- [X] T001 Add bilingual `mascot.*` UI labels (`restAdham`, `callAdham`, `statusResting`, `statusActive`, `stageLabel`) to `messages/en.json` and `messages/ar.json` and verify `pnpm check:parity`
 
 ---
 
@@ -29,14 +29,14 @@ description: "Task list for feature 006 — mascot runtime"
 
 **Purpose**: Prove rig performance (`< 4 ms` per frame) and DOM perch/focus geometry mathematically before mounting UI components.
 
-- [ ] T002 [P] Write tests-first unit spec `tests/unit/mascot-rig.test.ts` validating `MascotRigState.pose`, `MascotRigState.mood`, `MascotRigState.season`, `MascotRigState.facing`, `MascotRigState.clockMs`, `MascotRigState.walkPhase`, `MascotRigState.blinkFactor`, `MascotRigState.gazeX`, `MascotRigState.gazeY`, `MascotRigState.sunglassesMode`, `MascotRigState.holdingMug`, and `MascotRigState.yawnProgress` (`specs/006-mascot-runtime/data-model.md` §1) plus a 1,000-frame FK timing benchmark `< 10 ms` total (Spike S1)
-- [ ] T003 [P] Write tests-first unit spec `tests/unit/mascot-perches.test.ts` validating `PerchAnchor.id`, `PerchAnchor.x1`, `PerchAnchor.x2`, `PerchAnchor.y`, `PerchAnchor.width`, `PerchAnchor.height`, `PerchAnchor.priority`, `FocusClearanceRect`, `MascotPlacement.mode`, `MascotPlacement.x`, `MascotPlacement.y`, and `MascotPlacement.shiftedFromFocus` (`specs/006-mascot-runtime/data-model.md` §2), including EN/AR recalculation, viewport clamping, and WCAG 2.4.11 non-obscuration (Spike S2)
-- [ ] T004 [P] Write tests-first unit spec `tests/unit/mascot-store.test.ts` validating `MascotPreferences.resting` (`localStorage['mascot:v1']` JSON parsing, unknown-key preservation, storage-blocked resilience), `MascotSessionFlags.yawnedNight` (`sessionStorage['mascot:yawned']`), and `MascotRuntimeMode` resolution with `MotionGate` (`specs/006-mascot-runtime/data-model.md` §3)
-- [ ] T005 [P] Implement `src/lib/mascot/rig.ts` — cut-out bone hierarchy, FK joint transforms, smooth pose interpolation, blink/breathe/walk/yawn/gaze tracks enforcing `data-model.md` §1 (`MascotRigState.pose`, `mood`, `season`, `facing`, `clockMs`, `walkPhase`, `blinkFactor`, `gazeX`, `gazeY`, `sunglassesMode`, `holdingMug`, `yawnProgress`)
-- [ ] T006 [P] Implement `src/lib/mascot/perches.ts` — DOM perch geometry measurement helper, priority viewport selector, responsive dock switch, and WCAG 2.4.11 focus-clearance solver enforcing `data-model.md` §2 (`PerchAnchor.*`, `FocusClearanceRect`, `MascotPlacement.*`)
-- [ ] T007 [P] Implement `src/lib/mascot/mascot-store.ts` — client external store (`useSyncExternalStore` compatible) for `MascotPreferences.resting` (`localStorage['mascot:v1']`), `MascotSessionFlags.yawnedNight`, and `MascotRuntimeMode` (`data-model.md` §3)
-- [ ] T008 [P] Implement `src/lib/mascot/concept-c-parts.ts` — modular Concept-C silhouette geometry & palette tokens (`concepts/concept-c-mascot-pop.png`) with optional raster sheet slot manifest override
-- [ ] T009 Implement `src/lib/mascot/canvas-renderer.ts` — DPR-aware zero-allocation HTML5 2D canvas renderer for Concept-C bone parts, worn vs collar-clipped silver sunglasses, coffee mug, Night warm amber rim highlight, and season swatch hook
+- [X] T002 [P] Write tests-first unit spec `tests/unit/mascot-rig.test.ts` validating `MascotRigState.pose`, `MascotRigState.mood`, `MascotRigState.season`, `MascotRigState.facing`, `MascotRigState.clockMs`, `MascotRigState.walkPhase`, `MascotRigState.blinkFactor`, `MascotRigState.gazeX`, `MascotRigState.gazeY`, `MascotRigState.sunglassesMode`, `MascotRigState.holdingMug`, and `MascotRigState.yawnProgress` (`specs/006-mascot-runtime/data-model.md` §1) plus a 1,000-frame FK timing benchmark `< 10 ms` total (Spike S1)
+- [X] T003 [P] Write tests-first unit spec `tests/unit/mascot-perches.test.ts` validating `PerchAnchor.id`, `PerchAnchor.x1`, `PerchAnchor.x2`, `PerchAnchor.y`, `PerchAnchor.width`, `PerchAnchor.height`, `PerchAnchor.priority`, `FocusClearanceRect`, `MascotPlacement.mode`, `MascotPlacement.x`, `MascotPlacement.y`, and `MascotPlacement.shiftedFromFocus` (`specs/006-mascot-runtime/data-model.md` §2), including EN/AR recalculation, viewport clamping, and WCAG 2.4.11 non-obscuration (Spike S2)
+- [X] T004 [P] Write tests-first unit spec `tests/unit/mascot-store.test.ts` validating `MascotPreferences.resting` (`localStorage['mascot:v1']` JSON parsing, unknown-key preservation, storage-blocked resilience), `MascotSessionFlags.yawnedNight` (`sessionStorage['mascot:yawned']`), and `MascotRuntimeMode` resolution with `MotionGate` (`specs/006-mascot-runtime/data-model.md` §3)
+- [X] T005 [P] Implement `src/lib/mascot/rig.ts` — cut-out bone hierarchy, FK joint transforms, smooth pose interpolation, blink/breathe/walk/yawn/gaze tracks enforcing `data-model.md` §1 (`MascotRigState.pose`, `mood`, `season`, `facing`, `clockMs`, `walkPhase`, `blinkFactor`, `gazeX`, `gazeY`, `sunglassesMode`, `holdingMug`, `yawnProgress`)
+- [X] T006 [P] Implement `src/lib/mascot/perches.ts` — DOM perch geometry measurement helper, priority viewport selector, responsive dock switch, and WCAG 2.4.11 focus-clearance solver enforcing `data-model.md` §2 (`PerchAnchor.*`, `FocusClearanceRect`, `MascotPlacement.*`)
+- [X] T007 [P] Implement `src/lib/mascot/mascot-store.ts` — client external store (`useSyncExternalStore` compatible) for `MascotPreferences.resting` (`localStorage['mascot:v1']`), `MascotSessionFlags.yawnedNight`, and `MascotRuntimeMode` (`data-model.md` §3)
+- [X] T008 [P] Implement `src/lib/mascot/concept-c-parts.ts` — modular Concept-C silhouette geometry & palette tokens (`concepts/concept-c-mascot-pop.png`) with optional raster sheet slot manifest override
+- [X] T009 Implement `src/lib/mascot/canvas-renderer.ts` — DPR-aware zero-allocation HTML5 2D canvas renderer for Concept-C bone parts, worn vs collar-clipped silver sunglasses, coffee mug, Night warm amber rim highlight, and season swatch hook
 
 **Checkpoint**: Unit suites `mascot-rig`, `mascot-perches`, and `mascot-store` pass with Spike S1 `< 4 ms` proof and Spike S2 focus/RTL proof green.
 
