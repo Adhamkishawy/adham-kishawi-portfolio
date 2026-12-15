@@ -48,7 +48,7 @@ description: "Task list for feature 006 — mascot runtime"
 
 **Independent Test**: Run `tests/e2e/us6-mascot-perches.spec.ts` in EN and AR desktop; verify headline paints before mascot loads, scroll targets `[data-mascot-perch]`, cursor gaze updates, Tab focus shifts mascot clear of active element, and `[data-mascot-frame-ms] < 4`.
 
-- [ ] T010 [P] [US1] Write Playwright spec `tests/e2e/us6-mascot-perches.spec.ts` testing idle-deferred mount, `aria-hidden="true"`, pointer passthrough, `[data-perch]` scrolling targets, EN/AR coordinate integrity, Tab focus avoidance (`[data-mascot-focus-shifted]`), zero CLS/overflow, and `< 4 ms` frame budget (`contracts/mascot-runtime.md`)
+- [X] T010 [P] [US1] Write Playwright spec `tests/e2e/us6-mascot-perches.spec.ts` testing idle-deferred mount, `aria-hidden="true"`, pointer passthrough, `[data-perch]` scrolling targets, EN/AR coordinate integrity, Tab focus avoidance (`[data-mascot-focus-shifted]`), zero CLS/overflow, and `< 4 ms` frame budget (`contracts/mascot-runtime.md`)
 - [X] T011 [US1] Implement `src/components/mascot/MascotCanvasIsland.tsx` — shared `gsap.ticker` loop paused when tab hidden or resting, ResizeObserver + `document.fonts.ready` + pathname/locale perch cache invalidation (zero rAF layout reads), `focusin`/`focusout` listener, pointer gaze tracking, and canvas `<canvas>` host
 - [X] T012 [US1] Implement `src/components/mascot/MascotRuntimeLoader.tsx` (`load` + `requestIdleCallback` deferred dynamic import + `MotionGate` + `MascotRuntimeMode` coordination) and `src/components/mascot/MascotStage.tsx` (SSR prop bridge passing server `mascot.*` strings)
 - [X] T013 [US1] Mount `<MascotStage />` in `src/app/(frontend)/[locale]/layout.tsx` and add `[data-mascot-stage]` fixed layer, `view-transition-name: mascot` rules, print suppression (`@media print`), and JS-off hide CSS in `src/styles/globals.css`
@@ -63,7 +63,7 @@ description: "Task list for feature 006 — mascot runtime"
 
 **Independent Test**: Run `tests/e2e/us6-mascot-rest-fallback.spec.ts` verifying toggle persistence, ≥ 44×44 px hit box, keyboard Enter/Space operation, reduced-motion static portrait (`0` ticks), ambient-pause sync, JS-off absence, and print cleanliness.
 
-- [ ] T014 [P] [US2] Write Playwright spec `tests/e2e/us6-mascot-rest-fallback.spec.ts` across `en-desktop`, `ar-desktop`, `mobile-360`, and `reduced-motion` verifying Rest/Call persistence, static portrait fallback (`[data-mascot-mode="static"]`), `AmbientEffectsToggle` sync, JS-off absence, and `@media print` hiding
+- [X] T014 [P] [US2] Write Playwright spec `tests/e2e/us6-mascot-rest-fallback.spec.ts` across `en-desktop`, `ar-desktop`, `mobile-360`, and `reduced-motion` verifying Rest/Call persistence, static portrait fallback (`[data-mascot-mode="static"]`), `AmbientEffectsToggle` sync, JS-off absence, and `@media print` hiding
 - [X] T015 [US2] Implement `src/components/mascot/MascotStaticPortrait.tsx` (calm Concept-C SVG/static portrait honoring mood & season with zero continuous animation) and `src/components/mascot/MascotToggle.tsx` (`button[data-mascot-toggle][aria-pressed]`, `min-h-11 min-w-11`, logical `start-4 bottom-4` placement, localized EN/AR strings)
 
 ---
@@ -74,7 +74,7 @@ description: "Task list for feature 006 — mascot runtime"
 
 **Independent Test**: Run `tests/e2e/us6-mascot-mobile.spec.ts` at `360×740` in EN and AR confirming `data-mascot-perch="dock"`, zero overlap with primary CTAs/inputs/footer links, tuck on fast scroll, and `0px` horizontal overflow.
 
-- [ ] T016 [P] [US3] Write Playwright spec `tests/e2e/us6-mascot-mobile.spec.ts` verifying mobile corner dock bounds, zero overlap with hero CTAs / contact submit / `[data-coffee-anchor]` / `MascotToggle`, fast-scroll tucking, and `0px` overflow in EN and AR
+- [X] T016 [P] [US3] Write Playwright spec `tests/e2e/us6-mascot-mobile.spec.ts` verifying mobile corner dock bounds, zero overlap with hero CTAs / contact submit / `[data-coffee-anchor]` / `MascotToggle`, fast-scroll tucking, and `0px` overflow in EN and AR
 - [X] T017 [US3] Wire compact mobile dock sizing (`112×140` CSS px at `bottom-4 end-4`), fast-scroll tuck transform/state, and safe spacing clear of `MascotToggle` across `MascotCanvasIsland.tsx`, `MascotStaticPortrait.tsx`, and `src/styles/globals.css`
 
 ---
@@ -85,15 +85,15 @@ description: "Task list for feature 006 — mascot runtime"
 
 **Independent Test**: Run `tests/e2e/us6-mascot-mood-season.spec.ts` + `axe-core` contrast/a11y checks verifying `day -> night` attribute/rig transitions, one-per-visit yawn reset rules, season attribute propagation, and 0 serious/critical a11y violations.
 
-- [ ] T018 [P] [US4] Write Playwright spec `tests/e2e/us6-mascot-mood-season.spec.ts` testing `appearancechange` Day ↔ Night rig & static portrait swaps, once-per-session yawn flag (`[data-mascot-pose="yawn"]`), `[data-mascot-season]`, and `axe-core` compliance in EN/AR Day/Night
+- [X] T018 [P] [US4] Write Playwright spec `tests/e2e/us6-mascot-mood-season.spec.ts` testing `appearancechange` Day ↔ Night rig & static portrait swaps, once-per-session yawn flag (`[data-mascot-pose="yawn"]`), `[data-mascot-season]`, and `axe-core` compliance in EN/AR Day/Night
 - [X] T019 [US4] Wire `appearancechange` event subscription (`src/lib/appearance.ts`) and `<html data-season>` MutationObserver into `MascotCanvasIsland.tsx` and `MascotStaticPortrait.tsx` (`contracts/mascot-runtime.md` §4)
 
 ---
 
 ## Phase 7: Polish, Verification & Convergence
 
-- [ ] T020 Run full verification (`pnpm typecheck`, `pnpm lint`, `pnpm check:parity`, Vitest unit tests, Playwright `us6-mascot-*.spec.ts` + regression `layout.spec.ts` & `a11y.spec.ts` across all 4 public projects) and record evidence in `specs/006-mascot-runtime/validation.md` and `AGENTS.md`
-- [ ] T021 Execute `speckit-converge` on Feature `006-mascot-runtime` and confirm clean local commit history (no push/deploy)
+- [X] T020 Run full verification (`pnpm typecheck`, `pnpm lint`, `pnpm check:parity`, Vitest unit tests, Playwright `us6-mascot-*.spec.ts` + regression `layout.spec.ts` & `a11y.spec.ts` across all 4 public projects) and record evidence in `specs/006-mascot-runtime/validation.md` and `AGENTS.md`
+- [X] T021 Execute `speckit-converge` on Feature `006-mascot-runtime` and confirm clean local commit history (no push/deploy)
 
 ---
 
