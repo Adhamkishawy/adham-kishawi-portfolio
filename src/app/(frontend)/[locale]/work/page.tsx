@@ -138,10 +138,22 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
                           className="relative h-full"
                           ornamentClassName="pointer-events-none absolute -top-11 start-3 w-16"
                         >
-                          <ProjectCard project={project} locale={locale} headingLevel={2} />
+                          <ProjectCard
+                            project={project}
+                            locale={locale}
+                            season={s.activeSeason}
+                            ambientEffects={s.ambientEffects}
+                            headingLevel={2}
+                          />
                         </StudioPropFrame>
                       ) : (
-                        <ProjectCard project={project} locale={locale} headingLevel={2} />
+                        <ProjectCard
+                          project={project}
+                          locale={locale}
+                          season={s.activeSeason}
+                          ambientEffects={s.ambientEffects}
+                          headingLevel={2}
+                        />
                       )}
                     </li>
                   ))}

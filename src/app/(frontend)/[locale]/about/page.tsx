@@ -9,6 +9,7 @@ import Paragraphs from '@/components/portfolio/Paragraphs'
 import TimelineList from '@/components/portfolio/TimelineList'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import StudioPropFrame from '@/components/studio/StudioPropFrame'
+import InkwellScrollComic from '@/components/ui/inkwell-scroll-comic'
 import { routing } from '@/i18n/routing'
 import { getPublicAboutProfileSafe } from '@/lib/content/about'
 import { getPublishedTimelineSafe } from '@/lib/content/timeline'
@@ -83,6 +84,33 @@ export default async function AboutPage({ params }: AboutPageProps) {
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">
             {t('title')}
           </h1>
+
+          <section aria-labelledby="studio-comic-heading" data-reveal>
+            <h2
+              id="studio-comic-heading"
+              className="mb-4 font-[family-name:var(--font-display)] text-2xl font-medium"
+            >
+              {t('comic.sectionHeading')}
+            </h2>
+            <InkwellScrollComic
+              locale={locale}
+              name={s.owner.name}
+              chapterPrefix={t('comic.chapterPrefix')}
+              scrollHint={t('comic.scrollHint')}
+              outroTitle={t('comic.outroTitle')}
+              outroSubtitle={t('comic.outroSubtitle')}
+              cta={{ label: t('comic.ctaLabel'), href: '/contact' }}
+              panelAlts={[t('comic.panelOneAlt'), t('comic.panelTwoAlt'), t('comic.panelThreeAlt')]}
+              captions={[
+                t('comic.cap1'),
+                t('comic.cap2'),
+                t('comic.cap3'),
+                t('comic.cap4'),
+                t('comic.cap5'),
+                t('comic.cap6'),
+              ]}
+            />
+          </section>
 
           {profile ? (
             <>

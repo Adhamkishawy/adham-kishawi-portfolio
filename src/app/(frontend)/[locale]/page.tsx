@@ -110,10 +110,20 @@ export default async function HomePage({ params }: HomePageProps) {
                       className="relative h-full"
                       ornamentClassName="pointer-events-none absolute -top-7 end-3 w-10 opacity-40"
                     >
-                      <ProjectCard project={project} locale={locale} />
+                      <ProjectCard
+                        project={project}
+                        locale={locale}
+                        season={s.activeSeason}
+                        ambientEffects={s.ambientEffects}
+                      />
                     </StudioPropFrame>
                   ) : (
-                    <ProjectCard project={project} locale={locale} />
+                    <ProjectCard
+                      project={project}
+                      locale={locale}
+                      season={s.activeSeason}
+                      ambientEffects={s.ambientEffects}
+                    />
                   )}
                 </li>
               ))}

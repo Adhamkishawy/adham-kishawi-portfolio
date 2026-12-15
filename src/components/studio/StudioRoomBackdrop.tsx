@@ -19,7 +19,7 @@ export function StudioRoomWallLayer() {
   return (
     <div
       data-room-layer="wall" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
-      className="pointer-events-none absolute inset-0"
+      className="studio-paper-grain pointer-events-none absolute inset-0"
       style={{
         backgroundImage:
           'radial-gradient(ellipse 80% 34% at 50% 0%, color-mix(in srgb, var(--surface) 55%, transparent) 0%, transparent 100%)',

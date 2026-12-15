@@ -8,7 +8,10 @@ import { getSeasonPreset, type SeasonId } from '@/lib/seasons'
 import type { PublicSiteSettings } from '@/lib/settings'
 import { resolveStudioSlot } from '@/lib/studio-assets'
 
+import type { CSSProperties } from 'react'
+
 import StudioHeroDesktopScene from './StudioHeroDesktopScene'
+import StudioHeroInteractiveStage from './StudioHeroInteractiveStage'
 import StudioHeroMobileScene from './StudioHeroMobileScene'
 
 interface StudioHeroProps {
@@ -50,7 +53,7 @@ export default async function StudioHero({
   const mobileSlot = resolveStudioSlot('hero-mobile')
 
   const ctaPrimary =
-    'inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-5 text-sm font-medium text-on-accent shadow-sm transition-opacity duration-150 hover:opacity-92 sm:px-6 sm:text-base'
+    'inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-5 text-sm font-medium text-on-accent shadow-sm transition-[transform,box-shadow,opacity] duration-200 hover:-translate-y-0.5 hover:shadow-md hover:opacity-95 active:scale-[0.98] motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:px-6 sm:text-base'
   const ctaSecondary =
     'inline-flex min-h-11 items-center justify-center rounded-lg border border-ink/20 bg-surface/80 px-5 text-sm font-medium text-ink transition-colors duration-150 hover:border-accent hover:text-accent sm:px-6 sm:text-base'
   const intentLink =
@@ -79,17 +82,29 @@ export default async function StudioHero({
 
         <h1
           id="studio-hero-heading"
-          className="font-[family-name:var(--font-display)] text-balance text-4xl font-semibold leading-[1.08] tracking-[-0.02em] sm:text-5xl lg:text-[3.35rem]"
+          style={{ '--enter-delay': '0ms' } as CSSProperties}
+          className="studio-hero-enter font-[family-name:var(--font-display)] text-balance text-4xl font-semibold leading-[1.08] tracking-[-0.02em] sm:text-5xl lg:text-[3.35rem]"
         >
           {profile?.heroHeadline || s.owner.name}
         </h1>
-        <p className="mt-3 text-lg font-medium text-accent sm:mt-4 sm:text-xl">{s.owner.role}</p>
-        <p className="mt-3 max-w-[44ch] text-pretty text-base leading-relaxed text-muted sm:mt-5 sm:text-[1.0625rem]">
+        <p
+          style={{ '--enter-delay': '50ms' } as CSSProperties}
+          className="studio-hero-enter mt-3 text-lg font-medium text-accent sm:mt-4 sm:text-xl"
+        >
+          {s.owner.role}
+        </p>
+        <p
+          style={{ '--enter-delay': '75ms' } as CSSProperties}
+          className="studio-hero-enter mt-3 max-w-[44ch] text-pretty text-base leading-relaxed text-muted sm:mt-5 sm:text-[1.0625rem]"
+        >
           {s.owner.intro}
         </p>
 
         {/* FR-002: two primary CTAs — hiring teams and freelance clients. */}
-        <p className="mt-6 flex flex-wrap gap-3 sm:mt-8">
+        <p
+          style={{ '--enter-delay': '100ms' } as CSSProperties}
+          className="studio-hero-enter mt-6 flex flex-wrap gap-3 sm:mt-8"
+        >
           {hasFeaturedProjects ? (
             <a href="#featured-work" className={ctaPrimary}>
               {hiringCtaLabel}
@@ -142,16 +157,21 @@ export default async function StudioHero({
         data-mobile-slot={mobileSlot.id}
         data-season-window={preset.windowTheme}
         data-season-props={preset.propTheme}
-        className="w-full min-w-0"
+        style={{ '--enter-delay': '120ms' } as CSSProperties}
+        className="studio-hero-enter w-full min-w-0"
       >
-        <StudioHeroDesktopScene
-          season={preset.id}
-          className="hidden lg:block"
-        />
-        <StudioHeroMobileScene
-          season={preset.id}
-          className="mx-auto max-w-[18.5rem] sm:max-w-[23rem] lg:hidden"
-        />
+        <StudioHeroInteractiveStage>
+          <StudioHeroDesktopScene
+            season={preset.id}
+            ambientEffects={s.ambientEffects}
+            className="hidden lg:block"
+          />
+          <StudioHeroMobileScene
+            season={preset.id}
+            ambientEffects={s.ambientEffects}
+            className="mx-auto max-w-[18.5rem] sm:max-w-[23rem] lg:hidden"
+          />
+        </StudioHeroInteractiveStage>
       </div>
     </section>
   )

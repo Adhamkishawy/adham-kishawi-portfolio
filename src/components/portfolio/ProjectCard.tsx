@@ -4,12 +4,25 @@ import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import type { PublicProjectCard as PublicProjectCardType } from '@/lib/content/projects-mapper'
 
+import type { AmbientEffectsLevel, SeasonId } from '@/lib/seasons'
+
+import SeasonalFrostFrame from '../studio/SeasonalFrostFrame'
 import BidiText from './BidiText'
 import { SkillChip } from './SkillBadgeList'
+
+function deterministicSeedFromSlug(slug: string): number {
+  let hash = 7
+  for (let i = 0; i < slug.length; i += 1) {
+    hash = (hash * 31 + slug.charCodeAt(i)) >>> 0
+  }
+  return (hash % 97) + 3
+}
 
 type ProjectCardProps = {
   project: PublicProjectCardType
   locale: Locale
+  season?: SeasonId
+  ambientEffects?: AmbientEffectsLevel
   /**
    * Heading level for the title: `h3` inside an `h2` section (Home featured,
    * default) or `h2` directly under the Work page `h1` (FR-024 heading
@@ -27,6 +40,8 @@ type ProjectCardProps = {
 export default async function ProjectCard({
   project,
   locale,
+  season = 'default',
+  ambientEffects = 'subtle',
   headingLevel = 3,
 }: ProjectCardProps) {
   const t = await getTranslations({ locale, namespace: 'work' })
@@ -39,14 +54,24 @@ export default async function ProjectCard({
           dir="ltr"
           className="aspect-[16/10] w-full overflow-hidden rounded-lg border border-ink/15 bg-bg"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={project.coverImage.src}
-            alt={project.coverImage.alt}
-            loading="lazy"
-            decoding="async"
-            className="h-full w-full object-cover"
-          />
+          <SeasonalFrostFrame
+            season={season}
+            ambientEffects={ambientEffects}
+            coverage={0.34}
+            blur={1.5}
+            seed={deterministicSeedFromSlug(project.slug)}
+            sparkle={0.38}
+            className="h-full w-full rounded-[inherit]"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={project.coverImage.src}
+              alt={project.coverImage.alt}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
+          </SeasonalFrostFrame>
         </div>
       ) : null}
 

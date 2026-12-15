@@ -151,7 +151,24 @@
     "valuesHeading": "My values",
     "languagesHeading": "Languages",
     "experienceHeading": "Experience",
-    "educationHeading": "Education"
+    "educationHeading": "Education",
+    "comic": {
+      "sectionHeading": "How a build unfolds",
+      "chapterPrefix": "Ch.",
+      "scrollHint": "Scroll inside to read",
+      "ctaLabel": "Start a project",
+      "outroTitle": "Ready for the next build.",
+      "outroSubtitle": "Bilingual craft, clear structure, fast pages.",
+      "panelOneAlt": "Morning studio desk with an open blank sketchbook and wireframe layouts",
+      "panelTwoAlt": "Portrait of Adham Kishawi seated at his studio desk",
+      "panelThreeAlt": "Late-night studio desk under a warm lamp with a finished bilingual interface",
+      "cap1": "Chapter I. Every project begins quietly: an empty desk, fresh paper, and real questions.",
+      "cap2": "I map the layout structure on paper before writing a single component.",
+      "cap3": "From there, everything connects around people and real bilingual reading flow.",
+      "cap4": "I'm Adham Kishawi — a web developer building fast Arabic and English apps.",
+      "cap5": "One clean commit at a time, often late when the studio is quiet.",
+      "cap6": "Until the interface feels effortless on the first tap."
+    }
   },
   "services": {
     "title": "Services",
