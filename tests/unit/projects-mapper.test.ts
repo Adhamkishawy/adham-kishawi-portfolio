@@ -371,4 +371,31 @@ describe('mapCaseStudy (PublicCaseStudy contract, FR-007)', () => {
     expect(study.role).toBe('مطور مستقل')
     expect(study.isNda).toBe(true)
   })
+
+  it('resolves coverImage on project cards only from image visuals with alt text', () => {
+    const withImage = makeProject(6, 'with-img', {
+      visuals: [
+        { kind: 'video', layout: 'mobile', src: '/videos/demo.mp4' },
+        {
+          kind: 'image',
+          layout: 'standard',
+          src: '/demo/atelier-rosa-preview.jpg',
+          alt: { en: 'Preview EN', ar: 'معاينة بالعربي' },
+        },
+      ],
+    })
+    expect(mapProjectCard(withImage, skillsById, 'en').coverImage).toEqual({
+      src: '/demo/atelier-rosa-preview.jpg',
+      alt: 'Preview EN',
+    })
+    expect(mapProjectCard(withImage, skillsById, 'ar').coverImage).toEqual({
+      src: '/demo/atelier-rosa-preview.jpg',
+      alt: 'معاينة بالعربي',
+    })
+
+    const missingAlt = makeProject(7, 'missing-alt', {
+      visuals: [{ kind: 'image', layout: 'standard', src: '/demo/atelier-rosa-preview.jpg' }],
+    })
+    expect(mapProjectCard(missingAlt, skillsById, 'en').coverImage).toBeUndefined()
+  })
 })

@@ -36,7 +36,22 @@
       "outcome": {
         "en": "DEMO sample text. The honest result in the owner's own words would live here, with any verified metrics explained alongside their source. No numbers are included in demo entries on purpose.",
         "ar": "نص تجريبي. النتيجة الصادقة بكلام صاحب الشغل هتكون هنا، وأي أرقام موثقة هتتشرح مع مصدرها. عمدًا مفيش أرقام في المدخلات التجريبية."
-      }
+      },
+      "visuals": [
+        {
+          "kind": "image",
+          "layout": "standard",
+          "src": "/demo/atelier-rosa-preview.jpg",
+          "alt": {
+            "en": "DEMO preview mockup of Atelier Rosa bilingual storefront UI in English and Arabic",
+            "ar": "معاينة تجريبية لواجهة متجر أتيليه روزا بلغتين"
+          },
+          "caption": {
+            "en": "DEMO — Storefront catalog and booking preview (generated placeholder UI).",
+            "ar": "تجريبي — معاينة واجهة الكتالوج والحجز (صورة تجريبية)."
+          }
+        }
+      ]
     },
     {
       "slug": "demo-workshop-orders-dashboard",
@@ -73,7 +88,22 @@
       "outcome": {
         "en": "DEMO sample text. Qualitative proof and verified metrics with sources would appear here in a real case study.",
         "ar": "نص تجريبي. الإثبات النوعي والأرقام الموثقة بمصادرها هتظهر هنا في دراسة حالة حقيقية."
-      }
+      },
+      "visuals": [
+        {
+          "kind": "image",
+          "layout": "standard",
+          "src": "/demo/workshop-orders-preview.jpg",
+          "alt": {
+            "en": "DEMO preview mockup of the bilingual workshop orders pipeline dashboard",
+            "ar": "معاينة تجريبية للوحة متابعة طلبات الورشة"
+          },
+          "caption": {
+            "en": "DEMO — Orders Kanban board UI preview (generated placeholder UI).",
+            "ar": "تجريبي — معاينة لوحة متابعة الطلبات (صورة تجريبية)."
+          }
+        }
+      ]
     },
     {
       "slug": "demo-rtl-layout-toolkit",
@@ -110,7 +140,22 @@
       "outcome": {
         "en": "DEMO sample text. The honest, sourced result of the real project would be written here.",
         "ar": "نص تجريبي. النتيجة الصادقة والموثقة للمشروع الحقيقي هتكتب هنا."
-      }
+      },
+      "visuals": [
+        {
+          "kind": "image",
+          "layout": "rtl-ltr",
+          "src": "/demo/rtl-layout-toolkit-preview.jpg",
+          "alt": {
+            "en": "DEMO diagram showing mirrored LTR and RTL logical CSS property containers",
+            "ar": "رسم توضيحي تجريبي لتخطيط الخصائص المنطقية بين LTR وRTL"
+          },
+          "caption": {
+            "en": "DEMO — Side-by-side LTR and RTL logical spacing schematic (generated placeholder UI).",
+            "ar": "تجريبي — مقارنة تخطيطية للخصائص المنطقية بين LTR وRTL (صورة تجريبية)."
+          }
+        }
+      ]
     }
   ],
   "services": [

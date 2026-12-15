@@ -34,6 +34,22 @@ export default async function ProjectCard({
 
   return (
     <article className="studio-card flex h-full flex-col gap-3 p-5 wrap-anywhere">
+      {project.coverImage ? (
+        <div
+          dir="ltr"
+          className="aspect-[16/10] w-full overflow-hidden rounded-lg border border-ink/15 bg-bg"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={project.coverImage.src}
+            alt={project.coverImage.alt}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover"
+          />
+        </div>
+      ) : null}
+
       <p className="flex flex-wrap items-center gap-2 text-sm">
         <span className="rounded-full bg-accent/15 px-2.5 py-0.5 font-medium text-accent">
           {t(`categories.${project.category}`)}
