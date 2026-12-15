@@ -50,6 +50,13 @@ type DummyJson = {
     contextProblem: Bi
     roleAndAi: Bi
     outcome: Bi
+    visuals?: Array<{
+      kind: 'image' | 'video'
+      layout: 'standard' | 'mobile' | 'rtl-ltr'
+      src: string
+      alt?: Bi
+      caption?: Bi
+    }>
   }>
   services: Array<{
     title: Bi
@@ -127,13 +134,26 @@ async function createDummy(payload: Payload, dummy: DummyJson): Promise<void> {
   const skillIdBySlug = new Map(skills.docs.map((doc) => [doc.slug, doc.id]))
 
   for (const project of dummy.projects) {
-    const { totalDocs } = await payload.count({
+    const existing = await payload.find({
       collection: 'projects',
       overrideAccess: true,
+      limit: 1,
       where: { slug: { equals: project.slug } },
     })
-    if (totalDocs > 0) {
-      console.log(`projects/${project.slug}: kept`)
+    if (existing.docs.length > 0) {
+      const doc = existing.docs[0]!
+      if ((!doc.visuals || doc.visuals.length === 0) && project.visuals && project.visuals.length > 0) {
+        await payload.update({
+          collection: 'projects',
+          id: doc.id,
+          overrideAccess: true,
+          context: { skipRevalidate: true },
+          data: { visuals: project.visuals },
+        })
+        console.log(`projects/${project.slug}: added visuals`)
+      } else {
+        console.log(`projects/${project.slug}: kept`)
+      }
       continue
     }
     const skillIds = (project.skills ?? []).flatMap((slug) => {
@@ -163,6 +183,7 @@ async function createDummy(payload: Payload, dummy: DummyJson): Promise<void> {
         contextProblem: project.contextProblem,
         roleAndAi: project.roleAndAi,
         outcome: project.outcome,
+        ...(project.visuals && project.visuals.length > 0 ? { visuals: project.visuals } : {}),
       },
     })
     console.log(`projects/${project.slug}: created`)

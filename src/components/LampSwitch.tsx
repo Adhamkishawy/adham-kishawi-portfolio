@@ -42,6 +42,7 @@ export default function LampSwitch({ label }: { label: string }) {
   const stringLineRef = useRef<SVGLineElement | null>(null)
   const cordRef = useRef<SVGGElement | null>(null)
   const dragState = useRef<{ startY: number; dragged: boolean } | null>(null)
+  const suppressNextClickRef = useRef(false)
 
   useEffect(() => {
     initAppearance()
@@ -59,7 +60,7 @@ export default function LampSwitch({ label }: { label: string }) {
     }
   }, [])
 
-  const handleClick = useCallback(() => {
+  const triggerSwitch = useCallback(() => {
     const line = stringLineRef.current
     if (line) {
       line.classList.remove('lamp-tug')
@@ -68,6 +69,14 @@ export default function LampSwitch({ label }: { label: string }) {
     }
     fire()
   }, [fire])
+
+  const handleClick = useCallback(() => {
+    if (suppressNextClickRef.current) {
+      suppressNextClickRef.current = false
+      return
+    }
+    triggerSwitch()
+  }, [triggerSwitch])
 
   const onPointerDown = useCallback((event: React.PointerEvent) => {
     dragState.current = { startY: event.clientY, dragged: false }
@@ -90,9 +99,14 @@ export default function LampSwitch({ label }: { label: string }) {
     dragState.current = null
     springBack()
     if (state?.dragged) {
-      handleClick()
+      // Suppress the browser's trailing click event when pointerup lands inside the button.
+      suppressNextClickRef.current = true
+      setTimeout(() => {
+        suppressNextClickRef.current = false
+      }, 0)
+      triggerSwitch()
     }
-  }, [handleClick, springBack])
+  }, [springBack, triggerSwitch])
 
   return (
     <button

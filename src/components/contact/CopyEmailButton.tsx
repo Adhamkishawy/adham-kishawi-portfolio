@@ -49,7 +49,7 @@ export default function CopyEmailButton({
         type="button"
         onClick={copy}
         aria-live="polite"
-        className="inline-flex min-h-11 items-center rounded-md border border-muted/50 bg-surface px-4 text-sm underline-offset-4 hover:border-accent hover:underline"
+        className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md border border-ink/25 bg-surface px-4 text-sm underline-offset-4 hover:border-accent hover:underline"
       >
         {copied ? copiedLabel : label}
       </button>

@@ -55,3 +55,7 @@ references/
 
 .next-admin-e2e/
 .claude/worktrees/
+
+# Design hillclimb artifacts & local project delegate lane config
+.hillclimb/
+.delegate/

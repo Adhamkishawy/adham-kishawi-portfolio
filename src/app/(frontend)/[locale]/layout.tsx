@@ -115,7 +115,7 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
             (research.md §2 architecture B). `body { background: var(--bg) }`
             remains the no-SVG wall fallback. Without settings (data store
             down) the season falls back like every other surface on <html>. */}
-        <div className="relative pb-[clamp(72px,15vh,168px)]">
+        <div className="relative pb-[clamp(108px,17vh,192px)]">
           <StudioRoomStage season={settings?.activeSeason ?? 'default'} />
           <NextIntlClientProvider messages={clientMessages}>{children}</NextIntlClientProvider>
         </div>

@@ -64,11 +64,10 @@ test.describe('Home overview', () => {
       page.locator('main a[href="#contact"]', { hasText: 'Start a project' }),
     ).toBeVisible()
 
-    // Plain intent links.
-    await expect(
-      page.locator('main nav a[href="#contact"]', { hasText: 'I have a project in mind' }),
-    ).toBeVisible()
+    // Plain intent links (Round 1 de-duplicated primary CTAs: secondary nav leads to Services, About, Resume).
+    await expect(page.locator('main nav a[href="/en/services"]')).toBeVisible()
     await expect(page.locator('main nav a[href="/en/about"]')).toBeVisible()
+    await expect(page.locator('main nav a[href="/en/resume"]')).toBeVisible()
 
     // Up to 3 featured case studies, linked to their detail pages.
     await expect(page.locator('#featured-work article')).toHaveCount(3)

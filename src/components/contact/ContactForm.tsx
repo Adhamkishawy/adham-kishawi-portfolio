@@ -16,11 +16,16 @@ import { CONTACT_LIMITS, isContactIntent } from '@/lib/contact/schema'
 
 export type ContactFormLabels = {
   name: string
+  namePlaceholder: string
   email: string
+  emailPlaceholder: string
   company: string
+  companyPlaceholder: string
   intent: string
+  intentPlaceholder: string
   intentOptions: { value: string; label: string }[]
   message: string
+  messagePlaceholder: string
   counterTemplate: string
   submit: string
   submitting: string
@@ -207,7 +212,7 @@ export default function ContactForm({
 
   const fieldShell = 'flex flex-col gap-2'
   const inputShell =
-    'min-h-11 rounded-md border border-muted/50 bg-surface px-4 py-2 text-ink outline-none focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+    'studio-input min-h-11 w-full rounded-md px-4 py-2.5 outline-none focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
   const errorId = (field: string) => `contact-error-${field}`
 
   // Terminal success: the form is replaced — no resubmission is possible
@@ -233,7 +238,7 @@ export default function ContactForm({
   }
 
   return (
-    <form ref={formRef} action={formAction} className="flex flex-col gap-5" noValidate>
+    <form ref={formRef} action={formAction} className="studio-card flex flex-col gap-5 p-6 sm:p-7" noValidate>
       <input type="hidden" name="locale" value={locale} />
       <p
         data-nojs-only
@@ -249,6 +254,7 @@ export default function ContactForm({
           name="name"
           type="text"
           maxLength={CONTACT_LIMITS.name}
+          placeholder={labels.namePlaceholder}
           autoComplete="name"
           value={values.name}
           onChange={(event) => setValues((v) => ({ ...v, name: event.target.value }))}
@@ -287,6 +293,7 @@ export default function ContactForm({
           name="email"
           type="email"
           maxLength={CONTACT_LIMITS.email}
+          placeholder={labels.emailPlaceholder}
           autoComplete="email"
           value={values.email}
           onChange={(event) => setValues((v) => ({ ...v, email: event.target.value }))}
@@ -309,6 +316,7 @@ export default function ContactForm({
           name="company"
           type="text"
           maxLength={CONTACT_LIMITS.company}
+          placeholder={labels.companyPlaceholder}
           autoComplete="organization"
           value={values.company}
           onChange={(event) => setValues((v) => ({ ...v, company: event.target.value }))}
@@ -345,23 +353,40 @@ export default function ContactForm({
 
       <div className={fieldShell}>
         <label htmlFor="contact-intent">{labels.intent}</label>
-        <select
-          id="contact-intent"
-          name="intent"
-          value={values.intent}
-          onChange={(event) => setValues((v) => ({ ...v, intent: event.target.value }))}
-          required
-          aria-invalid={fieldError('intent') ? true : undefined}
-          aria-describedby={fieldError('intent') ? errorId('intent') : undefined}
-          className={inputShell}
-        >
-          <option value="" disabled />
-          {labels.intentOptions.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
+        <div className="relative">
+          <select
+            id="contact-intent"
+            name="intent"
+            value={values.intent}
+            onChange={(event) => setValues((v) => ({ ...v, intent: event.target.value }))}
+            required
+            aria-invalid={fieldError('intent') ? true : undefined}
+            aria-describedby={fieldError('intent') ? errorId('intent') : undefined}
+            className={`${inputShell} appearance-none pe-10 ${!values.intent ? 'text-muted' : ''}`}
+          >
+            <option value="" disabled>
+              {labels.intentPlaceholder}
             </option>
-          ))}
-        </select>
+            {labels.intentOptions.map((option) => (
+              <option key={option.value} value={option.value} className="text-ink">
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            width="16"
+            height="16"
+            className="pointer-events-none absolute top-1/2 end-3.5 -translate-y-1/2 stroke-muted"
+            fill="none"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M4 6l4 4 4-4" />
+          </svg>
+        </div>
         {fieldError('intent') ? (
           <p id={errorId('intent')} role="alert" className="text-sm text-accent">
             {fieldError('intent')}
@@ -376,6 +401,7 @@ export default function ContactForm({
           name="message"
           rows={6}
           maxLength={CONTACT_LIMITS.message}
+          placeholder={labels.messagePlaceholder}
           value={values.message}
           onChange={(event) => setValues((v) => ({ ...v, message: event.target.value }))}
           required
@@ -386,7 +412,7 @@ export default function ContactForm({
           ]
             .filter(Boolean)
             .join(' ') || undefined}
-          className={inputShell}
+          className={`${inputShell} resize-y`}
         />
         <div className="flex flex-col gap-2">
           {fieldError('message') ? (
@@ -431,7 +457,7 @@ export default function ContactForm({
       <button
         type="submit"
         disabled={isPending}
-        className="inline-flex min-h-11 w-fit items-center justify-center rounded-md bg-accent px-5 font-medium text-on-accent underline-offset-4 hover:underline disabled:opacity-60"
+        className="me-auto inline-flex min-h-11 w-fit items-center justify-center rounded-md bg-accent px-5 font-medium text-on-accent underline-offset-4 hover:underline disabled:opacity-60"
       >
         {isPending ? labels.submitting : labels.submit}
       </button>

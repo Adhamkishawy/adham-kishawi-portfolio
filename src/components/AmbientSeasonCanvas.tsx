@@ -218,7 +218,7 @@ export default function AmbientSeasonCanvas({ season, ambientEffects }: AmbientS
       data-season={season}
       data-density={ambientEffects}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-10 h-full w-full print-hidden"
+      className="pointer-events-none fixed inset-0 z-0 h-full w-full print-hidden"
     />
   )
 }

@@ -28,7 +28,7 @@ export default function StudioRoomStage({ season }: { season: SeasonId }) {
     <div
       data-room-stage
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 -z-[1] overflow-hidden [--room-floor-h:clamp(72px,15vh,168px)] [--room-wainscot-h:clamp(56px,12vh,132px)]"
+      className="pointer-events-none absolute inset-0 -z-[1] overflow-hidden [--room-floor-h:clamp(56px,9vh,104px)] [--room-wainscot-h:clamp(44px,7vh,76px)]"
       dangerouslySetInnerHTML={{ __html: STAGE_HTML[season] }}
     />
   )

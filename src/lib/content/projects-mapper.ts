@@ -36,6 +36,7 @@ export interface PublicProjectCard {
   year: string
   skills: PublicSkillBadge[]
   primaryMetric?: { value: string; label: string }
+  coverImage?: { src: string; alt: string }
 }
 
 export interface PublicCaseStudy extends PublicProjectCard {
@@ -142,6 +143,19 @@ function mapPrimaryMetric(
   return undefined
 }
 
+function resolveCoverImage(
+  doc: Project,
+  locale: Locale,
+): { src: string; alt: string } | undefined {
+  for (const visual of doc.visuals ?? []) {
+    if ((visual.kind ?? 'image') !== 'image') continue
+    const src = typeof visual.src === 'string' ? visual.src.trim() : ''
+    const alt = readBilingual(visual.alt, locale)
+    if (src && alt) return { src, alt }
+  }
+  return undefined
+}
+
 /** Map one project doc to its Home/Work card shape. */
 export function mapProjectCard(
   doc: Project,
@@ -149,6 +163,7 @@ export function mapProjectCard(
   locale: Locale,
 ): PublicProjectCard {
   const primaryMetric = mapPrimaryMetric(doc, locale)
+  const coverImage = resolveCoverImage(doc, locale)
   return {
     slug: doc.slug,
     category: doc.category,
@@ -161,6 +176,7 @@ export function mapProjectCard(
       .map((id) => skillsById.get(id))
       .filter((badge): badge is PublicSkillBadge => badge !== undefined),
     ...(primaryMetric ? { primaryMetric } : {}),
+    ...(coverImage ? { coverImage } : {}),
   }
 }
 

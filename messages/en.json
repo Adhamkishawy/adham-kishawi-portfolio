@@ -30,13 +30,18 @@
     "title": "Contact",
     "form": {
       "name": "Name",
+      "namePlaceholder": "Your full name",
       "email": "Email",
+      "emailPlaceholder": "you@example.com",
       "company": "Company or team (optional)",
+      "companyPlaceholder": "Studio or company name",
       "intent": "Why are you reaching out?",
+      "intentPlaceholder": "Choose a reason…",
       "intentHiring": "Hiring",
       "intentFreelance": "Freelance project",
       "intentOther": "Something else",
       "message": "Message",
+      "messagePlaceholder": "Tell me about the role, project scope, or timeline…",
       "counter": "'{'count'}' / '{'max'}'",
       "submit": "Send message",
       "submitting": "Sending…"

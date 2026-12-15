@@ -30,13 +30,18 @@
     "title": "تواصل",
     "form": {
       "name": "الاسم",
+      "namePlaceholder": "اكتب اسمك",
       "email": "البريد الإلكتروني",
+      "emailPlaceholder": "you@example.com",
       "company": "الشركة أو الجهة (اختياري)",
+      "companyPlaceholder": "اسم الشركة أو الفريق",
       "intent": "سبب التواصل",
+      "intentPlaceholder": "اختر سبب التواصل…",
       "intentHiring": "توظيف",
       "intentFreelance": "مشروع فريلانس",
       "intentOther": "شيء آخر",
       "message": "الرسالة",
+      "messagePlaceholder": "احكيلي باختصار عن الوظيفة أو المشروع والمدة المتوقعة…",
       "counter": "'{'count'}' / '{'max'}'",
       "submit": "أرسل الرسالة",
       "submitting": "جارٍ الإرسال…"

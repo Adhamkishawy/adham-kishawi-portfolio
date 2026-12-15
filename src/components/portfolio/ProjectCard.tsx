@@ -33,24 +33,40 @@ export default async function ProjectCard({
   const Heading = (headingLevel === 2 ? 'h2' : 'h3') as 'h2' | 'h3'
 
   return (
-    <article className="flex h-full flex-col gap-3 rounded-lg border border-muted/30 bg-surface p-5 wrap-anywhere">
+    <article className="studio-card flex h-full flex-col gap-3 p-5 wrap-anywhere">
+      {project.coverImage ? (
+        <div
+          dir="ltr"
+          className="aspect-[16/10] w-full overflow-hidden rounded-lg border border-ink/15 bg-bg"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={project.coverImage.src}
+            alt={project.coverImage.alt}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover"
+          />
+        </div>
+      ) : null}
+
       <p className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="rounded-full bg-accent/15 px-2.5 py-0.5 font-medium text-accent">
+        <span className="rounded-full border border-accent/40 bg-bg px-2.5 py-0.5 font-medium text-accent">
           {t(`categories.${project.category}`)}
         </span>
         {project.featured ? (
-          <span className="rounded-full border border-accent px-2.5 py-0.5 font-medium text-accent">
+          <span className="rounded-full border border-accent/65 px-2.5 py-0.5 font-medium text-accent">
             {t('featuredBadge')}
           </span>
         ) : null}
         {project.year ? (
-          <span className="text-muted">
+          <span dir="ltr" className="ms-auto font-medium text-muted">
             <BidiText text={project.year} />
           </span>
         ) : null}
       </p>
 
-      <Heading className="font-[family-name:var(--font-display)] text-xl font-medium">
+      <Heading className="font-[family-name:var(--font-display)] text-pretty text-xl font-medium">
         <Link href={`/work/${project.slug}`} className="underline-offset-4 hover:underline">
           {project.title}
         </Link>
@@ -78,9 +94,23 @@ export default async function ProjectCard({
 
       <Link
         href={`/work/${project.slug}`}
-        className="mt-auto inline-flex min-h-11 items-center pt-2 font-medium underline-offset-4 hover:underline"
+        className="group/link mt-auto inline-flex min-h-11 items-center gap-1.5 pt-3 font-medium underline-offset-4 hover:underline"
       >
-        {t('readCaseStudy')}
+        <span>{t('readCaseStudy')}</span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 16 16"
+          width="15"
+          height="15"
+          className="shrink-0 transition-transform group-hover/link:translate-x-0.5 rtl:rotate-180 rtl:group-hover/link:-translate-x-0.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" />
+        </svg>
       </Link>
     </article>
   )

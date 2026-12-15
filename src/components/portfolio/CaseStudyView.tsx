@@ -63,7 +63,7 @@ export default async function CaseStudyView({
     <article className="flex flex-col gap-12 wrap-anywhere">
       <header className="flex flex-col gap-3">
         <p className="flex flex-wrap items-center gap-2 text-sm">
-          <span className="rounded-full bg-accent/15 px-2.5 py-0.5 font-medium text-accent">
+          <span className="rounded-full border border-accent/40 bg-bg px-2.5 py-0.5 font-medium text-accent">
             {tWork(`categories.${study.category}`)}
           </span>
           {study.year ? (

@@ -48,7 +48,7 @@ export default async function TestimonialStrip({ testimonials, locale }: Testimo
       <ul className="mt-6 grid list-none gap-5 p-0 sm:grid-cols-2">
         {testimonials.map((testimonial) => (
           <li key={testimonial.id}>
-            <figure className="flex h-full flex-col gap-3 rounded-lg border border-muted/30 bg-surface p-5 wrap-anywhere">
+            <figure className="studio-card flex h-full flex-col gap-3 p-5 wrap-anywhere">
               <blockquote className="leading-relaxed">
                 <p>{testimonial.quote}</p>
               </blockquote>

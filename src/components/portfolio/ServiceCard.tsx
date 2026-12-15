@@ -33,19 +33,19 @@ export default async function ServiceCard({
   const Heading = (headingLevel === 2 ? 'h2' : 'h3') as 'h2' | 'h3'
 
   return (
-    <article className="flex h-full flex-col gap-3 rounded-lg border border-muted/30 bg-surface p-5 wrap-anywhere">
-      <Heading className="font-[family-name:var(--font-display)] text-xl font-medium">
+    <article className="studio-card flex h-full flex-col gap-3.5 p-5 sm:p-6 wrap-anywhere">
+      <Heading className="font-[family-name:var(--font-display)] text-pretty text-xl font-medium">
         {service.title}
       </Heading>
-      <p className="leading-relaxed">{service.summary}</p>
-      <p className="text-sm text-muted">
+      <p className="text-[0.9375rem] leading-relaxed">{service.summary}</p>
+      <p className="text-sm leading-relaxed text-muted">
         <span className="font-medium text-ink">{t('idealForLabel')}:</span> {service.idealFor}
       </p>
 
       {service.deliverables.length > 0 ? (
-        <div>
+        <div className="border-t border-ink/10 pt-3">
           <p className="text-sm font-medium">{t('deliverablesLabel')}</p>
-          <ul className="mt-1 list-disc space-y-1 ps-5">
+          <ul className="mt-1.5 list-disc space-y-1.5 ps-5 text-sm leading-relaxed text-ink/90">
             {service.deliverables.map((item, index) => (
               <li key={index}>{item}</li>
             ))}
@@ -53,17 +53,20 @@ export default async function ServiceCard({
         </div>
       ) : null}
 
-      {service.timelineEstimate ? (
-        <p className="text-sm text-muted">
-          <span className="font-medium text-ink">{t('timelineLabel')}:</span>{' '}
-          <BidiText text={service.timelineEstimate} />
-        </p>
-      ) : null}
-
-      {service.startingPrice ? (
-        <p className="mt-auto pt-1 font-medium text-accent">
-          <BidiText text={service.startingPrice} />
-        </p>
+      {(service.timelineEstimate || service.startingPrice) ? (
+        <div className="mt-auto flex flex-col gap-1.5 border-t border-ink/10 pt-3">
+          {service.timelineEstimate ? (
+            <p className="text-sm text-muted">
+              <span className="font-medium text-ink">{t('timelineLabel')}:</span>{' '}
+              <BidiText text={service.timelineEstimate} />
+            </p>
+          ) : null}
+          {service.startingPrice ? (
+            <p className="font-medium text-accent">
+              <BidiText text={service.startingPrice} />
+            </p>
+          ) : null}
+        </div>
       ) : null}
     </article>
   )
