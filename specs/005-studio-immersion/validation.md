@@ -65,3 +65,33 @@
 ## Status
 
 Feature 005 local gates: **all green**. Remote: deployed and verified; LHCI passes on `/en`, `/ar` TBT documented as a marginal throttle-only miss with real-TBT evidence above.
+
+---
+
+## Revisit & Design Hillclimb Closeout (2026-12-15)
+
+- **Branch:** `feat/005-design-hillclimb` → merged locally into `master` (remote preview re-deploy pending Adham's explicit approval)
+- **Additional Commits:**
+  - `30340c5` `perf(005)`: stringified 003-era decorative hero and prop SVGs (`StudioHeroHtml`, `StudioPropArtworkHtml`) to cut hydration TBT
+  - `f851940` `style(005)` (Hillclimb Round 1, 2/2 blind majority): aligned featured & work card grid baselines (`StudioPropFrame`), lifted Night `--muted` & border contrast, separated `AmbientSeasonCanvas` behind interactive content (`z-0` vs `z-10`), cleared wainscot below `SiteFooter`, added `.studio-input` & `<select>` placeholder, de-duplicated Hero CTAs
+  - `6e04239` `style(005)` (Hillclimb Round 3): non-clipped wrapped mobile nav + `justify-self-end` header pills, CSS `.studio-day-only`/`.studio-night-only` winter sun/cloud vs crescent/stars window scenes (`StudioRoomStageHtml`, `StudioHeroHtml`, `StudioPropArtworkHtml`), lifted Night `--muted` (`#CAD4D8`), asymmetric `#featured-work` spotlight grid, softened hero lamp cone gradient, directional arrows on `ProjectCard`, tightened `/contact` top rhythm & RTL alignment
+  - `b82e3f9` `feat(005)`: generated & wired 3 honest DEMO mockup visuals (`public/demo/*.jpg`) into `content/seed/dummy-preview.json`, `src/seed/dummy-preview.ts`, `projects-mapper.ts`, and `ProjectCard.tsx`
+  - `03f7ab1` `fix(005)`: fixed pull-cord drag double-toggle in `LampSwitch.tsx`
+  - `0b6d7fe` `fix(005)`: replaced `bg-accent/15` with `border border-accent/40 bg-bg` on accent category/step badges (`ProjectCard`, `CaseStudyView`, `ProcessList`) for Night WCAG contrast; aligned `tests/e2e/us1-work-case-study.spec.ts` with Round 1 Hero `<main nav>` intent chips (`/en/services`, `/en/about`, `/en/resume`)
+
+### Verification Results (Post-Final-Edit on `feat/005-design-hillclimb`)
+
+| Check | Command | Observed Result |
+| --- | --- | --- |
+| TypeScript | `pnpm typecheck` | **Passed** (0 errors) |
+| Lint + Logical CSS | `pnpm lint` | **Passed** (`logical-css: ok`; 0 errors, 4 pre-existing warnings) |
+| Locale parity | `pnpm check:parity` | **Passed** (`en` & `ar` messages complete and non-empty) |
+| Unit tests | `pnpm exec vitest run --project unit --maxWorkers=2` | **Passed** — 28/28 files, **369/369 tests** |
+| Integration tests | `pnpm test:int` | **Passed** — 7/7 files, **64/64 tests** (run prior to CSS/test-only commit `0b6d7fe`) |
+| Interactive live Playwright pass | `node .hillclimb/verify-interactive.mjs` | **Passed** — keyboard Tab `:focus-visible` outlines (`10/10`), `LampSwitch` click + pull-cord drag (`night → day`) + reload persistence, `AmbientEffectsToggle` pause (`aria-pressed` & `data-ambient-paused`), EN→AR switch (`dir="rtl"`, `0px` overflow at `1440px` & `390px`), `reducedMotion: 'reduce'` ⇒ `data-motion-active="false"` |
+| Full Public E2E (4 projects) | `pnpm exec playwright test --project=en-desktop --project=ar-desktop --project=mobile-360 --project=reduced-motion --workers=3` | **656 passed, 355 skipped, 41 failed** (2 real regressions + 3-worker cold-compile contention timeouts; zero layout overlap/overflow assertion failures) |
+| Targeted `--workers=1` E2E verification (post-`0b6d7fe` / batches) | `a11y.spec.ts` Night contrast (`-g` across 4 projects)<br>`us1-work-case-study.spec.ts` (4 projects)<br>`us3-motion` + `us1-studio-hero` + `us1-room` (`en-desktop`, `mobile-360`)<br>`layout.spec.ts` (`at 320px\|at 768px`, `en-desktop`, `ar-desktop`) | **12 passed, 4 skipped, 0 failed**<br>**64 passed, 0 failed**<br>**44 passed, 0 failed**<br>**72 passed, 0 failed** |
+
+### Converge Verdict (`speckit-converge`)
+
+Assessed `specs/005-studio-immersion/{spec.md,plan.md,tasks.md}` (`T001`–`T031`) and `contracts/{room-dom,motion-layer,coffee-footer}.md`: **zero unbuilt local scope remains** (`tasks.md` kept unchanged). Remote preview re-deploy + LHCI re-check remain gated on Adham's explicit approval.
