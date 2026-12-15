@@ -21,7 +21,7 @@ export default function ProcessList({ steps }: ProcessListProps) {
         <li key={step.stepNumber} className="flex flex-row items-start gap-4 print-avoid-break">
           <span
             aria-hidden="true"
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-accent/15 font-semibold text-accent"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-accent/40 bg-bg font-semibold text-accent"
           >
             <BidiText text={String(step.stepNumber)} />
           </span>

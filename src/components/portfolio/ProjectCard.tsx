@@ -51,7 +51,7 @@ export default async function ProjectCard({
       ) : null}
 
       <p className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="rounded-full bg-accent/15 px-2.5 py-0.5 font-medium text-accent">
+        <span className="rounded-full border border-accent/40 bg-bg px-2.5 py-0.5 font-medium text-accent">
           {t(`categories.${project.category}`)}
         </span>
         {project.featured ? (
