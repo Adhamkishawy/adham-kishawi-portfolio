@@ -595,38 +595,6 @@
       transition: none;
     }
   }
-  /* Feature 006: Mascot runtime overlay & view-transition isolation (contracts/mascot-runtime.md). */
-  [data-mascot-stage] {
-    contain: layout style;
-    view-transition-name: mascot;
-  }
-
-  .mascot-canvas-anchor {
-    position: fixed;
-    left: 0; /* logical-css-ignore: physical viewport translate3d coordinates computed by perches.ts */
-    top: 0;
-    pointer-events: none;
-    will-change: transform;
-    transition: opacity 200ms ease-out;
-  }
-
-  ::view-transition-group(mascot) {
-    animation: none;
-    z-index: 25;
-  }
-
-  ::view-transition-old(mascot) {
-    display: none;
-  }
-
-  ::view-transition-new(mascot) {
-    animation: none;
-  }
-
-  html:not([data-js='1']) [data-mascot-stage],
-  html:not([data-js='1']) [data-mascot-toggle] {
-    display: none !important;
-  }
 }
 
 /*
@@ -645,9 +613,7 @@
   .print-hidden,
   .studio-prop-ornament,
   [data-room-stage],
-  [data-ambient-canvas],
-  [data-mascot-stage],
-  [data-mascot-toggle] {
+  [data-ambient-canvas] {
     display: none !important;
   }
 
