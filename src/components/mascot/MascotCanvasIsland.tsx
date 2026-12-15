@@ -144,7 +144,10 @@ export default function MascotCanvasIsland({ stageRef, initialSeason }: MascotCa
       const dt = Math.max(16, now - lastScrollAt)
       const velocity = Math.abs(((sy - lastScrollY) / dt) * 1000)
       if (velocity > 600) {
-        fastTuckUntil = now + 260
+        fastTuckUntil = now + 700
+        if (stageRef.current && (viewportW < 1024 || isCoarse)) {
+          stageRef.current.dataset.mascotTucked = 'true'
+        }
       }
       lastScrollY = sy
       lastScrollAt = now
