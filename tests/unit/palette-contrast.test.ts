@@ -58,20 +58,20 @@ beforeAll(async () => {
   blocks = parseBlocks(css)
 })
 
-describe('blueberry primary palette (research.md §1 table)', () => {
-  it('Daylight accent is the verified blueberry #3A4A9F with white on-accent', () => {
-    expect(blocks.day.accent!.toUpperCase()).toBe('#3A4A9F')
+describe('studio cobalt primary palette (00-decisions.md §4)', () => {
+  it('Daylight accent is studio cobalt #27429E with white on-accent', () => {
+    expect(blocks.day.accent!.toUpperCase()).toBe('#27429E')
     expect(blocks.day['on-accent']!.toUpperCase()).toBe('#FFFFFF')
   })
 
-  it('Lamp-on accent is the verified blueberry #93A7F7 with dark on-accent', () => {
-    expect(blocks.night.accent!.toUpperCase()).toBe('#93A7F7')
-    expect(blocks.night['on-accent']!.toUpperCase()).toBe('#121921')
+  it('Lamp-on accent is periwinkle #8FA8FF with dark on-accent', () => {
+    expect(blocks.night.accent!.toUpperCase()).toBe('#8FA8FF')
+    expect(blocks.night['on-accent']!.toUpperCase()).toBe('#0F141F')
   })
 
   it('no-JS dark fallback carries the same night pair', () => {
-    expect(blocks.darkFallback.accent!.toUpperCase()).toBe('#93A7F7')
-    expect(blocks.darkFallback['on-accent']!.toUpperCase()).toBe('#121921')
+    expect(blocks.darkFallback.accent!.toUpperCase()).toBe('#8FA8FF')
+    expect(blocks.darkFallback['on-accent']!.toUpperCase()).toBe('#0F141F')
   })
 
   it('primary pairs clear WCAG AAA (≥ 7:1) for normal text', () => {
@@ -96,9 +96,9 @@ describe('blueberry primary palette (research.md §1 table)', () => {
     expect(blocks.day.lamp!.toUpperCase()).toBe('#B26B12')
   })
 
-  it('documented research ratios still hold (guards accidental value drift)', () => {
-    expect(contrast('#3A4A9F', '#FFFFFF')).toBeCloseTo(7.89, 1)
-    expect(contrast('#3A4A9F', '#E9EEEC')).toBeCloseTo(6.73, 1)
-    expect(contrast('#93A7F7', '#121921')).toBeCloseTo(7.68, 1)
+  it('documented contrast ratios still hold (guards accidental value drift)', () => {
+    expect(contrast('#27429E', '#FFFFFF')).toBeCloseTo(8.9, 1)
+    expect(contrast('#27429E', '#F7F3EC')).toBeCloseTo(8.05, 1)
+    expect(contrast('#8FA8FF', '#0F141F')).toBeCloseTo(8.08, 1)
   })
 })

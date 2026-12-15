@@ -73,7 +73,7 @@ export default async function HomePage({ params }: HomePageProps) {
     <>
       <SiteHeader locale={locale} name={s.owner.name} ambientEffects={s.ambientEffects} />
       <RouteViewTransition>
-        <main id="main" className="flex flex-col gap-12 px-4 py-6 sm:gap-16 sm:px-6 sm:py-16">
+        <main id="main" className="flex flex-col gap-16 px-4 py-8 sm:gap-24 sm:px-6 sm:py-16">
         <StudioHero
           s={s}
           profile={profile}
@@ -95,11 +95,11 @@ export default async function HomePage({ params }: HomePageProps) {
           >
             <h2
               id="featured-work-heading"
-              className="font-[family-name:var(--font-display)] text-2xl font-medium"
+              className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] sm:text-3xl"
             >
               {t('featuredProjectsHeading')}
             </h2>
-            <ul className="mt-12 grid list-none items-stretch gap-5 p-0 sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr]">
+            <ul className="mt-8 grid list-none items-stretch gap-6 p-0 sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr]">
               {featuredProjects.map((project, index) => (
                 <li key={project.slug} className="h-full">
                   {index === 0 ? (
@@ -108,7 +108,7 @@ export default async function HomePage({ params }: HomePageProps) {
                       slot="prop-featured-monitor"
                       perchId="featured-monitor"
                       className="relative h-full"
-                      ornamentClassName="pointer-events-none absolute -top-11 start-3 w-16"
+                      ornamentClassName="pointer-events-none absolute -top-7 end-3 w-10 opacity-40"
                     >
                       <ProjectCard project={project} locale={locale} />
                     </StudioPropFrame>

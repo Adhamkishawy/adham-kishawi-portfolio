@@ -18,19 +18,19 @@
 
 :root, [data-appearance="day"] {
   color-scheme: light;
-  --bg: #E9EEEC;
-  --surface: #F8FAF8;
-  --ink: #1C2629;
-  --muted: #4E5C5F;
-  --accent: #3A4A9F; /* blueberry — 7.89:1 with --on-accent (#FFFFFF) */
+  --bg: #F7F3EC;
+  --surface: #FFFDF9;
+  --ink: #141824;
+  --muted: #4C5566;
+  --accent: #27429E; /* deep studio cobalt — 8.90:1 with --on-accent (#FFFFFF) */
   --on-accent: #FFFFFF;
-  --khaki: #CDB891;
+  --khaki: #D8C5A2;
   --brown: #5A3F2E;
   --lamp: #B26B12; /* decorative only — never used for text */
   --ink-line: #3A2A20; /* consistent cel-shaded line ink across both moods */
   --season: #0E5E5B;
   --on-season: #FFFFFF;
-  --season-soft: #D6EAE8;
+  --season-soft: #E8E2D5;
 }
 
 [data-season="winter"] {
@@ -59,19 +59,19 @@
 
 [data-appearance="night"] {
   color-scheme: dark;
-  --bg: #121921;
-  --surface: #1B2430;
-  --ink: #EDEFE8;
-  --muted: #CAD4D8;
-  --accent: #93A7F7; /* blueberry under the lamp — 7.68:1 with --on-accent (#121921) */
-  --on-accent: #121921;
-  --khaki: #CDB891;
+  --bg: #0F141F;
+  --surface: #182030;
+  --ink: #F3EFE6;
+  --muted: #C2CAD8;
+  --accent: #8FA8FF; /* studio periwinkle under the lamp — 8.08:1 with --on-accent (#0F141F) */
+  --on-accent: #0F141F;
+  --khaki: #D8C5A2;
   --brown: #8A6A55; /* decorative only — never used for text */
   --lamp: #F2B65A; /* decorative only — never used for text */
   --ink-line: #3A2A20; /* illustrations stay un-inverted in night mood */
   --season: #6EC4BE;
-  --on-season: #121921;
-  --season-soft: #1A3138;
+  --on-season: #0F141F;
+  --season-soft: #161F2E;
 }
 
 [data-appearance="night"][data-season="winter"] {
@@ -102,19 +102,19 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-appearance]) {
     color-scheme: dark;
-    --bg: #121921;
-    --surface: #1B2430;
-    --ink: #EDEFE8;
-    --muted: #CAD4D8;
-    --accent: #93A7F7;
-    --on-accent: #121921;
-    --khaki: #CDB891;
+    --bg: #0F141F;
+    --surface: #182030;
+    --ink: #F3EFE6;
+    --muted: #C2CAD8;
+    --accent: #8FA8FF;
+    --on-accent: #0F141F;
+    --khaki: #D8C5A2;
     --brown: #8A6A55;
     --lamp: #F2B65A;
     --ink-line: #3A2A20;
     --season: #6EC4BE;
-    --on-season: #121921;
-    --season-soft: #1A3138;
+    --on-season: #0F141F;
+    --season-soft: #161F2E;
   }
 
   :root:not([data-appearance])[data-season="winter"] {

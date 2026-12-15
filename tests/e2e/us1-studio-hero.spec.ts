@@ -49,7 +49,7 @@ test.describe('US1: StudioHero viewport framing, mood & RTL parity', () => {
     const activeArtwork = isMobileProject() ? mobileSlot : desktopSlot
     await expect(activeArtwork).toHaveAttribute('dir', 'ltr')
     await expect(activeArtwork).toHaveAttribute('aria-hidden', 'true')
-    await expect(activeArtwork.locator('svg')).toBeVisible()
+    await expect(activeArtwork.locator('img').first()).toBeVisible()
 
     // Above-the-fold framing: H1, availability badge, and primary CTAs sit cleanly
     // in the initial viewport without colliding with the studio illustration.
@@ -83,10 +83,13 @@ test.describe('US1: StudioHero viewport framing, mood & RTL parity', () => {
     await expect(slot).toBeVisible()
     await expect(slot).toHaveAttribute('dir', 'ltr')
 
-    const scaleX = await slot.locator('svg').evaluate((el) => {
-      const transform = getComputedStyle(el).transform
-      return transform === 'none' ? 1 : new DOMMatrix(transform).a
-    })
+    const scaleX = await slot
+      .locator('img')
+      .first()
+      .evaluate((el) => {
+        const transform = getComputedStyle(el).transform
+        return transform === 'none' ? 1 : new DOMMatrix(transform).a
+      })
     expect(scaleX).toBe(1)
   })
 
@@ -126,7 +129,7 @@ test.describe('US1: StudioHero works with JavaScript disabled', () => {
       const slot = isMobileProject()
         ? page.locator('[data-studio-slot="hero-mobile"]')
         : page.locator('[data-studio-slot="hero-desktop"]')
-      await expect(slot.locator('svg')).toBeVisible()
+      await expect(slot.locator('img').first()).toBeVisible()
     }
   })
 })

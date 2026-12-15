@@ -130,13 +130,13 @@ export default async function SiteHeader({
         aria-label={tNav('label')}
         className="order-last row-start-2 col-span-2 max-sm:col-span-2 sm:order-none sm:row-start-1 sm:col-start-2 sm:justify-self-center"
       >
-        <ul className="flex list-none flex-wrap items-center justify-center gap-x-1 gap-y-0.5 p-0 max-sm:mx-auto max-sm:max-w-[20rem] max-sm:gap-x-0.5 max-sm:gap-y-0">
+        <ul className="flex list-none flex-wrap items-center justify-center gap-x-1 gap-y-0.5 p-0 max-sm:gap-x-0.5 max-sm:gap-y-0">
           {NAV_ITEMS.map(({ href, labelKey }) => (
             <li key={href}>
               <Link
                 href={href}
                 aria-current={currentPath === href ? 'page' : undefined}
-                className={`inline-flex min-h-11 items-center rounded-lg px-3 text-[0.9375rem] whitespace-nowrap underline-offset-4 transition-colors hover:bg-surface max-sm:px-2 max-sm:text-xs lg:px-3.5 ${
+                className={`inline-flex min-h-11 items-center rounded-lg px-3 text-[0.9375rem] whitespace-nowrap underline-offset-4 transition-colors hover:bg-surface max-sm:px-1.5 max-sm:text-xs lg:px-3.5 ${
                   currentPath === href ? 'font-semibold' : 'font-medium'
                 }`}
               >

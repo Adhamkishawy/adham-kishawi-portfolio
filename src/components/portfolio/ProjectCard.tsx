@@ -50,12 +50,12 @@ export default async function ProjectCard({
         </div>
       ) : null}
 
-      <p className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="rounded-full border border-accent/40 bg-bg px-2.5 py-0.5 font-medium text-accent">
+      <p className="flex flex-wrap items-center gap-2 text-xs">
+        <span className="rounded-md border border-ink/15 bg-bg/80 px-2.5 py-0.5 font-medium text-ink">
           {t(`categories.${project.category}`)}
         </span>
         {project.featured ? (
-          <span className="rounded-full border border-accent/65 px-2.5 py-0.5 font-medium text-accent">
+          <span className="rounded-md border border-accent/35 bg-accent/8 px-2.5 py-0.5 font-medium text-accent">
             {t('featuredBadge')}
           </span>
         ) : null}
