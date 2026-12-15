@@ -2,7 +2,6 @@ import { hasLocale } from 'next-intl'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 
-import ContactLinks from '@/components/ContactLinks'
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
 import ProjectCard from '@/components/portfolio/ProjectCard'
@@ -74,7 +73,7 @@ export default async function HomePage({ params }: HomePageProps) {
     <>
       <SiteHeader locale={locale} name={s.owner.name} ambientEffects={s.ambientEffects} />
       <RouteViewTransition>
-        <main id="main" className="flex flex-col gap-16 px-6 py-12 sm:py-20">
+        <main id="main" className="flex flex-col gap-12 px-4 py-6 sm:gap-16 sm:px-6 sm:py-16">
         <StudioHero
           s={s}
           profile={profile}
@@ -92,7 +91,7 @@ export default async function HomePage({ params }: HomePageProps) {
             id="featured-work"
             aria-labelledby="featured-work-heading"
             data-reveal
-            className="mx-auto w-full max-w-[60rem]"
+            className="mx-auto mt-2 w-full max-w-[60rem] sm:mt-4"
           >
             <h2
               id="featured-work-heading"
@@ -100,7 +99,7 @@ export default async function HomePage({ params }: HomePageProps) {
             >
               {t('featuredProjectsHeading')}
             </h2>
-            <ul className="mt-12 grid list-none items-stretch gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-12 grid list-none items-stretch gap-5 p-0 sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr]">
               {featuredProjects.map((project, index) => (
                 <li key={project.slug} className="h-full">
                   {index === 0 ? (
@@ -195,8 +194,9 @@ export default async function HomePage({ params }: HomePageProps) {
           </StudioPropFrame>
         ) : null}
 
-        {/* Closing contact band (FR-002) — always on, so its contact-desk prop
-            (T023, US2) renders on every Home visit. */}
+        {/* Closing contact invitation band (FR-002): keeps `#contact` focused
+            without repeating all 7 footer social icons right above SiteFooter,
+            while keeping mailto & /contact form CTA reachable (E2E verified). */}
         <StudioPropFrame
           as="section"
           slot="prop-contact-desk"
@@ -210,17 +210,23 @@ export default async function HomePage({ params }: HomePageProps) {
           >
             {t('contactHeading')}
           </h2>
-          <div className="mt-4">
-            <ContactLinks contact={s.contact} social={s.social} />
-          </div>
+          <p className="mt-2 leading-relaxed text-muted">{s.contact.responseTimePromise}</p>
           {/* FR-016: the band links to the dedicated contact page — no embedded form. */}
-          <div className="mt-4">
+          <div className="mt-5 flex flex-wrap items-center gap-3">
             <Link
               href="/contact"
-              className="inline-flex min-h-11 items-center rounded-md border border-muted/50 px-4 text-sm underline-offset-4 hover:border-accent hover:underline"
+              className="inline-flex min-h-11 items-center rounded-md bg-accent px-5 text-sm font-medium text-on-accent underline-offset-4 hover:underline"
             >
               {t('contactFormLink')}
             </Link>
+            {s.contact.email ? (
+              <a
+                href={`mailto:${s.contact.email}`}
+                className="inline-flex min-h-11 items-center rounded-md border border-ink/25 px-4 text-sm font-medium text-ink underline-offset-4 hover:border-accent hover:underline"
+              >
+                <bdi dir="ltr">{s.contact.email}</bdi>
+              </a>
+            ) : null}
           </div>
         </StudioPropFrame>
       </main>

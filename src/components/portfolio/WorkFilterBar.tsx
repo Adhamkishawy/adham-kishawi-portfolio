@@ -26,11 +26,11 @@ export default async function WorkFilterBar({ filters, skills, locale }: WorkFil
 
   const chip = (active: boolean): string =>
     active
-      ? 'inline-flex min-h-11 items-center rounded-full border border-accent bg-accent px-3 text-sm font-semibold text-on-accent underline-offset-4'
-      : 'inline-flex min-h-11 items-center rounded-full border border-muted/50 bg-surface px-3 text-sm font-medium text-ink underline-offset-4 hover:underline'
+      ? 'inline-flex min-h-11 items-center rounded-full border border-accent bg-accent px-3.5 text-sm font-semibold text-on-accent underline-offset-4'
+      : 'inline-flex min-h-11 items-center rounded-full border border-ink/25 bg-surface px-3.5 text-sm font-medium text-ink underline-offset-4 hover:border-accent hover:underline'
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="studio-card flex flex-col gap-3.5 p-4 sm:p-5">
       <nav aria-label={t('filterCategoryLabel')}>
         <ul className="flex list-none flex-wrap gap-2 p-0">
           <li>

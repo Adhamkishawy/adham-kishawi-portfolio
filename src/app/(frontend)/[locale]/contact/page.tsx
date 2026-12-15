@@ -110,12 +110,12 @@ export default async function ContactPage({ params, searchParams }: ContactPageP
         ambientEffects={s.ambientEffects}
       />
       <RouteViewTransition>
-        <main id="main" className="px-6 py-12 sm:py-16">
+        <main id="main" className="px-4 py-7 sm:px-6 sm:py-12">
           <StudioPropFrame
             as="section"
             slot="prop-contact-desk"
             id="contact"
-            className="mx-auto flex w-full max-w-[44rem] flex-col gap-8 wrap-anywhere"
+            className="mx-auto flex w-full max-w-[44rem] flex-col gap-6 wrap-anywhere"
           >
             <div className="flex flex-col gap-3">
               <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">

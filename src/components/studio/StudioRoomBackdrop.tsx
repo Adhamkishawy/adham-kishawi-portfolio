@@ -55,7 +55,7 @@ export function StudioRoomWallLayer() {
       style={{
         // Faint top darkening under the ceiling line + a whisper of side
         // shading: depth by light, not decoration (day-light from the window).
-        backgroundImage: `linear-gradient(180deg, color-mix(in srgb, var(--ink) 5%, transparent) 0, transparent 120px), linear-gradient(90deg, color-mix(in srgb, var(--ink) 3%, transparent) 0, transparent 140px), linear-gradient(270deg, color-mix(in srgb, var(--ink) 3%, transparent) 0, transparent 140px)`,
+        backgroundImage: `linear-gradient(180deg, color-mix(in srgb, var(--ink) 6%, transparent) 0, transparent 120px), repeating-linear-gradient(90deg, transparent 0 279px, color-mix(in srgb, var(--ink) 3%, transparent) 279px 281px)`,
       }}
     />
   )
@@ -120,19 +120,27 @@ function WindowViewArt({ season }: { season: SeasonId }) {
     case 'winter':
       return (
         <g>
-          <rect x="24" y="24" width="152" height="208" fill="var(--season-soft)" />
+          {/* Daylight winter sky + gentle morning sun; Night view swaps to crescent & stars */}
+          <g className="studio-day-only">
+            <rect x="24" y="24" width="152" height="208" fill="#CFE2F2" />
+            <circle cx="136" cy="64" r="14" fill="#F4D37D" stroke={INK} strokeWidth="2" />
+            <path d="M44 78 Q58 66 74 76 Q88 68 96 80 L40 80 Z" fill="#FFFFFF" opacity="0.88" />
+          </g>
+          <g className="studio-night-only">
+            <rect x="24" y="24" width="152" height="208" fill="#1F3247" />
+            <circle cx="138" cy="66" r="12" fill="var(--lamp)" stroke={INK} strokeWidth="2" />
+            <circle cx="133" cy="61" r="10" fill="#1F3247" />
+            <circle cx="52" cy="92" r="2.6" fill="#FFFFFF" opacity="0.85" />
+            <circle cx="84" cy="112" r="2.2" fill="#FFFFFF" opacity="0.75" />
+            <circle cx="118" cy="86" r="2" fill="#FFFFFF" opacity="0.85" />
+            <circle cx="66" cy="132" r="2.2" fill="#FFFFFF" opacity="0.75" />
+            <circle cx="146" cy="128" r="2.6" fill="#FFFFFF" opacity="0.85" />
+          </g>
           <path d="M24 176 L176 176 L176 232 L24 232 Z" fill={SNOW} />
           <path
             d="M28 184 L54 184 L54 160 L78 160 L78 184 L110 184 L110 152 L130 152 L130 184 L152 184 L152 168 L172 168 L172 196 L28 196 Z"
             fill={GROUND}
           />
-          <circle cx="138" cy="66" r="12" fill="var(--lamp)" stroke={INK} strokeWidth="2" />
-          <circle cx="133" cy="61" r="10" fill="var(--season-soft)" />
-          <circle cx="52" cy="92" r="2.6" fill="var(--surface)" />
-          <circle cx="84" cy="112" r="2.2" fill="var(--surface)" />
-          <circle cx="118" cy="86" r="2" fill="var(--surface)" />
-          <circle cx="66" cy="132" r="2.2" fill="var(--surface)" />
-          <circle cx="146" cy="128" r="2.6" fill="var(--surface)" />
         </g>
       )
     case 'spring':
@@ -204,7 +212,7 @@ export function StudioRoomWindowLayer({ season }: { season: SeasonId }) {
          1920px (caught by the layout furniture-never-behind-text matrix).
          34.75rem keeps 12px clearance at 1920 and stays fully on-screen from
          1440px up via the narrower low-end clamp. */
-      className="pointer-events-none absolute top-[clamp(168px,19vh,228px)] right-[calc(50%_+_35rem)] hidden w-[clamp(124px,10vw,168px)] min-[1440px]:block" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
+      className="pointer-events-none absolute top-[clamp(186px,21vh,244px)] right-[calc(50%_+_35rem)] hidden w-[clamp(124px,10vw,168px)] min-[1440px]:block" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
     >
       <svg viewBox="0 0 200 264" shapeRendering="geometricPrecision" aria-hidden="true" focusable="false" className="h-auto w-full select-none">
         <rect x="4" y="254" width="192" height="7" rx="3.5" fill={SHADOW} opacity="0.12" />
@@ -324,7 +332,7 @@ export function StudioRoomBookcaseLayer() {
     <div
       data-room-layer="bookcase"
       data-room-season-slot="room-props"
-      className="pointer-events-none absolute bottom-[var(--room-floor-h)] right-[calc(50%_+_32rem)] hidden w-[clamp(176px,13vw,260px)] min-[1440px]:block" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
+      className="pointer-events-none absolute bottom-[var(--room-floor-h)] right-[calc(50%_+_32.5rem)] hidden w-[clamp(172px,12.5vw,248px)] min-[1440px]:block" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
     >
       <svg viewBox="0 0 300 640" shapeRendering="geometricPrecision" aria-hidden="true" focusable="false" className="h-auto w-full select-none">
         {/* Contact shadow where the case meets the boards */}
@@ -441,7 +449,7 @@ export function StudioRoomDoorLayer() {
   return (
     <div
       data-room-layer="door"
-      className="pointer-events-none absolute bottom-[var(--room-floor-h)] left-[calc(50%_+_32rem)] hidden h-[clamp(220px,42vh,400px)] min-[1440px]:block" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
+      className="pointer-events-none absolute bottom-[var(--room-floor-h)] left-[calc(50%_+_32.5rem)] hidden h-[clamp(216px,40vh,390px)] min-[1440px]:block" /* logical-css-ignore: decorative room art uses physical coords (contracts/room-dom.md §2) */
     >
       <svg viewBox="0 0 190 430" shapeRendering="geometricPrecision" aria-hidden="true" focusable="false" className="h-full w-auto select-none">
         <ellipse cx="95" cy="424" rx="80" ry="7" fill={SHADOW} opacity="0.12" />

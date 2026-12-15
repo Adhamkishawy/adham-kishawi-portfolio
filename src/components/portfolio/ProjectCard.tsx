@@ -78,9 +78,23 @@ export default async function ProjectCard({
 
       <Link
         href={`/work/${project.slug}`}
-        className="mt-auto inline-flex min-h-11 items-center pt-2 font-medium underline-offset-4 hover:underline"
+        className="group/link mt-auto inline-flex min-h-11 items-center gap-1.5 pt-3 font-medium underline-offset-4 hover:underline"
       >
-        {t('readCaseStudy')}
+        <span>{t('readCaseStudy')}</span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 16 16"
+          width="15"
+          height="15"
+          className="shrink-0 transition-transform group-hover/link:translate-x-0.5 rtl:rotate-180 rtl:group-hover/link:-translate-x-0.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" />
+        </svg>
       </Link>
     </article>
   )

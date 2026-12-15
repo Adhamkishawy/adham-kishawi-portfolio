@@ -5,12 +5,19 @@ function MobileWindowView({ season }: { season: SeasonId }) {
     case 'winter':
       return (
         <g>
-          <rect x="128" y="20" width="96" height="86" rx="8" fill="#4E6D8C" />
+          <g className="studio-day-only">
+            <rect x="128" y="20" width="96" height="86" rx="8" fill="#CFE2F2" />
+            <circle cx="198" cy="40" r="9" fill="#F4D37D" stroke="var(--ink-line)" strokeWidth="1.8" />
+            <path d="M138 50 Q148 42 160 49 Q168 44 174 52 L136 52 Z" fill="#FFFFFF" opacity="0.88" />
+          </g>
+          <g className="studio-night-only">
+            <rect x="128" y="20" width="96" height="86" rx="8" fill="#1F3247" />
+            <circle cx="198" cy="40" r="9" fill="#F3E5C8" />
+            <circle cx="202" cy="38" r="7.5" fill="#1F3247" />
+            <circle cx="152" cy="48" r="2.2" fill="#FFFFFF" />
+            <circle cx="172" cy="60" r="2" fill="#FFFFFF" />
+          </g>
           <path d="M128 82 L224 82 L224 106 L128 106 Z" fill="#DAE6F2" />
-          <circle cx="198" cy="40" r="9" fill="#F3E5C8" />
-          <circle cx="202" cy="38" r="7.5" fill="#4E6D8C" />
-          <circle cx="152" cy="48" r="2.2" fill="#FFFFFF" />
-          <circle cx="172" cy="60" r="2" fill="#FFFFFF" />
         </g>
       )
     case 'spring':
@@ -65,6 +72,12 @@ export function StudioHeroMobileSvg({ season }: { season: SeasonId }) {
       shapeRendering="geometricPrecision"
       className="h-auto w-full select-none"
     >
+      <defs>
+        <linearGradient id="studio-mobile-lamp-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--lamp)" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="var(--lamp)" stopOpacity="0.18" />
+        </linearGradient>
+      </defs>
       {/* Framed studio window */}
       <rect
         x="122"
@@ -89,10 +102,10 @@ export function StudioHeroMobileSvg({ season }: { season: SeasonId }) {
       />
       <line x1="176" y1="20" x2="176" y2="106" stroke="var(--ink-line)" strokeWidth="2.5" />
 
-      {/* Warm lamp glow cone */}
+      {/* Warm lamp glow cone (stops clear of monitor bezel) */}
       <polygon
-        points="272,66 206,154 328,154 300,66"
-        fill="var(--lamp)"
+        points="272,66 218,154 334,154 300,66"
+        fill="url(#studio-mobile-lamp-grad)"
         className="studio-lamp-glow"
       />
 

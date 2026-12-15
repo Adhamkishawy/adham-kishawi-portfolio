@@ -457,7 +457,7 @@ export default function ContactForm({
       <button
         type="submit"
         disabled={isPending}
-        className="inline-flex min-h-11 w-fit items-center justify-center rounded-md bg-accent px-5 font-medium text-on-accent underline-offset-4 hover:underline disabled:opacity-60"
+        className="me-auto inline-flex min-h-11 w-fit items-center justify-center rounded-md bg-accent px-5 font-medium text-on-accent underline-offset-4 hover:underline disabled:opacity-60"
       >
         {isPending ? labels.submitting : labels.submit}
       </button>

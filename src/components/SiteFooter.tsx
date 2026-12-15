@@ -32,7 +32,7 @@ export default async function SiteFooter({ contact, social }: SiteFooterProps) {
         </div>
         <div className="flex flex-col gap-3">
           <p className="text-sm font-semibold text-muted">
-            {t('contactHeading')}
+            {t('socialHeading')}
           </p>
           <ContactLinks contact={contact} social={social} />
         </div>

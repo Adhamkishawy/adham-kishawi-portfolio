@@ -128,15 +128,15 @@ export default async function SiteHeader({
           column on ≥sm; on 320px it wraps as a full-width second row. */}
       <nav
         aria-label={tNav('label')}
-        className="order-last row-start-2 col-span-2 min-w-0 max-sm:col-span-2 max-sm:border-t max-sm:border-ink/10 max-sm:pt-1 sm:order-none sm:row-start-1 sm:col-start-2 sm:justify-self-center"
+        className="order-last row-start-2 col-span-2 max-sm:col-span-2 sm:order-none sm:row-start-1 sm:col-start-2 sm:justify-self-center"
       >
-        <ul className="studio-nav-list flex list-none flex-wrap items-center justify-center gap-x-0.5 gap-y-0.5 p-0 max-sm:flex-nowrap max-sm:justify-start max-sm:overflow-x-auto max-sm:px-1">
+        <ul className="flex list-none flex-wrap items-center justify-center gap-x-1 gap-y-0.5 p-0 max-sm:mx-auto max-sm:max-w-[20rem] max-sm:gap-x-0.5 max-sm:gap-y-0">
           {NAV_ITEMS.map(({ href, labelKey }) => (
-            <li key={href} className="shrink-0">
+            <li key={href}>
               <Link
                 href={href}
                 aria-current={currentPath === href ? 'page' : undefined}
-                className={`inline-flex min-h-11 items-center rounded-lg px-3 text-sm whitespace-nowrap underline-offset-4 transition-colors hover:bg-surface ${
+                className={`inline-flex min-h-11 items-center rounded-lg px-3 text-[0.9375rem] whitespace-nowrap underline-offset-4 transition-colors hover:bg-surface max-sm:px-2 max-sm:text-xs lg:px-3.5 ${
                   currentPath === href ? 'font-semibold' : 'font-medium'
                 }`}
               >
@@ -151,7 +151,7 @@ export default async function SiteHeader({
           moved OUT of the row: it anchors under the bar's inline-end edge
           (inside LampSwitch) so it hangs into the room instead of crowding
           the controls against the viewport top. */}
-      <div className="flex items-center gap-3 sm:col-start-3 sm:justify-self-end">
+      <div className="flex items-center gap-3 justify-self-end sm:col-start-3">
         {/* The weather dial (ambient pause) — diegetic control in a pill. */}
         <AmbientEffectsToggle
           label={tSeason('ambientPauseLabel')}

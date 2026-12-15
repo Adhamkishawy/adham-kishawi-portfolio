@@ -5,19 +5,27 @@ function DesktopWindowScene({ season }: { season: SeasonId }) {
     case 'winter':
       return (
         <g>
-          <rect x="292" y="42" width="166" height="170" rx="8" fill="#4E6D8C" />
+          <g className="studio-day-only">
+            <rect x="292" y="42" width="166" height="170" rx="8" fill="#CFE2F2" />
+            <circle cx="418" cy="76" r="14" fill="#F4D37D" stroke="var(--ink-line)" strokeWidth="2" />
+            <path d="M314 92 Q328 80 344 90 Q358 82 366 94 L310 94 Z" fill="#FFFFFF" opacity="0.88" />
+          </g>
+          <g className="studio-night-only">
+            <rect x="292" y="42" width="166" height="170" rx="8" fill="#1F3247" />
+            <circle cx="418" cy="76" r="14" fill="#F3E5C8" />
+            <circle cx="424" cy="72" r="12" fill="#1F3247" />
+            <circle cx="326" cy="78" r="3" fill="#FFFFFF" opacity="0.85" />
+            <circle cx="358" cy="98" r="2.5" fill="#FFFFFF" opacity="0.75" />
+            <circle cx="390" cy="70" r="2" fill="#FFFFFF" opacity="0.8" />
+          </g>
           <path d="M292 156 L458 156 L458 212 L292 212 Z" fill="#DAE6F2" />
           {/* Distant skyline silhouettes */}
           <path
             d="M296 164 L322 164 L322 140 L346 140 L346 164 L378 164 L378 134 L398 134 L398 164 L424 164 L424 146 L454 146 L454 176 L296 176 Z"
-            fill="#324B63"
+            fill="#4E6D8C"
+            opacity="0.78"
           />
-          <circle cx="418" cy="76" r="14" fill="#F3E5C8" />
-          <circle cx="424" cy="72" r="12" fill="#4E6D8C" />
           {/* Snowflakes inside pane */}
-          <circle cx="326" cy="78" r="3" fill="#FFFFFF" />
-          <circle cx="358" cy="98" r="2.5" fill="#FFFFFF" />
-          <circle cx="390" cy="70" r="2" fill="#FFFFFF" />
           <circle cx="342" cy="120" r="2.5" fill="#FFFFFF" />
           <circle cx="436" cy="112" r="3" fill="#FFFFFF" />
         </g>
@@ -213,6 +221,12 @@ export function StudioHeroDesktopSvg({ season }: { season: SeasonId }) {
       shapeRendering="geometricPrecision"
       className="h-auto w-full select-none"
     >
+      <defs>
+        <linearGradient id="studio-hero-lamp-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--lamp)" stopOpacity="0.92" />
+          <stop offset="100%" stopColor="var(--lamp)" stopOpacity="0.16" />
+        </linearGradient>
+      </defs>
       {/* Framed studio window */}
       <rect
         x="282"
@@ -239,7 +253,16 @@ export function StudioHeroDesktopSvg({ season }: { season: SeasonId }) {
       <line x1="375" y1="42" x2="375" y2="212" stroke="var(--ink-line)" strokeWidth="2.5" />
       <line x1="292" y1="128" x2="458" y2="128" stroke="var(--ink-line)" strokeWidth="2.5" />
 
-      {/* Left floating shelf + books + terracotta succulent */}
+      {/* Left floating shelf + contact shadow + books + terracotta succulent */}
+      <rect
+        x="48"
+        y="122"
+        width="168"
+        height="5"
+        rx="2.5"
+        fill="var(--ink-line)"
+        opacity="0.14"
+      />
       <rect
         x="44"
         y="108"
@@ -319,10 +342,10 @@ export function StudioHeroDesktopSvg({ season }: { season: SeasonId }) {
       <line x1="518" y1="114" x2="562" y2="114" stroke="var(--season)" strokeWidth="2.5" strokeLinecap="round" />
       <line x1="518" y1="128" x2="554" y2="128" stroke="var(--ink-line)" strokeWidth="2.5" strokeLinecap="round" />
 
-      {/* Lamp glow light cone (pure CSS shift for Daylight vs Lamp-on) */}
+      {/* Lamp glow light cone (pure CSS shift for Daylight vs Lamp-on; stops clear of monitor) */}
       <polygon
-        points="512,174 378,334 596,334 552,174"
-        fill="var(--lamp)"
+        points="514,174 448,334 604,334 554,174"
+        fill="url(#studio-hero-lamp-grad)"
         className="studio-lamp-glow"
       />
 
