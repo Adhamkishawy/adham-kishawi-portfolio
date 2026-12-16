@@ -10,16 +10,14 @@ import {
 
 describe('ROOM_LAYERS manifest (data-model.md §2, contracts/room-dom.md §2)', () => {
   it('contains exactly the contract layers (architecture B, in-flow)', () => {
-    expect(ROOM_LAYERS.map((layer) => layer.id)).toEqual([
-      'wall',
-      'ceiling',
-      'wainscot',
-      'window',
-      'gallery',
-      'bookcase',
-      'door',
-      'floor',
-    ])
+    expect(ROOM_LAYERS.map((layer) => layer.id)).toEqual(['wall', 'ceiling', 'wainscot', 'floor'])
+  })
+
+  it('the gutter furniture stays removed (05-studio-day-direction §5, 2026-12-16)', () => {
+    const ids = ROOM_LAYERS.map((layer) => layer.id as string)
+    for (const removed of ['window', 'gallery', 'bookcase', 'door']) {
+      expect(ids, removed).not.toContain(removed)
+    }
   })
 
   it('every layer is RTL-invariant — room art is never mirrored (constitution II)', () => {
@@ -45,11 +43,12 @@ describe('ROOM_LAYERS manifest (data-model.md §2, contracts/room-dom.md §2)', 
     expect(PARALLAX_MAX_DISPLACEMENT_PX).toBe(24)
   })
 
-  it('season slots exist only on window + room-prop layers (Feature 003 preset contract)', () => {
-    const slotted = ROOM_LAYERS.filter((layer) => layer.seasonSlot !== null).map(
-      (layer) => layer.seasonSlot,
-    )
-    expect(new Set(slotted)).toEqual(new Set(['window', 'room-props']))
+  it('only the floor carries a season slot (room-props) since the furniture removal', () => {
+    const slotted = ROOM_LAYERS.filter((layer) => layer.seasonSlot !== null).map((layer) => [
+      layer.id,
+      layer.seasonSlot,
+    ])
+    expect(slotted).toEqual([['floor', 'room-props']])
   })
 
   it('roomLayerById resolves every id and rejects unknown ones', () => {

@@ -615,8 +615,8 @@
   }
 
   /*
-   * Plant sway (FR-013): the hero succulent and the room's shelf sprig lean a
-   * degree or two from their stem. Transform-only on an SVG group; the pivot is
+   * Plant sway (FR-013): the hero succulent and the skills-shelf prop sprig
+   * lean a degree or two from their stem. Transform-only on an SVG group; the pivot is
    * the stem attachment (bottom center of the leaf group's own box).
    */
   .studio-plant-sway {

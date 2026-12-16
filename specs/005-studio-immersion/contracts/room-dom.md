@@ -2,6 +2,15 @@
 
 The room stage's structural promise to pages, the mascot feature and tests. Consumer-facing surface only; internals may change.
 
+> **Amendment 2026-12-16 (Feature 007 "A Day in the Studio").** The four gutter furniture layers
+> `window`, `gallery`, `bookcase` and `door` are **removed** from the stage — their flat line-art
+> style clashed with the painted hero (`docs/rnd/05-studio-day-direction.md` §5). The stage now
+> renders only `wall`, `ceiling`, `wainscot` and `floor`; only `floor` carries a
+> `data-room-season-slot` (`room-props`), and there is no `window` season slot on the room any more
+> (the hero keeps its own `data-season-window`). The §2 listing and the furniture anchoring note
+> below are kept as the original 005 record; the §5 stability promise now covers the four
+> remaining ids. Source of truth: `src/lib/studio-room.ts` (`ROOM_LAYERS`).
+
 ## §1 Mount point
 
 `src/app/(frontend)/[locale]/layout.tsx` wraps the whole page (header/main/footer) in a RELATIVE wrapper with `padding-bottom` equal to the floor height; `<StudioRoomStage />` is its first child — `position: absolute; inset: 0; z-index: -1` — so the room spans exactly the rendered document height and scrolls WITH the content (architecture B, research.md §2).
