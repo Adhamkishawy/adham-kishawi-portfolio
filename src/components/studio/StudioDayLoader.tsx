@@ -77,7 +77,9 @@ export default function StudioDayLoader({ route }: StudioDayLoaderProps) {
 
     const evaluate = () => {
       const input = env.read()
-      const motionOk = !input.prefersReducedMotion && !input.saveData && !input.ambientPaused
+      // Story motion: only the system preferences gate it — the header's ambient
+      // toggle pauses decoration, never the camera (resolveStoryGate).
+      const motionOk = !input.prefersReducedMotion && !input.saveData
       const wantStage = motionOk && cinematic.matches && stations.length > 0
       const wantLenis = motionOk && fine.matches
 

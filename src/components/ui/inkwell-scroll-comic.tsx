@@ -4,7 +4,7 @@ import * as React from 'react'
 
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
-import { motionEnvironment, resolveMotionGate } from '@/lib/motion-gating'
+import { motionEnvironment, resolveStoryGate } from '@/lib/motion-gating'
 import { cn } from '@/lib/utils'
 
 export type ComicLink = { label: string; href: string }
@@ -150,7 +150,7 @@ export function InkwellScrollComic({
     if (!root || !scroller || !track || !stage || !A || !Bp || !C || !disc || !outroEl) return
 
     const env = motionEnvironment()
-    let still = resolveMotionGate(env.read()) === 'static'
+    let still = resolveStoryGate(env.read()) === 'static'
 
     const q = (el: Element, s: string) => el.querySelector(s) as HTMLElement
     const aCam = q(A, '.isc-cam')
@@ -483,8 +483,8 @@ export function InkwellScrollComic({
     const onVisibility = () => {
       if (!document.hidden) wake()
     }
-    const unsubGate = env.subscribe((next) => {
-      still = next === 'static'
+    const unsubGate = env.subscribe((_gate, input) => {
+      still = resolveStoryGate(input) === 'static'
       wake()
     })
 

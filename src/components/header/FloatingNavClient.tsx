@@ -15,7 +15,7 @@ import { annotate } from 'rough-notation'
 import type { RoughAnnotation } from 'rough-notation/lib/model'
 
 import { Link } from '@/i18n/navigation'
-import { motionEnvironment, resolveMotionGate, type MotionGate } from '@/lib/motion-gating'
+import { motionEnvironment, resolveStoryGate, type MotionGate } from '@/lib/motion-gating'
 
 export type NavIconKey = 'work' | 'about' | 'services' | 'resume' | 'contact'
 
@@ -84,9 +84,9 @@ export function FloatingNavProvider({ currentPath, children }: FloatingNavProvid
   useEffect(() => {
     const env = motionEnvironment()
     queueMicrotask(() => {
-      setGate(resolveMotionGate(env.read()))
+      setGate(resolveStoryGate(env.read()))
     })
-    return env.subscribe((next) => setGate(next))
+    return env.subscribe((_gate, input) => setGate(resolveStoryGate(input)))
   }, [])
 
   useEffect(() => {

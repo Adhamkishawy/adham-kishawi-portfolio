@@ -795,9 +795,9 @@
     animation-duration: 260ms;
   }
 
-  /* Contract §2: 'static' ⇒ transitions instant. Four kill switches:
-     the OS reduced-motion preference, the ambient-pause mirror (set from
-     localStorage when the header toggle hydrates), the motion runtime's own
+  /* Contract §2: 'static' ⇒ transitions instant. Kill switches: the OS
+     reduced-motion preference (the ambient toggle no longer applies: it pauses
+     decoration only, 2026-12-17), the motion runtime's own
      gate flag (also covers saveData once booted), and INVERSE gating: until
      the runtime has confirmed 'full' the attribute is absent, so a save-data
      or JS-failed visit never sees a crossfade on its first navigation. */
@@ -810,9 +810,6 @@
     }
   }
 
-  html[data-ambient-paused='true']::view-transition-group(page-body),
-  html[data-ambient-paused='true']::view-transition-old(page-body),
-  html[data-ambient-paused='true']::view-transition-new(page-body),
   html:not([data-motion-active='true'])::view-transition-group(page-body),
   html:not([data-motion-active='true'])::view-transition-old(page-body),
   html:not([data-motion-active='true'])::view-transition-new(page-body) {

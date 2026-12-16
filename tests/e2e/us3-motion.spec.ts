@@ -83,21 +83,24 @@ test.describe('motion layer (US3)', () => {
       }
     })
 
-    test(`ambient pause freezes room life and recovery restores it (${locale})`, async ({ page }) => {
+    test(`ambient pause stops decoration only, story motion keeps running (${locale})`, async ({ page }) => {
       // Under reduced-motion the ambient controls are display:none (the gate
       // is already static there — covered by the dedicated test below).
       test.skip(isReducedMotionProject(), 'ambient controls are hidden under reduced motion')
       await page.goto(`/${locale}`)
       await expect(page.locator('html')).toHaveAttribute('data-motion-active', 'true')
 
-      // One control, one meaning (FR-013): pausing ambient effects ⇒ static gate.
+      // 2026-12-17: the ambient toggle pauses DECORATION only (resolveStoryGate):
+      // the story motion (reveals, transitions) keeps running while paused.
       const pauseLabel = locale === 'en' ? 'Ambient motion' : 'حركة الجو'
       const toggle = page.getByRole('button', { name: pauseLabel })
       await toggle.click()
-      await expect(page.locator('html')).toHaveAttribute('data-motion-active', 'false')
+      await expect(page.locator('html')).toHaveAttribute('data-ambient-paused', 'true')
+      await page.waitForTimeout(500)
+      await expect(page.locator('html')).toHaveAttribute('data-motion-active', 'true')
 
-      // Unpausing recovers to full motion (contract §2 re-registration).
       await toggle.click()
+      await expect(page.locator('html')).toHaveAttribute('data-ambient-paused', 'false')
       await expect(page.locator('html')).toHaveAttribute('data-motion-active', 'true')
     })
   }

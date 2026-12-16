@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 
-import { motionEnvironment } from '@/lib/motion-gating'
+import { motionEnvironment, resolveStoryGate } from '@/lib/motion-gating'
 import { ROOM_LAYERS, parallaxDisplacementPx } from '@/lib/studio-room'
 
 /**
@@ -76,8 +76,7 @@ export default function StudioMotionLoader() {
       })
 
       // Re-check the gate in case it flipped while the chunk loaded.
-      const input = motionEnvironment().read()
-      if (input.prefersReducedMotion || input.saveData || input.ambientPaused || input.hidden) {
+      if (resolveStoryGate(motionEnvironment().read()) === 'static') {
         teardown()
         setFlag(false)
       }
@@ -87,8 +86,9 @@ export default function StudioMotionLoader() {
     }
 
     const env = motionEnvironment()
-    const unsub = env.subscribe((gate) => {
-      if (gate === 'static') {
+    // Story gate: the ambient toggle pauses decoration only (resolveStoryGate).
+    const unsub = env.subscribe((_gate, input) => {
+      if (resolveStoryGate(input) === 'static') {
         teardown()
         setFlag(false)
       } else {
