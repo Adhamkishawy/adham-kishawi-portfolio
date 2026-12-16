@@ -121,6 +121,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
               {profile.photo ? (
                 <StudioPropFrame as="div" slot="prop-about-photo">
                   <div dir="ltr" className="flex">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={profile.photo.src}
                       alt={profile.photo.alt}

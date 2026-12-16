@@ -74,8 +74,11 @@ Every station is a **generic** spot in the room (Principle III: new content neve
   footer, mobile vignette crops, plus the mascot poses the stations need.
 - Provenance: every generated file is listed in `public/studio/CREDITS.md` with the tool and date.
 
-## 8. Things only Adham can provide (blocking for an award submission)
-- Real projects (at least 3) with screenshots, his real role, and outcomes.
-- A real photo for About, CV PDFs (EN + AR), real testimonials or none.
-- A real domain (~$10/yr at cost from Cloudflare). A `workers.dev` preview with `noindex` cannot
-  be submitted. The Awwwards submission itself is paid; check the current fee before submitting.
+## 8. Content and submission (updated 2026-12-16)
+- Adham is **not** submitting to Awwwards; the bar is the quality level only. No domain or
+  submission fee is needed for this feature.
+- Adham asked for realistic filler content that he will edit later from the dashboard. Filler
+  replaces the "DEMO —" seed text for projects, services, process, FAQ and experience, and stays in
+  the seed file (editable, never hardcoded). **Testimonials stay hidden** until real ones exist
+  (Principle VII: no fabricated endorsements); the station is skipped, not faked.
+- Adham will provide a real photo for About; until then the About photo slot stays empty.

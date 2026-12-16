@@ -70,21 +70,22 @@ export default function StudioIntro({ welcome, skip }: StudioIntroProps) {
     const h1 = document.querySelector('h1')
     if (!h1) return
 
-    timers.current.raf1 = window.requestAnimationFrame(() => {
-      timers.current.raf2 = window.requestAnimationFrame(() => {
+    const handles = timers.current
+    handles.raf1 = window.requestAnimationFrame(() => {
+      handles.raf2 = window.requestAnimationFrame(() => {
         // Re-check: the gate may have flipped while waiting for paint.
         const now = env.read()
         if (now.prefersReducedMotion || now.saveData || now.ambientPaused || now.hidden) return
         markIntroSeen()
         setPlaying(true)
-        timers.current.timeout = window.setTimeout(() => setPlaying(false), 2300)
+        handles.timeout = window.setTimeout(() => setPlaying(false), 2300)
       })
     })
 
     return () => {
-      cancelAnimationFrame(timers.current.raf1)
-      cancelAnimationFrame(timers.current.raf2)
-      if (timers.current.timeout !== undefined) window.clearTimeout(timers.current.timeout)
+      cancelAnimationFrame(handles.raf1)
+      cancelAnimationFrame(handles.raf2)
+      if (handles.timeout !== undefined) window.clearTimeout(handles.timeout)
     }
   }, [])
 
