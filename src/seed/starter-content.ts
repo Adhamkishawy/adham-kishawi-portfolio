@@ -15,20 +15,47 @@
  *    add the original back — run it once per environment.
  * 3. ONE revalidate call for the affected cache tags.
  *
- * Testimonials are intentionally absent (Principle VII: no fabricated
- * endorsements); with fewer than 2 published testimonials the public readers
- * hide the section entirely (FR-021, src/lib/content/testimonials.ts).
+ * Testimonials are intentionally absent: Adham decided on 2026-12-16 that the
+ * public site shows no testimonials section at all.
  */
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { getPayload } from 'payload'
+import { getPayload, type Payload } from 'payload'
 
 import config from '@payload-config'
 
 import { revalidateContentTags } from '@/hooks/revalidateContent'
 
 import { createContentEntries, removeDemoEntries, type ContentEntriesJson } from './content-entries'
+
+/**
+ * The About portrait (generated from Adham's own photos at his request,
+ * 2026-12-16; provenance in art/005-portrait/NOTES.md). Set only while the
+ * global has no photo, so a photo Adham picks in the dashboard always wins.
+ */
+const STARTER_ABOUT_PHOTO = {
+  photoSrc: '/images/adham-portrait.webp',
+  photoAlt: {
+    en: 'Adham Kishawi smiling in a beige zip jacket, in his studio by the window',
+    ar: 'أدهم قيشاوي مبتسم بجاكيت بيج في الاستوديو بتاعه جنب الشباك',
+  },
+}
+
+async function setStarterAboutPhoto(payload: Payload): Promise<void> {
+  const about = await payload.findGlobal({ slug: 'about-profile', overrideAccess: true })
+  if (typeof about?.photoSrc === 'string' && about.photoSrc.trim() !== '') {
+    console.log('about-profile photo: kept (already set)')
+    return
+  }
+  await payload.updateGlobal({
+    slug: 'about-profile',
+    overrideAccess: true,
+    data: STARTER_ABOUT_PHOTO,
+    context: { skipRevalidate: true },
+  })
+  console.log('about-profile photo: set')
+}
 
 try {
   const file = path.resolve(process.cwd(), 'content/seed/starter-content.json')
@@ -37,9 +64,10 @@ try {
 
   await removeDemoEntries(payload)
   await createContentEntries(payload, content)
+  await setStarterAboutPhoto(payload)
 
   // One signed drop for the whole run (testimonials included: the DEMO ones are gone).
-  await revalidateContentTags(['projects', 'services', 'testimonials', 'timeline', 'faq'])
+  await revalidateContentTags(['projects', 'services', 'testimonials', 'timeline', 'faq', 'about-profile'])
 
   await payload.destroy()
   process.exit(0)

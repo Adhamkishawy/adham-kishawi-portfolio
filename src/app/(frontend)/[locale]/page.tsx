@@ -7,7 +7,6 @@ import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
 import ServiceCard from '@/components/portfolio/ServiceCard'
 import SkillBadgeList from '@/components/portfolio/SkillBadgeList'
-import TestimonialStrip from '@/components/portfolio/TestimonialStrip'
 import FeaturedWorkCarousel from '@/components/studio/FeaturedWorkCarousel'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import SeasonalFrostFrame from '@/components/studio/SeasonalFrostFrame'
@@ -20,7 +19,6 @@ import { getPublicAboutProfileSafe } from '@/lib/content/about'
 import { getFeaturedProjectsSafe } from '@/lib/content/projects'
 import { getHomeServicesSafe } from '@/lib/content/services'
 import { getPublishedSkillGroupsSafe } from '@/lib/content/skills'
-import { getPublishedTestimonialsSafe } from '@/lib/content/testimonials'
 import { getPublicSettingsSafe } from '@/lib/settings'
 
 type HomePageProps = {
@@ -33,7 +31,7 @@ type HomePageProps = {
  * 2. 3D Perspective Fanned Featured Projects Carousel (`#featured-work`)
  * 3. Behind-the-Code Interactive Story Teaser (`#studio-story-teaser` -> `/about#studio-story`)
  * 4. Clean Open-Wall Services Strip (`#services`)
- * 5. Real Testimonials Strip (`#testimonials`, `>= 2` verified gate)
+ * (No testimonials section: Adham decided on 2026-12-16 the site does not show one.)
  * 6. Bento Skill Groups (`#skills`)
  * 7. Compact Frosted Contact Spotlight (`#contact`) framed beside Bookcase + Door
  * 8. Open Wooden Floor Footer (`SiteFooter`)
@@ -63,12 +61,11 @@ export default async function HomePage({ params }: HomePageProps) {
     )
   }
 
-  const [profile, featuredProjects, homeServices, skillGroups, testimonials] = await Promise.all([
+  const [profile, featuredProjects, homeServices, skillGroups] = await Promise.all([
     getPublicAboutProfileSafe(locale),
     getFeaturedProjectsSafe(locale),
     getHomeServicesSafe(locale),
     getPublishedSkillGroupsSafe(locale),
-    getPublishedTestimonialsSafe(locale),
   ])
 
   const [t, tWork] = await Promise.all([
@@ -183,11 +180,6 @@ export default async function HomePage({ params }: HomePageProps) {
                 ))}
               </ul>
             </section>
-          ) : null}
-
-          {/* Real Testimonials Strip (>= 2 gate) */}
-          {testimonials.length >= 2 ? (
-            <TestimonialStrip testimonials={testimonials} locale={locale} />
           ) : null}
 
           {/* Clean Bento Skills Section */}
