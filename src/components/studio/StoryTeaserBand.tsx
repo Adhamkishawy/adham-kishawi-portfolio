@@ -2,6 +2,8 @@ import { ArrowRight, BookOpen } from 'lucide-react'
 
 import { Link } from '@/i18n/navigation'
 
+import SplitWords from './SplitWords'
+
 interface StoryTeaserBandProps {
   kicker: string
   heading: string
@@ -30,7 +32,9 @@ export default function StoryTeaserBand({
       <div className="grid items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
         {/* Start side: editorial story hook + direct link to /about#studio-story */}
         <div className="flex flex-col items-start text-start wrap-anywhere">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-ink-line/25 bg-surface/85 px-3 py-1 text-xs font-medium text-accent">
+          <span
+            data-reveal-lead
+            className="inline-flex items-center gap-1.5 rounded-full border border-ink-line/25 bg-surface/85 px-3 py-1 text-xs font-medium text-accent">
             <BookOpen aria-hidden="true" className="size-3.5" />
             <span>{kicker}</span>
           </span>
@@ -39,15 +43,16 @@ export default function StoryTeaserBand({
             id="story-teaser-heading"
             className="mt-3 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl"
           >
-            {heading}
+            <SplitWords text={heading} />
           </h2>
 
-          <p className="mt-3 max-w-[46ch] text-pretty text-sm leading-relaxed text-muted sm:text-base">
+          <p data-reveal-lead className="mt-3 max-w-[46ch] text-pretty text-sm leading-relaxed text-muted sm:text-base">
             {body}
           </p>
 
           <Link
             href="/about#studio-story"
+            data-reveal-lead
             className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-ink-line/35 bg-surface px-5 text-sm font-medium text-ink shadow-[2px_3px_0_color-mix(in_srgb,var(--ink-line)_16%,transparent)] transition-all duration-150 hover:-translate-y-0.5 hover:border-accent hover:text-accent"
           >
             <span>{ctaLabel}</span>
@@ -59,6 +64,7 @@ export default function StoryTeaserBand({
         <div
           dir="ltr"
           aria-hidden="true"
+          data-reveal-item
           className="group relative mx-auto flex h-56 w-full max-w-[24rem] items-center justify-center sm:h-64"
         >
           {/* Back left: workspace desk */}

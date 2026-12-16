@@ -9,7 +9,7 @@ below to drop in without code changes.
 
 | # | Step | Needs new art? | Status |
 |---|---|---|---|
-| 1 | Calm cinematic Home motion (hero entrance, ambient life, section reveals) | No | in progress |
+| 1 | Calm cinematic Home motion (hero entrance, ambient life, section reveals) | No | done 2026-12-16; the first-visit `StudioIntro` veil (T022–T024) is retired, the CSS hero entrance replaces it |
 | 2 | Station engine on the spike art (camera, light plates, lamp flood, mobile, reduced motion) | No (spike art as placeholder) | next |
 | 3 | Restore FAQ / privacy e2e coverage, full e2e + axe pass | No | after 2 |
 | 4 | Final art drop-in (§4) + mature hero figure + portfolio cover screenshot | **Yes** | waits for the image generator |

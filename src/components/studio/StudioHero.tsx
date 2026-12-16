@@ -11,6 +11,7 @@ import type { PublicSiteSettings } from '@/lib/settings'
 import { resolveStudioSlot } from '@/lib/studio-assets'
 
 import HeroRoleUnderline from './HeroRoleUnderline'
+import SplitWords from './SplitWords'
 import StudioHeroDesktopScene from './StudioHeroDesktopScene'
 import StudioHeroMobileScene from './StudioHeroMobileScene'
 
@@ -68,7 +69,10 @@ export default async function StudioHero({
       <div className="grid items-center gap-5 lg:grid-cols-[0.92fr_1.08fr] lg:gap-6">
         {/* Start Column: Editorial typography & CTAs directly on open studio wall */}
         <div className="relative z-10 flex flex-col items-start text-start wrap-anywhere">
-          <div className="mb-3 flex flex-wrap items-center gap-2.5">
+          <div
+            style={{ '--enter-delay': '0ms' } as CSSProperties}
+            className="hero-enter mb-3 flex flex-wrap items-center gap-2.5"
+          >
             <AvailabilityBadge availability={s.availability} locale={locale} />
             <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-ink-line/20 bg-surface/85 px-3 py-1 text-xs font-medium text-muted">
               <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-season" />
@@ -78,29 +82,28 @@ export default async function StudioHero({
 
           <h1
             id="studio-hero-heading"
-            style={{ '--enter-delay': '0ms' } as CSSProperties}
-            className="studio-hero-enter font-[family-name:var(--font-display)] text-balance text-[2rem] font-semibold leading-[1.06] tracking-[-0.025em] text-ink sm:text-5xl lg:text-[3.35rem]"
+            className="studio-hero-title font-[family-name:var(--font-display)] text-balance text-[2rem] font-semibold leading-[1.06] tracking-[-0.025em] text-ink sm:text-5xl lg:text-[3.35rem]"
           >
-            {profile?.heroHeadline || s.owner.name}
+            <SplitWords text={profile?.heroHeadline || s.owner.name} />
           </h1>
 
           <p
-            style={{ '--enter-delay': '50ms' } as CSSProperties}
-            className="studio-hero-enter mt-2.5 text-lg sm:mt-3.5 sm:text-[1.35rem]"
+            style={{ '--enter-delay': '380ms' } as CSSProperties}
+            className="hero-enter mt-2.5 text-lg sm:mt-3.5 sm:text-[1.35rem]"
           >
             <HeroRoleUnderline text={s.owner.role} className="inline-block font-semibold text-accent" />
           </p>
 
           <p
-            style={{ '--enter-delay': '80ms' } as CSSProperties}
-            className="studio-hero-enter mt-2.5 max-w-[44ch] text-pretty text-sm leading-relaxed text-muted sm:mt-3 sm:text-[1.0625rem]"
+            style={{ '--enter-delay': '520ms' } as CSSProperties}
+            className="hero-enter mt-2.5 max-w-[44ch] text-pretty text-sm leading-relaxed text-muted sm:mt-3 sm:text-[1.0625rem]"
           >
             {s.owner.intro}
           </p>
 
           <div
-            style={{ '--enter-delay': '105ms' } as CSSProperties}
-            className="studio-hero-enter mt-4 flex flex-wrap items-center gap-2.5 sm:mt-6 sm:gap-3"
+            style={{ '--enter-delay': '640ms' } as CSSProperties}
+            className="hero-enter mt-4 flex flex-wrap items-center gap-2.5 sm:mt-6 sm:gap-3"
           >
             {hasFeaturedProjects ? (
               <a href="#featured-work" className={ctaPrimary}>
@@ -118,7 +121,11 @@ export default async function StudioHero({
             </a>
           </div>
 
-          <nav aria-label={tHome('intentHeading')} className="mt-1.5 sm:mt-2.5">
+          <nav
+            aria-label={tHome('intentHeading')}
+            style={{ '--enter-delay': '740ms' } as CSSProperties}
+            className="hero-enter mt-1.5 sm:mt-2.5"
+          >
             <h2 className="sr-only">{tHome('intentHeading')}</h2>
             <ul className="flex list-none flex-wrap items-center gap-x-2.5 gap-y-0.5 p-0">
               <li>
@@ -153,8 +160,7 @@ export default async function StudioHero({
           data-mobile-slot={mobileSlot.id}
           data-season-window={preset.windowTheme}
           data-season-props={preset.propTheme}
-          style={{ '--enter-delay': '120ms' } as CSSProperties}
-          className="studio-hero-enter relative z-0 w-full min-w-0"
+          className="hero-scene-enter relative z-0 w-full min-w-0"
         >
           <StudioHeroDesktopScene
             season={preset.id}

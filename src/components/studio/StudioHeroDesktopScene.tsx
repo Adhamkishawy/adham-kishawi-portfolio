@@ -8,10 +8,9 @@ interface StudioHeroDesktopSceneProps {
 }
 
 /**
- * Full-width panoramic living studio illustration (`1424:457`, Brusha
- * architecture) featuring Adham's Concept-C character, cursor-tracking
- * sun/moon eyes, swaying studio plants, steaming coffee mug, animated monitor,
- * and winter frost crystals. Always `dir="ltr"` and `aria-hidden="true"`.
+ * Desktop hero studio illustration (Brusha layered art + Adham's Concept-C
+ * figure) with the calm morning-light entrance and ambient life described in
+ * BrushaStudioHeroScene. Always `dir="ltr"` and `aria-hidden="true"`.
  */
 export default function StudioHeroDesktopScene({
   season,

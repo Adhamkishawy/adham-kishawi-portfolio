@@ -29,6 +29,7 @@ export default function SkillBadgeList({ groups }: SkillBadgeListProps) {
       {groups.map((group) => (
         <li
           key={group.slug}
+          data-reveal-item
           className="studio-card flex flex-col gap-3 p-5"
         >
           <h3 className="font-[family-name:var(--font-display)] text-sm font-semibold tracking-wide text-accent">

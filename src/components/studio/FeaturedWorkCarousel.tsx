@@ -123,6 +123,7 @@ export default function FeaturedWorkCarousel({
           return (
             <article
               key={project.slug}
+              data-reveal-fan={translateX}
               onClick={() => {
                 if (!isCenter) setActive(index)
               }}

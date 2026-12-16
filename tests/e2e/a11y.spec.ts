@@ -103,10 +103,6 @@ for (const appearance of ['day', 'night'] as const) {
       // script: the inline pre-paint script then paints the requested look
       // with no flash. (Payload's admin ignores it — still scanned as-is.)
       await page.addInitScript(seedStoredAppearance, appearance)
-      // Feature 005: skip the first-visit intro veil — the scan targets the steady state.
-      await page.addInitScript(() => {
-        try { sessionStorage.setItem('studio-intro-seen', '1') } catch {}
-      })
 
       await page.goto(path) // 404s intentionally return 404; the DOM is what matters
 
@@ -123,10 +119,6 @@ for (const appearance of ['day', 'night'] as const) {
       test.setTimeout(120_000) // the 3101 dev server compiles the route on first hit
 
       await page.addInitScript(seedStoredAppearance, appearance)
-      // Feature 005: skip the first-visit intro veil — the scan targets the steady state.
-      await page.addInitScript(() => {
-        try { sessionStorage.setItem('studio-intro-seen', '1') } catch {}
-      })
 
       await page.route('**/images/e2e/**', (route) =>
         route.fulfill({ contentType: 'image/svg+xml', body: TINY_SVG }),
@@ -145,10 +137,6 @@ for (const appearance of ['day', 'night'] as const) {
       test.setTimeout(120_000) // the 3101 dev server compiles the route on first hit
 
       await page.addInitScript(seedStoredAppearance, appearance)
-      // Feature 005: skip the first-visit intro veil — the scan targets the steady state.
-      await page.addInitScript(() => {
-        try { sessionStorage.setItem('studio-intro-seen', '1') } catch {}
-      })
 
       // No page.route needed here: the populated surfaces render inline
       // StudioPropArtwork SVGs and text-only ProjectCards — fixture media

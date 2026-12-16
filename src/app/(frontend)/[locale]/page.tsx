@@ -11,8 +11,8 @@ import FeaturedWorkCarousel from '@/components/studio/FeaturedWorkCarousel'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import SeasonalFrostFrame from '@/components/studio/SeasonalFrostFrame'
 import StoryTeaserBand from '@/components/studio/StoryTeaserBand'
+import SplitWords from '@/components/studio/SplitWords'
 import StudioHero from '@/components/studio/StudioHero'
-import StudioIntro from '@/components/studio/StudioIntro'
 import { routing } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { getPublicAboutProfileSafe } from '@/lib/content/about'
@@ -27,7 +27,7 @@ type HomePageProps = {
 
 /**
  * Clean Editorial & Living Studio Home Page (`Adham /grill-me` redesign):
- * 1. Architectural Split StudioHero (`Brusha` + Concept-C + `rough-notation`)
+ * 1. Architectural Split StudioHero (`Brusha` scene + morning-light entrance, CSS-first)
  * 2. 3D Perspective Fanned Featured Projects Carousel (`#featured-work`)
  * 3. Behind-the-Code Interactive Story Teaser (`#studio-story-teaser` -> `/about#studio-story`)
  * 4. Clean Open-Wall Services Strip (`#services`)
@@ -107,14 +107,15 @@ export default async function HomePage({ params }: HomePageProps) {
                     id="featured-work-heading"
                     className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl"
                   >
-                    {t('featuredProjectsHeading')}
+                    <SplitWords text={t('featuredProjectsHeading')} />
                   </h2>
-                  <p className="mt-1.5 text-sm text-muted sm:text-base">
+                  <p data-reveal-lead className="mt-1.5 text-sm text-muted sm:text-base">
                     {t('featuredProjectsSubtitle')}
                   </p>
                 </div>
                 <Link
                   href="/work"
+                  data-reveal-lead
                   className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline"
                 >
                   <span>{t('viewAllWork')}</span>
@@ -122,7 +123,7 @@ export default async function HomePage({ params }: HomePageProps) {
                 </Link>
               </div>
 
-              <div className="mt-6 sm:mt-8">
+              <div data-reveal-stage className="mt-6 sm:mt-8">
                 <FeaturedWorkCarousel
                   projects={featuredProjects}
                   exploreLabel={t('exploreProject')}
@@ -156,10 +157,11 @@ export default async function HomePage({ params }: HomePageProps) {
                   id="services-heading"
                   className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl"
                 >
-                  {t('servicesHeading')}
+                  <SplitWords text={t('servicesHeading')} />
                 </h2>
                 <Link
                   href="/services"
+                  data-reveal-lead
                   className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline"
                 >
                   <span>{t('viewAllServices')}</span>
@@ -169,7 +171,7 @@ export default async function HomePage({ params }: HomePageProps) {
 
               <ul className="mt-6 grid list-none items-stretch gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
                 {homeServices.map((service) => (
-                  <li key={service.id} className="h-full">
+                  <li key={service.id} data-reveal-item className="h-full">
                     <ServiceCard
                       service={service}
                       locale={locale}
@@ -194,7 +196,7 @@ export default async function HomePage({ params }: HomePageProps) {
                 id="skills-heading"
                 className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl"
               >
-                {t('skillsHeading')}
+                <SplitWords text={t('skillsHeading')} />
               </h2>
               <div className="mt-6">
                 <SkillBadgeList groups={skillGroups} />
@@ -206,57 +208,59 @@ export default async function HomePage({ params }: HomePageProps) {
           <section
             id="contact"
             aria-labelledby="contact-heading"
+            data-choreo
             className="mx-auto w-full max-w-[44rem]"
           >
-            <SeasonalFrostFrame
-              season={s.activeSeason}
-              ambientEffects={s.ambientEffects}
-              coverage={0.16}
-              blur={0}
-              seed={29}
-              sparkle={0.4}
-              snowCap
-              className="studio-card rounded-[1.25rem] px-6 py-6 sm:px-8 sm:py-7"
-            >
-              <div className="flex items-center gap-3">
-                <span
-                  aria-hidden="true"
-                  className="inline-flex size-10 shrink-0 items-center justify-center rounded-2xl border border-ink-line/20 bg-bg text-accent"
-                >
-                  <Mail className="size-5" />
-                </span>
-                <h2
-                  id="contact-heading"
-                  className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink"
-                >
-                  {t('contactHeading')}
-                </h2>
-              </div>
-
-              <p className="mt-2.5 leading-relaxed text-muted">{s.contact.responseTimePromise}</p>
-
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <Link
-                  href="/contact"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-medium text-on-accent shadow-sm transition-transform duration-150 hover:-translate-y-0.5 hover:opacity-95"
-                >
-                  <span>{t('contactFormLink')}</span>
-                  <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
-                </Link>
-                {s.contact.email ? (
-                  <a
-                    href={`mailto:${s.contact.email}`}
-                    className="inline-flex min-h-11 items-center rounded-full border border-ink-line/30 bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent"
+            <div data-reveal-item>
+              <SeasonalFrostFrame
+                season={s.activeSeason}
+                ambientEffects={s.ambientEffects}
+                coverage={0.16}
+                blur={0}
+                seed={29}
+                sparkle={0.4}
+                snowCap
+                className="studio-card rounded-[1.25rem] px-6 py-6 sm:px-8 sm:py-7"
+              >
+                <div className="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex size-10 shrink-0 items-center justify-center rounded-2xl border border-ink-line/20 bg-bg text-accent"
                   >
-                    <bdi dir="ltr">{s.contact.email}</bdi>
-                  </a>
-                ) : null}
-              </div>
-            </SeasonalFrostFrame>
+                    <Mail className="size-5" />
+                  </span>
+                  <h2
+                    id="contact-heading"
+                    className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink"
+                  >
+                    <SplitWords text={t('contactHeading')} />
+                  </h2>
+                </div>
+
+                <p className="mt-2.5 leading-relaxed text-muted">{s.contact.responseTimePromise}</p>
+
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <Link
+                    href="/contact"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-medium text-on-accent shadow-sm transition-transform duration-150 hover:-translate-y-0.5 hover:opacity-95"
+                  >
+                    <span>{t('contactFormLink')}</span>
+                    <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
+                  </Link>
+                  {s.contact.email ? (
+                    <a
+                      href={`mailto:${s.contact.email}`}
+                      className="inline-flex min-h-11 items-center rounded-full border border-ink-line/30 bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent"
+                    >
+                      <bdi dir="ltr">{s.contact.email}</bdi>
+                    </a>
+                  ) : null}
+                </div>
+              </SeasonalFrostFrame>
+            </div>
           </section>
         </main>
       </RouteViewTransition>
-      <StudioIntro welcome={t('intro.welcome')} skip={t('intro.skip')} />
       <SiteFooter contact={s.contact} social={s.social} />
     </>
   )
