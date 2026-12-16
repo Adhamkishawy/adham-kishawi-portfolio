@@ -17,7 +17,7 @@ export type { PublicFaqEntry, PublicFaqGroup } from '@/lib/content/content-mappe
  * Cached published FAQ readers (T045, US2, contracts/public-content.md).
  *
  * The `unstable_cache` query is tagged `faq` (the tag the collection hooks drop
- * on every save/delete) with the shared 60 s revalidate window and reads the
+ * on every save/delete) with the shared CONTENT_CACHE_LIFE revalidate window and reads the
  * Local API at `depth: 0` with `overrideAccess` and
  * `where: { status: { equals: 'published' } }` — drafts never enter a public
  * view model (FR-018). Grouping and the Services selection run outside the

@@ -19,7 +19,7 @@ export type { PublicCaseStudy, PublicProjectCard } from '@/lib/content/projects-
  *
  * Every reader uses `unstable_cache` tagged `projects` **and** `skills`
  * (cards join skills, so a skill save must refresh them too) with the shared
- * 60 s revalidate window. Queries run at `depth: 0` with `overrideAccess` and
+ * CONTENT_CACHE_LIFE revalidate window. Queries run at `depth: 0` with `overrideAccess` and
  * `where: { status: { equals: 'published' } }` — drafts never enter a public
  * view model (FR-018) — and the skill relationship is joined in memory.
  */

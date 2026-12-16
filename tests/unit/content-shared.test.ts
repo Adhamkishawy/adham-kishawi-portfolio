@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
@@ -19,8 +22,18 @@ afterEach(() => {
 })
 
 describe('CONTENT_CACHE_LIFE', () => {
-  it('is the shared 60 s stale / 60 s revalidate / 1 h expire profile', () => {
-    expect(CONTENT_CACHE_LIFE).toEqual({ stale: 60, revalidate: 60, expire: 3600 })
+  it('is the shared 60 s stale / 1 day revalidate / 7 day expire profile', () => {
+    // On-demand tag revalidation keeps content fresh; the window is a safety net.
+    // It must stay well above KV's ~60 s propagation, or every page hit is STALE.
+    expect(CONTENT_CACHE_LIFE).toEqual({ stale: 60, revalidate: 86_400, expire: 604_800 })
+  })
+
+  it('matches the [locale] layout revalidate segment config (a literal, so duplicated)', () => {
+    const layoutPath = fileURLToPath(
+      new URL('../../src/app/(frontend)/[locale]/layout.tsx', import.meta.url),
+    )
+    const match = readFileSync(layoutPath, 'utf8').match(/export const revalidate = (\d+)/)
+    expect(Number(match?.[1])).toBe(CONTENT_CACHE_LIFE.revalidate)
   })
 })
 

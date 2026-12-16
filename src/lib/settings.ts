@@ -6,6 +6,7 @@ import {
   type AmbientEffectsLevel,
   type SeasonId,
 } from '@/lib/seasons'
+import { CONTENT_CACHE_LIFE } from '@/lib/content/shared'
 import { getSharedPayload } from '@/lib/payload-singleton'
 import { buildWhatsAppUrl } from '@/lib/whatsapp'
 import type { SiteSetting } from '@/payload-types'
@@ -143,7 +144,8 @@ const readPublicSettings = unstable_cache(
     return mapSiteSettings(doc, locale)
   },
   ['public-site-settings'],
-  { tags: ['site-settings'], revalidate: 60 },
+  // Same safety-net window as every content reader; saves revalidate on demand.
+  { tags: ['site-settings'], revalidate: CONTENT_CACHE_LIFE.revalidate },
 )
 
 export async function getPublicSettings(locale: 'en' | 'ar'): Promise<PublicSiteSettings> {

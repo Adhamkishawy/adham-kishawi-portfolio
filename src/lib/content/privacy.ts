@@ -12,7 +12,7 @@ export type { PublicPrivacyPolicy } from '@/lib/content/content-mappers'
  *
  * Same contract as `getPublicAboutProfile`: an `unstable_cache` helper tagged
  * `privacy-policy` (the tag the global hook drops on every save) with the
- * shared 60 s revalidate window, reading the global at `depth: 0` with
+ * shared CONTENT_CACHE_LIFE revalidate window, reading the global at `depth: 0` with
  * `overrideAccess`. Returns `null` while the global is not populated in the
  * active locale — the page renders its localized fallback (FR-021).
  */

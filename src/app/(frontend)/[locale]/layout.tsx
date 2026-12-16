@@ -23,7 +23,13 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
 }
 
-export const revalidate = 60
+// One day, a safety net only: dashboard saves revalidate the cached pages on
+// demand (signed POST to /api/revalidate). Must match CONTENT_CACHE_LIFE.revalidate
+// (src/lib/content/shared.ts), because unstable_cache's window also caps the
+// page's ISR window. Segment config must be a literal, hence the duplicate.
+// A 60 s window kept every page STALE on the Worker and re-rendered it on every
+// hit (see the CONTENT_CACHE_LIFE note).
+export const revalidate = 86400
 
 export async function generateMetadata({ params }: RootLayoutProps): Promise<Metadata> {
   const { locale } = await params

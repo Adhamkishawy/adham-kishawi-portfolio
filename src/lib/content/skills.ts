@@ -15,7 +15,7 @@ export type { PublicSkillBadge, PublicSkillGroup } from '@/lib/content/projects-
  * Cached published skill readers (T030, US1, contracts/public-content.md).
  *
  * Same contract as `getPublicSettings` (src/lib/settings.ts): an
- * `unstable_cache` reader tagged `skills` with the shared 60 s revalidate window,
+ * `unstable_cache` reader tagged `skills` with the shared CONTENT_CACHE_LIFE revalidate window,
  * reading the Local API at `depth: 0` with `overrideAccess` and
  * `where: { status: { equals: 'published' } }` — drafts never enter a public
  * view model. Groups and skills are joined in memory (research.md §2).
