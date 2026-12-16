@@ -40,7 +40,7 @@ test.describe('honest empty states (unseeded collections)', () => {
     // compile pass, so this test gets the extended budget (us3 pattern).
     test.setTimeout(240_000)
     for (const locale of ['en', 'ar'] as const) {
-      for (const path of ['/work', '/services', '/resume']) {
+      for (const path of ['/work', '/services', '/faq', '/resume']) {
         await page.goto(`/${locale}${path}`, { timeout: 90_000 })
         const notice = page.locator('[data-empty-collection]')
         if ((await notice.count()) === 0) {

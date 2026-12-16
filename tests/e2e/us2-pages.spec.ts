@@ -24,7 +24,7 @@ const AGAINST_SEED = !process.env.E2E_BASE_URL
 
 test.use({ baseURL: BASE_URL })
 
-const ALL_ROUTES = ['', '/work', '/about', '/services', '/resume']
+const ALL_ROUTES = ['', '/work', '/about', '/services', '/resume', '/faq', '/privacy']
 
 // ---------------------------------------------------------------------------
 // 0. Fixture-free (SC-004/FR-009): switching EN ↔ AR from the header keeps the
@@ -89,6 +89,19 @@ test.describe('navigation', () => {
         url: '/en/resume',
         h1: 'Adham Kishawi',
         inHeaderNav: true,
+      },
+      {
+        // FAQ and Privacy live in the footer since the 2026-12-16 redesign (befb797).
+        link: 'footer:visible a[href="/en/faq"]',
+        url: '/en/faq',
+        h1: 'FAQ',
+        inHeaderNav: false,
+      },
+      {
+        link: 'footer:visible a[href="/en/privacy"]',
+        url: '/en/privacy',
+        h1: 'Privacy',
+        inHeaderNav: false,
       },
       {
         link: 'header:visible nav a[href="/en"]',
@@ -278,4 +291,78 @@ test.describe('Resume page', () => {
   })
 })
 
-  // End of Feature 002 page checks (FAQ and Privacy routes were removed per Adham's review).
+
+// ---------------------------------------------------------------------------
+// 4. FAQ (FR-013): grouped by topic in the canonical order, empty topics
+//    omitted, drafts excluded.
+// ---------------------------------------------------------------------------
+test.describe('FAQ page', () => {
+  test.skip(!AGAINST_SEED, 'needs the deterministic e2e seed fixtures')
+
+  test('groups the published entries and omits empty topics', async ({ page }) => {
+    await page.goto('/en/faq', { timeout: 90_000 })
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('FAQ')
+
+    // Only pricing + technical have published entries; hiring, freelance and
+    // general are omitted entirely (FR-021) — in the canonical order.
+    const headings = page.locator('main:visible h2')
+    await expect(headings).toHaveCount(2)
+    await expect(headings.first()).toHaveText('Pricing')
+    await expect(headings.nth(1)).toHaveText('Technical')
+
+    await expect(
+      page.locator('main:visible details summary', { hasText: 'How do you price a project?' }),
+    ).toBeVisible()
+    await expect(
+      page.locator('main:visible details summary', { hasText: 'Which stack do you ship?' }),
+    ).toBeVisible()
+    await expect(page.locator('main:visible')).not.toContainText('Draft secret question')
+  })
+
+  test('renders the Arabic FAQ RTL with localized topic headings', async ({ page }) => {
+    await page.goto('/ar/faq', { timeout: 90_000 })
+
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('الأسئلة الشائعة')
+
+    const headings = page.locator('main:visible h2')
+    await expect(headings).toHaveCount(2)
+    await expect(headings.first()).toHaveText('الأسعار')
+    await expect(headings.nth(1)).toHaveText('التقني')
+    await expect(page.locator('main:visible')).toContainText('بتسعّر المشروع إزاي؟')
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 5. Privacy (FR-014): dashboard-editable disclosures, bilingual and RTL.
+// ---------------------------------------------------------------------------
+test.describe('Privacy page', () => {
+  test.skip(!AGAINST_SEED, 'needs the deterministic e2e seed fixtures')
+
+  test('renders lastUpdated, intro and sections in English', async ({ page }) => {
+    await page.goto('/en/privacy', { timeout: 90_000 })
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy')
+    await expect(page.locator('main:visible')).toContainText('Last updated:')
+    // ISO date kept as an LTR run inside the page text.
+    await expect(page.locator('main:visible bdi[dir="ltr"]', { hasText: '2026-12-10' })).toBeVisible()
+    await expect(page.locator('main:visible')).toContainText(
+      'This fixture policy explains what this e2e site stores and why.',
+    )
+    await expect(page.locator('main:visible')).toContainText('What I store')
+    await expect(page.locator('main:visible')).toContainText('Nothing beyond server logs.')
+    await expect(page.locator('main:visible')).toContainText('Contact')
+  })
+
+  test('renders the Arabic policy RTL', async ({ page }) => {
+    await page.goto('/ar/privacy', { timeout: 90_000 })
+
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('الخصوصية')
+    await expect(page.locator('main:visible')).toContainText('آخر تحديث')
+    await expect(page.locator('main:visible bdi[dir="ltr"]', { hasText: '2026-12-10' })).toBeVisible()
+    await expect(page.locator('main:visible')).toContainText('سياسة بيانات الاختبار')
+    await expect(page.locator('main:visible')).toContainText('إيه اللي بخزنه')
+  })
+})
