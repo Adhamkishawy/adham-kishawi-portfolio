@@ -45,6 +45,14 @@ Every station is a **generic** spot in the room (Principle III: new content neve
   the time-of-day light still changes per station. No pinning longer than one screen.
 - JS off: the stations render as normal sections with their static vignette at final state.
 
+## 4b. Tone: elegant, never childish (Adham, 2026-12-16)
+- Art: refined editorial illustration. Clean confident line, muted palette, gouache restraint,
+  believable proportions and light. No toy-like props, no faces on objects, no emoji energy.
+- Motion: calm and cinematic. Light that moves, slow depth parallax, steam, a monitor that
+  glows, precise type reveals, long soft easing. **Banned:** googly or cursor-following eyes,
+  bobbing, bouncy pops, wobbly sway, springy overshoot, confetti.
+- References (Brusha, Inkwell, Orbit) are used for their mechanics only, never their tone.
+
 ## 5. Type, colour, layout
 - Type is promoted to a hero element: H1 at display scale (clamp up to ~9–10 rem), tight leading,
   Arabic and English set as equals. Display stays Baloo Bhaijaan 2 (one family for both scripts);
