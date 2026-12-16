@@ -1,6 +1,8 @@
 # 05 — Art Direction: "A Day in the Studio" (decided 2026-12-16)
 
-> Decided by Adham on 2026-12-16 after the 001–005 review. It **extends** "The Studio, Unfolded"
+> Decided by Adham on 2026-12-16 after the 001–005 review. **Scope (Adham, 2026-12-16): this is the
+> completion target of Feature 005, not a new feature. Nothing after 005 (mascot runtime, tour,
+> audio, Ask-me) starts until the studio reaches this bar.** It **extends** "The Studio, Unfolded"
 > (00-decisions §2); it does not replace it. Where this file and 03-visual-concept.md disagree,
 > this file wins for layout, motion and art. 00-decisions.md still wins overall.
 > Goal: a site that can stand next to Awwwards Site-of-the-Day entries. That is a quality bar,
