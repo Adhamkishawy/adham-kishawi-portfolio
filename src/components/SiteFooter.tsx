@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server'
 
 import ContactLinks from '@/components/ContactLinks'
+import { Link } from '@/i18n/navigation'
 import type { PublicSiteSettings } from '@/lib/settings'
 
 type SiteFooterProps = {
@@ -15,7 +16,7 @@ type SiteFooterProps = {
  * and illustrated steaming coffee coaster in one tight, balanced floor band.
  */
 export default async function SiteFooter({ contact, social }: SiteFooterProps) {
-  const t = await getTranslations('home')
+  const [t, tNav] = await Promise.all([getTranslations('home'), getTranslations('nav')])
 
   return (
     <footer className="relative mx-auto w-full max-w-[60rem] px-5 pt-8 pb-5 sm:px-6 sm:pt-9 sm:pb-6">
@@ -23,6 +24,29 @@ export default async function SiteFooter({ contact, social }: SiteFooterProps) {
         <div className="studio-footer-links">
           <ContactLinks contact={contact} social={social} iconOnly />
         </div>
+
+        {/* Secondary pages kept out of the top bar: the FAQ, and the privacy
+            policy the contact form's data disclosure relies on (Feature 004). */}
+        <nav aria-label={tNav('footerLabel')}>
+          <ul className="flex items-center gap-5 text-sm">
+            <li>
+              <Link
+                href="/faq"
+                className="inline-flex min-h-11 items-center text-muted underline-offset-4 hover:text-ink hover:underline"
+              >
+                {tNav('faq')}
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/privacy"
+                className="inline-flex min-h-11 items-center text-muted underline-offset-4 hover:text-ink hover:underline"
+              >
+                {tNav('privacy')}
+              </Link>
+            </li>
+          </ul>
+        </nav>
 
         {/* Feature 005 (US4, contracts/coffee-footer.md): inert bilingual coffee
             signature (`data-coffee-anchor`) resting centered on the floor band. */}

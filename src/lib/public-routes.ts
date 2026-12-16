@@ -17,7 +17,9 @@ export const PUBLIC_PAGES: ReadonlySet<string> = new Set([
   '/about',
   '/services',
   '/resume',
+  '/faq',
   '/contact',
+  '/privacy',
 ])
 
 // Single-segment lowercase kebab-case (contracts/routes.md §2): the case-study

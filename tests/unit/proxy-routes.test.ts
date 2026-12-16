@@ -14,16 +14,16 @@ import {
  */
 
 describe('PUBLIC_PAGES', () => {
-  it('lists the active static routes', () => {
+  it('lists exactly the eight static routes', () => {
     expect([...PUBLIC_PAGES].sort()).toEqual(
-      ['/', '/about', '/contact', '/resume', '/services', '/work'].sort(),
+      ['/', '/about', '/contact', '/faq', '/privacy', '/resume', '/services', '/work'].sort(),
     )
   })
 })
 
 describe('isAllowedPublicSubpath', () => {
   it('allows every static public page', () => {
-    for (const page of ['/', '/work', '/about', '/services', '/resume', '/contact']) {
+    for (const page of ['/', '/work', '/about', '/services', '/resume', '/faq', '/contact', '/privacy']) {
       expect(isAllowedPublicSubpath(page)).toBe(true)
     }
   })
@@ -63,8 +63,6 @@ describe('isAllowedPublicSubpath', () => {
   it('rejects unknown static pages and prefixes of allowed ones', () => {
     for (const bad of [
       '/missing',
-      '/faq',
-      '/privacy',
       '/workshop',
       '/privacy-policy',
       '/admin',
