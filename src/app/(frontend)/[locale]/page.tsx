@@ -12,6 +12,8 @@ import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import SeasonalFrostFrame from '@/components/studio/SeasonalFrostFrame'
 import StoryTeaserBand from '@/components/studio/StoryTeaserBand'
 import SplitWords from '@/components/studio/SplitWords'
+import StationVista from '@/components/studio/StationVista'
+import StudioDayLoader from '@/components/studio/StudioDayLoader'
 import StudioHero from '@/components/studio/StudioHero'
 import { routing } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
@@ -20,6 +22,7 @@ import { getFeaturedProjectsSafe } from '@/lib/content/projects'
 import { getHomeServicesSafe } from '@/lib/content/services'
 import { getPublishedSkillGroupsSafe } from '@/lib/content/skills'
 import { getPublicSettingsSafe } from '@/lib/settings'
+import type { StationId } from '@/lib/studio-day'
 
 type HomePageProps = {
   params: Promise<{ locale: string }>
@@ -35,6 +38,13 @@ type HomePageProps = {
  * 6. Bento Skill Groups (`#skills`)
  * 7. Compact Frosted Contact Spotlight (`#contact`) framed beside Bookcase + Door
  * 8. Open Wooden Floor Footer (`SiteFooter`)
+ *
+ * "A Day in the Studio" (specs/005-studio-immersion/studio-day.md §2): every
+ * section after the hero is a station of the room (`data-station`) opened by
+ * its painted vista. Mapping, in page order: featured work → monitor, story
+ * teaser → frames (until the experience section exists), services → board,
+ * skills → shelf, contact → door. Sections without content are left out of
+ * the route, so the camera goes straight to the next station.
  */
 export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params
@@ -68,10 +78,19 @@ export default async function HomePage({ params }: HomePageProps) {
     getPublishedSkillGroupsSafe(locale),
   ])
 
-  const [t, tWork] = await Promise.all([
-    getTranslations('home'),
-    getTranslations('work'),
-  ])
+  const [t, tWork] = await Promise.all([getTranslations('home'), getTranslations('work')])
+
+  // The stations on this page, in page order (empty sections are skipped).
+  const route: StationId[] = [
+    ...(featuredProjects.length > 0 ? (['monitor'] as const) : []),
+    'frames',
+    ...(homeServices.length > 0 ? (['board'] as const) : []),
+    ...(skillGroups.length > 0 ? (['shelf'] as const) : []),
+    'door',
+  ]
+  const vista = (station: StationId) => (
+    <StationVista station={station} index={route.indexOf(station)} route={route} />
+  )
 
   const projectCategories: Record<string, string> = Object.fromEntries(
     Array.from(new Set(featuredProjects.map((p) => p.category))).map((cat) => [
@@ -93,172 +112,199 @@ export default async function HomePage({ params }: HomePageProps) {
             hasFeaturedProjects={featuredProjects.length > 0}
           />
 
-          {/* 3D Perspective Fanned Featured Projects Slider */}
-          {featuredProjects.length > 0 ? (
-            <section
-              id="featured-work"
-              aria-labelledby="featured-work-heading"
-              data-reveal
-              className="mx-auto w-full max-w-[60rem]"
-            >
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
+          {/* The stations: the desktop stage lives behind them (StudioDayLoader). */}
+          <div data-studio-day className="studio-day">
+            <StudioDayLoader route={route} />
+
+            {/* 3D Perspective Fanned Featured Projects Slider */}
+            {featuredProjects.length > 0 ? (
+              <div className="station-group">
+                {vista('monitor')}
+                <section
+                  id="featured-work"
+                  aria-labelledby="featured-work-heading"
+                  data-reveal
+                  data-station="monitor"
+                  className="mx-auto w-full max-w-[60rem]"
+                >
+                  <div className="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                      <h2
+                        id="featured-work-heading"
+                        className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl"
+                      >
+                        <SplitWords text={t('featuredProjectsHeading')} />
+                      </h2>
+                      <p data-reveal-lead className="mt-1.5 text-sm text-muted sm:text-base">
+                        {t('featuredProjectsSubtitle')}
+                      </p>
+                    </div>
+                    <Link
+                      href="/work"
+                      data-reveal-lead
+                      className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+                    >
+                      <span>{t('viewAllWork')}</span>
+                      <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
+                    </Link>
+                  </div>
+
+                  <div data-reveal-stage className="mt-6 sm:mt-8">
+                    <FeaturedWorkCarousel
+                      projects={featuredProjects}
+                      exploreLabel={t('exploreProject')}
+                      prevLabel={t('prevProject')}
+                      nextLabel={t('nextProject')}
+                      categories={projectCategories}
+                      isRtl={locale === 'ar'}
+                    />
+                  </div>
+                </section>
+              </div>
+            ) : null}
+
+            {/* Behind the Code — Interactive Story Teaser (`InkwellScrollComic` on /about) */}
+            <div className="station-group">
+              {vista('frames')}
+              <StoryTeaserBand
+                station="frames"
+                kicker={t('storyKicker')}
+                heading={t('storyHeading')}
+                body={t('storyBody')}
+                ctaLabel={t('storyCta')}
+              />
+            </div>
+
+            {/* Clean Open-Wall Services Strip */}
+            {homeServices.length > 0 ? (
+              <div className="station-group">
+                {vista('board')}
+                <section
+                  id="services"
+                  aria-labelledby="services-heading"
+                  data-reveal
+                  data-station="board"
+                  className="mx-auto w-full max-w-[60rem]"
+                >
+                  <div className="flex flex-wrap items-end justify-between gap-4">
+                    <h2
+                      id="services-heading"
+                      className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl"
+                    >
+                      <SplitWords text={t('servicesHeading')} />
+                    </h2>
+                    <Link
+                      href="/services"
+                      data-reveal-lead
+                      className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+                    >
+                      <span>{t('viewAllServices')}</span>
+                      <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
+                    </Link>
+                  </div>
+
+                  <ul className="mt-6 grid list-none items-stretch gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
+                    {homeServices.map((service) => (
+                      <li key={service.id} data-reveal-item className="h-full">
+                        <ServiceCard
+                          service={service}
+                          locale={locale}
+                          season={s.activeSeason}
+                          ambientEffects={s.ambientEffects}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              </div>
+            ) : null}
+
+            {/* Clean Bento Skills Section */}
+            {skillGroups.length > 0 ? (
+              <div className="station-group">
+                {vista('shelf')}
+                <section
+                  id="skills"
+                  aria-labelledby="skills-heading"
+                  data-reveal
+                  data-station="shelf"
+                  className="mx-auto w-full max-w-[60rem]"
+                >
                   <h2
-                    id="featured-work-heading"
+                    id="skills-heading"
                     className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl"
                   >
-                    <SplitWords text={t('featuredProjectsHeading')} />
+                    <SplitWords text={t('skillsHeading')} />
                   </h2>
-                  <p data-reveal-lead className="mt-1.5 text-sm text-muted sm:text-base">
-                    {t('featuredProjectsSubtitle')}
-                  </p>
-                </div>
-                <Link
-                  href="/work"
-                  data-reveal-lead
-                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline"
-                >
-                  <span>{t('viewAllWork')}</span>
-                  <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
-                </Link>
+                  <div className="mt-6">
+                    <SkillBadgeList groups={skillGroups} />
+                  </div>
+                </section>
               </div>
+            ) : null}
 
-              <div data-reveal-stage className="mt-6 sm:mt-8">
-                <FeaturedWorkCarousel
-                  projects={featuredProjects}
-                  exploreLabel={t('exploreProject')}
-                  prevLabel={t('prevProject')}
-                  nextLabel={t('nextProject')}
-                  categories={projectCategories}
-                  isRtl={locale === 'ar'}
-                />
-              </div>
-            </section>
-          ) : null}
-
-          {/* Behind the Code — Interactive Story Teaser (`InkwellScrollComic` on /about) */}
-          <StoryTeaserBand
-            kicker={t('storyKicker')}
-            heading={t('storyHeading')}
-            body={t('storyBody')}
-            ctaLabel={t('storyCta')}
-          />
-
-          {/* Clean Open-Wall Services Strip */}
-          {homeServices.length > 0 ? (
-            <section
-              id="services"
-              aria-labelledby="services-heading"
-              data-reveal
-              className="mx-auto w-full max-w-[60rem]"
-            >
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <h2
-                  id="services-heading"
-                  className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl"
-                >
-                  <SplitWords text={t('servicesHeading')} />
-                </h2>
-                <Link
-                  href="/services"
-                  data-reveal-lead
-                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline"
-                >
-                  <span>{t('viewAllServices')}</span>
-                  <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
-                </Link>
-              </div>
-
-              <ul className="mt-6 grid list-none items-stretch gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
-                {homeServices.map((service) => (
-                  <li key={service.id} data-reveal-item className="h-full">
-                    <ServiceCard
-                      service={service}
-                      locale={locale}
-                      season={s.activeSeason}
-                      ambientEffects={s.ambientEffects}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-
-          {/* Clean Bento Skills Section */}
-          {skillGroups.length > 0 ? (
-            <section
-              id="skills"
-              aria-labelledby="skills-heading"
-              data-reveal
-              className="mx-auto w-full max-w-[60rem]"
-            >
-              <h2
-                id="skills-heading"
-                className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl"
+            {/* Compact Frosted Closing Contact Invitation Card beside Bookcase & Studio Door */}
+            <div className="station-group">
+              {vista('door')}
+              <section
+                id="contact"
+                aria-labelledby="contact-heading"
+                data-choreo
+                data-station="door"
+                className="mx-auto w-full max-w-[44rem]"
               >
-                <SplitWords text={t('skillsHeading')} />
-              </h2>
-              <div className="mt-6">
-                <SkillBadgeList groups={skillGroups} />
-              </div>
-            </section>
-          ) : null}
+                <div data-reveal-item>
+                  <SeasonalFrostFrame
+                    season={s.activeSeason}
+                    ambientEffects={s.ambientEffects}
+                    coverage={0.16}
+                    blur={0}
+                    seed={29}
+                    sparkle={0.4}
+                    snowCap
+                    className="studio-card rounded-[1.25rem] px-6 py-6 sm:px-8 sm:py-7"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="inline-flex size-10 shrink-0 items-center justify-center rounded-2xl border border-ink-line/20 bg-bg text-accent"
+                      >
+                        <Mail className="size-5" />
+                      </span>
+                      <h2
+                        id="contact-heading"
+                        className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink"
+                      >
+                        <SplitWords text={t('contactHeading')} />
+                      </h2>
+                    </div>
 
-          {/* Compact Frosted Closing Contact Invitation Card beside Bookcase & Studio Door */}
-          <section
-            id="contact"
-            aria-labelledby="contact-heading"
-            data-choreo
-            className="mx-auto w-full max-w-[44rem]"
-          >
-            <div data-reveal-item>
-              <SeasonalFrostFrame
-                season={s.activeSeason}
-                ambientEffects={s.ambientEffects}
-                coverage={0.16}
-                blur={0}
-                seed={29}
-                sparkle={0.4}
-                snowCap
-                className="studio-card rounded-[1.25rem] px-6 py-6 sm:px-8 sm:py-7"
-              >
-                <div className="flex items-center gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex size-10 shrink-0 items-center justify-center rounded-2xl border border-ink-line/20 bg-bg text-accent"
-                  >
-                    <Mail className="size-5" />
-                  </span>
-                  <h2
-                    id="contact-heading"
-                    className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink"
-                  >
-                    <SplitWords text={t('contactHeading')} />
-                  </h2>
+                    <p className="mt-2.5 leading-relaxed text-muted">
+                      {s.contact.responseTimePromise}
+                    </p>
+
+                    <div className="mt-5 flex flex-wrap items-center gap-3">
+                      <Link
+                        href="/contact"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-medium text-on-accent shadow-sm transition-transform duration-150 hover:-translate-y-0.5 hover:opacity-95"
+                      >
+                        <span>{t('contactFormLink')}</span>
+                        <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
+                      </Link>
+                      {s.contact.email ? (
+                        <a
+                          href={`mailto:${s.contact.email}`}
+                          className="inline-flex min-h-11 items-center rounded-full border border-ink-line/30 bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent"
+                        >
+                          <bdi dir="ltr">{s.contact.email}</bdi>
+                        </a>
+                      ) : null}
+                    </div>
+                  </SeasonalFrostFrame>
                 </div>
-
-                <p className="mt-2.5 leading-relaxed text-muted">{s.contact.responseTimePromise}</p>
-
-                <div className="mt-5 flex flex-wrap items-center gap-3">
-                  <Link
-                    href="/contact"
-                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-medium text-on-accent shadow-sm transition-transform duration-150 hover:-translate-y-0.5 hover:opacity-95"
-                  >
-                    <span>{t('contactFormLink')}</span>
-                    <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
-                  </Link>
-                  {s.contact.email ? (
-                    <a
-                      href={`mailto:${s.contact.email}`}
-                      className="inline-flex min-h-11 items-center rounded-full border border-ink-line/30 bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent"
-                    >
-                      <bdi dir="ltr">{s.contact.email}</bdi>
-                    </a>
-                  ) : null}
-                </div>
-              </SeasonalFrostFrame>
+              </section>
             </div>
-          </section>
+          </div>
         </main>
       </RouteViewTransition>
       <SiteFooter contact={s.contact} social={s.social} />

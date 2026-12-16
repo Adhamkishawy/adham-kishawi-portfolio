@@ -5,6 +5,8 @@ import { Link } from '@/i18n/navigation'
 import SplitWords from './SplitWords'
 
 interface StoryTeaserBandProps {
+  /** Studio-day station this band opens (`data-station`), if any. */
+  station?: string
   kicker: string
   heading: string
   body: string
@@ -17,6 +19,7 @@ interface StoryTeaserBandProps {
  * hand-inked comic panels directly on the open studio wall.
  */
 export default function StoryTeaserBand({
+  station,
   kicker,
   heading,
   body,
@@ -27,6 +30,7 @@ export default function StoryTeaserBand({
       id="studio-story-teaser"
       aria-labelledby="story-teaser-heading"
       data-reveal
+      data-station={station}
       className="mx-auto w-full max-w-[60rem]"
     >
       <div className="grid items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
@@ -34,7 +38,8 @@ export default function StoryTeaserBand({
         <div className="flex flex-col items-start text-start wrap-anywhere">
           <span
             data-reveal-lead
-            className="inline-flex items-center gap-1.5 rounded-full border border-ink-line/25 bg-surface/85 px-3 py-1 text-xs font-medium text-accent">
+            className="inline-flex items-center gap-1.5 rounded-full border border-ink-line/25 bg-surface/85 px-3 py-1 text-xs font-medium text-accent"
+          >
             <BookOpen aria-hidden="true" className="size-3.5" />
             <span>{kicker}</span>
           </span>
@@ -46,7 +51,10 @@ export default function StoryTeaserBand({
             <SplitWords text={heading} />
           </h2>
 
-          <p data-reveal-lead className="mt-3 max-w-[46ch] text-pretty text-sm leading-relaxed text-muted sm:text-base">
+          <p
+            data-reveal-lead
+            className="mt-3 max-w-[46ch] text-pretty text-sm leading-relaxed text-muted sm:text-base"
+          >
             {body}
           </p>
 

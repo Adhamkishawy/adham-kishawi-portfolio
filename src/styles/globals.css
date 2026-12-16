@@ -1114,6 +1114,319 @@
       transition: none;
     }
   }
+
+  /*
+   * "A Day in the Studio" (specs/005-studio-immersion/studio-day.md §2).
+   *
+   * The Home stations after the hero sit in `[data-studio-day]`. Each one is
+   * a `.station-group`: its painted vista (StationVista) and its section.
+   * The painting uses PHYSICAL coordinates and is never mirrored in Arabic
+   * (constitution II) — the lines that say so carry `logical-css-ignore`.
+   *
+   * Default (mobile, reduced motion, JS off): a slim framed vignette band of
+   * the painting above each section, cropped on the station's focal point at
+   * its own time of day. The crop is the engine's cover-and-focus math in
+   * container-query units: the painting is `--vz` × cover wide, its focal
+   * point (--fx, --fy) is centred, then clamped so no edge shows.
+   */
+  .studio-day {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4rem;
+  }
+
+  .station-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  [data-studio-day] [data-station][data-reveal] {
+    border-top-color: transparent;
+    padding-block-start: 0.75rem;
+  }
+
+  .station-vista {
+    position: relative;
+    inline-size: 100%;
+    max-inline-size: 60rem;
+    margin-inline: auto;
+    block-size: clamp(6.5rem, 26vw, 8.5rem);
+  }
+
+  /* Each vignette carries both looks; the visitor's appearance picks one. */
+  .station-vignette {
+    --overlay: var(--overlay-day, 0);
+    --lamp: var(--lamp-day, 0);
+  }
+
+  [data-appearance='night'] .station-vignette {
+    --overlay: var(--overlay-night, 0);
+    --lamp: var(--lamp-night, 0);
+  }
+
+  .station-vista-frame {
+    --vz: var(--z-band);
+    --img-w: calc(var(--vz) * max(100cqw, 100cqh * var(--ar)));
+    --img-h: calc(var(--img-w) / var(--ar));
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    container-type: size;
+    border-radius: 0.875rem;
+    border: 1px solid color-mix(in srgb, var(--ink-line) 16%, transparent);
+    background-color: color-mix(in srgb, var(--khaki) 30%, var(--bg));
+    box-shadow: 0 14px 28px -22px color-mix(in srgb, var(--ink) 45%, transparent);
+  }
+
+  [data-appearance='night'] .station-vista-frame {
+    border-color: color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+
+  .station-vignette {
+    position: absolute;
+    top: 0;
+    left: 0; /* logical-css-ignore: the painting is physical, never mirrored */
+    inline-size: var(--img-w);
+    block-size: var(--img-h);
+    translate: clamp(100cqw - var(--img-w), 50cqw - var(--fx) * var(--img-w), 0px)
+      clamp(100cqh - var(--img-h), 50cqh - var(--fy) * var(--img-h), 0px);
+  }
+
+  .station-vignette img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    user-select: none;
+  }
+
+  /* Night stand-in while no night plate exists: a dark warm wash, multiplied,
+     with the lamp's corner of the room spared. Static here; the stage fades it. */
+  .station-vignette-night,
+  .studio-stage-night {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(
+      circle at calc(var(--lx) * 100%) calc(var(--ly) * 100%),
+      transparent 0,
+      transparent 2%,
+      #4a3634 14%,
+      #2c2230 46%
+    );
+    mix-blend-mode: multiply;
+  }
+
+  .station-vignette-night {
+    opacity: var(--overlay);
+  }
+
+  /* The desk lamp's warm light, screened onto the room. */
+  .station-vignette-lamp,
+  .studio-stage-lamp {
+    position: absolute;
+    top: calc(var(--ly) * 100%);
+    left: calc(var(--lx) * 100%); /* logical-css-ignore: the painting is physical, never mirrored */
+    inline-size: 90%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    pointer-events: none;
+    background-image: radial-gradient(
+      closest-side,
+      rgb(255 212 148 / 0.5) 0%,
+      rgb(246 186 98 / 0.22) 12%,
+      rgb(242 182 90 / 0.06) 32%,
+      transparent 62%
+    );
+    mix-blend-mode: screen;
+  }
+
+  .station-vignette-lamp {
+    translate: -50% -50%;
+    opacity: calc(var(--lamp) * 0.95);
+  }
+
+  .station-look-night {
+    display: none;
+  }
+
+  [data-appearance='night'] .station-look-day {
+    display: none;
+  }
+
+  [data-appearance='night'] .station-look-night {
+    display: block;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-appearance]) .station-vignette {
+      --overlay: var(--overlay-night, 0);
+      --lamp: var(--lamp-night, 0);
+    }
+
+    :root:not([data-appearance]) .station-look-day {
+      display: none;
+    }
+
+    :root:not([data-appearance]) .station-look-night {
+      display: block;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .studio-day {
+      gap: 5rem;
+    }
+
+    .station-group {
+      gap: 1.25rem;
+    }
+  }
+
+  /*
+   * Desktop cinematic layout (must match CINEMATIC_QUERY in src/lib/studio-day.ts;
+   * `html[data-js]` comes from the pre-paint appearance script, so JS-off
+   * visitors keep the bands). Each vista becomes a tall window onto the stage
+   * behind the page; its framed still only shows when the stage cannot run
+   * (`data-studio-stage="static"`: save-data, paused ambient motion). While the
+   * stage is live, every station section sits on its own paper sheet (spread
+   * shadows: no layout change) so text contrast never depends on the art.
+   */
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    html[data-js] .station-group {
+      gap: 0;
+    }
+
+    /* The stage bleeds over <main>'s inline padding (sm:px-6) so the
+       painting reaches the viewport edges. */
+    html[data-js] .studio-stage {
+      inset-inline: -1.5rem;
+    }
+
+    html[data-js] .station-vista {
+      max-inline-size: none;
+      block-size: clamp(20rem, 64svh, 42rem);
+    }
+
+    html[data-js] .station-vista-frame {
+      --vz: var(--z-stage);
+      inset-inline: max(0px, (100% - 60rem) / 2);
+      border-radius: 1.25rem;
+      opacity: 0;
+      transition: opacity 900ms var(--ease-out-quint);
+    }
+
+    html[data-js][data-studio-stage='static'] .station-vista-frame {
+      opacity: 1;
+    }
+
+    html[data-js] [data-studio-day] [data-station][data-reveal] {
+      --sheet-pad: clamp(1.5rem, 2.6vw, 2.5rem);
+      padding-block-start: clamp(2rem, 3.8vw, 3rem);
+      border-radius: 0.5rem;
+      transition:
+        background-color 900ms var(--ease-out-quint),
+        box-shadow 900ms var(--ease-out-quint);
+    }
+
+    html[data-js][data-studio-stage='live'] [data-studio-day] [data-station][data-reveal] {
+      background-color: var(--bg);
+      box-shadow:
+        0 0 0 var(--sheet-pad) var(--bg),
+        0 0 0 calc(var(--sheet-pad) + 1px) color-mix(in srgb, var(--ink-line) 12%, transparent),
+        0 28px 56px calc(var(--sheet-pad) - 28px) color-mix(in srgb, #1e140a 26%, transparent);
+    }
+
+    html[data-js][data-studio-stage='live'][data-appearance='night']
+      [data-studio-day]
+      [data-station][data-reveal] {
+      box-shadow:
+        0 0 0 var(--sheet-pad) var(--bg),
+        0 0 0 calc(var(--sheet-pad) + 1px) color-mix(in srgb, var(--ink) 12%, transparent),
+        0 28px 56px calc(var(--sheet-pad) - 28px) color-mix(in srgb, #000000 50%, transparent);
+    }
+  }
+
+  /*
+   * The desktop stage (built by studio-day-runtime.ts into the loader's
+   * host). The host covers the stations container and masks its FIXED view
+   * to that box, so the painting stays still
+   * while the page scrolls over it and shows only between hero and footer.
+   * Only transform and opacity change per frame.
+   */
+  .studio-stage {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    /* The mask clips the FIXED view to the stations (fixed descendants are
+       masked too) and feathers its top and bottom into the real wall. */
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 26vh,
+      #000 calc(100% - 26vh),
+      transparent
+    );
+  }
+
+  .studio-stage-view {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    opacity: 0;
+    background-color: var(--bg);
+  }
+
+  .studio-stage-camera {
+    position: absolute;
+    top: 0;
+    left: 0; /* logical-css-ignore: the painting is physical, never mirrored */
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  .studio-stage-plate {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    user-select: none;
+  }
+
+  .studio-stage-night {
+    opacity: 0;
+  }
+
+  /* At full flood the lamp's light reaches across the whole room, so it
+     warms the door even though the lamp itself is out of frame there. */
+  .studio-stage-lamp {
+    inline-size: 230%;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.18);
+  }
+
+  /* Lenis (docs/rnd/00-decisions.md §4): the library's own stylesheet rules. */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: clip;
+  }
+
+  .lenis [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-smooth iframe {
+    pointer-events: none;
+  }
 }
 
 /*
@@ -1132,6 +1445,8 @@
   .print-hidden,
   .studio-prop-ornament,
   [data-room-stage],
+  [data-studio-stage-host],
+  [data-station-vista],
   [data-ambient-canvas] {
     display: none !important;
   }
