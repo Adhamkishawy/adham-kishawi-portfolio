@@ -26,7 +26,7 @@ Every station is a **generic** spot in the room (Principle III: new content neve
 | 2 | Late morning | Monitor (close-up) | Featured case studies (any number) | The monitor screen *is* the carousel: scrolling swaps projects on screen; "Explore" zooms into the screen into the case study |
 | 3 | Noon | Bookshelf | Skills/stack groups | Each group is a shelf; book spines carry the skill names (HTML text on generic spines) |
 | 4 | Afternoon | Cork board | Services + process | Cards pinned to the board; process steps as a pinned string path |
-| 5 | Golden hour | Wall of postcards | Testimonials (**hidden while there are no real ones**) | Postcards drift in warm light |
+| 5 | Golden hour | Wall of frames | Experience timeline (work history; no education section, Adham 2026-12-16) | Frames catch the warm light one by one, newest first |
 | 6 | Dusk → night | Door + mailbox | Contact CTA, channels | The lamp clicks on by itself; the room shifts to Lamp-on lighting |
 | — | Night | Footer | Socials, coffee line | Adham at the door, waves, turns off the monitor |
 
@@ -81,6 +81,8 @@ Every station is a **generic** spot in the room (Principle III: new content neve
   submission fee is needed for this feature.
 - Adham asked for realistic filler content that he will edit later from the dashboard. Filler
   replaces the "DEMO —" seed text for projects, services, process, FAQ and experience, and stays in
-  the seed file (editable, never hardcoded). **Testimonials stay hidden** until real ones exist
-  (Principle VII: no fabricated endorsements); the station is skipped, not faked.
-- Adham will provide a real photo for About; until then the About photo slot stays empty.
+  the seed file (editable, never hardcoded). **No testimonials section at all** (Adham,
+  2026-12-16): the Home page does not render one; the dashboard collection stays unused.
+- No education section: work experience only (Adham, 2026-12-16). Craft Crew may be named.
+- About photo: the photographic portrait generated from Adham's own photos at his request
+  (`public/images/adham-portrait.webp`, provenance `art/005-portrait/NOTES.md`).
