@@ -16,3 +16,11 @@ Every generated image served from `public/studio/` is listed here with the tool 
 Prompts, tries and the alignment checks are recorded in `art/005-spike/NOTES.md` and `art/005-plates/NOTES.md`. These two plates
 are the spike placeholders: the final plates (§4 of the build plan) replace them under the same
 file names.
+
+## Hero figure
+
+| File | Source | Tool | Date |
+| --- | --- | --- | --- |
+| `adham-hero-figure.webp` | `art/005-hero-figure/adham-standing-mug.png` (832 × 1248) | Generated with Antigravity's image generator (Gemini image model, "Nano Banana") from the owner's own reference photos, with his consent; cut out of the paper background (flood fill + soft contact shadow) and saved as WebP with alpha, quality 88 | 2026-12-17 |
+
+Prompts and tries: `art/005-hero-figure/NOTES.md`.
