@@ -1,0 +1,81 @@
+# 05 — Art Direction: "A Day in the Studio" (decided 2026-12-16)
+
+> Decided by Adham on 2026-12-16 after the 001–005 review. It **extends** "The Studio, Unfolded"
+> (00-decisions §2); it does not replace it. Where this file and 03-visual-concept.md disagree,
+> this file wins for layout, motion and art. 00-decisions.md still wins overall.
+> Goal: a site that can stand next to Awwwards Site-of-the-Day entries. That is a quality bar,
+> never a claim we put on the site.
+
+## 1. Visual thesis
+**Scroll is the clock.** The visitor arrives in Adham's studio in the morning. Each scroll station
+is a spot in the same room, and the light moves with them: morning → noon → golden hour → dusk.
+By the contact section the lamp switches on by itself, and the footer is the studio at night with
+Adham waving goodbye at the door. One room, one day, one continuous story.
+
+Why this wins: it turns three systems we already own (Daylight/Lamp-on, seasons, the mascot)
+into the narrative itself, instead of decorations bolted onto a standard section stack.
+
+## 2. Stations (section sequence)
+Every station is a **generic** spot in the room (Principle III: new content never needs new art).
+
+| # | Time | Room spot | Content (from Payload) | Signature moment |
+|---|---|---|---|---|
+| 1 | Morning | Desk + window (wide) | Name, role, value line, CTAs, intent chips | Sunrise intro: window light sweeps in, H1 sets word by word, Adham looks up and waves |
+| 2 | Late morning | Monitor (close-up) | Featured case studies (any number) | The monitor screen *is* the carousel: scrolling swaps projects on screen; "Explore" zooms into the screen into the case study |
+| 3 | Noon | Bookshelf | Skills/stack groups | Each group is a shelf; book spines carry the skill names (HTML text on generic spines) |
+| 4 | Afternoon | Cork board | Services + process | Cards pinned to the board; process steps as a pinned string path |
+| 5 | Golden hour | Wall of postcards | Testimonials (**hidden while there are no real ones**) | Postcards drift in warm light |
+| 6 | Dusk → night | Door + mailbox | Contact CTA, channels | The lamp clicks on by itself; the room shifts to Lamp-on lighting |
+| — | Night | Footer | Socials, coffee line | Adham at the door, waves, turns off the monitor |
+
+## 3. Time of day vs. the visitor's theme
+- The **scene lighting** follows scroll (art layers + a light overlay).
+- The **UI theme** (text/surface colours) stays the visitor's Daylight/Lamp-on choice and must
+  keep AA contrast at every scroll point; content panels carry their own surface.
+- In Lamp-on mode the day becomes a **night shift**: evening → late night → small hours, with the
+  lamp always on. Same stations, different light set.
+- Reduced motion: no scrub. Each station renders at its own fixed time of day.
+
+## 4. Desktop vs. mobile
+- Desktop (≥ 1024 px): stations are framed views of one wide room painting; the camera
+  pans/zooms between them with a pinned scrubbed timeline per transition.
+- Mobile: no horizontal camera. Stations stack vertically as cropped vignettes of the same art;
+  the time-of-day light still changes per station. No pinning longer than one screen.
+- JS off: the stations render as normal sections with their static vignette at final state.
+
+## 5. Type, colour, layout
+- Type is promoted to a hero element: H1 at display scale (clamp up to ~9–10 rem), tight leading,
+  Arabic and English set as equals. Display stays Baloo Bhaijaan 2 (one family for both scripts);
+  body IBM Plex. Headlines set per word for the reveal, with an unsplit accessible name.
+- Palette: the warm-paper/cobalt tokens stay (00-decisions §4); the time-of-day light is art, not
+  token changes.
+- **Removed:** the free-floating gutter furniture (door, bookcase, window, clock on the page edges)
+  — it mixed a flat line-art style with the painted hero. The room itself replaces it.
+
+## 6. Motion stack
+- GSAP + ScrollTrigger (already installed) own every scroll-linked property.
+- Smooth scroll: **Lenis** (small, ScrollTrigger-friendly). Locomotive Scroll rejected (heavier,
+  owns the scroll container). Lenis is skipped entirely under reduced motion and on coarse
+  pointers if it hurts native feel.
+- **No Three.js in v1.** The scene is 2D layered art; light is CSS blend/opacity layers. A shader
+  is reconsidered only if a specific effect needs it.
+- CSS for hover/focus/tap; React `<ViewTransition>` for page changes (already in place).
+
+## 7. Art pipeline (manual milestone, outside spec-kit)
+- Style bible: the current painted studio (`public/studio/hero-studio-day.jpg`, `hero-*.png`) +
+  Concept C (`concepts/concept-c-mascot-pop.png`). Never the private `references/` photos.
+- Generator: Antigravity (`agy`, Gemini image model, free tier). Pieces are generated on flat
+  backgrounds, cut out with the BFS script pattern (`scripts/extract-hero-mascot.py`), and
+  normalised (palette, outline colour, key light top-left).
+- Spike first (Principle VIII): one wide room painting + the same room at golden hour + one station
+  close-up (monitor). Pass = same room, same line weight, same palette, no visible seams.
+- Expected set (~15–20 pieces): wide room (day base), light/overlay plates for 4 times of day,
+  monitor close-up with an empty screen, shelf, cork board, postcard wall, door + mailbox, night
+  footer, mobile vignette crops, plus the mascot poses the stations need.
+- Provenance: every generated file is listed in `public/studio/CREDITS.md` with the tool and date.
+
+## 8. Things only Adham can provide (blocking for an award submission)
+- Real projects (at least 3) with screenshots, his real role, and outcomes.
+- A real photo for About, CV PDFs (EN + AR), real testimonials or none.
+- A real domain (~$10/yr at cost from Cloudflare). A `workers.dev` preview with `noindex` cannot
+  be submitted. The Awwwards submission itself is paid; check the current fee before submitting.
