@@ -161,7 +161,6 @@ export default function BrushaStudioHeroScene({
   const [gate, setGate] = useState<MotionGate>('static')
   const [inView, setInView] = useState(true)
   const [tabVisible, setTabVisible] = useState(true)
-  const [adhamHover, setAdhamHover] = useState(false)
 
   const isNight = useSyncExternalStore(subscribeAppearance, readIsNight, () => false)
   const loopsEnabled = ambientEffects !== 'off' && gate === 'full'
@@ -344,39 +343,24 @@ export default function BrushaStudioHeroScene({
             />
           </div>
 
-          {/* 5. Adham (Concept-C figure, kept as is until the painted figure
-              lands). Hover only crossfades the existing shades pose — no pop. */}
+          {/* 5. Adham: the mature painted figure (art/005-hero-figure), standing
+              beside the desk. A still portrait: only the room's light and the
+              damped parallax move around him (tone rule, direction doc §4b). */}
           <m.div
             style={{ x: adhamX, y: adhamY }}
-            className="absolute end-[0%] bottom-[1%] z-20 w-[35%] sm:w-[34%]"
+            className="studio-hero-figure absolute end-[4%] bottom-[0%] z-20 w-[25%]"
           >
-            <div
-              onPointerEnter={() => setAdhamHover(true)}
-              onPointerLeave={() => setAdhamHover(false)}
-              className="relative"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/studio/adham-hero-wave.png"
-                alt=""
-                width={560}
-                height={660}
-                fetchPriority="high"
-                decoding="sync"
-                className="block h-auto w-full select-none object-contain transition-opacity duration-300"
-                style={{ opacity: adhamHover ? 0 : 1 }}
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/studio/adham-hero-shades.png"
-                alt=""
-                width={560}
-                height={660}
-                decoding="async"
-                className="pointer-events-none absolute inset-0 block h-auto w-full select-none object-contain transition-opacity duration-300"
-                style={{ opacity: adhamHover ? 1 : 0 }}
-              />
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/studio/adham-hero-figure.webp"
+              alt=""
+              width={468}
+              height={1183}
+              fetchPriority="high"
+              decoding="sync"
+              className="block h-auto w-full select-none"
+              draggable={false}
+            />
           </m.div>
 
           {/* 6. Morning light (above everything; never mirrored): a cool dawn

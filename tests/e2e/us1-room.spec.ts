@@ -35,19 +35,6 @@ const REMOVED_FURNITURE = ['window', 'gallery', 'bookcase', 'door'] as const
 const isArabicProject = () => test.info().project.name === 'ar-desktop'
 const localeOf = () => (isArabicProject() ? 'ar' : 'en')
 
-// Feature 005 T022: keep the first-visit intro veil out of these checks —
-// they assert steady-state geometry, not the welcome overlay.
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    try {
-      sessionStorage.setItem('studio-intro-seen', '1')
-    } catch {
-      /* storage blocked — the veil simply stays visible; geometry tests are
-         unaffected (the veil is pointer-events-none and out of flow) */
-    }
-  })
-})
-
 async function expectRoomStagePresent(page: import('@playwright/test').Page) {
   const stage = page.locator('[data-room-stage]')
   await expect(stage).toBeAttached()

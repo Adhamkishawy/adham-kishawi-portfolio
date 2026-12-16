@@ -196,9 +196,6 @@ for (const appearance of ['day', 'night'] as const) {
     )
 
     await page.addInitScript(seedStoredAppearance, appearance)
-    await page.addInitScript(() => {
-      try { sessionStorage.setItem('studio-intro-seen', '1') } catch {}
-    })
 
     await page.goto('/en')
 
@@ -248,9 +245,6 @@ for (const appearance of ['day', 'night'] as const) {
 
     const locale = test.info().project.name === 'ar-desktop' ? 'ar' : 'en'
     await page.addInitScript(seedStoredAppearance, appearance)
-    await page.addInitScript(() => {
-      try { sessionStorage.setItem('studio-intro-seen', '1') } catch {}
-    })
 
     await page.goto(`/${locale}/contact`)
     // Wait for Turnstile test token so submit reaches validation (not verification retry)

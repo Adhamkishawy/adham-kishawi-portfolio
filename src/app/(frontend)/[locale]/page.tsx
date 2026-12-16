@@ -81,11 +81,13 @@ export default async function HomePage({ params }: HomePageProps) {
   const [t, tWork] = await Promise.all([getTranslations('home'), getTranslations('work')])
 
   // The stations on this page, in page order (empty sections are skipped).
+  // Page order follows the room left to right (monitor → shelf → board →
+  // frames → door), so the camera only ever travels one way.
   const route: StationId[] = [
     ...(featuredProjects.length > 0 ? (['monitor'] as const) : []),
-    'frames',
-    ...(homeServices.length > 0 ? (['board'] as const) : []),
     ...(skillGroups.length > 0 ? (['shelf'] as const) : []),
+    ...(homeServices.length > 0 ? (['board'] as const) : []),
+    'frames',
     'door',
   ]
   const vista = (station: StationId) => (
@@ -163,17 +165,29 @@ export default async function HomePage({ params }: HomePageProps) {
               </div>
             ) : null}
 
-            {/* Behind the Code — Interactive Story Teaser (`InkwellScrollComic` on /about) */}
-            <div className="station-group">
-              {vista('frames')}
-              <StoryTeaserBand
-                station="frames"
-                kicker={t('storyKicker')}
-                heading={t('storyHeading')}
-                body={t('storyBody')}
-                ctaLabel={t('storyCta')}
-              />
-            </div>
+            {/* Clean Bento Skills Section */}
+            {skillGroups.length > 0 ? (
+              <div className="station-group">
+                {vista('shelf')}
+                <section
+                  id="skills"
+                  aria-labelledby="skills-heading"
+                  data-reveal
+                  data-station="shelf"
+                  className="mx-auto w-full max-w-[60rem]"
+                >
+                  <h2
+                    id="skills-heading"
+                    className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl"
+                  >
+                    <SplitWords text={t('skillsHeading')} />
+                  </h2>
+                  <div className="mt-6">
+                    <SkillBadgeList groups={skillGroups} />
+                  </div>
+                </section>
+              </div>
+            ) : null}
 
             {/* Clean Open-Wall Services Strip */}
             {homeServices.length > 0 ? (
@@ -219,29 +233,17 @@ export default async function HomePage({ params }: HomePageProps) {
               </div>
             ) : null}
 
-            {/* Clean Bento Skills Section */}
-            {skillGroups.length > 0 ? (
-              <div className="station-group">
-                {vista('shelf')}
-                <section
-                  id="skills"
-                  aria-labelledby="skills-heading"
-                  data-reveal
-                  data-station="shelf"
-                  className="mx-auto w-full max-w-[60rem]"
-                >
-                  <h2
-                    id="skills-heading"
-                    className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl"
-                  >
-                    <SplitWords text={t('skillsHeading')} />
-                  </h2>
-                  <div className="mt-6">
-                    <SkillBadgeList groups={skillGroups} />
-                  </div>
-                </section>
-              </div>
-            ) : null}
+            {/* Behind the Code — Interactive Story Teaser (`InkwellScrollComic` on /about) */}
+            <div className="station-group">
+              {vista('frames')}
+              <StoryTeaserBand
+                station="frames"
+                kicker={t('storyKicker')}
+                heading={t('storyHeading')}
+                body={t('storyBody')}
+                ctaLabel={t('storyCta')}
+              />
+            </div>
 
             {/* Compact Frosted Closing Contact Invitation Card beside Bookcase & Studio Door */}
             <div className="station-group">

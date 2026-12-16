@@ -52,6 +52,9 @@ function webpSize(path: string): { width: number; height: number } {
   return { width: b.readUIntLE(24, 3) + 1, height: b.readUIntLE(27, 3) + 1 }
 }
 
+/** The two placeholder plates the engine first shipped with: exercises the stand-in logic. */
+const SPIKE: PlateId[] = ['morning', 'golden']
+
 describe('station table (studio-day.md §3)', () => {
   it('covers every station id with focal points inside the painting', () => {
     expect(Object.keys(STATIONS).sort()).toEqual([...STATION_ORDER].sort())
@@ -80,7 +83,7 @@ describe('plate files (studio-day.md §4)', () => {
       const onDisk = existsSync(join(ROOT, 'public', PLATES[id].src))
       expect({ id, available: PLATES[id].available }).toEqual({ id, available: onDisk })
     }
-    expect(availablePlates()).toEqual(['morning', 'golden'])
+    expect(availablePlates()).toEqual(['morning', 'noon', 'golden', 'dusk', 'night'])
   })
 
   it('ships every available plate at the painting size', () => {
@@ -276,7 +279,7 @@ describe('plate cross-fade', () => {
   })
 
   it('skips missing plates gracefully: stand-ins plus the night overlay', () => {
-    const available = availablePlates()
+    const available = SPIKE
     expect(resolvePlate('noon', available)).toEqual({ plate: 'morning', overlay: 0 })
     expect(resolvePlate('dusk', available)).toEqual({
       plate: 'golden',
@@ -299,7 +302,7 @@ describe('plate cross-fade', () => {
   it('runs the night shift dusk → night under the Lamp-on theme', () => {
     expect(plateMix(0, NIGHT_SHIFT_SEQUENCE, all)).toEqual({ weights: { dusk: 1 }, overlay: 0 })
     expect(plateMix(1, NIGHT_SHIFT_SEQUENCE, all)).toEqual({ weights: { night: 1 }, overlay: 0 })
-    const spike = availablePlates()
+    const spike = SPIKE
     const start = plateMix(0, NIGHT_SHIFT_SEQUENCE, spike)
     const end = plateMix(1, NIGHT_SHIFT_SEQUENCE, spike)
     expect(start.weights).toEqual({ golden: 1 })
@@ -346,7 +349,7 @@ describe('lamp and static station looks', () => {
   })
 
   it('gives every station its own time of day, morning first and night at the door', () => {
-    const looks = route.map((_, i) => stationLook(i, route.length, route, false))
+    const looks = route.map((_, i) => stationLook(i, route.length, route, false, SPIKE))
     expect(looks[0]).toEqual({ plate: 'morning', overlay: 0, lamp: 0 })
     expect(looks[1].plate).toBe('golden')
     expect(looks[3]).toEqual({ plate: 'golden', overlay: PLATES.night.approxOverlay, lamp: 1 })
@@ -355,8 +358,20 @@ describe('lamp and static station looks', () => {
   })
 
   it('renders the night shift with the lamp on everywhere', () => {
-    const looks = route.map((_, i) => stationLook(i, route.length, route, true))
+    const looks = route.map((_, i) => stationLook(i, route.length, route, true, SPIKE))
     for (const look of looks) expect(look.lamp).toBe(1)
     expect(looks[0].overlay).toBeLessThan(looks[3].overlay)
+  })
+
+  it('uses the real plates with no overlay once every plate ships', () => {
+    const day = route.map((_, i) => stationLook(i, route.length, route, false))
+    expect(['morning', 'noon']).toContain(day[0].plate)
+    expect(day[3]).toEqual({ plate: 'night', overlay: 0, lamp: 1 })
+    for (const look of day) expect(look.overlay).toBe(0)
+    const shift = route.map((_, i) => stationLook(i, route.length, route, true))
+    for (const look of shift) {
+      expect(['dusk', 'night']).toContain(look.plate)
+      expect(look.overlay).toBe(0)
+    }
   })
 })

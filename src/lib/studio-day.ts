@@ -101,10 +101,10 @@ export const PLATES: Readonly<Record<PlateId, Plate>> = {
     available: true,
     approxOverlay: 0,
   },
-  noon: { id: 'noon', src: '/studio/day/wide-noon.webp', available: false, approxOverlay: 0 },
+  noon: { id: 'noon', src: '/studio/day/wide-noon.webp', available: true, approxOverlay: 0 },
   golden: { id: 'golden', src: '/studio/day/wide-golden.webp', available: true, approxOverlay: 0 },
-  dusk: { id: 'dusk', src: '/studio/day/wide-dusk.webp', available: false, approxOverlay: 0.5 },
-  night: { id: 'night', src: '/studio/day/wide-night.webp', available: false, approxOverlay: 0.88 },
+  dusk: { id: 'dusk', src: '/studio/day/wide-dusk.webp', available: true, approxOverlay: 0.5 },
+  night: { id: 'night', src: '/studio/day/wide-night.webp', available: true, approxOverlay: 0.88 },
 }
 
 /** Pixel size shared by every plate (they are the same composition). */

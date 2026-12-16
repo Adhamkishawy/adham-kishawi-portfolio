@@ -86,9 +86,6 @@ for (const locale of LOCALES) {
       )
 
       await page.setViewportSize({ width, height: 900 })
-      await page.addInitScript(() => {
-        try { sessionStorage.setItem('studio-intro-seen', '1') } catch {}
-      })
       await page.goto(`/${locale}`)
       await expect(page.locator('main h1')).toBeVisible()
 
