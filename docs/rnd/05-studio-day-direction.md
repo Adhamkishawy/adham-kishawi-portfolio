@@ -52,6 +52,9 @@ Every station is a **generic** spot in the room (Principle III: new content neve
   glows, precise type reveals, long soft easing. **Banned:** googly or cursor-following eyes,
   bobbing, bouncy pops, wobbly sway, springy overshoot, confetti.
 - References (Brusha, Inkwell, Orbit) are used for their mechanics only, never their tone.
+- The chibi hero character is retired (Adham, 2026-12-16). The hero shows a mature painted figure
+  of Adham (natural proportions, same style as `art/005-portrait`), still or with minimal motion.
+  The later animated mascot (006+) must follow the same mature style.
 
 ## 5. Type, colour, layout
 - Type is promoted to a hero element: H1 at display scale (clamp up to ~9–10 rem), tight leading,
