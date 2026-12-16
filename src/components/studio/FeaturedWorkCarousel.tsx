@@ -226,7 +226,7 @@ export default function FeaturedWorkCarousel({
                       style={{ backgroundColor: theme.pillBg, color: theme.ink }}
                       className="rounded-full px-2.5 py-0.5 text-[0.7rem] font-medium"
                     >
-                      {skill.name}
+                      <bdi>{skill.name}</bdi>
                     </span>
                   ))}
                 </div>

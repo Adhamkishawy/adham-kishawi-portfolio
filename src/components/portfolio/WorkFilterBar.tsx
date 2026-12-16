@@ -85,7 +85,7 @@ export default async function WorkFilterBar({ filters, skills, locale }: WorkFil
                   aria-current={active ? 'true' : undefined}
                   className={chip(active)}
                 >
-                  {skill.name}
+                  <bdi>{skill.name}</bdi>
                 </Link>
               </li>
             )

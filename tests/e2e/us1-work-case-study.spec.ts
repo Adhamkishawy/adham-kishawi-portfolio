@@ -34,6 +34,57 @@ test.describe('filtered Work language switch', () => {
 })
 
 // ---------------------------------------------------------------------------
+// 0b. Work cards (2026-12-16 redesign): a clean screenshot on top, every word
+//     below it on the paper surface, one stretched link per card. Data-free:
+//     it checks whatever published projects the server has (none = skip).
+// ---------------------------------------------------------------------------
+test.describe('Work index cards', () => {
+  for (const locale of ['en', 'ar'] as const) {
+    test(`cards keep text off the screenshot and stay one link (${locale})`, async ({ page }) => {
+      await page.goto(`/${locale}/work`, { timeout: 90_000 })
+      const cards = page.locator('main article[data-project-card]')
+      const count = await cards.count()
+      test.skip(count === 0, 'no published projects on this server')
+
+      for (let i = 0; i < count; i += 1) {
+        const card = cards.nth(i)
+        const slug = await card.getAttribute('data-project-card')
+
+        // Exactly one link per card, to its case study; its name is the title.
+        const links = card.locator('a')
+        await expect(links).toHaveCount(1)
+        await expect(links.first()).toHaveAttribute('href', `/${locale}/work/${slug}`)
+        await expect(card.getByRole('heading', { level: 2 })).toHaveText(
+          (await links.first().textContent())!.trim(),
+        )
+
+        // The title is never truncated with an ellipsis.
+        const overflow = await card
+          .getByRole('heading', { level: 2 })
+          .evaluate((el) => getComputedStyle(el).textOverflow)
+        expect(overflow).not.toBe('ellipsis')
+
+        // The media frame is LTR (never mirrored) and no text sits on top of it.
+        const frame = card.locator(':scope > div[dir="ltr"]')
+        await expect(frame).toHaveCount(1)
+        const frameBox = (await frame.boundingBox())!
+        const textBoxes = await card
+          .locator('h2, p, li, a')
+          .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))
+        for (const box of textBoxes) {
+          const overlaps =
+            box.x < frameBox.x + frameBox.width - 1 &&
+            frameBox.x < box.x + box.width - 1 &&
+            box.y < frameBox.y + frameBox.height - 1 &&
+            frameBox.y < box.y + box.height - 1
+          expect(overlaps).toBe(false)
+        }
+      }
+    })
+  }
+})
+
+// ---------------------------------------------------------------------------
 // 1. Home overview (FR-002): positioning, availability, CTAs, intent links,
 //    featured projects, grouped skills, contact band.
 // ---------------------------------------------------------------------------

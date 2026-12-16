@@ -13,7 +13,7 @@ export function SkillChip({ skill }: { skill: PublicSkillBadge }) {
       href={buildWorkHref({ skill: skill.slug })}
       className="inline-flex min-h-10 items-center rounded-full border border-ink-line/20 bg-surface px-3.5 text-sm font-medium text-ink shadow-[1px_2px_0_color-mix(in_srgb,var(--ink-line)_10%,transparent)] transition-all duration-150 hover:-translate-y-0.5 hover:border-accent hover:text-accent"
     >
-      {skill.name}
+      <bdi>{skill.name}</bdi>
     </Link>
   )
 }

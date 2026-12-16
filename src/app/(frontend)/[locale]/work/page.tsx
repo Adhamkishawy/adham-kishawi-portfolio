@@ -6,9 +6,9 @@ import { notFound } from 'next/navigation'
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
 import EmptyCollectionNotice from '@/components/portfolio/EmptyCollectionNotice'
+import ProjectCard from '@/components/portfolio/ProjectCard'
 import WorkFilterBar from '@/components/portfolio/WorkFilterBar'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
-import ReadingMorphCard, { type ReadingStat } from '@/components/ui/reading-morph-card'
 import { routing } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { getPublishedProjectsSafe } from '@/lib/content/projects'
@@ -87,7 +87,7 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
       />
       <RouteViewTransition>
         <main id="main" className="px-6 py-12 sm:py-16">
-        <div className="mx-auto flex w-full max-w-[60rem] flex-col gap-8 wrap-anywhere">
+        <div className="mx-auto flex w-full max-w-[60rem] flex-col gap-8 wrap-anywhere xl:max-w-[72rem]">
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">
             {t('title')}
           </h1>
@@ -124,66 +124,20 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
                   </Link>
                 </section>
               ) : (
-                <ul className="mt-8 grid list-none gap-7 p-0 md:grid-cols-2">
-                  {projects.map((project) => {
-                    const categoryLabel = t(`categories.${project.category}`)
-                    const subtitle = project.year
-                      ? `${categoryLabel} · ${project.year}`
-                      : categoryLabel
-                    const stats: ReadingStat[] = [
-                      project.primaryMetric
-                        ? { value: project.primaryMetric.value, label: project.primaryMetric.label }
-                        : {
-                            value: categoryLabel,
-                            label: locale === 'ar' ? 'التصنيف' : 'Category',
-                          },
-                      project.skills[0]
-                        ? {
-                            value: project.skills[0].name,
-                            label: locale === 'ar' ? 'التقنية' : 'Stack',
-                          }
-                        : {
-                            value: locale === 'ar' ? 'EN · AR' : 'EN · AR',
-                            label: locale === 'ar' ? 'الثنائية' : 'Bilingual',
-                          },
-                      project.skills[1]
-                        ? {
-                            value: project.skills[1].name,
-                            label: locale === 'ar' ? 'أداة مساندة' : 'Tooling',
-                          }
-                        : {
-                            value: project.featured ? t('featuredBadge') : categoryLabel,
-                            label: locale === 'ar' ? 'الميزة' : 'Highlight',
-                          },
-                      {
-                        value: project.year || '2026',
-                        label: locale === 'ar' ? 'السنة' : 'Year',
-                        restOnly: true,
-                      },
-                    ]
-
-                    return (
-                      <li key={project.slug} className="flex justify-center">
-                        <ReadingMorphCard
-                          title={project.title}
-                          author={subtitle}
-                          synopsis={project.outcomeHeadline || project.summary}
-                          stats={stats}
-                          scenes={
-                            project.coverImage
-                              ? [{ src: project.coverImage.src, alt: project.coverImage.alt }]
-                              : [{ src: '/studio/hero-studio-day.jpg', alt: project.title }]
-                          }
-                          resumeLabel={locale === 'ar' ? 'تفاصيل المشروع' : 'Case study'}
-                          resumeHref={`/work/${project.slug}`}
-                          prevLabel={locale === 'ar' ? 'الصورة السابقة' : 'Previous view'}
-                          nextLabel={locale === 'ar' ? 'الصورة التالية' : 'Next view'}
-                          width="100%"
-                          height="460px"
-                        />
-                      </li>
-                    )
-                  })}
+                /* Balanced grid: 1 column on phones, 2 from md, 3 from xl.
+                   A lone last card (odd count at 2 columns, or 3n+1 at 3)
+                   spans the row and its @container switches it to a
+                   side-by-side layout instead of leaving a broken-looking
+                   orphan. */
+                <ul className="mt-4 grid list-none gap-6 p-0 md:grid-cols-2 lg:gap-7 xl:grid-cols-3">
+                  {projects.map((project, index) => (
+                    <li
+                      key={project.slug}
+                      className="@container/card md:max-xl:[&:nth-child(odd):last-child]:col-span-2 xl:[&:nth-child(3n+1):last-child]:col-span-3"
+                    >
+                      <ProjectCard project={project} locale={locale} eager={index < 3} />
+                    </li>
+                  ))}
                 </ul>
               )}
             </>

@@ -119,7 +119,11 @@ test.describe('section props on the seeded server', () => {
       }
 
       if (path === '/en/work' || path === '/ar/work') {
-        await expect(page.locator('main .rmc-card').first()).toBeVisible()
+        // 2026-12-16: the Work index renders clean paper ProjectCards
+        // (screenshot on top, text below) — one stretched title link each.
+        const card = page.locator('main article[data-project-card]').first()
+        await expect(card).toBeVisible()
+        await expect(card.locator('a[data-card-link]')).toHaveCount(1)
       }
 
       if (path === '/en/about') {
