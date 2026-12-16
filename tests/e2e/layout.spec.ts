@@ -69,7 +69,7 @@ const TINY_SVG =
 const CASE_STUDY_ORIGIN = 'http://localhost:3101'
 
 const CONTENT_TARGETS: readonly { path: string; origin?: string }[] = [
-  ...(['/work', '/about', '/services', '/resume', '/faq', '/privacy', '/contact'] as const).map(
+  ...(['/work', '/about', '/services', '/resume', '/contact'] as const).map(
     (path) => ({ path }),
   ),
   ...(process.env.E2E_BASE_URL

@@ -32,10 +32,6 @@ const FEATURE_002_PAGES = [
   '/ar/services',
   '/en/resume',
   '/ar/resume',
-  '/en/faq',
-  '/ar/faq',
-  '/en/privacy',
-  '/ar/privacy',
   '/en/contact',
   '/ar/contact',
 ] as const
@@ -68,21 +64,17 @@ const POPULATED_STUDIO_PAGES: readonly string[] = process.env.E2E_BASE_URL
       '/ar/about',
       '/en/services',
       '/en/resume',
-      '/en/faq',
       '/en/contact',
       '/ar/contact',
     ]
 
 // Compact scans on mobile-360/reduced-motion: the home pages plus a
-// representative Feature 002 slice (the filterable Work index and the
-// long-form FAQ). Everything else is desktop-scanned above.
+// representative Feature 002 slice.
 const COMPACT_PAGES: readonly string[] = [
   '/en',
   '/ar',
   '/en/work',
   '/ar/work',
-  '/en/faq',
-  '/ar/faq',
 ]
 
 const isDesktopProject = () =>

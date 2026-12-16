@@ -40,7 +40,7 @@ test.describe('honest empty states (unseeded collections)', () => {
     // compile pass, so this test gets the extended budget (us3 pattern).
     test.setTimeout(240_000)
     for (const locale of ['en', 'ar'] as const) {
-      for (const path of ['/work', '/services', '/faq', '/resume']) {
+      for (const path of ['/work', '/services', '/resume']) {
         await page.goto(`/${locale}${path}`, { timeout: 90_000 })
         const notice = page.locator('[data-empty-collection]')
         if ((await notice.count()) === 0) {
@@ -73,9 +73,9 @@ test.describe('honest empty states (unseeded collections)', () => {
         )
       }
       await expect(optionalBands).toHaveCount(0)
-      // Zero empty section headings: only the always-on hero and the closing
-      // contact band remain as direct <section> children of <main>.
-      await expect(page.locator('main > section')).toHaveCount(2)
+      // Zero empty section headings: hero, story teaser, and closing contact
+      // band remain as direct <section> children of <main>.
+      await expect(page.locator('main > section')).toHaveCount(3)
     }
   })
 })

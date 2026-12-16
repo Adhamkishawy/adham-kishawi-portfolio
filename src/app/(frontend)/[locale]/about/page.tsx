@@ -85,7 +85,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
             {t('title')}
           </h1>
 
-          <section aria-labelledby="studio-comic-heading" data-reveal>
+          <section id="studio-story" aria-labelledby="studio-comic-heading" data-reveal>
             <h2
               id="studio-comic-heading"
               className="mb-4 font-[family-name:var(--font-display)] text-2xl font-medium"

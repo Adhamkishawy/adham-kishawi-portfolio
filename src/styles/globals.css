@@ -41,43 +41,91 @@
 
 @layer components {
   /*
-   * Alternating wall segments (feature 005, Adham's request 2026-12-12: "the
-   * site should read as sections, not one floating page — with differing
-   * shades so I know where I stand"). Sections OPT IN with `data-reveal`
-   * (contracts/room-dom.md §3) and become a wall PANEL: a thin ink-line rail
-   * on top, alternating between a surface wash and a seasonal wash — the room
-   * stays continuous behind them (the bands are translucent, furniture in the
-   * gutters keeps showing through). Mood-aware via tokens. The attribute (not
-   * a `main > section` positional selector) is what makes the treatment work
-   * on inner templates too: they wrap their content in one `<div>` so a
-   * positional selector never reached them (defect fixed 2026-12-14).
+   * Clean Open-Wall Architectural Sections (Adham /grill-me Home redesign):
+   * Sections breathe directly on the painted studio wall separated by a hair-thin
+   * horizontal draftsperson rule — no bulky outer rounded container boxes and no
+   * thick blurry winter borders obscuring text.
    */
   main [data-reveal] {
-    border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
-    border-top: 1.5px solid color-mix(in srgb, var(--ink) 18%, transparent);
-    border-radius: 20px;
-    padding-block: clamp(1.75rem, 3.5vw, 2.75rem);
-    padding-inline: clamp(1.25rem, 3.5vw, 2.5rem);
+    border-top: 1px solid color-mix(in srgb, var(--ink-line) 14%, transparent);
+    padding-block-start: clamp(2rem, 3.8vw, 3rem);
     scroll-margin-block-start: 5.5rem;
   }
 
   [data-appearance='night'] main [data-reveal] {
-    border-color: color-mix(in srgb, var(--ink) 14%, transparent);
-    border-top-color: color-mix(in srgb, var(--lamp) 28%, var(--ink) 16%);
+    border-top-color: color-mix(in srgb, var(--ink) 16%, transparent);
   }
 
   .studio-card {
-    border: 1px solid color-mix(in srgb, var(--ink) 11%, transparent);
+    position: relative;
+    border: 1.5px solid color-mix(in srgb, var(--ink-line) 18%, transparent);
     background-color: var(--surface);
-    border-radius: 0.875rem;
-    box-shadow: 0 2px 10px color-mix(in srgb, var(--ink) 4%, transparent);
-    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+    border-radius: 1.125rem;
+    box-shadow: 0 6px 20px -8px color-mix(in srgb, var(--ink) 10%, transparent);
+    transition: border-color 900ms ease, box-shadow 900ms ease, transform 200ms ease;
   }
 
   [data-appearance='night'] .studio-card {
-    border-color: color-mix(in srgb, var(--ink) 16%, transparent);
+    border-color: color-mix(in srgb, var(--ink) 18%, transparent);
     background-color: color-mix(in srgb, var(--surface) 92%, var(--ink) 8%);
-    box-shadow: 0 4px 16px color-mix(in srgb, #000000 32%, transparent);
+    box-shadow: 0 8px 24px color-mix(in srgb, #000000 32%, transparent);
+  }
+
+  /* Delicate winter ice rim on cards: crisp crystalline sheen without murky inner fog. */
+  html[data-season='winter']:not([data-ambient-paused='true']) .studio-card {
+    border-color: color-mix(in srgb, #5ca6e2 48%, var(--ink-line) 22%);
+    box-shadow:
+      0 8px 22px -10px color-mix(in srgb, #2b5b84 16%, transparent),
+      inset 0 2px 0 rgba(255, 255, 255, 0.85),
+      inset 0 6px 14px -10px rgba(82, 162, 228, 0.28);
+  }
+
+  html[data-season='winter']:not([data-ambient-paused='true'])[data-appearance='night'] .studio-card {
+    border-color: color-mix(in srgb, #a9d4f8 42%, var(--ink) 16%);
+    box-shadow:
+      0 10px 26px color-mix(in srgb, #000000 42%, transparent),
+      inset 0 2px 0 rgba(215, 238, 255, 0.42),
+      inset 0 8px 16px -10px rgba(143, 180, 218, 0.24);
+  }
+
+  html[data-season='winter'] .studio-card:not([data-has-snowcap])::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    inset-inline: 10px;
+    height: 15px;
+    pointer-events: none;
+    z-index: 20;
+    opacity: 0;
+    transform: scaleY(0.05);
+    transform-origin: top center;
+    transition:
+      opacity 2000ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 2300ms cubic-bezier(0.22, 1, 0.36, 1);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 22' preserveAspectRatio='none'%3E%3Cpath d='M4 11 C 18 3, 42 4, 62 9 C 86 2, 118 2, 146 8 C 174 3, 212 3, 240 9 C 266 3, 296 3, 316 11 C 314 14, 310 15, 307 18 C 304 14, 298 12, 286 13 C 272 14, 260 11, 245 14 C 232 16, 224 12, 210 13 C 194 14, 180 11, 166 14 C 154 17, 148 12, 134 12 C 118 13, 102 11, 88 15 C 76 18, 70 12, 54 13 C 38 14, 24 12, 14 17 C 11 13, 7 13, 4 11 Z' fill='%23ffffff' stroke='%237cb0de' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+  }
+
+  html[data-season='winter'][data-appearance='night'] .studio-card:not([data-has-snowcap])::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 22' preserveAspectRatio='none'%3E%3Cpath d='M4 11 C 18 3, 42 4, 62 9 C 86 2, 118 2, 146 8 C 174 3, 212 3, 240 9 C 266 3, 296 3, 316 11 C 314 14, 310 15, 307 18 C 304 14, 298 12, 286 13 C 272 14, 260 11, 245 14 C 232 16, 224 12, 210 13 C 194 14, 180 11, 166 14 C 154 17, 148 12, 134 12 C 118 13, 102 11, 88 15 C 76 18, 70 12, 54 13 C 38 14, 24 12, 14 17 C 11 13, 7 13, 4 11 Z' fill='%23dceeff' stroke='%236e96be' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+
+  html[data-season='winter']:not([data-ambient-paused='true']) .studio-card:not([data-has-snowcap])::before {
+    opacity: 1;
+    transform: scaleY(1);
+    animation: snow-cap-accumulate 2.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  @keyframes snow-cap-accumulate {
+    from {
+      opacity: 0;
+      transform: scaleY(0.08);
+    }
+    to {
+      opacity: 1;
+      transform: scaleY(1);
+    }
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -109,26 +157,6 @@
 
   .studio-nav-list::-webkit-scrollbar {
     display: none;
-  }
-
-  /* Visible alternation (Adham: "differing shades so I know where I stand"):
-     a light panel, then a clearly seasonal-tinted one. Solid mixes — the room
-     furniture lives in the gutters OUTSIDE these 60rem panels, so opaque tints
-     never hide it. */
-  main [data-reveal]:nth-of-type(odd) {
-    background: color-mix(in srgb, var(--surface) 84%, var(--bg) 16%);
-  }
-
-  main [data-reveal]:nth-of-type(even) {
-    background: color-mix(in srgb, var(--season-soft) 24%, var(--surface) 76%);
-  }
-
-  [data-appearance='night'] main [data-reveal]:nth-of-type(odd) {
-    background: color-mix(in srgb, var(--surface) 82%, var(--bg) 18%);
-  }
-
-  [data-appearance='night'] main [data-reveal]:nth-of-type(even) {
-    background: color-mix(in srgb, var(--season-soft) 36%, var(--surface) 64%);
   }
 
   .studio-day-only {
@@ -204,73 +232,107 @@
   }
 
   /*
-   * Sticky header + scrolled state (US3): the header rides along for long
-   * pages and gains a solid wall-colored plate + ink rail once scrolled, so
-   * the visitor always knows where they are. Transparent until then.
+   * Illustrated Floating Pill Navbar (`Adham /grill-me` redesign): hand-inked
+   * container floating cleanly in `sticky top-2 sm:top-3`, with soft paper
+   * depth, condensed scrolled surface, integrated studio icon buttons, and
+   * Winter crystalline rim. Replaces the legacy full-width sticky header bar
+   * and hanging external lamp chain.
    */
-  body > div > header {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    border-bottom: 1.5px solid color-mix(in srgb, var(--ink-line) 18%, transparent);
-    background: color-mix(in srgb, var(--bg) 90%, transparent);
-    backdrop-filter: blur(4px);
+  .studio-floating-nav {
+    border: 2px solid color-mix(in srgb, var(--ink-line) 72%, transparent);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(8px);
+    box-shadow: 3px 4px 0 color-mix(in srgb, var(--ink-line) 18%, transparent);
+    transition:
+      background-color 220ms ease,
+      border-color 1800ms ease,
+      box-shadow 1800ms ease;
   }
 
-  header[data-scrolled] {
-    background: color-mix(in srgb, var(--bg) 96%, transparent);
-    border-bottom: 2.5px solid color-mix(in srgb, var(--ink-line) 55%, transparent);
+  [data-appearance='night'] .studio-floating-nav {
+    border-color: color-mix(in srgb, var(--ink) 28%, var(--ink-line) 42%);
+    background: color-mix(in srgb, var(--surface) 92%, #000000 8%);
+    box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.55);
   }
 
-  /*
-   * Nav micro-interactions (Adham's 2026-12-12 round): every nav link carries
-   * an accent rail that GROWS from its reading-edge on hover/focus, and the
-   * active page's rail slides in once on load. Direction-aware (RTL flips the
-   * growth origin). The 44px targets stay; the header itself slimmed (py-1.5).
-   */
-  nav a {
-    position: relative;
+  header[data-scrolled] .studio-floating-nav {
+    background: color-mix(in srgb, var(--surface) 98%, transparent);
+    border-color: var(--ink-line);
+    box-shadow: 4px 5px 0 color-mix(in srgb, var(--ink-line) 24%, transparent);
   }
 
-  nav a::after {
-    content: '';
-    position: absolute;
-    inset-inline-start: 12px;
-    bottom: 5px;
-    width: calc(100% - 24px);
-    height: 2.5px;
-    border-radius: 2px;
-    background: var(--accent);
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 220ms ease;
+  html[data-season='winter']:not([data-ambient-paused='true']) .studio-floating-nav {
+    border-color: color-mix(in srgb, #5ca6e2 62%, var(--ink-line) 38%);
+    box-shadow:
+      3px 4px 0 color-mix(in srgb, #4a98dc 24%, transparent),
+      inset 0 2px 0 rgba(255, 255, 255, 0.9);
   }
 
-  [dir='rtl'] nav a::after {
-    transform-origin: right center;
+  html[data-season='winter']:not([data-ambient-paused='true'])[data-appearance='night'] .studio-floating-nav {
+    border-color: color-mix(in srgb, #a9d4f8 52%, var(--ink) 20%);
+    box-shadow:
+      0 10px 28px -8px rgba(0, 0, 0, 0.6),
+      inset 0 1.5px 0 rgba(215, 238, 255, 0.45);
   }
 
-  nav a:hover::after,
-  nav a:focus-visible::after {
-    transform: scaleX(1);
+  .studio-nav-icon-btn {
+    border: 1.5px solid color-mix(in srgb, var(--ink-line) 30%, transparent);
+    background: color-mix(in srgb, var(--bg) 68%, transparent);
+    transition:
+      border-color 180ms ease,
+      background-color 180ms ease,
+      transform 140ms ease;
   }
 
-  nav a[aria-current='page']::after {
-    transform: scaleX(1);
-    animation: nav-rail-in 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  [data-appearance='night'] .studio-nav-icon-btn {
+    border-color: color-mix(in srgb, var(--ink) 26%, transparent);
+    background: color-mix(in srgb, var(--bg) 55%, transparent);
   }
 
-  @keyframes nav-rail-in {
-    from {
-      transform: scaleX(0);
+  @media (hover: hover) and (pointer: fine) {
+    .studio-nav-icon-btn:hover {
+      border-color: var(--ink-line);
+      background: var(--surface);
+      transform: translateY(-1px);
+    }
+
+    [data-appearance='night'] .studio-nav-icon-btn:hover {
+      border-color: var(--ink);
     }
   }
 
-  /* The AK monogram's little lamp swings on logo hover (diegetic round). */
+  .studio-nav-icon-btn:active {
+    transform: translateY(1px);
+  }
+
+  .studio-nav-cta {
+    border: 2px solid var(--ink-line);
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: 2px 3px 0 color-mix(in srgb, var(--ink-line) 32%, transparent);
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease,
+      opacity 160ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .studio-nav-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 3px 4px 0 color-mix(in srgb, var(--ink-line) 40%, transparent);
+      opacity: 0.96;
+    }
+  }
+
+  .studio-nav-cta:active {
+    transform: translateY(1px);
+  }
+
+  /* The AK monogram's little lamp nib swings on logo hover. */
   .ak-lamp {
     transform-box: fill-box;
     transform-origin: center top;
-    transition: transform 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   a:hover .ak-lamp,
@@ -278,45 +340,11 @@
     transform: rotate(14deg);
   }
 
-  /*
-   * Studio pill (Adham's 2026-12-13 navbar round 2): the ONE shared container
-   * for the header's small controls — the weather dial and the language
-   * switch. Replaces the previous loose icon+label stack: 44px touch height,
-   * surface glass with an ink-line rim, no sub-11px sub-labels (the accessible
-   * name lives in each control's sr-only text + title). One optical system,
-   * so the control row reads as a designed group, not clutter.
-   */
-  .studio-pill {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    padding-inline: 0.7rem;
-    border-radius: 9999px;
-    border: 2px solid color-mix(in srgb, var(--ink-line) 55%, transparent);
-    background: color-mix(in srgb, var(--surface) 88%, transparent);
-    transition:
-      border-color 200ms ease,
-      background-color 200ms ease,
-      transform 160ms ease;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .studio-pill:hover {
-      border-color: var(--ink-line);
-      background: var(--surface);
-    }
-  }
-
-  .studio-pill:active {
-    transform: translateY(1px);
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    nav a::after {
+    .studio-floating-nav,
+    .studio-nav-icon-btn,
+    .studio-nav-cta {
       transition: none;
-      animation: none;
     }
 
     /* The logo lamp's swing is decoration too (FR-013 static frame). */
@@ -613,8 +641,149 @@
 
   @media (prefers-reduced-motion: reduce) {
     .studio-lamp-glow,
-    .studio-plant-sway {
+    .studio-plant-sway,
+    .studio-coffee-steam {
       animation: none !important;
+    }
+  }
+
+  /*
+   * Studio Room Floor & Wainscot (Footer resting on actual studio floorboards):
+   * preserves warm wood contrast in Night mode and softly frosts the wainscot
+   * rail during active Winter snow mode, plus paper chips for floor links and
+   * rising steam on the inert coffee signature.
+   */
+  [data-appearance='night'] .studio-room-floor {
+    background-color: color-mix(in srgb, var(--brown) 48%, var(--bg) 52%) !important;
+  }
+
+  [data-appearance='night'] .studio-room-wainscot {
+    border-top-color: color-mix(in srgb, var(--ink) 28%, var(--ink-line) 50%) !important;
+  }
+
+  .studio-room-wainscot {
+    transition: border-color 1800ms ease, box-shadow 1800ms ease;
+  }
+
+  html[data-season='winter']:not([data-ambient-paused='true']) .studio-room-wainscot {
+    border-top-color: color-mix(in srgb, #6baee8 65%, #ffffff 35%) !important;
+    box-shadow: inset 0 3px 10px -2px rgba(92, 166, 226, 0.35);
+  }
+
+  .studio-floor-pill,
+  .studio-coffee-coaster,
+  .studio-footer-links a {
+    border: 1.5px solid color-mix(in srgb, var(--ink-line) 36%, transparent);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    box-shadow: 2px 3px 0 color-mix(in srgb, var(--ink-line) 16%, transparent);
+    color: var(--ink);
+    transition:
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 180ms ease,
+      background-color 180ms ease,
+      box-shadow 180ms ease,
+      color 180ms ease;
+  }
+
+  [data-appearance='night'] .studio-floor-pill,
+  [data-appearance='night'] .studio-coffee-coaster,
+  [data-appearance='night'] .studio-footer-links a {
+    border-color: color-mix(in srgb, var(--ink) 26%, transparent);
+    background: color-mix(in srgb, var(--surface) 90%, #000000 10%);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.34);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .studio-footer-links a:hover,
+    a.studio-floor-pill:hover {
+      transform: translateY(-3px) scale(1.06);
+      border-color: var(--ink-line);
+      background: var(--surface);
+    }
+
+    [data-appearance='night'] .studio-footer-links a:hover,
+    [data-appearance='night'] a.studio-floor-pill:hover {
+      border-color: var(--accent);
+    }
+  }
+
+  /* Authentic per-channel brand colors on hover & keyboard focus inside Footer icon tiles */
+  .studio-footer-links a[data-channel='whatsapp']:hover,
+  .studio-footer-links a[data-channel='whatsapp']:focus-visible {
+    background: #169c48;
+    border-color: #117a37;
+    color: #ffffff;
+    box-shadow: 0 8px 18px -6px rgba(22, 156, 72, 0.55);
+  }
+
+  .studio-footer-links a[data-channel='linkedin']:hover,
+  .studio-footer-links a[data-channel='linkedin']:focus-visible {
+    background: #0a66c2;
+    border-color: #084d93;
+    color: #ffffff;
+    box-shadow: 0 8px 18px -6px rgba(10, 102, 194, 0.55);
+  }
+
+  .studio-footer-links a[data-channel='github']:hover,
+  .studio-footer-links a[data-channel='github']:focus-visible {
+    background: #24292e;
+    border-color: #16191d;
+    color: #ffffff;
+    box-shadow: 0 8px 18px -6px rgba(36, 41, 46, 0.52);
+  }
+
+  .studio-footer-links a[data-channel='facebook']:hover,
+  .studio-footer-links a[data-channel='facebook']:focus-visible {
+    background: #1877f2;
+    border-color: #1158b8;
+    color: #ffffff;
+    box-shadow: 0 8px 18px -6px rgba(24, 119, 242, 0.55);
+  }
+
+  .studio-footer-links a[data-channel='instagram']:hover,
+  .studio-footer-links a[data-channel='instagram']:focus-visible {
+    background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 42%, #d6249f 72%, #285aeb 100%);
+    background-color: #dc2743;
+    border-color: #b51f57;
+    color: #ffffff;
+    box-shadow: 0 8px 18px -6px rgba(214, 36, 159, 0.5);
+  }
+
+  .studio-footer-links a[data-channel='email']:hover,
+  .studio-footer-links a[data-channel='email']:focus-visible {
+    background: #d93025;
+    border-color: #a82017;
+    color: #ffffff;
+    box-shadow: 0 8px 18px -6px rgba(217, 48, 37, 0.52);
+  }
+
+  .studio-footer-links a[data-channel='phone']:hover,
+  .studio-footer-links a[data-channel='phone']:focus-visible {
+    background: #0f766e;
+    border-color: #0b5650;
+    color: #ffffff;
+    box-shadow: 0 8px 18px -6px rgba(15, 118, 110, 0.52);
+  }
+
+  .studio-coffee-steam {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+
+  html[data-motion-active='true'] .studio-coffee-steam {
+    animation: coffee-steam-wisp 3.4s ease-in-out infinite;
+  }
+
+  @keyframes coffee-steam-wisp {
+    0%,
+    100% {
+      transform: translateY(0.5px);
+      opacity: 0.72;
+    }
+
+    50% {
+      transform: translateY(-2.2px);
+      opacity: 1;
     }
   }
 
@@ -648,6 +817,10 @@
   .studio-prop-ornament,
   [data-room-stage],
   [data-ambient-canvas] {
+    display: none !important;
+  }
+
+  .studio-card::before {
     display: none !important;
   }
 

@@ -125,7 +125,7 @@ export const STUDIO_ASSET_MANIFEST: Record<StudioSlotId, StudioSlotConfig> = {
     id: 'prop-footer-doormat',
     kind: 'vector',
     perchId: 'footer-doormat',
-    defaultAspectRatio: '96 / 28',
+    defaultAspectRatio: '120 / 34',
     altRole: 'decorative',
   },
 }

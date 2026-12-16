@@ -3,94 +3,103 @@ import { getTranslations } from 'next-intl/server'
 import AmbientEffectsToggle from '@/components/AmbientEffectsToggle'
 import LampSwitch from '@/components/LampSwitch'
 import LanguageSwitch from '@/components/LanguageSwitch'
+import {
+  FloatingDesktopNav,
+  FloatingMobileDrawer,
+  FloatingMobileMenuButton,
+  FloatingNavProvider,
+  NavLinkIcon,
+  type FloatingNavLinkItem,
+} from '@/components/header/FloatingNavClient'
 import ScrolledHeaderIsland from '@/components/header/ScrolledHeaderIsland'
+import SeasonalFrostFrame from '@/components/studio/SeasonalFrostFrame'
 import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
-import type { AmbientEffectsLevel } from '@/lib/seasons'
+import type { AmbientEffectsLevel, SeasonId } from '@/lib/seasons'
+import { getPublicSettingsSafe } from '@/lib/settings'
 
 type SiteHeaderProps = {
   locale: Locale
   name: string
-  /**
-   * Current in-locale path, kept when switching language (defaults to the
-   * locale root). Pages below the home page pass their own path — on `/work`
-   * it includes the query string so filters survive the switch.
-   */
+  /** Current in-locale path, kept when switching language. */
   path?: string
-  /**
-   * Dashboard ambient particle level (T037, US4): `'off'` omits the visitor
-   * pause control entirely. Defaults to the dashboard `'subtle'`.
-   */
+  /** Dashboard ambient particle level. */
   ambientEffects?: AmbientEffectsLevel
+  /** Active seasonal mood (defaults cleanly from cached settings if omitted). */
+  season?: SeasonId
 }
 
 /**
- * The AK monogram (Adham's 2026-12-12 round, enlarged lamp 2026-12-13): his
- * initials in the studio's cel language — a book-cover frame in the blueberry
- * primary, display-face letters over a floor line, and a hanging lamp off the
- * K's arm (the site's light switch motif, and the favicon's source). Round 2
- * made the lamp bigger and heavier-inked: at 54px wide the old one read as a
- * smudge on the badge edge. Decorative: the accessible name lives on the
- * wrapping home link.
+ * Hand-inked calligraphic `AK` studio monogram — clean brush/ink lettering with
+ * a delicate studio lamp nib dangling off the K that tilts softly on hover.
  */
 function AkMonogram() {
   return (
     <svg
-      viewBox="0 0 74 48"
-      width="54"
-      height="35"
+      viewBox="0 0 68 40"
+      width="52"
+      height="31"
       aria-hidden="true"
       focusable="false"
       shapeRendering="geometricPrecision"
-      className="shrink-0 select-none"
+      className="shrink-0 select-none overflow-visible"
     >
-      {/* Book-cover frame */}
-      <rect x="2" y="2" width="62" height="44" rx="9" fill="var(--accent)" stroke="var(--ink-line)" strokeWidth="2.8" />
-      <rect x="2" y="2" width="8" height="44" rx="4" fill="var(--ink-line)" opacity="0.2" />
-      {/* AK in the display face over a floor line */}
+      {/* Subtle hand-drawn brush swash baseline */}
+      <path
+        d="M4 34 Q 28 31, 52 34.5"
+        fill="none"
+        stroke="var(--accent)"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        opacity="0.72"
+      />
+      {/* Hand-inked AK studio mark */}
       <text
-        x="33"
-        y="31"
+        x="26"
+        y="27"
         textAnchor="middle"
         fontFamily="var(--font-display)"
-        fontSize="20"
+        fontSize="24"
         fontWeight="700"
-        letterSpacing="0.5"
-        fill="var(--on-accent)"
+        letterSpacing="0.8"
+        fill="var(--ink)"
       >
         AK
       </text>
-      <path d="M13 37 L51 37" stroke="var(--on-accent)" strokeWidth="2" strokeLinecap="round" opacity="0.55" />
-      {/* The lamp hanging off the K's arm — swings on hover */}
+      {/* Delicate swinging studio nib-lamp on the K's arm */}
       <g className="ak-lamp">
-        <line x1="68" y1="5" x2="68" y2="14" stroke="var(--ink-line)" strokeWidth="2" />
-        <path d="M61.5 26 L74.5 26 L71.5 14.5 L65 14.5 Z" fill="var(--khaki)" stroke="var(--ink-line)" strokeWidth="2" strokeLinejoin="round" />
-        <circle cx="68" cy="28.5" r="3.2" fill="var(--lamp)" stroke="var(--ink-line)" strokeWidth="1.6" />
+        <line x1="56" y1="6" x2="56" y2="14.5" stroke="var(--ink)" strokeWidth="1.8" strokeLinecap="round" />
+        <path
+          d="M50.5 23.5 H61.5 L59 14.5 H53 Z"
+          fill="var(--khaki)"
+          stroke="var(--ink)"
+          strokeWidth="1.7"
+          strokeLinejoin="round"
+        />
+        <circle cx="56" cy="25.8" r="2.6" fill="var(--lamp)" stroke="var(--ink)" strokeWidth="1.5" />
       </g>
     </svg>
   )
 }
 
-/** Primary navigation (contracts/routes.md §3, 004: contact goes last, after FAQ). */
-const NAV_ITEMS = [
-  { href: '/', labelKey: 'home' },
-  { href: '/work', labelKey: 'work' },
-  { href: '/about', labelKey: 'about' },
-  { href: '/services', labelKey: 'services' },
-  { href: '/resume', labelKey: 'resume' },
-  { href: '/faq', labelKey: 'faq' },
-  { href: '/contact', labelKey: 'contact' },
+/** Identical 4 navigation routes on both Desktop and Mobile + Contact CTA. */
+const SHARED_NAV_ITEMS = [
+  { href: '/work', labelKey: 'work', icon: 'work' },
+  { href: '/about', labelKey: 'about', icon: 'about' },
+  { href: '/services', labelKey: 'services', icon: 'services' },
+  { href: '/resume', labelKey: 'resume', icon: 'resume' },
 ] as const
 
-// Server component: both header controls and all nav links get their localized
-// strings here, so the only client JS in the header is the lamp + ambient
-// islands themselves (each receives its label as a plain prop).
 export default async function SiteHeader({
   locale,
   name,
   path = '/',
   ambientEffects = 'subtle',
+  season,
 }: SiteHeaderProps) {
+  const resolvedSeason: SeasonId =
+    season ?? (await getPublicSettingsSafe(locale))?.activeSeason ?? 'default'
+
   const [t, tNav, tAppearance, tSeason] = await Promise.all([
     getTranslations({ locale, namespace: 'common' }),
     getTranslations({ locale, namespace: 'nav' }),
@@ -98,69 +107,96 @@ export default async function SiteHeader({
     getTranslations({ locale, namespace: 'season' }),
   ])
 
-  // Active-route check (contracts/routes.md §3): the query string never
-  // identifies a page, so only the clean path decides which link is current.
   const currentPath = path.split('?')[0] || '/'
 
+  const navItems: FloatingNavLinkItem[] = SHARED_NAV_ITEMS.map(({ href, labelKey, icon }) => ({
+    href,
+    label: tNav(labelKey),
+    icon,
+  }))
+
+  const contactItem: FloatingNavLinkItem = {
+    href: '/contact',
+    label: tNav('contact'),
+    icon: 'contact',
+  }
+
   return (
-    <header className="grid grid-cols-[auto_1fr_auto] items-center gap-x-4 px-4 py-1.5 max-sm:grid-cols-[auto_1fr]">
-      {/* US3: the scrolled-state island (data-scrolled) — CSS does the look. */}
+    <header className="sticky top-2 z-40 mx-auto w-full max-w-[78rem] px-3 pt-1 sm:top-3 sm:px-6">
       <ScrolledHeaderIsland />
-      {/* First focusable element: visually hidden until focused. */}
+
+      {/* First focusable element: visually hidden until focused */}
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-3 focus:start-3 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:text-ink focus:shadow-sm"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:start-3 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:border-2 focus:border-ink-line focus:bg-surface focus:px-4 focus:py-2 focus:text-ink focus:shadow-sm"
       >
         {t('skipToContent')}
       </a>
-      <Link
-        href="/"
-        /* WCAG 2.5.3 Label in Name (axe label-content-name-mismatch): the
-           monogram's visible "AK" SVG text must be part of the accessible
-           name, or voice-control users saying "AK" cannot activate the link. */
-        aria-label={`AK — ${name} — ${tNav('home')}`}
-        className="group inline-flex min-h-11 items-center gap-2 rounded-md px-1"
-      >
-        <AkMonogram />
-        <span className="sr-only">{name}</span>
-      </Link>
-      {/* Centered links (Adham's layout round): the nav owns the middle
-          column on ≥sm; on 320px it wraps as a full-width second row. */}
-      <nav
-        aria-label={tNav('label')}
-        className="order-last row-start-2 col-span-2 max-sm:col-span-2 sm:order-none sm:row-start-1 sm:col-start-2 sm:justify-self-center"
-      >
-        <ul className="flex list-none flex-wrap items-center justify-center gap-x-1 gap-y-0.5 p-0 max-sm:gap-x-0.5 max-sm:gap-y-0">
-          {NAV_ITEMS.map(({ href, labelKey }) => (
-            <li key={href}>
-              <Link
-                href={href}
-                aria-current={currentPath === href ? 'page' : undefined}
-                className={`inline-flex min-h-11 items-center rounded-lg px-3 text-[0.9375rem] whitespace-nowrap underline-offset-4 transition-colors hover:bg-surface max-sm:px-1.5 max-sm:text-xs lg:px-3.5 ${
-                  currentPath === href ? 'font-semibold' : 'font-medium'
-                }`}
-              >
-                {tNav(labelKey)}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      {/* Round 2 (2026-12-13): the control row keeps only the PILL pair —
-          weather dial + language — on one 44px optical line. The hanging lamp
-          moved OUT of the row: it anchors under the bar's inline-end edge
-          (inside LampSwitch) so it hangs into the room instead of crowding
-          the controls against the viewport top. */}
-      <div className="flex items-center gap-3 justify-self-end sm:col-start-3">
-        {/* The weather dial (ambient pause) — diegetic control in a pill. */}
-        <AmbientEffectsToggle
-          label={tSeason('ambientPauseLabel')}
+
+      <FloatingNavProvider currentPath={currentPath}>
+        <SeasonalFrostFrame
+          season={resolvedSeason}
           ambientEffects={ambientEffects}
+          coverage={0.22}
+          blur={1.1}
+          seed={41}
+          sparkle={0.4}
+          snowCap
+          snowCapVariant="wide"
+          className="rounded-full"
+        >
+          <div className="studio-floating-nav relative flex items-center justify-between gap-1.5 rounded-full px-2 py-1 sm:gap-2 sm:px-4 sm:py-1.5">
+            {/* Hand-inked AK brand mark (links to Home) */}
+            <Link
+              href="/"
+              aria-label={`AK — ${name} — ${tNav('home')}`}
+              className="group relative z-10 inline-flex min-h-11 shrink-0 items-center rounded-full px-1.5"
+            >
+              <AkMonogram />
+              <span className="sr-only">{name}</span>
+            </Link>
+
+            {/* Hand-drawn animated desktop links (hidden on < lg) */}
+            <div className="relative z-10 hidden items-center justify-center lg:flex">
+              <FloatingDesktopNav
+                navLabel={tNav('label')}
+                currentPath={currentPath}
+                items={navItems}
+              />
+            </div>
+
+            {/* Single unified control cluster (NO duplicate weather dial) + Contact CTA */}
+            <div className="relative z-10 flex items-center gap-1 sm:gap-1.5">
+              <LampSwitch label={tAppearance('lamp')} />
+              <LanguageSwitch locale={locale} path={path} />
+              <AmbientEffectsToggle
+                label={tSeason('ambientPauseLabel')}
+                ambientEffects={ambientEffects}
+              />
+              <Link
+                href={contactItem.href}
+                aria-current={currentPath === contactItem.href ? 'page' : undefined}
+                className="studio-nav-cta ms-1 hidden min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold lg:inline-flex"
+              >
+                <NavLinkIcon icon={contactItem.icon} className="size-4 shrink-0 rtl:-scale-x-100" />
+                <span>{contactItem.label}</span>
+              </Link>
+              <FloatingMobileMenuButton
+                menuOpenLabel={tNav('menuOpen')}
+                menuCloseLabel={tNav('menuClose')}
+              />
+            </div>
+          </div>
+        </SeasonalFrostFrame>
+
+        {/* Floating mobile drawer — exact 1:1 link parity with Desktop */}
+        <FloatingMobileDrawer
+          navLabel={tNav('label')}
+          currentPath={currentPath}
+          items={navItems}
+          contactItem={contactItem}
         />
-        <LanguageSwitch locale={locale} path={path} />
-      </div>
-      {/* The hanging studio lamp — appearance toggle, hanging below the bar. */}
-      <LampSwitch label={tAppearance('lamp')} />
+      </FloatingNavProvider>
     </header>
   )
 }

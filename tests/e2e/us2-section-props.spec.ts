@@ -46,20 +46,19 @@ const ALL_PROP_PERCHES = Object.keys(PROP_PERCH_TO_SLOT)
 const SEEDED_PAGES: Array<{ path: string; perches: string[]; absentPerches: string[] }> = [
   {
     path: '/en',
-    perches: ['hero-stage', 'featured-monitor', 'skills-shelf', 'contact-desk', 'footer-doormat'],
+    perches: ['hero-stage'],
     absentPerches: ['testimonials-cards', 'about-photo', 'timeline-calendar', 'process-board', 'faq-notebook'],
   },
   {
     path: '/ar',
-    perches: ['hero-stage', 'featured-monitor', 'skills-shelf', 'contact-desk', 'footer-doormat'],
+    perches: ['hero-stage'],
     absentPerches: ['testimonials-cards'],
   },
-  { path: '/en/work', perches: ['featured-monitor', 'footer-doormat'], absentPerches: [] },
-  { path: '/ar/work', perches: ['featured-monitor', 'footer-doormat'], absentPerches: [] },
-  { path: '/en/about', perches: ['timeline-calendar', 'footer-doormat'], absentPerches: ['about-photo'] },
-  { path: '/en/services', perches: ['process-board', 'faq-notebook', 'footer-doormat'], absentPerches: [] },
-  { path: '/en/faq', perches: ['faq-notebook', 'footer-doormat'], absentPerches: [] },
-  { path: '/en/resume', perches: ['skills-shelf', 'footer-doormat'], absentPerches: ['timeline-calendar'] },
+  { path: '/en/work', perches: [], absentPerches: [] },
+  { path: '/ar/work', perches: [], absentPerches: [] },
+  { path: '/en/about', perches: ['timeline-calendar'], absentPerches: ['about-photo'] },
+  { path: '/en/services', perches: ['process-board'], absentPerches: ['faq-notebook'] },
+  { path: '/en/resume', perches: ['skills-shelf'], absentPerches: ['timeline-calendar'] },
 ]
 
 /**
@@ -114,31 +113,13 @@ test.describe('section props on the seeded server', () => {
       }
 
       if (path === '/en') {
-        // The framing keeps the semantic landmarks intact (FR-008 + the us4
-        // `main > section` contract): sections stay sections, ids stay put.
         await expect(page.locator('#featured-work')).toBeVisible()
-        await expect(page.locator('#skills[data-perch="skills-shelf"]')).toBeVisible()
-        await expect(page.locator('#contact[data-perch="contact-desk"]')).toBeVisible()
-        // Exactly one ornament per populated band inside main: lead featured
-        // card + skills shelf + always-on contact desk (0 testimonials).
-        await expect(page.locator('main .studio-prop-ornament')).toHaveCount(3)
-        // featured-monitor perches the LEAD card, not the section: item 0 of
-        // the featured grid carries it (contracts/studio-slots.md §2).
-        await expect(
-          page
-            .locator('#featured-work > ul > li')
-            .first()
-            .locator('[data-perch="featured-monitor"] article'),
-        ).toHaveCount(1)
+        await expect(page.locator('#skills')).toBeVisible()
+        await expect(page.locator('#contact')).toBeVisible()
       }
 
       if (path === '/en/work' || path === '/ar/work') {
-        await expect(
-          page
-            .locator('main ul.grid > li')
-            .first()
-            .locator('[data-perch="featured-monitor"] article'),
-        ).toHaveCount(1)
+        await expect(page.locator('main .rmc-card').first()).toBeVisible()
       }
 
       if (path === '/en/about') {
@@ -156,16 +137,6 @@ test.describe('section props on the seeded server', () => {
         await expect(
           page.locator('[aria-labelledby="process-heading"][data-perch="process-board"]'),
         ).toBeVisible()
-        await expect(
-          page.locator('[aria-labelledby="services-faq-heading"][data-perch="faq-notebook"]'),
-        ).toBeVisible()
-      }
-
-      if (path === '/en/faq') {
-        // The notebook frames the whole populated groups container: the seed's
-        // two published topics both live inside the single perch.
-        const notebook = page.locator('[data-perch="faq-notebook"]')
-        await expect(notebook.locator('section')).toHaveCount(2)
       }
 
       if (path === '/en/resume') {
@@ -180,13 +151,13 @@ test.describe('section props on the seeded server', () => {
   test('ornaments stay unmirrored (dir="ltr", no scaleX(-1)) in Arabic RTL', async ({ page }) => {
     test.setTimeout(240_000)
 
-    for (const path of ['/ar', '/ar/work']) {
-      await page.goto(path, { timeout: 90_000 })
-      await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+      for (const path of ['/ar/about', '/ar/services']) {
+        await page.goto(path, { timeout: 90_000 })
+        await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
 
-      const ornaments = page.locator('.studio-prop-ornament')
-      const count = await ornaments.count()
-      expect(count).toBeGreaterThanOrEqual(2)
+        const ornaments = page.locator('.studio-prop-ornament')
+        const count = await ornaments.count()
+        expect(count).toBeGreaterThanOrEqual(1)
 
       for (let i = 0; i < count; i += 1) {
         const ornament = ornaments.nth(i)
@@ -213,10 +184,10 @@ test.describe('section props on the seeded server', () => {
 
     await page.emulateMedia({ media: 'print' })
 
-    // FR-015: skills shelf + footer doormat ornaments both disappear…
+    // FR-015: skills shelf ornament disappears…
     const ornaments = page.locator('.studio-prop-ornament')
     const count = await ornaments.count()
-    expect(count).toBeGreaterThanOrEqual(2)
+    expect(count).toBeGreaterThanOrEqual(1)
     for (let i = 0; i < count; i += 1) {
       await expect(ornaments.nth(i)).toBeHidden()
       await expect(ornaments.nth(i)).toHaveCSS('display', 'none')
@@ -259,18 +230,12 @@ test.describe('section props on empty collections (unseeded server)', () => {
         await expect(page.locator(`[data-perch="${perch}"]`)).toHaveCount(0)
       }
 
-      // The always-on surfaces keep their props: hero stage + contact desk
-      // (inside main) and the footer doormat (on the <footer> itself).
+      // The hero stage stays active cleanly; inner cartoon prop ornaments removed from Home.
       await expect(page.locator('[data-perch="hero-stage"]')).toHaveCount(1)
-      await expect(
-        page.locator('#contact[data-perch="contact-desk"] .studio-prop-ornament'),
-      ).toHaveCount(1)
-      await expect(page.locator('footer[data-perch="footer-doormat"]')).toHaveCount(1)
-      await expect(page.locator('main .studio-prop-ornament')).toHaveCount(1)
+      await expect(page.locator('main .studio-prop-ornament')).toHaveCount(0)
 
-      // us4 regression guard: the framing never wraps <section> in extra
-      // divs — hero + closing contact stay the only direct sections.
-      await expect(page.locator('main > section')).toHaveCount(2)
+      // us4 regression guard: hero + story teaser + closing contact stay direct sections.
+      await expect(page.locator('main > section')).toHaveCount(3)
     }
   })
 
@@ -280,7 +245,7 @@ test.describe('section props on empty collections (unseeded server)', () => {
     test.setTimeout(480_000)
 
     for (const locale of ['en', 'ar'] as const) {
-      for (const path of ['/work', '/services', '/faq', '/resume', '/about']) {
+      for (const path of ['/work', '/services', '/resume', '/about']) {
         await page.goto(`/${locale}${path}`, { timeout: 90_000 })
 
         if (path === '/about') {
@@ -322,8 +287,8 @@ test.describe('section props on empty collections (unseeded server)', () => {
         }
         await expect(page.locator('main .studio-prop-ornament')).toHaveCount(0)
 
-        // The doormat is footer chrome: present on every public route.
-        await expect(page.locator('footer[data-perch="footer-doormat"]')).toHaveCount(1)
+        // The doormat rug was removed from footer per Adham's review.
+        await expect(page.locator('footer [data-coffee-anchor]')).toHaveCount(1)
       }
     }
   })

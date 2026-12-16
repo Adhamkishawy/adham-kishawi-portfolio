@@ -23,8 +23,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const entries: MetadataRoute.Sitemap = []
 
-  // The 7 static public routes in both locales.
-  for (const path of ['', '/work', '/about', '/services', '/resume', '/faq', '/privacy']) {
+  // Static public routes in both locales.
+  for (const path of ['', '/work', '/about', '/services', '/resume']) {
     entries.push(
       { url: `${en}${path}`, alternates: { languages } },
       { url: `${ar}${path}`, alternates: { languages } },

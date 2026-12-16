@@ -16,7 +16,9 @@
     "resume": "Resume",
     "faq": "FAQ",
     "contact": "Contact",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "menuOpen": "Open navigation menu",
+    "menuClose": "Close navigation menu"
   },
   "contact": {
     "email": "Email",
@@ -87,6 +89,14 @@
       "unavailable": "Not taking new work right now"
     },
     "featuredProjectsHeading": "Featured projects",
+    "featuredProjectsSubtitle": "Selected case studies in bilingual web engineering & design",
+    "exploreProject": "Explore project",
+    "prevProject": "Previous project",
+    "nextProject": "Next project",
+    "storyKicker": "Behind the code",
+    "storyHeading": "From blank sketchbook pages to production software",
+    "storyBody": "Every build starts at my Cairo studio desk late at night — sketching architecture, questioning assumptions, and crafting interfaces that read naturally in both English and Arabic.",
+    "storyCta": "Read my illustrated story",
     "viewAllWork": "View all work",
     "servicesHeading": "How I can help",
     "viewAllServices": "View all services",

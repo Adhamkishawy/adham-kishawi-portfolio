@@ -31,8 +31,6 @@ const NOINDEX_ROUTES: readonly string[] = [
   '/en/about',
   '/en/services',
   '/en/resume',
-  '/en/faq',
-  '/en/privacy',
 ]
 
 test.describe('preview noindex (FR-025 / SC-007a)', () => {

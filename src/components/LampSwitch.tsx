@@ -4,33 +4,17 @@ import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
 
 import { getAppearance, initAppearance, setAppearance } from '@/lib/appearance'
 
-/** The store is the `appearancechange` event on document (contract T069). */
 function subscribeToAppearance(onChange: () => void) {
   document.addEventListener('appearancechange', onChange)
   return () => document.removeEventListener('appearancechange', onChange)
 }
 
 /**
- * T071 (US5) + Adham's 2026-12-12/13 rounds: the diegetic studio lamp — a real
- * shaded lamp hanging UNDER the header bar's inline-end edge with a pull-cord
- * you can DRAG. The whole thing is one WAI-ARIA toggle button:
- *
- * - Round 2: the button is absolutely anchored at `top-full` of the sticky
- *   header, so the lamp hangs INTO the room below the bar (its ceiling mount
- *   touches the bar's bottom edge) instead of crowding the control row
- *   against the viewport top. It travels with the sticky bar when scrolled.
- *   Rendered ~53×88px — big enough to read as a lamp, with breathing room.
- * - Pointer drag on the cord knob stretches the cord live (clamped); release
- *   past the tug threshold pulls the switch — exactly like a real pull-chain.
- *   A plain click or keyboard activation toggles too, with the tug spring.
- * - The accessible name is the CONSTANT label, carried as sr-only text +
- *   title (the tiny visible sub-label is gone — round 2 removed the clutter);
- *   only `aria-pressed` changes (WCAG 2.5.3). Pressed state = <html
- *   data-appearance> external store, server snapshot neutral `false`.
- * - The SVG is decoration (aria-hidden) in a `dir="ltr"` wrapper — a hanging
- *   lamp must never mirror in RTL.
- * - Hit area ≥ 44×44 px; focus ring from globals.css. Reduced-motion: the
- *   spring is replaced by an instant state (globals.css gates the classes).
+ * In-bar illustrated studio lamp toggle (`44×44` touch target inside the
+ * floating navbar, never dangling below the bar). Pulls subtly on toggle and
+ * glows warm amber in Lamp-on night mode while keeping its accessible name
+ * constant (`Lamp` / `اللمبة`, `aria-pressed={night}`). Always `dir="ltr"`
+ * inside the icon wrapper so the lamp never mirrors in Arabic RTL.
  */
 export default function LampSwitch({ label }: { label: string }) {
   const night = useSyncExternalStore(
@@ -39,133 +23,84 @@ export default function LampSwitch({ label }: { label: string }) {
     () => false,
   )
 
-  const stringLineRef = useRef<SVGLineElement | null>(null)
-  const cordRef = useRef<SVGGElement | null>(null)
-  const dragState = useRef<{ startY: number; dragged: boolean } | null>(null)
-  const suppressNextClickRef = useRef(false)
+  const shadeRef = useRef<SVGGElement | null>(null)
 
   useEffect(() => {
     initAppearance()
   }, [])
 
-  const fire = useCallback(() => {
+  const handleToggle = useCallback(() => {
+    const shade = shadeRef.current
+    if (shade) {
+      shade.classList.remove('lamp-tug')
+      void shade.getBoundingClientRect()
+      shade.classList.add('lamp-tug')
+    }
     setAppearance(getAppearance() === 'night' ? 'day' : 'night', 'user')
   }, [])
-
-  const springBack = useCallback(() => {
-    const cord = cordRef.current
-    if (cord) {
-      cord.style.transition = 'transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1)'
-      cord.style.transform = 'scaleY(1)'
-    }
-  }, [])
-
-  const triggerSwitch = useCallback(() => {
-    const line = stringLineRef.current
-    if (line) {
-      line.classList.remove('lamp-tug')
-      void line.getBoundingClientRect()
-      line.classList.add('lamp-tug')
-    }
-    fire()
-  }, [fire])
-
-  const handleClick = useCallback(() => {
-    if (suppressNextClickRef.current) {
-      suppressNextClickRef.current = false
-      return
-    }
-    triggerSwitch()
-  }, [triggerSwitch])
-
-  const onPointerDown = useCallback((event: React.PointerEvent) => {
-    dragState.current = { startY: event.clientY, dragged: false }
-    ;(event.target as Element).setPointerCapture?.(event.pointerId)
-  }, [])
-
-  const onPointerMove = useCallback((event: React.PointerEvent) => {
-    const state = dragState.current
-    const cord = cordRef.current
-    if (!state || !cord) return
-    // Pull distance, clamped: the cord stretches up to 26px, never compresses.
-    const pull = Math.max(0, Math.min(event.clientY - state.startY, 26))
-    if (pull > 2) state.dragged = true
-    cord.style.transition = 'none'
-    cord.style.transform = `scaleY(${1 + pull / 40})`
-  }, [])
-
-  const onPointerUp = useCallback(() => {
-    const state = dragState.current
-    dragState.current = null
-    springBack()
-    if (state?.dragged) {
-      // Suppress the browser's trailing click event when pointerup lands inside the button.
-      suppressNextClickRef.current = true
-      setTimeout(() => {
-        suppressNextClickRef.current = false
-      }, 0)
-      triggerSwitch()
-    }
-  }, [springBack, triggerSwitch])
 
   return (
     <button
       type="button"
       aria-pressed={night}
-      onClick={handleClick}
-      /* logical-css-ignore: hanging below the bar at the inline-end edge — `end` is logical, kept on one line for the checker */
-      className="lamp-switch group absolute end-8 top-full z-10 inline-flex min-h-11 min-w-11 flex-col items-center justify-start rounded-md max-sm:end-4"
+      onClick={handleToggle}
       title={label}
+      className="lamp-switch studio-nav-icon-btn group relative inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full"
     >
-      {/* direction is forced to ltr: the lamp must never mirror in RTL */}
-      <span dir="ltr" className="inline-flex">
+      <span dir="ltr" aria-hidden="true" className="relative inline-flex items-center justify-center">
+        {/* Soft amber glow halo inside the bar when lit */}
+        <span
+          className="lamp-bulb-halo pointer-events-none absolute -inset-1.5 rounded-full transition-opacity duration-300"
+          style={{
+            opacity: night ? 0.68 : 0,
+            background:
+              'radial-gradient(circle, color-mix(in srgb, var(--lamp) 55%, transparent) 0%, transparent 72%)',
+          }}
+        />
         <svg
-          aria-hidden="true"
           focusable="false"
-          width="46"
-          height="76"
-          viewBox="0 0 46 76"
+          width="24"
+          height="24"
+          viewBox="0 0 28 28"
           shapeRendering="geometricPrecision"
-          className="h-[88px] w-[53px] cursor-grab touch-none select-none active:cursor-grabbing max-sm:h-[74px] max-sm:w-[45px]"
+          className="relative block select-none overflow-visible"
         >
-          {/* Ceiling mount */}
-          <rect x="17" y="0" width="12" height="5" rx="2" className="fill-brown stroke-ink-line" strokeWidth="1.6" />
-          {/* The shade — tilts warm when the lamp is on (night) */}
-          <g className="lamp-shade">
-            <path
-              d="M8 22 L38 22 L32 8 L14 8 Z"
-              strokeLinejoin="round"
-              strokeWidth="2.4"
-              className="fill-khaki stroke-ink-line"
-            />
-            <path d="M12.5 18 L33.5 18" strokeWidth="1.8" className="stroke-ink-line" opacity="0.5" />
-          </g>
-          {/* Bulb + glow (glow opacity follows the mood via globals.css) */}
-          <circle cx="23" cy="26" r="5.4" strokeWidth="2" className="lamp-bulb fill-lamp stroke-ink-line" />
-          {/* The pull-cord group — the drag target scales this from the top */}
+          {/* Cord / stem */}
+          <line x1="14" y1="2" x2="14" y2="7" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round" />
           <g
-            ref={cordRef}
-            style={{ transformOrigin: '23px 24px', transform: 'scaleY(1)' }}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={onPointerUp}
+            ref={shadeRef}
+            className="lamp-string-line"
+            onAnimationEnd={(event) => {
+              if (event.animationName === 'lamp-tug') event.currentTarget.classList.remove('lamp-tug')
+            }}
           >
-            <line
-              ref={stringLineRef}
-              x1="37"
-              y1="20"
-              x2="37"
-              y2="58"
-              strokeWidth="2"
-              className="lamp-string-line stroke-muted"
-              onAnimationEnd={(event) => {
-                if (event.animationName === 'lamp-tug') event.currentTarget.classList.remove('lamp-tug')
-              }}
+            {/* Warm glow ray wedge visible at night */}
+            <path
+              d="M8.5 16.5 L4.5 25.5 H23.5 L19.5 16.5 Z"
+              fill="var(--lamp)"
+              style={{ opacity: night ? 0.28 : 0, transition: 'opacity 280ms ease' }}
             />
-            {/* The knob — fatter for the grab, khaki wood bead */}
-            <circle cx="37" cy="63" r="6.4" strokeWidth="2.2" className="fill-khaki stroke-brown" />
-            <circle cx="37" cy="70.5" r="3.4" strokeWidth="1.8" className="fill-lamp stroke-brown" />
+            {/* Hand-inked lamp shade */}
+            <path
+              d="M6.5 16.5 H21.5 L18.5 7.5 H9.5 Z"
+              fill={night ? 'var(--lamp)' : 'var(--khaki)'}
+              stroke="var(--ink)"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+            {/* Bulb bead */}
+            <circle
+              cx="14"
+              cy="19"
+              r="3.2"
+              className="lamp-bulb"
+              fill={night ? '#ffe59e' : 'var(--surface)'}
+              stroke="var(--ink)"
+              strokeWidth="1.5"
+            />
+            {/* Short tiny pull bead right beside shade */}
+            <line x1="20.5" y1="16" x2="20.5" y2="21.5" stroke="var(--ink)" strokeWidth="1.5" strokeLinecap="round" />
+            <circle cx="20.5" cy="23" r="1.8" fill="var(--khaki)" stroke="var(--ink)" strokeWidth="1.3" />
           </g>
         </svg>
       </span>

@@ -102,6 +102,8 @@ export interface FrostGlassLiveOptions {
   tint?: string
   sparkle?: number
   reducedMotion?: boolean
+  surfaceMode?: 'dark' | 'light'
+  active?: boolean
 }
 
 export interface FrostGlassInitOptions extends FrostGlassLiveOptions {
@@ -167,11 +169,13 @@ export function growthProgress(elapsed: number, growth: number): number {
   return 1 - (1 - t) ** 3
 }
 
-export function fallbackBackground(tint: string, coverage: number): string {
+export function fallbackBackground(tint: string, coverage: number, surfaceMode: 'dark' | 'light' = 'dark'): string {
   const [r, g, b] = parseHexColor(tint, [0.81, 0.9, 1])
   const rgb = `${Math.round(r * 255)} ${Math.round(g * 255)} ${Math.round(b * 255)}`
   const clear = Math.round((1 - clampCoverage(coverage)) * 100)
-  return `radial-gradient(ellipse closest-side at 50% 50%, transparent ${clear}%, rgb(${rgb} / 0.12) ${Math.min(100, clear + 30)}%, rgb(${rgb} / 0.3) 100%)`
+  const midAlpha = surfaceMode === 'light' ? 0.22 : 0.14
+  const edgeAlpha = surfaceMode === 'light' ? 0.44 : 0.34
+  return `radial-gradient(ellipse closest-side at 50% 50%, transparent ${clear}%, rgb(${rgb} / ${midAlpha}) ${Math.min(100, clear + 30)}%, rgb(${rgb} / ${edgeAlpha}) 100%)`
 }
 
 export function fallbackMask(coverage: number): string {
@@ -310,6 +314,7 @@ uniform sampler2D uHeat;
 uniform vec2 uHeatSpan;
 uniform vec2 uHeatCells;
 uniform float uRadius;
+uniform float uDaylight;
 
 vec2 size;
 float halfSide;
@@ -455,11 +460,20 @@ void main() {
   float rime = smoothstep(0.98 - body * 0.8, 1.2 - body * 0.8, grain) * smoothstep(0.0, 0.08, t);
   float haze = smoothstep(0.02, 0.45, t) * (0.55 + 0.45 * fbm(p * 0.03 + 2.0));
 
-  vec3 frostInk = mix(vec3(0.80, 0.86, 0.93), uTint, 0.5);
-  vec3 deep = mix(vec3(0.34, 0.43, 0.56), uTint * 0.5, 0.35);
-  float aHaze = haze * 0.2 + rime * (0.06 + 0.12 * body);
-  float aRidge = ridge * 0.8;
-  float aShade = shade * (0.3 + 0.2 * body);
+  vec3 frostInk = mix(
+    mix(vec3(0.80, 0.86, 0.93), uTint, 0.5),
+    mix(vec3(0.56, 0.78, 0.95), uTint, 0.65),
+    uDaylight
+  );
+  vec3 deep = mix(
+    mix(vec3(0.34, 0.43, 0.56), uTint * 0.5, 0.35),
+    vec3(0.22, 0.47, 0.74),
+    uDaylight
+  );
+  vec3 ridgeCol = mix(vec3(1.0), vec3(0.86, 0.95, 1.0), uDaylight);
+  float aHaze = (haze * 0.2 + rime * (0.06 + 0.12 * body)) * mix(1.0, 1.55, uDaylight);
+  float aRidge = ridge * mix(0.8, 0.92, uDaylight);
+  float aShade = shade * (0.3 + 0.2 * body) * mix(1.0, 1.85, uDaylight);
 
   float e = 3.0;
   vec2 grad = vec2(heatAt(p + vec2(e, 0.0)) - heatAt(p - vec2(e, 0.0)),
@@ -473,8 +487,8 @@ void main() {
   float aMeniscus = meniscus * 0.4 * along;
   float aWater = waterEdge * 0.14 * (0.4 + 0.6 * along);
 
-  vec3 col = frostInk * aHaze + vec3(1.0) * aRidge + deep * aShade
-    + vec3(1.0) * aMeniscus + deep * aWater;
+  vec3 col = frostInk * aHaze + ridgeCol * aRidge + deep * aShade
+    + ridgeCol * aMeniscus + deep * aWater;
   float alpha = aHaze + aRidge + aShade + aMeniscus + aWater;
 
   vec2 sc = floor(p / 13.0);
@@ -507,6 +521,7 @@ const UNIFORMS = [
   'uHeatSpan',
   'uHeatCells',
   'uRadius',
+  'uDaylight',
 ] as const
 
 type UniformName = (typeof UNIFORMS)[number]
@@ -607,6 +622,8 @@ export function createFrostGlass(
     tint: options.tint ?? FROST_GLASS_DEFAULTS.tint,
     sparkle: options.sparkle ?? FROST_GLASS_DEFAULTS.sparkle,
     reducedMotion: options.reducedMotion ?? false,
+    surfaceMode: options.surfaceMode ?? 'dark',
+    active: options.active ?? true,
   }
 
   const random = mulberry32(options.seed ?? FROST_GLASS_DEFAULTS.seed)
@@ -620,7 +637,7 @@ export function createFrostGlass(
   let lastDraw = 0
   let inView = true
   let pageVisible = typeof document === 'undefined' || !document.hidden
-  let grownFor = 0
+  let presence = live.active ? (live.reducedMotion ? 1 : 0) : 0
   let time = 0
   let warm = false
   let cssWidth = 0
@@ -638,8 +655,8 @@ export function createFrostGlass(
   let maskAt = 0
 
   function grown(): number {
-    if (live.reducedMotion) return 1
-    return growthProgress(grownFor, live.growth)
+    if (live.reducedMotion) return live.active ? 1 : 0
+    return 1 - (1 - clamp01(presence)) ** 3
   }
 
   function reach(): number {
@@ -763,17 +780,22 @@ export function createFrostGlass(
     context.uniform2f(uniforms.uHeatSpan, grid.cols * grid.cell, grid.rows * grid.cell)
     context.uniform2f(uniforms.uHeatCells, grid.cols, grid.rows)
     context.uniform1f(uniforms.uRadius, radius)
+    context.uniform1f(uniforms.uDaylight, live.surfaceMode === 'light' ? 1.0 : 0.0)
     context.drawArrays(context.TRIANGLES, 0, 3)
     lastDraw = now
     updateMask(now)
   }
 
+  function targetPresence(): number {
+    return live.active ? 1 : 0
+  }
+
   function growing(): boolean {
-    return grown() < 1
+    return !live.reducedMotion && Math.abs(presence - targetPresence()) > 0.001
   }
 
   function glinting(): boolean {
-    return !live.reducedMotion && clamp01(live.sparkle) > 0
+    return !live.reducedMotion && live.active && clamp01(live.sparkle) > 0
   }
 
   function changing(): boolean {
@@ -789,9 +811,17 @@ export function createFrostGlass(
     if (destroyed) return
     const dt = last === 0 ? 0 : Math.min(Math.max((now - last) / 1000, 0), MAX_STEP)
     last = now
+    const target = targetPresence()
     const wasGrowing = growing()
-    grownFor += dt
-    if (wasGrowing) maskDirty = true
+    if (wasGrowing) {
+      const duration = Math.max(0.4, live.growth)
+      const step = dt / duration
+      if (presence < target) presence = Math.min(target, presence + step)
+      else presence = Math.max(target, presence - step)
+      maskDirty = true
+    } else if (live.reducedMotion) {
+      presence = target
+    }
     if (warm) {
       warm = coolHeat(grid, dt, live.refreeze)
       heatDirty = true
@@ -905,9 +935,12 @@ export function createFrostGlass(
       if (next.refreeze !== undefined) live.refreeze = next.refreeze
       if (next.tint !== undefined) live.tint = next.tint
       if (next.sparkle !== undefined) live.sparkle = next.sparkle
+      if (next.surfaceMode !== undefined) live.surfaceMode = next.surfaceMode
+      if (next.active !== undefined) live.active = next.active
       if (next.reducedMotion !== undefined) {
         live.reducedMotion = next.reducedMotion
         if (next.reducedMotion) {
+          presence = live.active ? 1 : 0
           grid.data.fill(0)
           warm = false
           heatDirty = true
@@ -960,6 +993,9 @@ export interface FrostGlassProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
   seed?: number
   /** Allows the caller to force reduced motion (e.g. from the site MotionGate). */
   reducedMotion?: boolean
+  surfaceMode?: 'dark' | 'light'
+  /** Smoothly fades frost layers in/out without hiding child content. */
+  frostActive?: boolean
   className?: string
   children?: ReactNode
 }
@@ -985,6 +1021,8 @@ export function FrostGlass({
   blur = FROST_GLASS_DEFAULTS.blur,
   seed = FROST_GLASS_DEFAULTS.seed,
   reducedMotion: reducedMotionProp,
+  surfaceMode = 'dark',
+  frostActive = true,
   className = '',
   children,
   ...rest
@@ -1005,6 +1043,8 @@ export function FrostGlass({
     tint,
     sparkle,
     reducedMotion: effectiveReducedMotion,
+    surfaceMode,
+    active: frostActive,
     seed,
   })
 
@@ -1038,8 +1078,17 @@ export function FrostGlass({
       tint,
       sparkle,
       reducedMotion: effectiveReducedMotion,
+      surfaceMode,
+      active: frostActive,
     })
-  }, [coverage, growth, melt, refreeze, tint, sparkle, effectiveReducedMotion])
+  }, [coverage, growth, melt, refreeze, tint, sparkle, effectiveReducedMotion, surfaceMode, frostActive])
+
+  const layerOpacityStyle: CSSProperties = {
+    opacity: frostActive ? 1 : 0,
+    transition: effectiveReducedMotion
+      ? 'none'
+      : 'opacity 2000ms cubic-bezier(0.22, 1, 0.36, 1)',
+  }
 
   return (
     <div
@@ -1052,19 +1101,20 @@ export function FrostGlass({
       <div
         ref={blurRef}
         className="fancy-frost-glass-blur pointer-events-none absolute inset-0 rounded-[inherit]"
-        style={toReactStyle(blurLayerDeclarations(blur, coverage))}
+        style={{ ...toReactStyle(blurLayerDeclarations(blur, coverage)), ...layerOpacityStyle }}
         aria-hidden="true"
       />
       {ready ? null : (
         <div
           className="fancy-frost-glass-fallback pointer-events-none absolute inset-0 rounded-[inherit]"
-          style={{ background: fallbackBackground(tint, coverage) }}
+          style={{ background: fallbackBackground(tint, coverage, surfaceMode), ...layerOpacityStyle }}
           aria-hidden="true"
         />
       )}
       <canvas
         ref={canvasRef}
         className="pointer-events-none absolute inset-0 block h-full w-full rounded-[inherit]"
+        style={layerOpacityStyle}
         aria-hidden="true"
       />
     </div>

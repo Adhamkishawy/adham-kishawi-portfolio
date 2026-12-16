@@ -1,17 +1,19 @@
 import { hasLocale } from 'next-intl'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
+import { ArrowRight, Mail } from 'lucide-react'
 
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
-import ProjectCard from '@/components/portfolio/ProjectCard'
 import ServiceCard from '@/components/portfolio/ServiceCard'
 import SkillBadgeList from '@/components/portfolio/SkillBadgeList'
 import TestimonialStrip from '@/components/portfolio/TestimonialStrip'
-import StudioHero from '@/components/studio/StudioHero'
-import StudioPropFrame from '@/components/studio/StudioPropFrame'
-import StudioIntro from '@/components/studio/StudioIntro'
+import FeaturedWorkCarousel from '@/components/studio/FeaturedWorkCarousel'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
+import SeasonalFrostFrame from '@/components/studio/SeasonalFrostFrame'
+import StoryTeaserBand from '@/components/studio/StoryTeaserBand'
+import StudioHero from '@/components/studio/StudioHero'
+import StudioIntro from '@/components/studio/StudioIntro'
 import { routing } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { getPublicAboutProfileSafe } from '@/lib/content/about'
@@ -25,11 +27,17 @@ type HomePageProps = {
   params: Promise<{ locale: string }>
 }
 
-// T037 (US1, FR-002): the Home overview — positioning hero with availability
-// badge and two primary CTAs, plain intent anchor links, up to 3 featured case
-// studies, a grouped skills summary and a closing contact band. Every band
-// renders from dashboard data through the *Safe readers and omits itself
-// cleanly when it has no eligible published content (FR-021). Zero client JS.
+/**
+ * Clean Editorial & Living Studio Home Page (`Adham /grill-me` redesign):
+ * 1. Architectural Split StudioHero (`Brusha` + Concept-C + `rough-notation`)
+ * 2. 3D Perspective Fanned Featured Projects Carousel (`#featured-work`)
+ * 3. Behind-the-Code Interactive Story Teaser (`#studio-story-teaser` -> `/about#studio-story`)
+ * 4. Clean Open-Wall Services Strip (`#services`)
+ * 5. Real Testimonials Strip (`#testimonials`, `>= 2` verified gate)
+ * 6. Bento Skill Groups (`#skills`)
+ * 7. Compact Frosted Contact Spotlight (`#contact`) framed beside Bookcase + Door
+ * 8. Open Wooden Floor Footer (`SiteFooter`)
+ */
 export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params
 
@@ -41,10 +49,6 @@ export default async function HomePage({ params }: HomePageProps) {
 
   const s = await getPublicSettingsSafe(locale)
 
-  // T045 (FR-022): data store unreachable on a cold miss. The page stays a real,
-  // localized page (H1 + body from the message files — no D1, no placeholders, no
-  // raw error) inside the normal layout shell. Nothing here is cached, so the next
-  // request retries the database.
   if (!s) {
     const tUnavailable = await getTranslations('unavailable')
     return (
@@ -67,181 +71,199 @@ export default async function HomePage({ params }: HomePageProps) {
     getPublishedTestimonialsSafe(locale),
   ])
 
-  const t = await getTranslations('home')
+  const [t, tWork] = await Promise.all([
+    getTranslations('home'),
+    getTranslations('work'),
+  ])
+
+  const projectCategories: Record<string, string> = Object.fromEntries(
+    Array.from(new Set(featuredProjects.map((p) => p.category))).map((cat) => [
+      cat,
+      tWork(`categories.${cat}`),
+    ]),
+  )
 
   return (
     <>
       <SiteHeader locale={locale} name={s.owner.name} ambientEffects={s.ambientEffects} />
       <RouteViewTransition>
-        <main id="main" className="flex flex-col gap-16 px-4 py-8 sm:gap-24 sm:px-6 sm:py-16">
-        <StudioHero
-          s={s}
-          profile={profile}
-          activeSeason={s.activeSeason}
-          locale={locale}
-          hasFeaturedProjects={featuredProjects.length > 0}
-        />
+        <main id="main" className="flex flex-col gap-16 px-4 py-6 sm:gap-20 sm:px-6 sm:py-12">
+          <StudioHero
+            s={s}
+            profile={profile}
+            activeSeason={s.activeSeason}
+            locale={locale}
+            hasFeaturedProjects={featuredProjects.length > 0}
+          />
 
-        {/* ≤ 3 featured published case studies, each with its outcome line (FR-002).
-            T023 (US2): framed as a plain `as="section"` wrapper — the section's
-            canonical `featured-monitor` perch lives deeper, on the LEAD card. */}
-        {featuredProjects.length > 0 ? (
-          <StudioPropFrame
-            as="section"
-            id="featured-work"
-            aria-labelledby="featured-work-heading"
-            data-reveal
-            className="mx-auto mt-2 w-full max-w-[60rem] sm:mt-4"
-          >
-            <h2
-              id="featured-work-heading"
-              className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] sm:text-3xl"
+          {/* 3D Perspective Fanned Featured Projects Slider */}
+          {featuredProjects.length > 0 ? (
+            <section
+              id="featured-work"
+              aria-labelledby="featured-work-heading"
+              data-reveal
+              className="mx-auto w-full max-w-[60rem]"
             >
-              {t('featuredProjectsHeading')}
-            </h2>
-            <ul className="mt-8 grid list-none items-stretch gap-6 p-0 sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr]">
-              {featuredProjects.map((project, index) => (
-                <li key={project.slug} className="h-full">
-                  {index === 0 ? (
-                    <StudioPropFrame
-                      as="div"
-                      slot="prop-featured-monitor"
-                      perchId="featured-monitor"
-                      className="relative h-full"
-                      ornamentClassName="pointer-events-none absolute -top-7 end-3 w-10 opacity-40"
-                    >
-                      <ProjectCard
-                        project={project}
-                        locale={locale}
-                        season={s.activeSeason}
-                        ambientEffects={s.ambientEffects}
-                      />
-                    </StudioPropFrame>
-                  ) : (
-                    <ProjectCard
-                      project={project}
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <h2
+                    id="featured-work-heading"
+                    className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl"
+                  >
+                    {t('featuredProjectsHeading')}
+                  </h2>
+                  <p className="mt-1.5 text-sm text-muted sm:text-base">
+                    {t('featuredProjectsSubtitle')}
+                  </p>
+                </div>
+                <Link
+                  href="/work"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+                >
+                  <span>{t('viewAllWork')}</span>
+                  <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
+                </Link>
+              </div>
+
+              <div className="mt-6 sm:mt-8">
+                <FeaturedWorkCarousel
+                  projects={featuredProjects}
+                  exploreLabel={t('exploreProject')}
+                  prevLabel={t('prevProject')}
+                  nextLabel={t('nextProject')}
+                  categories={projectCategories}
+                  isRtl={locale === 'ar'}
+                />
+              </div>
+            </section>
+          ) : null}
+
+          {/* Behind the Code — Interactive Story Teaser (`InkwellScrollComic` on /about) */}
+          <StoryTeaserBand
+            kicker={t('storyKicker')}
+            heading={t('storyHeading')}
+            body={t('storyBody')}
+            ctaLabel={t('storyCta')}
+          />
+
+          {/* Clean Open-Wall Services Strip */}
+          {homeServices.length > 0 ? (
+            <section
+              id="services"
+              aria-labelledby="services-heading"
+              data-reveal
+              className="mx-auto w-full max-w-[60rem]"
+            >
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <h2
+                  id="services-heading"
+                  className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl"
+                >
+                  {t('servicesHeading')}
+                </h2>
+                <Link
+                  href="/services"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+                >
+                  <span>{t('viewAllServices')}</span>
+                  <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
+                </Link>
+              </div>
+
+              <ul className="mt-6 grid list-none items-stretch gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
+                {homeServices.map((service) => (
+                  <li key={service.id} className="h-full">
+                    <ServiceCard
+                      service={service}
                       locale={locale}
                       season={s.activeSeason}
                       ambientEffects={s.ambientEffects}
                     />
-                  )}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-6">
-              <Link
-                href="/work"
-                className="inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
-              >
-                {t('viewAllWork')}
-              </Link>
-            </div>
-          </StudioPropFrame>
-        ) : null}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
-        {/* US2 (T048, FR-011): the services summary strip — `featuredOnHome`
-            offers (≤ 3) with a "view all" link. Omits itself cleanly when no
-            published service is featured (FR-021). */}
-        {homeServices.length > 0 ? (
+          {/* Real Testimonials Strip (>= 2 gate) */}
+          {testimonials.length >= 2 ? (
+            <TestimonialStrip testimonials={testimonials} locale={locale} />
+          ) : null}
+
+          {/* Clean Bento Skills Section */}
+          {skillGroups.length > 0 ? (
+            <section
+              id="skills"
+              aria-labelledby="skills-heading"
+              data-reveal
+              className="mx-auto w-full max-w-[60rem]"
+            >
+              <h2
+                id="skills-heading"
+                className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl"
+              >
+                {t('skillsHeading')}
+              </h2>
+              <div className="mt-6">
+                <SkillBadgeList groups={skillGroups} />
+              </div>
+            </section>
+          ) : null}
+
+          {/* Compact Frosted Closing Contact Invitation Card beside Bookcase & Studio Door */}
           <section
-            id="services"
-            aria-labelledby="services-heading"
-            data-reveal
-            className="mx-auto w-full max-w-[60rem]"
+            id="contact"
+            aria-labelledby="contact-heading"
+            className="mx-auto w-full max-w-[44rem]"
           >
-            <h2
-              id="services-heading"
-              className="font-[family-name:var(--font-display)] text-2xl font-medium"
+            <SeasonalFrostFrame
+              season={s.activeSeason}
+              ambientEffects={s.ambientEffects}
+              coverage={0.16}
+              blur={0}
+              seed={29}
+              sparkle={0.4}
+              snowCap
+              className="studio-card rounded-[1.25rem] px-6 py-6 sm:px-8 sm:py-7"
             >
-              {t('servicesHeading')}
-            </h2>
-            <ul className="mt-6 grid list-none items-stretch gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
-              {homeServices.map((service) => (
-                <li key={service.id} className="h-full">
-                  <ServiceCard service={service} locale={locale} />
-                </li>
-              ))}
-            </ul>
-            <div className="mt-6">
-              <Link
-                href="/services"
-                className="inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
-              >
-                {t('viewAllServices')}
-              </Link>
-            </div>
+              <div className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex size-10 shrink-0 items-center justify-center rounded-2xl border border-ink-line/20 bg-bg text-accent"
+                >
+                  <Mail className="size-5" />
+                </span>
+                <h2
+                  id="contact-heading"
+                  className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink"
+                >
+                  {t('contactHeading')}
+                </h2>
+              </div>
+
+              <p className="mt-2.5 leading-relaxed text-muted">{s.contact.responseTimePromise}</p>
+
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <Link
+                  href="/contact"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-medium text-on-accent shadow-sm transition-transform duration-150 hover:-translate-y-0.5 hover:opacity-95"
+                >
+                  <span>{t('contactFormLink')}</span>
+                  <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
+                </Link>
+                {s.contact.email ? (
+                  <a
+                    href={`mailto:${s.contact.email}`}
+                    className="inline-flex min-h-11 items-center rounded-full border border-ink-line/30 bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent"
+                  >
+                    <bdi dir="ltr">{s.contact.email}</bdi>
+                  </a>
+                ) : null}
+              </div>
+            </SeasonalFrostFrame>
           </section>
-        ) : null}
-
-        {/* US4 (T063, FR-021): the Testimonials strip — rendered only when ≥ 2
-            real published testimonials exist (the reader gates at < 2, the
-            component re-checks). */}
-
-        {testimonials.length >= 2 ? (
-          <TestimonialStrip testimonials={testimonials} locale={locale} />
-        ) : null}
-
-        {/* Grouped skills summary: every chip opens /work pre-filtered (FR-016).
-            T023 (US2): framed with the skills-shelf prop (omitted when empty). */}
-        {skillGroups.length > 0 ? (
-          <StudioPropFrame
-            as="section"
-            slot="prop-skills-shelf"
-            id="skills"
-            aria-labelledby="skills-heading"
-            data-reveal
-            className="mx-auto w-full max-w-[60rem]"
-          >
-            <h2
-              id="skills-heading"
-              className="font-[family-name:var(--font-display)] text-2xl font-medium"
-            >
-              {t('skillsHeading')}
-            </h2>
-            <div className="mt-6">
-              <SkillBadgeList groups={skillGroups} />
-            </div>
-          </StudioPropFrame>
-        ) : null}
-
-        {/* Closing contact invitation band (FR-002): keeps `#contact` focused
-            without repeating all 7 footer social icons right above SiteFooter,
-            while keeping mailto & /contact form CTA reachable (E2E verified). */}
-        <StudioPropFrame
-          as="section"
-          slot="prop-contact-desk"
-          id="contact"
-          aria-labelledby="contact-heading"
-          className="studio-card mx-auto w-full max-w-[44rem] p-6 sm:p-8"
-        >
-          <h2
-            id="contact-heading"
-            className="font-[family-name:var(--font-display)] text-2xl font-medium"
-          >
-            {t('contactHeading')}
-          </h2>
-          <p className="mt-2 leading-relaxed text-muted">{s.contact.responseTimePromise}</p>
-          {/* FR-016: the band links to the dedicated contact page — no embedded form. */}
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <Link
-              href="/contact"
-              className="inline-flex min-h-11 items-center rounded-md bg-accent px-5 text-sm font-medium text-on-accent underline-offset-4 hover:underline"
-            >
-              {t('contactFormLink')}
-            </Link>
-            {s.contact.email ? (
-              <a
-                href={`mailto:${s.contact.email}`}
-                className="inline-flex min-h-11 items-center rounded-md border border-ink/25 px-4 text-sm font-medium text-ink underline-offset-4 hover:border-accent hover:underline"
-              >
-                <bdi dir="ltr">{s.contact.email}</bdi>
-              </a>
-            ) : null}
-          </div>
-        </StudioPropFrame>
-      </main>
+        </main>
       </RouteViewTransition>
-      {/* T022: the first-visit welcome veil — Home only, after the H1 paints. */}
       <StudioIntro welcome={t('intro.welcome')} skip={t('intro.skip')} />
       <SiteFooter contact={s.contact} social={s.social} />
     </>

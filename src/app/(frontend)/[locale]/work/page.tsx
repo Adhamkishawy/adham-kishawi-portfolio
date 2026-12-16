@@ -6,10 +6,9 @@ import { notFound } from 'next/navigation'
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
 import EmptyCollectionNotice from '@/components/portfolio/EmptyCollectionNotice'
-import ProjectCard from '@/components/portfolio/ProjectCard'
 import WorkFilterBar from '@/components/portfolio/WorkFilterBar'
-import StudioPropFrame from '@/components/studio/StudioPropFrame'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
+import ReadingMorphCard, { type ReadingStat } from '@/components/ui/reading-morph-card'
 import { routing } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { getPublishedProjectsSafe } from '@/lib/content/projects'
@@ -125,38 +124,66 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
                   </Link>
                 </section>
               ) : (
-                <ul className="mt-12 grid list-none items-stretch gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
-                  {projects.map((project, index) => (
-                    <li key={project.slug} className="h-full">
-                      {/* T024 (US2): the lead spotlight card carries the
-                          featured-monitor perch; the rest stay plain. */}
-                      {index === 0 ? (
-                        <StudioPropFrame
-                          as="div"
-                          slot="prop-featured-monitor"
-                          perchId="featured-monitor"
-                          className="relative h-full"
-                          ornamentClassName="pointer-events-none absolute -top-11 start-3 w-16"
-                        >
-                          <ProjectCard
-                            project={project}
-                            locale={locale}
-                            season={s.activeSeason}
-                            ambientEffects={s.ambientEffects}
-                            headingLevel={2}
-                          />
-                        </StudioPropFrame>
-                      ) : (
-                        <ProjectCard
-                          project={project}
-                          locale={locale}
-                          season={s.activeSeason}
-                          ambientEffects={s.ambientEffects}
-                          headingLevel={2}
+                <ul className="mt-8 grid list-none gap-7 p-0 md:grid-cols-2">
+                  {projects.map((project) => {
+                    const categoryLabel = t(`categories.${project.category}`)
+                    const subtitle = project.year
+                      ? `${categoryLabel} · ${project.year}`
+                      : categoryLabel
+                    const stats: ReadingStat[] = [
+                      project.primaryMetric
+                        ? { value: project.primaryMetric.value, label: project.primaryMetric.label }
+                        : {
+                            value: categoryLabel,
+                            label: locale === 'ar' ? 'التصنيف' : 'Category',
+                          },
+                      project.skills[0]
+                        ? {
+                            value: project.skills[0].name,
+                            label: locale === 'ar' ? 'التقنية' : 'Stack',
+                          }
+                        : {
+                            value: locale === 'ar' ? 'EN · AR' : 'EN · AR',
+                            label: locale === 'ar' ? 'الثنائية' : 'Bilingual',
+                          },
+                      project.skills[1]
+                        ? {
+                            value: project.skills[1].name,
+                            label: locale === 'ar' ? 'أداة مساندة' : 'Tooling',
+                          }
+                        : {
+                            value: project.featured ? t('featuredBadge') : categoryLabel,
+                            label: locale === 'ar' ? 'الميزة' : 'Highlight',
+                          },
+                      {
+                        value: project.year || '2026',
+                        label: locale === 'ar' ? 'السنة' : 'Year',
+                        restOnly: true,
+                      },
+                    ]
+
+                    return (
+                      <li key={project.slug} className="flex justify-center">
+                        <ReadingMorphCard
+                          title={project.title}
+                          author={subtitle}
+                          synopsis={project.outcomeHeadline || project.summary}
+                          stats={stats}
+                          scenes={
+                            project.coverImage
+                              ? [{ src: project.coverImage.src, alt: project.coverImage.alt }]
+                              : [{ src: '/studio/hero-studio-day.jpg', alt: project.title }]
+                          }
+                          resumeLabel={locale === 'ar' ? 'تفاصيل المشروع' : 'Case study'}
+                          resumeHref={`/work/${project.slug}`}
+                          prevLabel={locale === 'ar' ? 'الصورة السابقة' : 'Previous view'}
+                          nextLabel={locale === 'ar' ? 'الصورة التالية' : 'Next view'}
+                          width="100%"
+                          height="460px"
                         />
-                      )}
-                    </li>
-                  ))}
+                      </li>
+                    )
+                  })}
                 </ul>
               )}
             </>

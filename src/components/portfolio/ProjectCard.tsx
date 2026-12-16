@@ -23,6 +23,7 @@ type ProjectCardProps = {
   locale: Locale
   season?: SeasonId
   ambientEffects?: AmbientEffectsLevel
+  enableWebglFrost?: boolean
   /**
    * Heading level for the title: `h3` inside an `h2` section (Home featured,
    * default) or `h2` directly under the Work page `h1` (FR-024 heading
@@ -42,26 +43,33 @@ export default async function ProjectCard({
   locale,
   season = 'default',
   ambientEffects = 'subtle',
+  enableWebglFrost = true,
   headingLevel = 3,
 }: ProjectCardProps) {
   const t = await getTranslations({ locale, namespace: 'work' })
   const Heading = (headingLevel === 2 ? 'h2' : 'h3') as 'h2' | 'h3'
+  const isWinter = season === 'winter'
 
   return (
-    <article className="studio-card flex h-full flex-col gap-3 p-5 wrap-anywhere">
-      {project.coverImage ? (
-        <div
-          dir="ltr"
-          className="aspect-[16/10] w-full overflow-hidden rounded-lg border border-ink/15 bg-bg"
-        >
-          <SeasonalFrostFrame
-            season={season}
-            ambientEffects={ambientEffects}
-            coverage={0.34}
-            blur={1.5}
-            seed={deterministicSeedFromSlug(project.slug)}
-            sparkle={0.38}
-            className="h-full w-full rounded-[inherit]"
+    <SeasonalFrostFrame
+      season={season}
+      ambientEffects={ambientEffects}
+      coverage={0.38}
+      blur={1.6}
+      seed={deterministicSeedFromSlug(project.slug)}
+      sparkle={0.55}
+      snowCap
+      enableWebgl={enableWebglFrost}
+      className="h-full rounded-[0.875rem]"
+    >
+      <article
+        data-has-snowcap={isWinter ? '' : undefined}
+        className="studio-card flex h-full flex-col gap-3 p-5 wrap-anywhere"
+      >
+        {project.coverImage ? (
+          <div
+            dir="ltr"
+            className="aspect-[16/10] w-full overflow-hidden rounded-lg border border-ink/15 bg-bg"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -71,9 +79,8 @@ export default async function ProjectCard({
               decoding="async"
               className="h-full w-full object-cover"
             />
-          </SeasonalFrostFrame>
-        </div>
-      ) : null}
+          </div>
+        ) : null}
 
       <p className="flex flex-wrap items-center gap-2 text-xs">
         <span className="rounded-md border border-ink/15 bg-bg/80 px-2.5 py-0.5 font-medium text-ink">
@@ -137,6 +144,7 @@ export default async function ProjectCard({
           <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" />
         </svg>
       </Link>
-    </article>
+      </article>
+    </SeasonalFrostFrame>
   )
 }

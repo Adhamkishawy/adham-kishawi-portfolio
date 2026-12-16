@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server'
+import { Quote } from 'lucide-react'
 
-import StudioPropFrame from '@/components/studio/StudioPropFrame'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import type { PublicTestimonial } from '@/lib/content/content-mappers'
@@ -13,17 +13,9 @@ type TestimonialStripProps = {
 }
 
 /**
- * T062 (US4, FR-021): the Home testimonials strip ("postcards" in the Studio
- * concept). A pure Server Component rendering REAL client quotes only — the
- * cached reader already enforces the `>= 2` published gate, and this component
- * re-checks it as a belt-and-suspenders guard: fewer than 2 quotes render
- * `null`, so Home never ships a one-quote section (which would read as
- * cherry-picking) or an empty band. Optional fields (company, result
- * highlight, related project) omit themselves cleanly when blank.
- *
- * T023 (US2): framed with the pinned-postcards prop — because the whole
- * component returns `null` under the gate, the prop (and its perch) can never
- * render as an orphan shell.
+ * T062 (US4, FR-021): open-wall Testimonials band — renders REAL client quotes
+ * only when `>= 2` published testimonials exist, cleanly styled without outer
+ * container clutter.
  */
 export default async function TestimonialStrip({ testimonials, locale }: TestimonialStripProps) {
   if (testimonials.length < 2) return null
@@ -31,9 +23,7 @@ export default async function TestimonialStrip({ testimonials, locale }: Testimo
   const t = await getTranslations({ locale, namespace: 'home' })
 
   return (
-    <StudioPropFrame
-      as="section"
-      slot="prop-testimonials-cards"
+    <section
       id="testimonials"
       aria-labelledby="testimonials-heading"
       data-reveal
@@ -41,19 +31,20 @@ export default async function TestimonialStrip({ testimonials, locale }: Testimo
     >
       <h2
         id="testimonials-heading"
-        className="font-[family-name:var(--font-display)] text-2xl font-medium"
+        className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl"
       >
         {t('testimonialsHeading')}
       </h2>
       <ul className="mt-6 grid list-none gap-5 p-0 sm:grid-cols-2">
         {testimonials.map((testimonial) => (
           <li key={testimonial.id}>
-            <figure className="studio-card flex h-full flex-col gap-3 p-5 wrap-anywhere">
-              <blockquote className="leading-relaxed">
+            <figure className="studio-card flex h-full flex-col gap-3.5 p-6 wrap-anywhere">
+              <Quote aria-hidden="true" className="size-5 shrink-0 text-accent/70" />
+              <blockquote className="text-[0.95rem] leading-relaxed text-ink/92">
                 <p>{testimonial.quote}</p>
               </blockquote>
-              <figcaption className="mt-auto text-sm">
-                <span className="font-medium text-ink">{testimonial.authorName}</span>
+              <figcaption className="mt-auto border-t border-ink/10 pt-3 text-sm">
+                <span className="font-semibold text-ink">{testimonial.authorName}</span>
                 <span className="text-muted"> — {testimonial.authorRole}</span>
                 {testimonial.companyOrContext ? (
                   <span className="text-muted"> · {testimonial.companyOrContext}</span>
@@ -69,7 +60,7 @@ export default async function TestimonialStrip({ testimonials, locale }: Testimo
                   <span className="text-muted">{t('testimonialProjectLabel')} </span>
                   <Link
                     href={`/work/${testimonial.relatedProject.slug}`}
-                    className="inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
+                    className="inline-flex min-h-10 items-center font-medium underline-offset-4 hover:underline"
                   >
                     {testimonial.relatedProject.title}
                   </Link>
@@ -79,6 +70,6 @@ export default async function TestimonialStrip({ testimonials, locale }: Testimo
           </li>
         ))}
       </ul>
-    </StudioPropFrame>
+    </section>
   )
 }

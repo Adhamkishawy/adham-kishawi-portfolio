@@ -11,7 +11,7 @@ export function SkillChip({ skill }: { skill: PublicSkillBadge }) {
   return (
     <Link
       href={buildWorkHref({ skill: skill.slug })}
-      className="inline-flex min-h-11 items-center rounded-full border border-muted/50 bg-surface px-3 text-sm text-ink underline-offset-4 hover:underline"
+      className="inline-flex min-h-10 items-center rounded-full border border-ink-line/20 bg-surface px-3.5 text-sm font-medium text-ink shadow-[1px_2px_0_color-mix(in_srgb,var(--ink-line)_10%,transparent)] transition-all duration-150 hover:-translate-y-0.5 hover:border-accent hover:text-accent"
     >
       {skill.name}
     </Link>
@@ -22,14 +22,19 @@ type SkillBadgeListProps = {
   groups: PublicSkillGroup[]
 }
 
-/** The grouped skills summary (Home `#skills`): group name, then skill chips. */
+/** The grouped skills summary (Home `#skills`): open-wall studio column bento. */
 export default function SkillBadgeList({ groups }: SkillBadgeListProps) {
   return (
-    <ul className="flex list-none flex-col gap-5 p-0">
+    <ul className="grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
       {groups.map((group) => (
-        <li key={group.slug}>
-          <h3 className="text-sm font-semibold tracking-wide text-muted">{group.name}</h3>
-          <ul className="mt-2 flex list-none flex-wrap gap-2 p-0">
+        <li
+          key={group.slug}
+          className="studio-card flex flex-col gap-3 p-5"
+        >
+          <h3 className="font-[family-name:var(--font-display)] text-sm font-semibold tracking-wide text-accent">
+            {group.name}
+          </h3>
+          <ul className="flex list-none flex-wrap gap-2 p-0">
             {group.skills.map((skill) => (
               <li key={skill.slug}>
                 <SkillChip skill={skill} />
