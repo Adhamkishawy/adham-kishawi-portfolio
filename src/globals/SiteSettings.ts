@@ -239,7 +239,7 @@ export const SiteSettings: GlobalConfig = {
       name: 'mascotEnabled',
       type: 'checkbox',
       defaultValue: true,
-      label: { en: 'Show the mascot', ar: 'اعرض الشخصية (المascot)' },
+      label: { en: 'Show the mascot', ar: 'اعرض الشخصية (الماسكوت)' },
       admin: {
         description: {
           en: 'When off, no mascot code is requested or rendered on any page.',

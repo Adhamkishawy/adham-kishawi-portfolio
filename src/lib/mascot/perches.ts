@@ -42,7 +42,27 @@ export type PerchRegistry = {
   get(kind: string): Perch | null
   subscribe(listener: () => void): () => void
   refresh(): void
+  /** Synchronously re-measure all tracked perches and return the fresh list. */
+  measureNow(): Perch[]
   destroy(): void
+}
+
+let activeRegistry: PerchRegistry | null = null
+
+export function getActivePerchRegistry(): PerchRegistry | null {
+  return activeRegistry
+}
+
+export function setActivePerchRegistry(registry: PerchRegistry | null): void {
+  activeRegistry = registry
+  if (typeof window !== 'undefined') {
+    const win = window as Window & { __mascotPerches?: PerchRegistry }
+    if (registry) {
+      win.__mascotPerches = registry
+    } else {
+      delete win.__mascotPerches
+    }
+  }
 }
 
 export function createPerchRegistry(root: ParentNode = document): PerchRegistry {
@@ -88,29 +108,40 @@ export function createPerchRegistry(root: ParentNode = document): PerchRegistry 
 
   const resizeObserver =
     typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null
+  const intersectionObserver =
+    typeof IntersectionObserver === 'function' ? new IntersectionObserver(schedule) : null
 
   const track = (el: Element): void => {
     const id = idFor(el)
     if (elements.has(id)) return
     elements.set(id, el)
     resizeObserver?.observe(el)
+    intersectionObserver?.observe(el)
   }
 
   const scan = (): void => {
-    for (const el of Array.from(root.querySelectorAll(`[${PERCH_ATTRIBUTE}]`))) track(el)
+    const current = new Set(Array.from(root.querySelectorAll(`[${PERCH_ATTRIBUTE}]`)))
+    for (const el of current) track(el)
     for (const [id, el] of elements) {
-      if (!el.isConnected) {
+      if (!el.isConnected || !current.has(el)) {
         elements.delete(id)
         resizeObserver?.unobserve(el)
+        intersectionObserver?.unobserve(el)
       }
     }
     schedule()
   }
 
-  // Re-scan when the tree changes (route change, locale switch, hydration).
+  // Re-scan when the tree or any `data-perch` attribute changes (route change, locale switch, hydration).
   const mutation = new MutationObserver(scan)
-  mutation.observe(document.body, { childList: true, subtree: true })
+  mutation.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: [PERCH_ATTRIBUTE],
+  })
   window.addEventListener('scroll', schedule, { passive: true })
+  window.addEventListener('scrollend', schedule, { passive: true })
   window.addEventListener('resize', schedule, { passive: true })
   scan()
 
@@ -122,10 +153,20 @@ export function createPerchRegistry(root: ParentNode = document): PerchRegistry 
       return () => listeners.delete(listener)
     },
     refresh: schedule,
+    measureNow() {
+      if (queued) {
+        cancelAnimationFrame(queued)
+        queued = 0
+      }
+      measure()
+      return perches
+    },
     destroy() {
       mutation.disconnect()
       resizeObserver?.disconnect()
+      intersectionObserver?.disconnect()
       window.removeEventListener('scroll', schedule)
+      window.removeEventListener('scrollend', schedule)
       window.removeEventListener('resize', schedule)
       if (queued) cancelAnimationFrame(queued)
       listeners.clear()

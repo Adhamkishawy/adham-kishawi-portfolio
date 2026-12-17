@@ -18,6 +18,7 @@ export type PlanInput = {
   /** SiteSettings.mascotOnMobile */
   mobileEnabled: boolean
   viewportWidth: number
+  viewportHeight?: number
   prefersReducedMotion: boolean
   saveData: boolean
   hardwareConcurrency: number | undefined
@@ -27,6 +28,7 @@ export type PlanInput = {
 }
 
 export const MOBILE_MAX_WIDTH = 767
+export const MIN_VIEWPORT_HEIGHT = 420
 
 export function isMobileViewport(width: number): boolean {
   return width <= MOBILE_MAX_WIDTH
@@ -34,6 +36,9 @@ export function isMobileViewport(width: number): boolean {
 
 export function resolveMascotPlan(input: PlanInput): MascotPlan {
   if (!input.enabled) return 'off'
+  if (typeof input.viewportHeight === 'number' && input.viewportHeight < MIN_VIEWPORT_HEIGHT) {
+    return 'off'
+  }
   const mobile = isMobileViewport(input.viewportWidth)
   if (mobile && !input.mobileEnabled) return 'off'
   if (input.preference === 'rest') return 'docked'

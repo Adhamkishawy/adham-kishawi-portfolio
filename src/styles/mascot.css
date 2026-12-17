@@ -22,11 +22,14 @@
   inset: auto 0 0 auto;
 }
 
-.mascot-control {
+.mascot-control-dock {
   position: fixed;
   inset-block-end: 0.75rem;
   inset-inline-end: 0.75rem;
   z-index: 60;
+}
+
+.mascot-control {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -88,6 +91,7 @@
 
 @media print {
   .mascot-canvas,
+  .mascot-control-dock,
   .mascot-control {
     display: none !important;
   }

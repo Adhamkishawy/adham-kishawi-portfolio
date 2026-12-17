@@ -128,4 +128,24 @@ describe('mapSiteSettings', () => {
     expect(mapped.showServicePrices).toBe(false)
     expect(validate(mapped), `legacy: ${JSON.stringify(validate.errors)}`).toBe(true)
   })
+
+  it('maps mascotEnabled (default true) and mascotOnMobile (default false) safely', () => {
+    expect(mapSiteSettings({ ...doc, mascotEnabled: true }, 'en').mascotEnabled).toBe(true)
+    expect(mapSiteSettings({ ...doc, mascotEnabled: false }, 'ar').mascotEnabled).toBe(false)
+    expect(mapSiteSettings({ ...doc, mascotEnabled: null }, 'en').mascotEnabled).toBe(true)
+
+    expect(mapSiteSettings({ ...doc, mascotOnMobile: true }, 'ar').mascotOnMobile).toBe(true)
+    expect(mapSiteSettings({ ...doc, mascotOnMobile: false }, 'en').mascotOnMobile).toBe(false)
+    expect(mapSiteSettings({ ...doc, mascotOnMobile: null }, 'en').mascotOnMobile).toBe(false)
+
+    const { mascotEnabled: _e, mascotOnMobile: _m, ...legacyDoc } = {
+      ...doc,
+      mascotEnabled: false,
+      mascotOnMobile: true,
+    }
+    const mapped = mapSiteSettings(legacyDoc, 'ar')
+    expect(mapped.mascotEnabled).toBe(true)
+    expect(mapped.mascotOnMobile).toBe(false)
+    expect(validate(mapped), `legacy mascot: ${JSON.stringify(validate.errors)}`).toBe(true)
+  })
 })

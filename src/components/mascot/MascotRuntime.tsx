@@ -19,7 +19,7 @@ import {
   loadArtOverrides,
   type ArtOverrides,
 } from '@/lib/mascot/draw'
-import { createPerchRegistry } from '@/lib/mascot/perches'
+import { createPerchRegistry, setActivePerchRegistry } from '@/lib/mascot/perches'
 import { resolveAvoidance, scrollTargetX, type Avoidance } from '@/lib/mascot/plan'
 import { FIGURE_WIDTH, NEUTRAL_INPUT, solvePose } from '@/lib/mascot/rig'
 
@@ -39,9 +39,15 @@ type Props = {
 const FRAME_BUDGET_MS = 4
 const SAMPLE_FRAMES = 180
 const WARMUP_FRAMES = 60
-/** Room kept at the end side for the rest/call control. */
-const END_MARGIN = 84
+/** Base margin on the reading-start side of the mascot track. */
 const START_MARGIN = 16
+
+function controlClearance(viewportWidth: number): number {
+  const el = document.querySelector('[data-mascot-control]')
+  const width = el ? el.getBoundingClientRect().width : 0
+  const fallback = viewportWidth < 640 ? 64 : 184
+  return Math.ceil((width > 0 ? width : fallback) + 24)
+}
 
 function readSession(key: string): boolean {
   try {
@@ -92,7 +98,7 @@ export default function MascotRuntime({ mode, active, dir, onDegrade }: Props) {
     let viewportWidth = window.innerWidth
     let viewportHeight = window.innerHeight
     let minX = START_MARGIN
-    let maxX = Math.max(minX, viewportWidth - bodyWidth - END_MARGIN)
+    let maxX = Math.max(minX, viewportWidth - bodyWidth - START_MARGIN)
     let scrollX = minX
     let avoidance: Avoidance = { kind: 'none' }
     let focusedEl: Element | null = null
@@ -119,8 +125,14 @@ export default function MascotRuntime({ mode, active, dir, onDegrade }: Props) {
       canvas.style.height = `${cssHeight}px`
       canvas.width = Math.ceil(cssWidth * dpr)
       canvas.height = Math.ceil(cssHeight * dpr)
-      minX = START_MARGIN
-      maxX = Math.max(minX, viewportWidth - bodyWidth - END_MARGIN)
+      const clearance = controlClearance(viewportWidth)
+      if (dir === 'rtl') {
+        minX = Math.min(clearance, Math.max(START_MARGIN, viewportWidth - bodyWidth - START_MARGIN))
+        maxX = Math.max(minX, viewportWidth - bodyWidth - START_MARGIN)
+      } else {
+        minX = START_MARGIN
+        maxX = Math.max(minX, viewportWidth - bodyWidth - clearance)
+      }
     }
 
     const stepInput = () => ({
@@ -173,11 +185,9 @@ export default function MascotRuntime({ mode, active, dir, onDegrade }: Props) {
     }
 
     const drawPortrait = (): void => {
-      draw(
-        { ...NEUTRAL_INPUT, glassesOn: night ? 0 : 1, mug: night ? 1 : 0 },
-        dir === 'rtl' ? -1 : 1,
-        1,
-      )
+      // Never mirror the illustration in RTL (Constitution II / FR-013);
+      // CSS placement puts the portrait on the appropriate side of the screen.
+      draw({ ...NEUTRAL_INPUT, glassesOn: night ? 0 : 1, mug: night ? 1 : 0 }, 1, 1)
     }
 
     const place = (): void => {
@@ -235,14 +245,18 @@ export default function MascotRuntime({ mode, active, dir, onDegrade }: Props) {
 
       // Self-degrade: sustained script time over budget → still portrait.
       frames += 1
-      scriptMs += performance.now() - started
-      if (frames > WARMUP_FRAMES && frames % SAMPLE_FRAMES === 0) {
-        if (scriptMs / SAMPLE_FRAMES > FRAME_BUDGET_MS && !degraded) {
-          degraded = true
-          onDegradeRef.current()
-          return
-        }
+      if (frames <= WARMUP_FRAMES) {
         scriptMs = 0
+      } else {
+        scriptMs += performance.now() - started
+        if ((frames - WARMUP_FRAMES) % SAMPLE_FRAMES === 0) {
+          if (scriptMs / SAMPLE_FRAMES > FRAME_BUDGET_MS && !degraded) {
+            degraded = true
+            onDegradeRef.current()
+            return
+          }
+          scriptMs = 0
+        }
       }
 
       if (actor.mode === 'away') {
@@ -365,6 +379,7 @@ export default function MascotRuntime({ mode, active, dir, onDegrade }: Props) {
       if (portrait) drawPortrait()
     })
     const registry = createPerchRegistry()
+    setActivePerchRegistry(registry)
 
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onResize, { passive: true })
@@ -387,6 +402,7 @@ export default function MascotRuntime({ mode, active, dir, onDegrade }: Props) {
       cancelled = true
       stopLoop()
       if (avoidQueued) cancelAnimationFrame(avoidQueued)
+      setActivePerchRegistry(null)
       registry.destroy()
       apiRef.current = null
       window.removeEventListener('scroll', onScroll)

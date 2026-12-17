@@ -10,6 +10,7 @@ import {
   type StepInput,
 } from '@/lib/mascot/actor'
 import {
+  MIN_VIEWPORT_HEIGHT,
   parsePreference,
   resolveAvoidance,
   resolveMascotPlan,
@@ -80,9 +81,11 @@ describe('rig manifest', () => {
 })
 
 describe('mascot plan gate', () => {
-  it('is off when disabled or when mobile is not enabled', () => {
+  it('is off when disabled, too short, or when mobile is not enabled', () => {
     expect(resolveMascotPlan({ ...base, enabled: false })).toBe('off')
     expect(resolveMascotPlan({ ...base, viewportWidth: 390 })).toBe('off')
+    expect(resolveMascotPlan({ ...base, viewportHeight: MIN_VIEWPORT_HEIGHT - 1 })).toBe('off')
+    expect(resolveMascotPlan({ ...base, viewportHeight: MIN_VIEWPORT_HEIGHT })).toBe('live')
   })
   it('shows a still portrait on mobile when enabled', () => {
     expect(resolveMascotPlan({ ...base, viewportWidth: 390, mobileEnabled: true })).toBe('portrait')

@@ -16,6 +16,7 @@ import {
 const MascotRuntime = dynamic(() => import('./MascotRuntime'), { ssr: false })
 
 export const PREFERENCE_KEY = 'mascot'
+export const DEGRADED_KEY = 'mascot-degraded'
 
 type Props = {
   /** SiteSettings.mascotEnabled */
@@ -25,6 +26,7 @@ type Props = {
   dir: 'ltr' | 'rtl'
   restLabel: string
   callLabel: string
+  regionLabel: string
 }
 
 function readPreference(): MascotPreference {
@@ -43,6 +45,22 @@ function writePreference(value: MascotPreference): void {
   }
 }
 
+function readDegraded(): boolean {
+  try {
+    return window.sessionStorage.getItem(DEGRADED_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+function writeDegraded(): void {
+  try {
+    window.sessionStorage.setItem(DEGRADED_KEY, '1')
+  } catch {
+    // storage blocked: degrade still applies for this mount
+  }
+}
+
 type SaveDataConnection = { saveData?: boolean }
 
 /**
@@ -50,9 +68,17 @@ type SaveDataConnection = { saveData?: boolean }
  * available rest / call control (WCAG 2.2.2). Everything here is progressive
  * enhancement: with scripting off or the data store down nothing renders.
  */
-export default function MascotLoader({ enabled, mobileEnabled, dir, restLabel, callLabel }: Props) {
+export default function MascotLoader({
+  enabled,
+  mobileEnabled,
+  dir,
+  restLabel,
+  callLabel,
+  regionLabel,
+}: Props) {
   const [ready, setReady] = useState(false)
   const [mobile, setMobile] = useState(false)
+  const [viewportHeight, setViewportHeight] = useState(900)
   const [preference, setPreference] = useState<MascotPreference>('active')
   const [degraded, setDegraded] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
@@ -64,14 +90,18 @@ export default function MascotLoader({ enabled, mobileEnabled, dir, restLabel, c
 
     const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     const syncReduced = (): void => setReducedMotion(reducedQuery.matches)
-    const syncMobile = (): void => setMobile(isMobileViewport(window.innerWidth))
+    const syncViewport = (): void => {
+      setMobile(isMobileViewport(window.innerWidth))
+      setViewportHeight(window.innerHeight)
+    }
     syncReduced()
-    syncMobile()
-    // Reading the persisted choice once on mount (storage is client-only).
+    syncViewport()
+    // Reading the persisted choice + session degrade flag once on mount (storage is client-only).
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPreference(readPreference())
+    setDegraded(readDegraded())
     reducedQuery.addEventListener('change', syncReduced)
-    window.addEventListener('resize', syncMobile, { passive: true })
+    window.addEventListener('resize', syncViewport, { passive: true })
 
     let cancelIdle: () => void = () => {}
     const scheduleIdle = (): void => {
@@ -93,7 +123,7 @@ export default function MascotLoader({ enabled, mobileEnabled, dir, restLabel, c
     return () => {
       cancelIdle()
       reducedQuery.removeEventListener('change', syncReduced)
-      window.removeEventListener('resize', syncMobile)
+      window.removeEventListener('resize', syncViewport)
     }
   }, [enabled])
 
@@ -102,6 +132,7 @@ export default function MascotLoader({ enabled, mobileEnabled, dir, restLabel, c
         enabled,
         mobileEnabled,
         viewportWidth: mobile ? 0 : 10_000, // only the mobile/desktop split matters here
+        viewportHeight,
         prefersReducedMotion: reducedMotion,
         saveData: Boolean(
           (navigator as Navigator & { connection?: SaveDataConnection }).connection?.saveData,
@@ -129,7 +160,10 @@ export default function MascotLoader({ enabled, mobileEnabled, dir, restLabel, c
     setPreference(next)
   }, [preference])
 
-  const onDegrade = useCallback(() => setDegraded(true), [])
+  const onDegrade = useCallback(() => {
+    writeDegraded()
+    setDegraded(true)
+  }, [])
 
   if (plan === 'off') return null
 
@@ -137,35 +171,37 @@ export default function MascotLoader({ enabled, mobileEnabled, dir, restLabel, c
 
   return (
     <>
-      <button
-        type="button"
-        className="mascot-control"
-        data-mascot-control={active ? 'rest' : 'call'}
-        onClick={onToggle}
-        title={active ? restLabel : callLabel}
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" className="mascot-control-icon">
-          {active ? (
-            <path
-              d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinejoin="round"
-            />
-          ) : (
-            <path
-              d="M7 11V6a1.5 1.5 0 0 1 3 0v4m0-1V4.5a1.5 1.5 0 0 1 3 0V10m0-.5V6a1.5 1.5 0 0 1 3 0v6.5c0 4-2 6.5-5.5 6.5S6 17 5 14.5L4 12a1.4 1.4 0 0 1 2.4-1.2L7 12"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          )}
-        </svg>
-        <span className="mascot-control-label">{active ? restLabel : callLabel}</span>
-      </button>
+      <aside aria-label={regionLabel} className="mascot-control-dock">
+        <button
+          type="button"
+          className="mascot-control"
+          data-mascot-control={active ? 'rest' : 'call'}
+          onClick={onToggle}
+          title={active ? restLabel : callLabel}
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" className="mascot-control-icon">
+            {active ? (
+              <path
+                d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+            ) : (
+              <path
+                d="M7 11V6a1.5 1.5 0 0 1 3 0v4m0-1V4.5a1.5 1.5 0 0 1 3 0V10m0-.5V6a1.5 1.5 0 0 1 3 0v6.5c0 4-2 6.5-5.5 6.5S6 17 5 14.5L4 12a1.4 1.4 0 0 1 2.4-1.2L7 12"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            )}
+          </svg>
+          <span className="mascot-control-label">{active ? restLabel : callLabel}</span>
+        </button>
+      </aside>
       {shouldMount && (active || started) && (
         <MascotRuntime mode={runtimeMode} active={active} dir={dir} onDegrade={onDegrade} />
       )}

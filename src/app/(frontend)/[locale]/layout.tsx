@@ -94,7 +94,7 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
   const clientMessages = Object.fromEntries(
     CLIENT_NAMESPACES.map((namespace) => [namespace, messages[namespace]]),
   )
-  const mascotLabels = messages.mascot as { rest: string; call: string }
+  const mascotLabels = messages.mascot as { rest: string; call: string; regionLabel: string }
 
   return (
     <html
@@ -126,6 +126,7 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
           dir={settings?.dir ?? (locale === 'ar' ? 'rtl' : 'ltr')}
           restLabel={mascotLabels.rest}
           callLabel={mascotLabels.call}
+          regionLabel={mascotLabels.regionLabel}
         />
         {/* T009 (US1, contracts/room-dom.md §1, amended 2026-12-12): the
             studio room spans the WHOLE PAGE — a relative wrapper around
