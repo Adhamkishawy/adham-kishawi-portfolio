@@ -8,7 +8,6 @@ import * as migration_20261211_140000_ambient_effects from './20261211_140000_am
 import * as migration_20261212_002801_004_contact_stack from './20261212_002801_004_contact_stack';
 import * as migration_20261216_232741_about_bookshelf from './20261216_232741_about_bookshelf';
 import * as migration_20261217_120000_service_prices_toggle from './20261217_120000_service_prices_toggle';
-import * as migration_20261217_150000_mascot_settings from './20261217_150000_mascot_settings';
 
 export const migrations = [
   {
@@ -60,10 +59,5 @@ export const migrations = [
     up: migration_20261217_120000_service_prices_toggle.up,
     down: migration_20261217_120000_service_prices_toggle.down,
     name: '20261217_120000_service_prices_toggle',
-  },
-  {
-    up: migration_20261217_150000_mascot_settings.up,
-    down: migration_20261217_150000_mascot_settings.down,
-    name: '20261217_150000_mascot_settings',
   },
 ];

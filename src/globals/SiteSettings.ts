@@ -233,32 +233,6 @@ export const SiteSettings: GlobalConfig = {
         { value: 'normal', label: { en: 'Normal', ar: 'عادي' } },
       ],
     },
-    // Feature 006: the mascot runtime. Progressive enhancement; the site is
-    // complete without it, so turning it off removes it entirely.
-    {
-      name: 'mascotEnabled',
-      type: 'checkbox',
-      defaultValue: true,
-      label: { en: 'Show the mascot', ar: 'اعرض الشخصية (الماسكوت)' },
-      admin: {
-        description: {
-          en: 'When off, no mascot code is requested or rendered on any page.',
-          ar: 'لما تتقفل، مفيش أي كود للشخصية بيتحمّل أو بيظهر في أي صفحة.',
-        },
-      },
-    },
-    {
-      name: 'mascotOnMobile',
-      type: 'checkbox',
-      defaultValue: false,
-      label: { en: 'Show the mascot on mobile', ar: 'اعرض الشخصية على الموبايل' },
-      admin: {
-        description: {
-          en: 'On small screens only a still portrait appears (no animation loop).',
-          ar: 'على الشاشات الصغيرة بتظهر صورة ثابتة بس (من غير أي حركة).',
-        },
-      },
-    },
     // Starting prices on the service cards (Home + /services): off by default.
     // A card shows its price only when this is on AND the service has a
     // "Starting price" filled in — a blank price never renders a placeholder.

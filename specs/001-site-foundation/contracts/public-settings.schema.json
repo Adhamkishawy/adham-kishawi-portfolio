@@ -5,7 +5,7 @@
   "description": "Locale-resolved site settings as consumed by public pages (one locale at a time). Produced server-side from the SiteSettings global; never exposes owner/auth data. See data-model.md §1.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["locale", "dir", "owner", "contact", "social", "availability", "activeSeason", "ambientEffects", "showServicePrices", "mascotEnabled", "mascotOnMobile", "updatedAt"],
+  "required": ["locale", "dir", "owner", "contact", "social", "availability", "activeSeason", "ambientEffects", "showServicePrices", "updatedAt"],
   "properties": {
     "locale": { "enum": ["en", "ar"] },
     "dir": { "enum": ["ltr", "rtl"] },
@@ -53,8 +53,6 @@
     "activeSeason": { "enum": ["default", "winter", "spring", "summer", "autumn"] },
     "ambientEffects": { "enum": ["off", "subtle", "normal"] },
     "showServicePrices": { "type": "boolean", "description": "Service cards show their optional starting price only while this is true (default false)." },
-    "mascotEnabled": { "type": "boolean" },
-    "mascotOnMobile": { "type": "boolean" },
     "updatedAt": { "type": "string", "format": "date-time" }
   }
 }

@@ -28,7 +28,7 @@ export default async function SiteFooter({ contact, social }: SiteFooterProps) {
   const locale: SiteLocale = rawLocale === 'ar' ? 'ar' : 'en'
 
   return (
-    <footer data-perch="footer" className="relative mx-auto w-full max-w-[60rem] px-5 pt-8 pb-5 sm:px-6 sm:pt-9 sm:pb-6">
+    <footer className="relative mx-auto w-full max-w-[60rem] px-5 pt-8 pb-5 sm:px-6 sm:pt-9 sm:pb-6">
       <div className="flex flex-col items-center justify-center gap-3">
         <div className="studio-footer-links">
           <ContactLinks contact={contact} social={social} iconOnly />
