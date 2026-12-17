@@ -77,6 +77,7 @@ export interface Config {
     'process-steps': ProcessStep;
     testimonials: Testimonial;
     'faq-entries': FaqEntry;
+    books: Book;
     'contact-messages': ContactMessage;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -95,6 +96,7 @@ export interface Config {
     'process-steps': ProcessStepsSelect<false> | ProcessStepsSelect<true>;
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
     'faq-entries': FaqEntriesSelect<false> | FaqEntriesSelect<true>;
+    books: BooksSelect<false> | BooksSelect<true>;
     'contact-messages': ContactMessagesSelect<false> | ContactMessagesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -571,6 +573,32 @@ export interface FaqEntry {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "books".
+ */
+export interface Book {
+  id: number;
+  title?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  author?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  /**
+   * First publication year. Leave empty when unsure.
+   */
+  year?: number | null;
+  spineColor:
+    'oxblood' | 'forest' | 'navy' | 'plum' | 'teal' | 'tobacco' | 'slate' | 'olive' | 'rust' | 'linen' | 'sand';
+  favorite?: boolean | null;
+  shelfOrder: number;
+  status: 'draft' | 'published';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Every contact-form submission, saved before email delivery. Newest first; the honest empty list means no messages yet.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -655,6 +683,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'faq-entries';
         value: number | FaqEntry;
+      } | null)
+    | ({
+        relationTo: 'books';
+        value: number | Book;
       } | null)
     | ({
         relationTo: 'contact-messages';
@@ -1143,6 +1175,31 @@ export interface FaqEntriesSelect<T extends boolean = true> {
       };
   featuredOnServices?: T;
   sortOrder?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "books_select".
+ */
+export interface BooksSelect<T extends boolean = true> {
+  title?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  author?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  year?: T;
+  spineColor?: T;
+  favorite?: T;
+  shelfOrder?: T;
   status?: T;
   updatedAt?: T;
   createdAt?: T;

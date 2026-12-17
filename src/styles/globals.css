@@ -1427,6 +1427,364 @@
 }
 
 /*
+ * About-page bookshelf ("My bookshelf / مكتبتي", src/components/portfolio/Bookshelf.tsx).
+ * A honey-wood case with cream back boards in Daylight; under the Lamp the
+ * wood darkens and the back boards catch a faint amber glow. Shelves are ONE
+ * repeating gradient with the row height as its period, so wrapped rows of
+ * spines always stand on a plank. Spines are typographic: cloth colour from a
+ * curated palette (src/lib/bookshelf.ts), a cylinder shading, a fine weave,
+ * head/tail bands, and a thin gilt band on favourites. Motion: a calm 200 ms
+ * slide-out + slight tilt on hover/focus/open; none under reduced motion.
+ */
+@layer components {
+  .bookcase {
+    --scale: 1;
+    --spine-max: 16.5rem;
+    --plank: 0.875rem;
+    --row-h: calc(var(--spine-max) * var(--scale) + 1.25rem + var(--plank));
+    --wood: #a8774a;
+    --wood-light: #c99a69;
+    --wood-dark: #74502f;
+    --back: color-mix(in srgb, var(--khaki) 42%, var(--surface));
+    --back-seam: color-mix(in srgb, var(--brown) 9%, transparent);
+    --plank-shadow: color-mix(in srgb, #2a1a0e 22%, transparent);
+    position: relative;
+    max-inline-size: 54rem;
+    margin-inline: auto;
+    border: 0.75rem solid var(--wood);
+    border-block-end-width: 1rem;
+    border-radius: 0.375rem;
+    background-color: var(--back);
+    background-image: repeating-linear-gradient(
+      90deg,
+      transparent 0 6.75rem,
+      var(--back-seam) 6.75rem calc(6.75rem + 1px)
+    );
+    box-shadow:
+      inset 0 0.5rem 1rem -0.5rem color-mix(in srgb, #2a1a0e 35%, transparent),
+      0 1.5rem 2.5rem -1.75rem color-mix(in srgb, #2a1a0e 55%, transparent);
+  }
+
+  [data-appearance='night'] .bookcase {
+    --wood: #6b4a31;
+    --wood-light: #8a6444;
+    --wood-dark: #46301f;
+    --back: color-mix(in srgb, var(--brown) 24%, var(--bg));
+    --back-seam: color-mix(in srgb, #000000 18%, transparent);
+    --plank-shadow: color-mix(in srgb, #000000 45%, transparent);
+    background-image:
+      radial-gradient(
+        ellipse 70% 55% at 50% -12%,
+        color-mix(in srgb, var(--lamp) 16%, transparent),
+        transparent 70%
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 6.75rem,
+        var(--back-seam) 6.75rem calc(6.75rem + 1px)
+      );
+  }
+
+  .bookcase-shelves {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    column-gap: 2px;
+    margin: 0;
+    padding-block: 0;
+    padding-inline: 0.875rem;
+    list-style: none;
+    background-image:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0 calc(var(--row-h) - var(--plank)),
+        var(--wood-light) calc(var(--row-h) - var(--plank)) calc(var(--row-h) - var(--plank) + 2px),
+        var(--wood) calc(var(--row-h) - var(--plank) + 2px) calc(var(--row-h) - 3px),
+        var(--wood-dark) calc(var(--row-h) - 3px) var(--row-h)
+      ),
+      repeating-linear-gradient(
+        to bottom,
+        var(--plank-shadow) 0,
+        transparent 1.1rem,
+        transparent var(--row-h)
+      );
+  }
+
+  .bookcase-slot {
+    display: flex;
+    align-items: flex-end;
+    block-size: var(--row-h);
+    padding-block-end: var(--plank);
+  }
+
+  .book-spine {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    block-size: calc(var(--spine-h) * var(--scale));
+    inline-size: calc(var(--spine-w) * var(--scale));
+    padding-block: 1.35rem 0.55rem;
+    padding-inline: 0.2rem;
+    overflow: hidden;
+    border: 0;
+    border-start-start-radius: 3px;
+    border-start-end-radius: 3px;
+    border-end-start-radius: 1px;
+    border-end-end-radius: 1px;
+    color: var(--spine-ink);
+    background-color: var(--cloth);
+    /* Physical gradient directions on purpose: the light on a spine never mirrors. */
+    background-image:
+      linear-gradient(
+        90deg,
+        rgb(0 0 0 / 0.3),
+        rgb(255 255 255 / 0.1) 20%,
+        rgb(255 255 255 / 0) 46%,
+        rgb(0 0 0 / 0.08) 78%,
+        rgb(0 0 0 / 0.32)
+      ),
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgb(0 0 0 / 0.045) 0 1px, transparent 1px 3px);
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.18),
+      0 1px 0 rgb(0 0 0 / 0.25);
+    cursor: pointer;
+    transform-origin: 50% 100%;
+    transition:
+      transform 200ms cubic-bezier(0.22, 0.61, 0.36, 1),
+      box-shadow 200ms ease;
+  }
+
+  /* Head band (thin double rule) and tail band. */
+  .book-spine::before,
+  .book-spine::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    pointer-events: none;
+  }
+
+  .book-spine::before {
+    inset-block-start: 0.45rem;
+    block-size: 0.4rem;
+    border-block: 1px solid color-mix(in srgb, var(--spine-ink) 38%, transparent);
+  }
+
+  .book-spine::after {
+    inset-block-end: 2rem;
+    block-size: 0;
+    border-block-start: 1px solid color-mix(in srgb, var(--spine-ink) 30%, transparent);
+  }
+
+  /* Favourites: a thin gilt band instead of the plain head rule. */
+  .book-spine[data-favorite]::before {
+    block-size: 0.3rem;
+    border-block: 0;
+    background: linear-gradient(90deg, #8c6a26, #e6cb7c 45%, #b28a35 70%, #7d5d20);
+    box-shadow: 0 1px 0 rgb(0 0 0 / 0.25);
+  }
+
+  .book-spine-title {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    writing-mode: vertical-rl;
+    font-family: var(--font-display);
+    font-size: calc(var(--spine-title) * var(--scale));
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: 0.01em;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .book-spine-mark {
+    font-family: var(--font-display);
+    font-size: calc(0.625rem * var(--scale));
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    white-space: nowrap;
+    opacity: 0.88;
+  }
+
+  .book-spine:hover,
+  .book-spine:focus-visible,
+  .book-spine[data-open] {
+    z-index: 1;
+    transform: translateY(-0.75rem) rotate(-1.4deg);
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.18),
+      0 0.75rem 1rem -0.5rem rgb(0 0 0 / 0.45);
+  }
+
+  [dir='rtl'] .book-spine:hover,
+  [dir='rtl'] .book-spine:focus-visible,
+  [dir='rtl'] .book-spine[data-open] {
+    transform: translateY(-0.75rem) rotate(1.4deg);
+  }
+
+  .bookcase-bookend {
+    display: block;
+    inline-size: 1.5rem;
+    block-size: calc(5.5rem * var(--scale));
+    margin-inline-start: 0.35rem;
+    border-start-start-radius: 0.25rem;
+    border-start-end-radius: 0.25rem;
+    background: linear-gradient(90deg, var(--wood-dark), var(--wood-light) 40%, var(--wood));
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.2);
+  }
+
+  .book-card {
+    position: absolute;
+    z-index: 5;
+    inline-size: min(19rem, calc(100% - 1rem));
+    padding-block: 0.9rem 1rem;
+    padding-inline: 1.1rem 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--ink-line) 22%, transparent);
+    border-inline-start: 4px solid var(--card-cloth, var(--brown));
+    border-radius: 0.5rem;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1.25rem 2.5rem -1.25rem color-mix(in srgb, #1e140a 50%, transparent);
+    animation: book-card-in 180ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  [data-appearance='night'] .book-card {
+    border-color: color-mix(in srgb, var(--ink) 18%, transparent);
+    border-inline-start-color: var(--card-cloth, var(--brown));
+    box-shadow: 0 1.25rem 2.5rem -1rem color-mix(in srgb, #000000 70%, transparent);
+  }
+
+  .book-card[hidden] {
+    display: none;
+  }
+
+  .book-card:not([data-placed]) {
+    visibility: hidden;
+  }
+
+  /* The caret pointing at the spine. */
+  .book-card::after {
+    content: '';
+    position: absolute;
+    inset-block-end: -0.5rem;
+    inset-inline-start: calc(var(--card-caret, 50%) - 0.5rem);
+    inline-size: 1rem;
+    block-size: 0.5rem;
+    background: var(--surface);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+
+  .book-card[data-below] {
+    animation-name: book-card-in-below;
+  }
+
+  .book-card[data-below]::after {
+    inset-block: -0.5rem auto;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+
+  .book-card-close {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    margin-block-start: -0.25rem;
+    border-radius: 999px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .book-card-close:hover {
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+    color: var(--ink);
+  }
+
+  .book-card-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-block: 0.2rem;
+    padding-inline: 0.6rem;
+    border: 1px solid color-mix(in srgb, var(--ink-line) 22%, transparent);
+    border-radius: 999px;
+    color: var(--ink);
+  }
+
+  [data-appearance='night'] .book-card-chip {
+    border-color: color-mix(in srgb, var(--ink) 22%, transparent);
+  }
+
+  .book-card-gilt {
+    inline-size: 0.8rem;
+    block-size: 0.25rem;
+    border-radius: 1px;
+    background: linear-gradient(90deg, #8c6a26, #e6cb7c 45%, #b28a35);
+  }
+
+  @keyframes book-card-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.25rem);
+    }
+  }
+
+  @keyframes book-card-in-below {
+    from {
+      opacity: 0;
+      transform: translateY(-0.25rem);
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .bookcase {
+      --scale: 0.78;
+      --plank: 0.75rem;
+      border-width: 0.5rem;
+      border-block-end-width: 0.75rem;
+    }
+
+    .bookcase-shelves {
+      padding-inline: 0.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .book-spine,
+    .book-card-close {
+      transition: none;
+    }
+
+    .book-card,
+    .book-card[data-below] {
+      animation: none;
+    }
+
+    /* No slide, no tilt: the state shows as a calm accent ring instead. */
+    .book-spine:hover,
+    .book-spine:focus-visible,
+    .book-spine[data-open],
+    [dir='rtl'] .book-spine:hover,
+    [dir='rtl'] .book-spine:focus-visible,
+    [dir='rtl'] .book-spine[data-open] {
+      transform: none;
+    }
+
+    .book-spine[data-open] {
+      box-shadow:
+        inset 0 0 0 1px rgb(0 0 0 / 0.18),
+        0 0 0 2px var(--accent);
+    }
+  }
+}
+
+/*
  * T003 (FR-012): print styles, mainly for /resume. Paper is white whatever the
  * Lamp is doing, so ink turns black-on-white and the layout uses the whole
  * sheet. Site chrome — the <header> nav, the switches, the <footer> — the

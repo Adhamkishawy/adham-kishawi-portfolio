@@ -20,6 +20,8 @@
  */
 import type { Payload } from 'payload'
 
+import type { SpineColor } from '@/lib/bookshelf'
+
 export type Bi = { en: string; ar: string }
 
 export type ContentEntriesJson = {
@@ -85,6 +87,15 @@ export type ContentEntriesJson = {
     answer: Bi
     featuredOnServices: boolean
     sortOrder: number
+  }>
+  /** About-page bookshelf (starter file only): real books, seeded into an EMPTY collection. */
+  books?: Array<{
+    title: Bi
+    author: Bi
+    year?: number
+    spineColor: SpineColor
+    favorite: boolean
+    shelfOrder: number
   }>
 }
 
@@ -308,6 +319,42 @@ export async function createContentEntries(
     })
     console.log(`faq-entries/${entry.question.en}: created`)
   }
+
+  await createBooks(payload, content.books ?? [])
+}
+
+/**
+ * The bookshelf is seeded as a whole, and ONLY into an empty `books`
+ * collection: once Adham has any book (his own or the starter set), his shelf
+ * is his — a re-run never adds, re-orders or restores anything.
+ */
+export async function createBooks(
+  payload: Payload,
+  books: NonNullable<ContentEntriesJson['books']>,
+): Promise<void> {
+  if (books.length === 0) return
+  const { totalDocs } = await payload.count({ collection: 'books', overrideAccess: true })
+  if (totalDocs > 0) {
+    console.log(`books: kept (${totalDocs} already on the shelf)`)
+    return
+  }
+  for (const book of books) {
+    await payload.create({
+      collection: 'books',
+      overrideAccess: true,
+      context: { skipRevalidate: true },
+      data: {
+        title: book.title,
+        author: book.author,
+        ...(typeof book.year === 'number' ? { year: book.year } : {}),
+        spineColor: book.spineColor,
+        favorite: book.favorite,
+        shelfOrder: book.shelfOrder,
+        status: 'published',
+      },
+    })
+  }
+  console.log(`books: created ${books.length}`)
 }
 
 /** Deletes ONLY the DEMO-marked entries (see the file header); never anything else. */

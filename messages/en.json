@@ -120,8 +120,7 @@
       "product": "Product",
       "open-source": "Open source"
     },
-    "readCaseStudy": "Read the case study",
-    "featuredBadge": "Featured"
+    "readCaseStudy": "Read the case study"
   },
   "caseStudy": {
     "tldrHeading": "TL;DR",
@@ -159,6 +158,15 @@
     "languagesHeading": "Languages",
     "experienceHeading": "Experience",
     "educationHeading": "Education",
+    "bookshelf": {
+      "heading": "My bookshelf",
+      "subtitle": "I read a lot, mostly Arabic fiction, and Ahmed Khaled Tawfik above all. These are some of the books on my shelf.",
+      "shelfLabel": "Books on my shelf",
+      "hint": "Pick a book to take it off the shelf. On a keyboard, the arrow keys move along the shelf and Escape puts the book back.",
+      "favorite": "One of my favourites",
+      "published": "First published",
+      "close": "Put the book back"
+    },
     "comic": {
       "sectionHeading": "How a build unfolds",
       "chapterPrefix": "Ch.",

@@ -11,8 +11,10 @@
  * import them directly.
  */
 import type { Locale } from '@/i18n/routing'
+import { DEFAULT_SPINE_COLOR, isSpineColor, type SpineColor } from '@/lib/bookshelf'
 import type {
   AboutProfile,
+  Book,
   FaqEntry,
   PrivacyPolicy,
   ProcessStep,
@@ -69,6 +71,16 @@ export interface PublicFaqEntry {
 export interface PublicFaqGroup {
   topic: FaqTopic
   entries: PublicFaqEntry[]
+}
+
+/** One book on the About-page shelf (titles and authors only: no covers, no notes). */
+export interface PublicBook {
+  id: string
+  title: string
+  author: string
+  year?: number
+  spineColor: SpineColor
+  favorite: boolean
 }
 
 export interface PublicPrivacyPolicy {
@@ -214,6 +226,37 @@ export function groupFaqByTopic(entries: PublicFaqEntry[]): PublicFaqGroup[] {
 /** The FAQ entries featured on the Services page. */
 export function selectServicesFaqEntries(entries: PublicFaqEntry[]): PublicFaqEntry[] {
   return entries.filter((entry) => entry.featuredOnServices)
+}
+
+// --- Bookshelf ---
+
+/**
+ * Published books in ascending `shelfOrder` (ties: newer first). A book missing
+ * its title or author in the active locale is skipped rather than shown as a
+ * blank spine; an unknown colour falls back to the default cloth.
+ */
+export function mapBooks(docs: Book[], locale: Locale): PublicBook[] {
+  return docs
+    .filter((doc) => doc.status === 'published')
+    .map((doc) => ({ doc, sortOrder: doc.shelfOrder, updatedAt: doc.updatedAt }))
+    .sort(bySortOrder)
+    .flatMap(({ doc }) => {
+      const title = readBilingual(doc.title, locale).trim()
+      const author = readBilingual(doc.author, locale).trim()
+      if (!title || !author) return []
+      const year =
+        typeof doc.year === 'number' && Number.isInteger(doc.year) ? doc.year : undefined
+      return [
+        {
+          id: String(doc.id),
+          title,
+          author,
+          ...(year !== undefined ? { year } : {}),
+          spineColor: isSpineColor(doc.spineColor) ? doc.spineColor : DEFAULT_SPINE_COLOR,
+          favorite: doc.favorite === true,
+        },
+      ]
+    })
 }
 
 // --- Privacy policy ---

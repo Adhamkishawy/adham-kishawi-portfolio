@@ -120,8 +120,7 @@
       "product": "منتج",
       "open-source": "مفتوح المصدر"
     },
-    "readCaseStudy": "اقرا دراسة الحالة",
-    "featuredBadge": "مميز"
+    "readCaseStudy": "اقرا دراسة الحالة"
   },
   "caseStudy": {
     "tldrHeading": "الزبدة",
@@ -159,6 +158,15 @@
     "languagesHeading": "اللغات",
     "experienceHeading": "الخبرة",
     "educationHeading": "التعليم",
+    "bookshelf": {
+      "heading": "مكتبتي",
+      "subtitle": "بقرا كتير، وأغلب قرايتي أدب عربي، وأحمد خالد توفيق قبل أي حد. دي شوية من الكتب اللي على رفّي.",
+      "shelfLabel": "الكتب اللي على رفّي",
+      "hint": "دوس على أي كتاب عشان تطلّعه من الرف. ومن الكيبورد، الأسهم بتتنقّل على الرف، وزرار Escape بيرجّع الكتاب مكانه.",
+      "favorite": "من المفضّلين عندي",
+      "published": "أول نشر",
+      "close": "رجّع الكتاب مكانه"
+    },
     "comic": {
       "sectionHeading": "إزاي المشروع بيتبني خطوة بخطوة",
       "chapterPrefix": "فصل",

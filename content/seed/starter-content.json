@@ -1,5 +1,5 @@
 {
-  "_note": "Starter content (Feature 007, docs/rnd/05-studio-day-direction.md §8): honest, specific filler that replaces the TEMPORARY \"DEMO —\" preview entries and that Adham edits later from the dashboard. Every fact comes from his real repositories (this portfolio, a confidential multi-tenant SaaS control panel and a confidential script-to-video product built at work); company products are marked NDA with generic labels, and no client names, links, keys or invented metrics appear. There are NO testimonials on purpose (Principle VII): with fewer than 2 published testimonials the section hides itself. Created by `pnpm seed:starter` (local) / `pnpm seed:starter:remote` (production, only with Adham's approval), which first removes the DEMO entries and never overwrites existing ones.",
+  "_note": "Starter content (Feature 007, docs/rnd/05-studio-day-direction.md §8): honest, specific filler that replaces the TEMPORARY \"DEMO —\" preview entries and that Adham edits later from the dashboard. Every fact comes from his real repositories (this portfolio, a confidential multi-tenant SaaS control panel and a confidential script-to-video product built at work); company products are marked NDA with generic labels, and no client names, links, keys or invented metrics appear. There are NO testimonials on purpose (Principle VII): with fewer than 2 published testimonials the section hides itself. Created by `pnpm seed:starter` (local) / `pnpm seed:starter:remote` (production, only with Adham's approval), which first removes the DEMO entries and never overwrites existing ones. `books` is the About-page bookshelf: real Arabic books Adham reads (titles and authors only: no covers, no notes, years only where certain), seeded only into an empty `books` collection.",
   "projects": [
     {
       "slug": "multi-tenant-saas-control-panel",
@@ -427,6 +427,146 @@
       },
       "featuredOnServices": false,
       "sortOrder": 6
+    }
+  ],
+  "books": [
+    {
+      "title": { "en": "Utopia", "ar": "يوتوبيا" },
+      "author": { "en": "Ahmed Khaled Tawfik", "ar": "أحمد خالد توفيق" },
+      "year": 2008,
+      "spineColor": "oxblood",
+      "favorite": true,
+      "shelfOrder": 1
+    },
+    {
+      "title": { "en": "Paranormal", "ar": "ما وراء الطبيعة" },
+      "author": { "en": "Ahmed Khaled Tawfik", "ar": "أحمد خالد توفيق" },
+      "spineColor": "forest",
+      "favorite": true,
+      "shelfOrder": 2
+    },
+    {
+      "title": { "en": "Fantasia", "ar": "فانتازيا" },
+      "author": { "en": "Ahmed Khaled Tawfik", "ar": "أحمد خالد توفيق" },
+      "spineColor": "plum",
+      "favorite": true,
+      "shelfOrder": 3
+    },
+    {
+      "title": { "en": "Safari", "ar": "سفاري" },
+      "author": { "en": "Ahmed Khaled Tawfik", "ar": "أحمد خالد توفيق" },
+      "spineColor": "sand",
+      "favorite": true,
+      "shelfOrder": 4
+    },
+    {
+      "title": { "en": "Fi Mamar al-Fe'ran", "ar": "في ممر الفئران" },
+      "author": { "en": "Ahmed Khaled Tawfik", "ar": "أحمد خالد توفيق" },
+      "spineColor": "slate",
+      "favorite": true,
+      "shelfOrder": 5
+    },
+    {
+      "title": { "en": "Al-Sanga", "ar": "السنجة" },
+      "author": { "en": "Ahmed Khaled Tawfik", "ar": "أحمد خالد توفيق" },
+      "spineColor": "rust",
+      "favorite": true,
+      "shelfOrder": 6
+    },
+    {
+      "title": { "en": "Like Icarus", "ar": "مثل إيكاروس" },
+      "author": { "en": "Ahmed Khaled Tawfik", "ar": "أحمد خالد توفيق" },
+      "spineColor": "navy",
+      "favorite": true,
+      "shelfOrder": 7
+    },
+    {
+      "title": { "en": "Shaabeeb", "ar": "شآبيب" },
+      "author": { "en": "Ahmed Khaled Tawfik", "ar": "أحمد خالد توفيق" },
+      "spineColor": "teal",
+      "favorite": true,
+      "shelfOrder": 8
+    },
+    {
+      "title": { "en": "Qahwa bil-Uranium", "ar": "قهوة باليورانيوم" },
+      "author": { "en": "Ahmed Khaled Tawfik", "ar": "أحمد خالد توفيق" },
+      "spineColor": "linen",
+      "favorite": true,
+      "shelfOrder": 9
+    },
+    {
+      "title": { "en": "El-Khorouj an El-Nass", "ar": "الخروج عن النص" },
+      "author": { "en": "Dr. Mohamed Taha", "ar": "د. محمد طه" },
+      "spineColor": "olive",
+      "favorite": true,
+      "shelfOrder": 10
+    },
+    {
+      "title": { "en": "Alaqat Khatira", "ar": "علاقات خطرة" },
+      "author": { "en": "Dr. Mohamed Taha", "ar": "د. محمد طه" },
+      "spineColor": "oxblood",
+      "favorite": true,
+      "shelfOrder": 11
+    },
+    {
+      "title": { "en": "La' be-Ta'm el-Flamenco", "ar": "لأ بطعم الفلامنكو" },
+      "author": { "en": "Dr. Mohamed Taha", "ar": "د. محمد طه" },
+      "spineColor": "tobacco",
+      "favorite": true,
+      "shelfOrder": 12
+    },
+    {
+      "title": { "en": "Palace Walk", "ar": "بين القصرين" },
+      "author": { "en": "Naguib Mahfouz", "ar": "نجيب محفوظ" },
+      "year": 1956,
+      "spineColor": "navy",
+      "favorite": false,
+      "shelfOrder": 13
+    },
+    {
+      "title": { "en": "Children of the Alley", "ar": "أولاد حارتنا" },
+      "author": { "en": "Naguib Mahfouz", "ar": "نجيب محفوظ" },
+      "spineColor": "linen",
+      "favorite": false,
+      "shelfOrder": 14
+    },
+    {
+      "title": { "en": "Granada Trilogy", "ar": "ثلاثية غرناطة" },
+      "author": { "en": "Radwa Ashour", "ar": "رضوى عاشور" },
+      "spineColor": "teal",
+      "favorite": false,
+      "shelfOrder": 15
+    },
+    {
+      "title": { "en": "The Blue Elephant", "ar": "الفيل الأزرق" },
+      "author": { "en": "Ahmed Mourad", "ar": "أحمد مراد" },
+      "year": 2012,
+      "spineColor": "slate",
+      "favorite": false,
+      "shelfOrder": 16
+    },
+    {
+      "title": { "en": "Azazeel", "ar": "عزازيل" },
+      "author": { "en": "Youssef Ziedan", "ar": "يوسف زيدان" },
+      "year": 2008,
+      "spineColor": "sand",
+      "favorite": false,
+      "shelfOrder": 17
+    },
+    {
+      "title": { "en": "The Days", "ar": "الأيام" },
+      "author": { "en": "Taha Hussein", "ar": "طه حسين" },
+      "spineColor": "tobacco",
+      "favorite": false,
+      "shelfOrder": 18
+    },
+    {
+      "title": { "en": "Sunset Oasis", "ar": "واحة الغروب" },
+      "author": { "en": "Bahaa Taher", "ar": "بهاء طاهر" },
+      "year": 2006,
+      "spineColor": "rust",
+      "favorite": false,
+      "shelfOrder": 19
     }
   ]
 }

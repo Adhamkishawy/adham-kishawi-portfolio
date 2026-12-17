@@ -12,6 +12,7 @@ import { CloudflareContext, getCloudflareContext } from '@opennextjs/cloudflare'
 import { GetPlatformProxyOptions } from 'wrangler'
 
 import { AuthEvents } from './collections/AuthEvents'
+import { Books } from './collections/Books'
 import { ContactMessages } from './collections/ContactMessages'
 import { FaqEntries } from './collections/FaqEntries'
 import { ProcessSteps } from './collections/ProcessSteps'
@@ -146,6 +147,8 @@ export default buildConfig({
     ProcessSteps,
     Testimonials,
     FaqEntries,
+    // About-page bookshelf: the real books Adham reads (typographic spines, no covers).
+    Books,
     // Feature 004: the contact-form inbox (data-model.md §1) — admin-only,
     // created exclusively by the server action via the local API.
     ContactMessages,

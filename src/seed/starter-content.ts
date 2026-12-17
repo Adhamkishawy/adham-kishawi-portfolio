@@ -13,6 +13,8 @@
  *    so owner edits survive a re-run. NOTE: an entry whose English title Adham
  *    has since changed no longer matches, so re-running after such edits would
  *    add the original back — run it once per environment.
+ *    The About bookshelf (`books`) is seeded only while that collection is
+ *    empty, so Adham's own shelf is never touched.
  * 3. ONE revalidate call for the affected cache tags.
  *
  * Testimonials are intentionally absent: Adham decided on 2026-12-16 that the
@@ -67,7 +69,7 @@ try {
   await setStarterAboutPhoto(payload)
 
   // One signed drop for the whole run (testimonials included: the DEMO ones are gone).
-  await revalidateContentTags(['projects', 'services', 'testimonials', 'timeline', 'faq', 'about-profile'])
+  await revalidateContentTags(['projects', 'services', 'testimonials', 'timeline', 'faq', 'about-profile', 'books'])
 
   await payload.destroy()
   process.exit(0)
