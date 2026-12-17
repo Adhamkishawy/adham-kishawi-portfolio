@@ -10,10 +10,10 @@ below to drop in without code changes.
 | # | Step | Needs new art? | Status |
 |---|---|---|---|
 | 1 | Calm cinematic Home motion (hero entrance, ambient life, section reveals) | No | done 2026-12-16; the first-visit `StudioIntro` veil (T022–T024) is retired, the CSS hero entrance replaces it |
-| 2 | Station engine on the spike art (camera, light plates, lamp flood, mobile, reduced motion) | No (spike art as placeholder) | next |
-| 3 | Restore FAQ / privacy e2e coverage, full e2e + axe pass | No | after 2 |
-| 4 | Final art drop-in (§4) + mature hero figure + portfolio cover screenshot | **Yes** | waits for the image generator |
-| 5 | Visual QA EN/AR × day/night × 1440/1024/768/390 × reduced motion, then deploy with Adham's approval | No | last |
+| 2 | Station engine on the spike art (camera, light plates, lamp flood, mobile, reduced motion) | No (spike art as placeholder) | done 2026-12-17 (`8b6d44e`) |
+| 3 | Restore FAQ / privacy e2e coverage, full e2e + axe pass | No | coverage restored (`7574ef4`, `02b8ace`); full pass = tasks T045 |
+| 4 | Final art drop-in (§4) + mature hero figure + portfolio cover screenshot | **Yes** | done 2026-12-17: five plates at 3200×1800 (`38070fe`, `32f54fa`), figure (`38070fe`), full-bleed hero (`32f54fa`); portfolio cover screenshot still open |
+| 5 | Visual QA EN/AR × day/night × 1440/1024/768/390 × reduced motion, then deploy with Adham's approval | No | QA = tasks T046; deploy = T047 (owner-gated) |
 
 ## 2. Station engine (step 2)
 

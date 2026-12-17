@@ -32,3 +32,12 @@ quality 82) for small viewports.
 | `adham-hero-figure.webp` | `art/005-hero-figure/adham-standing-mug.png` (832 × 1248) | Generated with Antigravity's image generator (Gemini image model, "Nano Banana") from the owner's own reference photos, with his consent; cut out of the paper background (flood fill + soft contact shadow) and saved as WebP with alpha, quality 88; 608 stray paper pixels near the feet removed afterwards | 2026-12-17 |
 
 Prompts and tries: `art/005-hero-figure/NOTES.md`.
+
+## About page
+
+| File | Source | Tool | Date |
+| --- | --- | --- | --- |
+| `/images/adham-portrait.webp` (served from `public/images/`) | `art/005-portrait/adham-portrait-photo.png` (864 × 1080) | Generated with Antigravity's image generator (Gemini image model, "Nano Banana") from the owner's own reference photos, with his consent; the owner chose this photo-like version (2026-12-16); converted to WebP | 2026-12-16 |
+| `comic/panel-desk.jpg`, `comic/panel-night.jpg`, `comic/panel-portrait.jpg`, `comic/inset-keyboard.jpg`, `comic/inset-sketch.jpg` | Illustrated-story panels for the About scroll comic | Added by the owner with his own redesign (commit `11fa271`); the generating tool and prompts were not recorded in the repo — **owner to confirm the source** | 2026-12-16 |
+
+Prompts and tries for the portrait: `art/005-portrait/NOTES.md`.

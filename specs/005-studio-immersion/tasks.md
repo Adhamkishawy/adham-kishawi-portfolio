@@ -138,6 +138,31 @@ Single Next.js app: `src/`, `tests/`, `messages/`, `docs/` at repository root (p
 
 ---
 
+## Phase 8: Amendment A — "A Day in the Studio" (US5–US9, 2026-12-16/17)
+
+**Goal**: reach the Awwwards-level completion bar set by Adham (spec Amendment A, [studio-day.md](studio-day.md), tone rule in docs/rnd/05-studio-day-direction.md §4b).
+
+- [X] T032 [US5] Calm cinematic Home motion: CSS hero word reveal + morning beam, word-by-word section headings, childish loops removed, first-visit `StudioIntro` veil retired *(f4b6972)*
+- [X] T033 [US5] Restore FAQ / privacy routes, footer nav and their e2e + a11y + layout coverage *(befb797, 7574ef4, 02b8ace)*
+- [X] T034 [US5] Pure station/plate/camera math in `src/lib/studio-day.ts` with unit tests (cover+focus camera, calm ease, plate mix, lamp level, static looks) *(8b6d44e)*
+- [X] T035 [US5] Desktop stage + Lenis 1.3.30 wiring (`studio-day-runtime.ts`, `StudioDayLoader.tsx`), static vignettes for phone / reduced motion / no JS (`StationVista.tsx`), e2e `us6-studio-day.spec.ts` *(8b6d44e)*
+- [X] T036 [US5] Noon, dusk and night plates generated (agy, aligned to the morning master) and wired; Home sections reordered to the room's left-to-right order *(38070fe)*
+- [X] T037 [US6] Mature painted figure (standing with mug) generated, cut out and credited *(38070fe, 077c4eb)*
+- [X] T038 [US9] Split the motion gate: `resolveStoryGate` for story motion, `resolveMotionGate` for decoration; consumers + unit/e2e updated *(bed48fe)*
+- [X] T039 [US7] `books` collection + forward migration `20261216_232741_about_bookshelf`, reader/mapper, 19 starter books, `Bookshelf.tsx`, unit + e2e `us7-bookshelf.spec.ts` *(19cdfe4)*
+- [X] T040 [US6] Full-bleed "studio wakes up" hero (`StudioHeroArt.tsx`, `StudioHeroLive.tsx`, `StudioHero.tsx`), CSS intro per theme, scroll hand-off into the stage, sticker scene retired, e2e `us1-studio-hero` + `us3-motion` rewritten *(32f54fa)*
+- [X] T041 [US6] Plates upscaled to 3200×1800 with Real-ESRGAN x4plus (owner-approved download) + 1344 px `-sm` variants via `srcset`; Lamp-on night shift kept at night from hero to door *(32f54fa)*
+- [X] T042 [US8] Experience at the frames station, process row at the board station, `showServicePrices` toggle + migration `20261217_120000_service_prices_toggle`, Cairo clock, "All work (N)", click-to-copy email; unit + e2e `us8-home-gaps.spec.ts` *(7b0567c)*
+- [ ] T043 [US6] Polish from review: soften the painting's hard inline-start edge during the hero hand-off; stop the "copy email" pill from wrapping onto its own line in the contact card
+- [X] T044 [P] Docs true-up: `contracts/motion-layer.md` (story vs decoration gates), `docs/rnd/00-decisions.md` motion row + feature order, `studio-day.md` §1 status table, `AGENTS.md` status block
+- [ ] T045 Full gate suite on the final tree (typecheck, lint, parity, unit, full e2e incl. the 3101 fixture suites) and record evidence in `validation.md` §Amendment A
+- [ ] T046 Visual QA matrix: EN/AR × Daylight/Lamp-on × 1440/1024/768/390 × reduced motion for Home, About, Work, Services, Contact; fix what it finds; frames saved with the evidence
+- [ ] T047 **Owner-gated** remote release: run the two forward migrations on the remote D1, `pnpm seed:starter:remote` for the books (only while the remote `books` table is empty), deploy via the manual Cloudflare workflow, then preview e2e + LHCI on `/en` + `/ar` — **only with Adham's approval**
+
+**Checkpoint**: 005 meets the studio-day completion bar locally; release waits for Adham.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -184,3 +209,13 @@ Each story lands green on its own gates (quickstart §4) before the next starts;
 - Commit after each task or logical group (Conventional Commits).
 - Never push/deploy without Adham's approval (constitution workflow gate) — T031 makes the deploy step explicit.
 - Reduced-motion is not an afterthought: every motion task carries its static branch.
+
+---
+
+## Phase 9: Convergence
+
+- [ ] T048 Hide the hero painting, figure and its live layers in print (`.studio-hero-art` and children) like the other room layers per FR-015 (partial)
+- [X] T049 Record provenance for the illustrated-story panels (`public/studio/comic/*`) and the About portrait (`public/images/adham-portrait.webp`) in `public/studio/CREDITS.md` per FR-029 (partial)
+- [X] T050 Document Amendment A in `plan.md` (Lenis, light plates + srcset, story/decoration gates, hero intro + hand-off, schema changes) and `data-model.md` (Station, Light Plate, Book, `showServicePrices`) per plan: technical context (partial)
+- [ ] T051 Remove the unused served assets `adham-hero-wave.png`, `adham-hero-shades.png`, `hero-studio-day.jpg`, `hero-studio-night.jpg` (and the dead extraction script references), or record why they stay, per FR-029 (unrequested)
+- [ ] T052 Start the hero H1 word reveal within 150 ms of first paint so the headline is readable at once per FR-003 (partial)
