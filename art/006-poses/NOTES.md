@@ -85,3 +85,29 @@ Five full-body editorial painted illustrations of Adham Kishawi continuing the a
 - **Tries:** 3 (kept **Try 3**; Tries 1 and 2 rendered great likeness and messenger bag texture but stayed locked to walking toward the viewer's left; Try 3 restructured the prompt to lead with left-to-right 45-degree walking progression and nailed the calm, unhurried rightward mid-stride gait, plain dark-brown canvas messenger bag resting on his right shoulder/hip, relaxed end-of-day expression, exact outfit/sunglasses/likeness/scale match, and clean `#F7F3EC` background)
 - **Exact Prompt Sent (Winning Try 3):**
   > Draw a completely NEW full-body walking pose from scratch where the man is captured MID-STRIDE WALKING FROM LEFT TO RIGHT across the canvas, turned in a strong 45-degree three-quarter front-side view FACING AND MOVING TOWARD THE RIGHT EDGE OF THE IMAGE (nose, gaze, chest, leading knee, and both sneakers all pointed clearly toward the right margin; his right cheek and right ear are visible on the viewer's near side while his far left ear is hidden on the right side). Do NOT copy the pose, leg stance, or body angle of the first reference image — only use the reference images for the man's exact facial likeness, curly dark hair, sturdy adult build, outfit, ~80% canvas height scale, and hand-painted watercolor/gouache + fine warm-brown ink editorial illustration style. Pose: walking calmly and unhurriedly toward the right edge of the frame at the end of a working day; a plain matte dark-brown canvas messenger bag (plain rectangular canvas flap bag with minimal dark metal buckle, completely blank with zero logos or text) hangs comfortably at his right hip on the viewer's near side from a wide dark-brown canvas strap worn over his right shoulder; his right hand rests casually on the messenger bag strap near his chest/waist while his far left arm swings gently beside him; his front leg steps naturally forward toward the right edge of the frame while his trailing leg extends behind him on the left side with the heel gently lifting mid-stride; relaxed calm expression with a faint closed-mouth smile looking peacefully ahead toward the right edge of the canvas (not rushed, not looking at camera). Tone: refined magazine or literary book-cover illustration, natural adult proportions (7.5 heads tall), calm confident presence — strictly NOT cartoon, NOT chibi, NOT cute, NOT mascot, no oversized head, no big eyes, no exaggerated smile, no waving or gestures. Real features: young Egyptian man with thick naturally curly dark hair fuller on top and tapered sides, thick dark eyebrows, warm dark-brown eyes, rounded nose, fuller cheeks, light natural stubble, medium-broad sturdy natural build (do not slim, age, or beautify him). Exact outfit from reference 1: open beige/khaki zip-up utility jacket with collar, buttoned shoulder epaulettes, horizontal chest seam, dark zipper teeth, and ribbed hem/cuffs, white henley shirt underneath, thin silver double-bridge navigator sunglasses clipped to the jacket's front opening, relaxed-fit dark brown trousers, and black sneakers with dark grey soles. Soft natural morning daylight entering from the viewer's left modeling the near side of his jacket, messenger bag, face, and trousers gently. Composition: full body from top of head to bottom of sneakers filling about 80% of the 2:3 vertical canvas height with generous margin on all four sides, walking completely alone on a perfectly flat, uniform, plain solid off-white background (#F7F3EC). No floor line, no sidewalk, no wall, no room, no furniture, no shadow on the background except a very soft contact shadow directly beneath his sneakers, and no other objects besides the plain dark-brown canvas messenger bag. Strictly no text, no letters, no numbers, no Arabic script, no logos, no watermark, no extra people.
+
+---
+
+## Cut-outs and placement (T002/T003)
+
+Each source PNG (832 × 1248, flat `#F7F3EC` paper) became a transparent cut-out in `public/studio/poses/`:
+
+1. **Flood fill** from the four borders with a soft tolerance on the paper colour → alpha 0, with a 1–2 px feathered edge.
+2. **Enclosed paper** (gaps between arm and body, between the legs, inside the bag strap) removed with a second pass on paper-coloured islands larger than a few pixels.
+3. **Feet zone clean-up:** in the bottom 14 % of the figure, light warm pixels (the painted contact shadow and paper streaks) go to alpha 0 and the remaining fringe is darkened, so no pale smear shows on the night plates.
+4. **Crop** to the figure's bounding box plus a small margin.
+5. **WebP** with alpha: quality 68, alpha quality 70 → 270,904 bytes for the five poses (each ≤ 60 KB).
+
+Placement boxes (fractions of the 3200 × 1800 painting, `src/lib/studio-day.ts` `STATION_POSES`). Every box ends on the hero figure's floor line (y + h ≈ 0.9485) and matches its body scale:
+
+| Station | Pose | Box {x, y, w, h} | Pixels |
+| --- | --- | --- | --- |
+| desk | `adham-hero-figure.webp` (feature 005) | `HERO_FIGURE.box` | — |
+| monitor | tablet | {0.2951, 0.3845, 0.1297, 0.564} | 480 × 1174 |
+| shelf | reading | {0.3714, 0.3821, 0.14727, 0.5664} | 545 × 1179 |
+| board | pinning | {0.4324, 0.3845, 0.14511, 0.564} | 537 × 1174 |
+| frames | looking | {0.5739, 0.3845, 0.12214, 0.564} | 452 × 1174 |
+| door | leaving | {0.725, 0.3826, 0.13997, 0.5659} | 518 × 1178 |
+
+The monitor station's camera focus moved to `fx 0.24, fy 0.54` so the tablet pose sits clear of the lamp and is not cut by the frame edge.
+
