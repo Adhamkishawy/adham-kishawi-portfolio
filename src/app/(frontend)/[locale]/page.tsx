@@ -17,10 +17,17 @@ import StudioDayLoader from '@/components/studio/StudioDayLoader'
 import StudioHero from '@/components/studio/StudioHero'
 import { routing } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
+import CairoClock from '@/components/CairoClock'
+import CopyEmailButton from '@/components/contact/CopyEmailButton'
+import FramesExperience from '@/components/studio/FramesExperience'
+import HomeProcessRow from '@/components/studio/HomeProcessRow'
 import { getPublicAboutProfileSafe } from '@/lib/content/about'
-import { getFeaturedProjectsSafe } from '@/lib/content/projects'
-import { getHomeServicesSafe } from '@/lib/content/services'
+import { selectHomeExperience } from '@/lib/content/content-mappers'
+import { getFeaturedProjectsSafe, getPublishedProjectsSafe } from '@/lib/content/projects'
+import { getHomeServicesSafe, getPublishedProcessStepsSafe } from '@/lib/content/services'
 import { getPublishedSkillGroupsSafe } from '@/lib/content/skills'
+import { getPublishedTimelineSafe } from '@/lib/content/timeline'
+import { formatLocaleCount } from '@/lib/locale-format'
 import { getPublicSettingsSafe } from '@/lib/settings'
 import type { StationId } from '@/lib/studio-day'
 
@@ -30,7 +37,7 @@ type HomePageProps = {
 
 /**
  * Clean Editorial & Living Studio Home Page (`Adham /grill-me` redesign):
- * 1. Architectural Split StudioHero (`Brusha` scene + morning-light entrance, CSS-first)
+ * 1. StudioHero — "the studio wakes up": the full-bleed painted room, the opening shot
  * 2. 3D Perspective Fanned Featured Projects Carousel (`#featured-work`)
  * 3. Behind-the-Code Interactive Story Teaser (`#studio-story-teaser` -> `/about#studio-story`)
  * 4. Clean Open-Wall Services Strip (`#services`)
@@ -41,10 +48,11 @@ type HomePageProps = {
  *
  * "A Day in the Studio" (specs/005-studio-immersion/studio-day.md §2): every
  * section after the hero is a station of the room (`data-station`) opened by
- * its painted vista. Mapping, in page order: featured work → monitor, story
- * teaser → frames (until the experience section exists), services → board,
- * skills → shelf, contact → door. Sections without content are left out of
- * the route, so the camera goes straight to the next station.
+ * its painted vista. Mapping, in page order: featured work → monitor, skills →
+ * shelf, services + process → board, experience + story teaser → frames (the
+ * story teaser alone while no experience is published), contact → door.
+ * Sections without content are left out of the route, so the camera goes
+ * straight to the next station.
  */
 export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params
@@ -71,14 +79,33 @@ export default async function HomePage({ params }: HomePageProps) {
     )
   }
 
-  const [profile, featuredProjects, homeServices, skillGroups] = await Promise.all([
+  const [
+    profile,
+    featuredProjects,
+    allProjects,
+    homeServices,
+    processSteps,
+    skillGroups,
+    timeline,
+  ] = await Promise.all([
     getPublicAboutProfileSafe(locale),
     getFeaturedProjectsSafe(locale),
+    getPublishedProjectsSafe(locale),
     getHomeServicesSafe(locale),
+    getPublishedProcessStepsSafe(locale),
     getPublishedSkillGroupsSafe(locale),
+    getPublishedTimelineSafe(locale),
   ])
+  // The frames station: the compact experience timeline when there is one,
+  // otherwise the illustrated-story teaser alone.
+  const homeExperience = selectHomeExperience(timeline.experience)
 
-  const [t, tWork] = await Promise.all([getTranslations('home'), getTranslations('work')])
+  const [t, tWork, tServices, tChannels] = await Promise.all([
+    getTranslations('home'),
+    getTranslations('work'),
+    getTranslations('services'),
+    getTranslations('contact.channels'),
+  ])
 
   // The stations on this page, in page order (empty sections are skipped).
   // Page order follows the room left to right (monitor → shelf → board →
@@ -105,7 +132,7 @@ export default async function HomePage({ params }: HomePageProps) {
     <>
       <SiteHeader locale={locale} name={s.owner.name} ambientEffects={s.ambientEffects} />
       <RouteViewTransition>
-        <main id="main" className="flex flex-col gap-16 px-4 py-6 sm:gap-20 sm:px-6 sm:py-12">
+        <main id="main">
           <StudioHero
             s={s}
             profile={profile}
@@ -114,7 +141,10 @@ export default async function HomePage({ params }: HomePageProps) {
             hasFeaturedProjects={featuredProjects.length > 0}
           />
 
-          {/* The stations: the desktop stage lives behind them (StudioDayLoader). */}
+          {/* The stations: the desktop stage lives behind them (StudioDayLoader).
+              On the cinematic layout they start flush under the hero, so the
+              hero's camera hands off straight into the stage. */}
+          <div className="studio-home-flow px-4 pb-6 sm:px-6 sm:pb-12">
           <div data-studio-day className="studio-day">
             <StudioDayLoader route={route} />
 
@@ -146,7 +176,11 @@ export default async function HomePage({ params }: HomePageProps) {
                       data-reveal-lead
                       className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline"
                     >
-                      <span>{t('viewAllWork')}</span>
+                      <span>
+                        {t('viewAllWork', {
+                          count: formatLocaleCount(allProjects.length, locale),
+                        })}
+                      </span>
                       <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
                     </Link>
                   </div>
@@ -225,24 +259,47 @@ export default async function HomePage({ params }: HomePageProps) {
                           locale={locale}
                           season={s.activeSeason}
                           ambientEffects={s.ambientEffects}
+                          showPrice={s.showServicePrices}
                         />
                       </li>
                     ))}
                   </ul>
+
+                  {/* How we'll work: the dashboard's process steps (omitted when empty). */}
+                  <HomeProcessRow
+                    steps={processSteps}
+                    heading={tServices('processHeading')}
+                    locale={locale}
+                  />
                 </section>
               </div>
             ) : null}
 
-            {/* Behind the Code — Interactive Story Teaser (`InkwellScrollComic` on /about) */}
+            {/* The frames station: the experience timeline + a slim teaser for
+                the illustrated story (`InkwellScrollComic` on /about); with no
+                published experience, the full story teaser alone. */}
             <div className="station-group">
               {vista('frames')}
-              <StoryTeaserBand
-                station="frames"
-                kicker={t('storyKicker')}
-                heading={t('storyHeading')}
-                body={t('storyBody')}
-                ctaLabel={t('storyCta')}
-              />
+              {homeExperience.length > 0 ? (
+                <FramesExperience
+                  entries={homeExperience}
+                  heading={t('experienceHeading')}
+                  fullStoryLabel={t('experienceFullStory')}
+                  story={{
+                    kicker: t('storyKicker'),
+                    heading: t('storyHeading'),
+                    ctaLabel: t('storyCta'),
+                  }}
+                />
+              ) : (
+                <StoryTeaserBand
+                  station="frames"
+                  kicker={t('storyKicker')}
+                  heading={t('storyHeading')}
+                  body={t('storyBody')}
+                  ctaLabel={t('storyCta')}
+                />
+              )}
             </div>
 
             {/* Compact Frosted Closing Contact Invitation Card beside Bookcase & Studio Door */}
@@ -281,9 +338,16 @@ export default async function HomePage({ params }: HomePageProps) {
                       </h2>
                     </div>
 
-                    <p className="mt-2.5 leading-relaxed text-muted">
-                      {s.contact.responseTimePromise}
-                    </p>
+                    <div className="mt-2.5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                      <p className="leading-relaxed text-muted">
+                        {s.contact.responseTimePromise}
+                      </p>
+                      <CairoClock
+                        locale={locale}
+                        label={t('localTimeLabel')}
+                        className="text-sm text-muted"
+                      />
+                    </div>
 
                     <div className="mt-5 flex flex-wrap items-center gap-3">
                       <Link
@@ -301,11 +365,20 @@ export default async function HomePage({ params }: HomePageProps) {
                           <bdi dir="ltr">{s.contact.email}</bdi>
                         </a>
                       ) : null}
+                      {s.contact.email ? (
+                        <CopyEmailButton
+                          email={s.contact.email}
+                          label={tChannels('copyEmail')}
+                          copiedLabel={tChannels('copied')}
+                          variant="pill"
+                        />
+                      ) : null}
                     </div>
                   </SeasonalFrostFrame>
                 </div>
               </section>
             </div>
+          </div>
           </div>
         </main>
       </RouteViewTransition>

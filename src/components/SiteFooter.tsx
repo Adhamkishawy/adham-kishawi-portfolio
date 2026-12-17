@@ -1,7 +1,10 @@
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 
+import CairoClock from '@/components/CairoClock'
 import ContactLinks from '@/components/ContactLinks'
+import CopyEmailButton from '@/components/contact/CopyEmailButton'
 import { Link } from '@/i18n/navigation'
+import type { SiteLocale } from '@/lib/locale-format'
 import type { PublicSiteSettings } from '@/lib/settings'
 
 type SiteFooterProps = {
@@ -16,13 +19,36 @@ type SiteFooterProps = {
  * and illustrated steaming coffee coaster in one tight, balanced floor band.
  */
 export default async function SiteFooter({ contact, social }: SiteFooterProps) {
-  const [t, tNav] = await Promise.all([getTranslations('home'), getTranslations('nav')])
+  const [t, tNav, tChannels, rawLocale] = await Promise.all([
+    getTranslations('home'),
+    getTranslations('nav'),
+    getTranslations('contact.channels'),
+    getLocale(),
+  ])
+  const locale: SiteLocale = rawLocale === 'ar' ? 'ar' : 'en'
 
   return (
     <footer className="relative mx-auto w-full max-w-[60rem] px-5 pt-8 pb-5 sm:px-6 sm:pt-9 sm:pb-6">
       <div className="flex flex-col items-center justify-center gap-3">
         <div className="studio-footer-links">
           <ContactLinks contact={contact} social={social} iconOnly />
+        </div>
+
+        {/* Adham's local time + a one-click copy of the email (beside the
+            mail icon above, which stays the plain mailto link). */}
+        <div
+          data-footer-meta
+          className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm text-muted"
+        >
+          <CairoClock locale={locale} label={t('localTimeLabel')} />
+          {contact.email ? (
+            <CopyEmailButton
+              email={contact.email}
+              label={tChannels('copyEmail')}
+              copiedLabel={tChannels('copied')}
+              variant="quiet"
+            />
+          ) : null}
         </div>
 
         {/* Secondary pages kept out of the top bar: the FAQ, and the privacy

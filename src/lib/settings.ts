@@ -38,6 +38,8 @@ export interface PublicSiteSettings {
   }
   activeSeason: SeasonId
   ambientEffects: AmbientEffectsLevel
+  /** Service cards show their optional starting price only while this is on. */
+  showServicePrices: boolean
   updatedAt: string
 }
 
@@ -124,6 +126,8 @@ export function mapSiteSettings(
     availability,
     activeSeason: normalizeSeasonId(doc?.activeSeason),
     ambientEffects: normalizeAmbientEffectsLevel(doc?.ambientEffects),
+    // Legacy rows (before the column) and unset values keep prices hidden.
+    showServicePrices: doc?.showServicePrices === true,
     updatedAt: readIsoString(doc?.updatedAt),
   }
 }

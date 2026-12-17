@@ -112,6 +112,7 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
                       season={s.activeSeason}
                       ambientEffects={s.ambientEffects}
                       enableWebglFrost={index < 6}
+                      showPrice={s.showServicePrices}
                     />
                   </li>
                 ))}

@@ -148,6 +148,40 @@ export function mapTimelineEntries(
   }
 }
 
+/** One row of the compact Home experience timeline (the frames station). */
+export interface HomeExperienceEntry {
+  id: string
+  title: string
+  organization: string
+  timeframe: string
+  /** The first highlight, when there is one: the single line under the role. */
+  line?: string
+}
+
+/**
+ * The Home experience rows: the newest `limit` experience entries (already in
+ * `sortOrder`), each reduced to role, organization, timeframe and one line.
+ * Entries missing a role or an organization in this locale are skipped.
+ */
+export function selectHomeExperience(
+  experience: PublicTimelineEntry[],
+  limit = 3,
+): HomeExperienceEntry[] {
+  return experience
+    .filter((entry) => entry.title.trim() && entry.organization.trim())
+    .slice(0, limit)
+    .map((entry) => {
+      const line = entry.highlights[0]?.trim()
+      return {
+        id: entry.id,
+        title: entry.title,
+        organization: entry.organization,
+        timeframe: entry.timeframe,
+        ...(line ? { line } : {}),
+      }
+    })
+}
+
 // --- Services ---
 
 /**
@@ -175,6 +209,20 @@ export function mapServices(docs: Service[], locale: Locale): PublicServiceOffer
         featuredOnHome: doc.featuredOnHome === true,
       }
     })
+}
+
+/**
+ * The starting price a service card may show: only while the Site settings
+ * `showServicePrices` toggle is on AND the offer has a non-blank price.
+ * Anything else renders no price at all (never "$0", never a placeholder).
+ */
+export function visibleStartingPrice(
+  service: Pick<PublicServiceOffer, 'startingPrice'>,
+  showServicePrices: boolean,
+): string | undefined {
+  if (showServicePrices !== true) return undefined
+  const price = service.startingPrice?.trim()
+  return price ? price : undefined
 }
 
 /** The Home services strip: `featuredOnHome` offers in order, at most 3. */

@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server'
 import { Sparkles } from 'lucide-react'
 
 import type { Locale } from '@/i18n/routing'
-import type { PublicServiceOffer } from '@/lib/content/content-mappers'
+import { visibleStartingPrice, type PublicServiceOffer } from '@/lib/content/content-mappers'
 import type { AmbientEffectsLevel, SeasonId } from '@/lib/seasons'
 
 import BidiText from './BidiText'
@@ -19,6 +19,11 @@ type ServiceCardProps = {
    * hierarchy).
    */
   headingLevel?: 2 | 3
+  /**
+   * The Site settings `showServicePrices` toggle: the optional starting price
+   * renders only while this is on AND the offer has one.
+   */
+  showPrice?: boolean
 }
 
 /**
@@ -29,8 +34,10 @@ export default async function ServiceCard({
   service,
   locale,
   headingLevel = 3,
+  showPrice = false,
 }: ServiceCardProps) {
   const t = await getTranslations({ locale, namespace: 'services' })
+  const startingPrice = visibleStartingPrice(service, showPrice)
   const Heading = (headingLevel === 2 ? 'h2' : 'h3') as 'h2' | 'h3'
 
   return (
@@ -63,7 +70,7 @@ export default async function ServiceCard({
         </div>
       ) : null}
 
-      {(service.timelineEstimate || service.startingPrice) ? (
+      {(service.timelineEstimate || startingPrice) ? (
         <div className="mt-auto flex flex-col gap-1 border-t border-ink/10 pt-3">
           {service.timelineEstimate ? (
             <p className="text-sm text-muted">
@@ -71,9 +78,9 @@ export default async function ServiceCard({
               <BidiText text={service.timelineEstimate} />
             </p>
           ) : null}
-          {service.startingPrice ? (
-            <p className="font-semibold text-accent">
-              <BidiText text={service.startingPrice} />
+          {startingPrice ? (
+            <p data-service-price className="font-semibold text-accent">
+              <BidiText text={startingPrice} />
             </p>
           ) : null}
         </div>

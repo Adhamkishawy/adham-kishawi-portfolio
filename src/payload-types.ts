@@ -474,7 +474,7 @@ export interface Service {
       }[]
     | null;
   /**
-   * E.g. "Starting at $500". Hidden when empty.
+   * Free text, your own wording and currency, e.g. "From $1,500". Shown only while "Show starting prices on services" is on in Site settings; hidden when empty.
    */
   startingPrice?: {
     en?: string | null;
@@ -1318,6 +1318,10 @@ export interface SiteSetting {
    * Controls subtle drifting seasonal particles across the site. "Off" disables particles and hides the visitor pause button.
    */
   ambientEffects: 'off' | 'subtle' | 'normal';
+  /**
+   * When on, each service card shows its "Starting price" (if you filled one in). Services without a price stay as they are.
+   */
+  showServicePrices?: boolean | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1484,6 +1488,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
       };
   activeSeason?: T;
   ambientEffects?: T;
+  showServicePrices?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

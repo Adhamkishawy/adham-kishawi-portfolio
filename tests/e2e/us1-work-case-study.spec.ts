@@ -126,7 +126,7 @@ test.describe('Home overview', () => {
       await expect(page.locator(`#featured-work a[href="/en/work/${slug}"]`).first()).toBeVisible()
     }
     await expect(
-      page.locator('#featured-work a[href="/en/work"]', { hasText: 'View all work' }),
+      page.locator('#featured-work a[href="/en/work"]', { hasText: /^All work \(\d+\)$/ }),
     ).toBeVisible()
 
     // Grouped skills summary; chips pre-filter /work.
