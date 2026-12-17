@@ -1681,11 +1681,13 @@
       --vz: var(--z-stage);
       inset-inline: max(0px, (100% - 60rem) / 2);
       border-radius: 1.25rem;
+      display: none;
       opacity: 0;
       transition: opacity 900ms var(--ease-out-quint);
     }
 
     html[data-js][data-studio-stage='static'] .station-vista-frame {
+      display: block;
       opacity: 1;
     }
 

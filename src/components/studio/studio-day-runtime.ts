@@ -146,11 +146,13 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
   // Adham through the day (feature 006): one painted pose per station on
   // this page, in room order. The camera decides which one shows
   // (poseWeights); the desk pose is the hero's, so the two pictures match.
+  // Non-desk pose assets defer until the first scroll so the first view
+  // fetches only the hero figure (FR-011 / SC-002).
   const poseIds = availablePoses().filter((id) => fullRoute.includes(id))
   let posesLive: StationId[] = [...poseIds]
   const figures = new Map<StationId, HTMLElement>()
   for (const id of poseIds) {
-    const layer = buildFigure(STATION_POSES[id])
+    const layer = buildFigure(STATION_POSES[id], id !== 'desk')
     layer.style.opacity = '0'
     figures.set(id, layer)
   }
@@ -213,7 +215,18 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     node.style[prop] = value
   }
 
+  let posesHydrated = false
+  const hydratePoses = () => {
+    if (posesHydrated) return
+    posesHydrated = true
+    for (const [id, layer] of figures) {
+      if (id !== 'desk') hydrateFigure(layer, STATION_POSES[id])
+    }
+    hero?.hydrateNext()
+  }
+
   const render = (q: number) => {
+    if (window.scrollY > 0 || q > 0) hydratePoses()
     const pose = cameraAt(q, poses)
     let box = coverBox(PAINTING.width, PAINTING.height, fw, fh, pose.zoom, pose.fx, pose.fy)
 
@@ -378,7 +391,7 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
 }
 
 /** Adham's figure for the stage camera — same markup and classes as StudioFigure (StudioHeroArt.tsx). */
-function buildFigure(pose: StationPose = STATION_POSES.desk): HTMLElement {
+function buildFigure(pose: StationPose = STATION_POSES.desk, defer = false): HTMLElement {
   const figure = el('div', 'studio-figure')
   figure.dataset.figure = ''
   figure.dataset.pose = pose.station
@@ -395,15 +408,24 @@ function buildFigure(pose: StationPose = STATION_POSES.desk): HTMLElement {
   img.width = pose.width
   img.height = pose.height
   img.draggable = false
-  img.src = pose.src
-  const lights = ['studio-figure-warm', 'studio-figure-shade'].map((name) => {
-    const light = el('span', `studio-figure-light ${name}`)
-    light.style.setProperty('mask-image', `url(${pose.src})`)
-    light.style.setProperty('-webkit-mask-image', `url(${pose.src})`)
-    return light
-  })
-  for (const node of [shadow, img, ...lights]) figure.appendChild(node)
+  const warm = el('span', 'studio-figure-light studio-figure-warm')
+  const shade = el('span', 'studio-figure-light studio-figure-shade')
+  for (const node of [shadow, img, warm, shade]) figure.appendChild(node)
+  if (!defer) hydrateFigure(figure, pose)
   return figure
+}
+
+/** Populates the pose `src` and night-light mask once the visitor scrolls (FR-011). */
+function hydrateFigure(layer: HTMLElement, pose: StationPose): void {
+  if (layer.dataset.poseLoaded === '1') return
+  layer.dataset.poseLoaded = '1'
+  const img = layer.querySelector<HTMLImageElement>('img.studio-figure-img')
+  if (img) img.src = pose.src
+  const mask = `url(${pose.src})`
+  for (const light of layer.querySelectorAll<HTMLElement>('.studio-figure-light')) {
+    light.style.setProperty('mask-image', mask)
+    light.style.setProperty('-webkit-mask-image', mask)
+  }
 }
 
 /** The hero's plates the hand-off blends, bottom → top (noon is added here). */
@@ -422,6 +444,8 @@ type Shot = {
 type HeroHandoff = {
   /** Re-reads the hero geometry (once per refresh, never inside a frame). */
   measure(): void
+  /** Populates the first station's pose image once the visitor starts scrolling. */
+  hydrateNext(): void
   /**
    * One frame: blends the hero's own framing with the stage's `shot` by the
    * hand-off weight, writes it onto the hero, and returns it for the stage
@@ -503,7 +527,7 @@ function createHeroHandoff(
   if (nextPose) {
     nextWrap = el('div', 'hero-depth')
     nextWrap.dataset.depth = 'pose'
-    nextLayer = buildFigure(nextPose)
+    nextLayer = buildFigure(nextPose, true)
     nextLayer.style.opacity = '0'
     nextWrap.appendChild(nextLayer)
     camera.appendChild(nextWrap)
@@ -545,6 +569,9 @@ function createHeroHandoff(
         h: camera.offsetHeight || 1,
       }
       span = Math.max(1, root.offsetHeight * 0.45)
+    },
+    hydrateNext() {
+      if (nextLayer && nextPose) hydrateFigure(nextLayer, nextPose)
     },
     render(stage, lampOn) {
       const scroll = window.scrollY

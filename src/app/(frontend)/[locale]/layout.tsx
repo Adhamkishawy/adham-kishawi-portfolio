@@ -113,7 +113,9 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
             dataset and style before hydration. */}
         <script data-cfasync="false" dangerouslySetInnerHTML={{ __html: appearanceScript }} />
       </head>
-      <body>
+      {/* Browser extensions (e.g. Grammarly's data-gr-* attributes) mutate <body> before
+          hydration; suppressHydrationWarning is shallow so children stay strictly checked. */}
+      <body suppressHydrationWarning>
         {/* T009 (US1, contracts/room-dom.md §1, amended 2026-12-12): the
             studio room spans the WHOLE PAGE — a relative wrapper around
             header/main/footer with the stage absolutely filling it, so the
