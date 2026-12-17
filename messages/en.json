@@ -16,7 +16,10 @@
     "resume": "Resume",
     "faq": "FAQ",
     "contact": "Contact",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "footerLabel": "More pages",
+    "menuOpen": "Open navigation menu",
+    "menuClose": "Close navigation menu"
   },
   "contact": {
     "email": "Email",
@@ -77,17 +80,24 @@
     "contactFormLink": "Send a message via the contact form",
     "socialHeading": "Find me online",
     "madeWithCoffee": "Made with lots of coffee",
-    "intro": {
-      "skip": "Skip the intro",
-      "welcome": "Welcome to the studio"
-    },
     "availability": {
       "available": "Available for new work",
       "limited": "Limited availability",
       "unavailable": "Not taking new work right now"
     },
     "featuredProjectsHeading": "Featured projects",
-    "viewAllWork": "View all work",
+    "featuredProjectsSubtitle": "Selected case studies in bilingual web engineering & design",
+    "exploreProject": "Explore project",
+    "prevProject": "Previous project",
+    "nextProject": "Next project",
+    "storyKicker": "Behind the code",
+    "storyHeading": "From blank sketchbook pages to production software",
+    "storyBody": "Every build starts at my Cairo studio desk late at night — sketching architecture, questioning assumptions, and crafting interfaces that read naturally in both English and Arabic.",
+    "storyCta": "Read my illustrated story",
+    "viewAllWork": "All work ({count})",
+    "experienceHeading": "Experience",
+    "experienceFullStory": "Full story",
+    "localTimeLabel": "Cairo",
     "servicesHeading": "How I can help",
     "viewAllServices": "View all services",
     "testimonialsHeading": "What clients say",
@@ -113,8 +123,7 @@
       "product": "Product",
       "open-source": "Open source"
     },
-    "readCaseStudy": "Read the case study",
-    "featuredBadge": "Featured"
+    "readCaseStudy": "Read the case study"
   },
   "caseStudy": {
     "tldrHeading": "TL;DR",
@@ -151,7 +160,33 @@
     "valuesHeading": "My values",
     "languagesHeading": "Languages",
     "experienceHeading": "Experience",
-    "educationHeading": "Education"
+    "educationHeading": "Education",
+    "bookshelf": {
+      "heading": "My bookshelf",
+      "subtitle": "I read a lot, mostly Arabic fiction, and Ahmed Khaled Tawfik above all. These are some of the books on my shelf.",
+      "shelfLabel": "Books on my shelf",
+      "hint": "Pick a book to take it off the shelf. On a keyboard, the arrow keys move along the shelf and Escape puts the book back.",
+      "favorite": "One of my favourites",
+      "published": "First published",
+      "close": "Put the book back"
+    },
+    "comic": {
+      "sectionHeading": "How a build unfolds",
+      "chapterPrefix": "Ch.",
+      "scrollHint": "Scroll inside to read",
+      "ctaLabel": "Start a project",
+      "outroTitle": "Ready for the next build.",
+      "outroSubtitle": "Bilingual craft, clear structure, fast pages.",
+      "panelOneAlt": "Morning studio desk with an open blank sketchbook and wireframe layouts",
+      "panelTwoAlt": "Portrait of Adham Kishawi seated at his studio desk",
+      "panelThreeAlt": "Late-night studio desk under a warm lamp with a finished bilingual interface",
+      "cap1": "Chapter I. Every project begins quietly: an empty desk, fresh paper, and real questions.",
+      "cap2": "I map the layout structure on paper before writing a single component.",
+      "cap3": "From there, everything connects around people and real bilingual reading flow.",
+      "cap4": "I'm Adham Kishawi — a web developer building fast Arabic and English apps.",
+      "cap5": "One clean commit at a time, often late when the studio is quiet.",
+      "cap6": "Until the interface feels effortless on the first tap."
+    }
   },
   "services": {
     "title": "Services",

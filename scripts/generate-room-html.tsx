@@ -16,27 +16,25 @@ import { fileURLToPath } from 'node:url'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import {
-  StudioRoomBookcaseLayer,
   StudioRoomCeilingLine,
-  StudioRoomDoorLayer,
   StudioRoomFloorBand,
-  StudioRoomGalleryLayer,
   StudioRoomWallLayer,
   StudioRoomWainscotBand,
-  StudioRoomWindowLayer,
 } from '../src/components/studio/StudioRoomBackdrop'
 import { SEASON_IDS, type SeasonId } from '../src/lib/seasons'
 
-const LAYERS = [
+// The gutter furniture (window, gallery, bookcase, door) was removed on
+// 2026-12-16 (docs/rnd/05-studio-day-direction.md §5). The remaining bands are
+// season-agnostic, so every season currently shares one constant; the
+// per-season map stays so a future seasonal layer needs no consumer change.
+type RoomLayerComponent = (props: { season: SeasonId }) => React.ReactElement
+
+const LAYERS: readonly RoomLayerComponent[] = [
   StudioRoomWallLayer,
   StudioRoomWainscotBand,
   StudioRoomFloorBand,
   StudioRoomCeilingLine,
-  StudioRoomWindowLayer,
-  StudioRoomGalleryLayer,
-  StudioRoomBookcaseLayer,
-  StudioRoomDoorLayer,
-] as const
+]
 
 function stageHtml(season: SeasonId): string {
   return LAYERS.map((Layer) => renderToStaticMarkup(<Layer season={season} />)).join('')

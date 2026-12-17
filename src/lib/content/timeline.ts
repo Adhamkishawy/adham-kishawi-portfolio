@@ -21,7 +21,7 @@ const EMPTY_TIMELINE: PublicTimeline = { experience: [], education: [] }
  *
  * Same contract as the other readers: an `unstable_cache` helper tagged
  * `timeline` (the tag the collection hooks drop on every save/delete) with the
- * shared 60 s revalidate window, reading the Local API at `depth: 0` with
+ * shared CONTENT_CACHE_LIFE revalidate window, reading the Local API at `depth: 0` with
  * `overrideAccess` and `where: { status: { equals: 'published' } }` — drafts
  * never enter a public view model (FR-018).
  */

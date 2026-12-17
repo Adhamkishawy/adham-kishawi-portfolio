@@ -75,10 +75,10 @@ async function fillAndSubmit(
       .catch(() => '')
     expect(token.length).toBeGreaterThan(0)
   }).toPass({ timeout: 120_000 })
-  await page.getByLabel('Name').fill(VALID.name)
-  await page.getByLabel('Email').fill(VALID.email)
-  await page.getByLabel('Why are you reaching out?').selectOption('other')
-  await page.getByLabel('Message').fill(VALID.message)
+  await page.locator('main form').getByLabel('Name').fill(VALID.name)
+  await page.locator('main form').getByLabel('Email').fill(VALID.email)
+  await page.locator('main form').getByLabel('Why are you reaching out?').selectOption('other')
+  await page.locator('main form').getByLabel('Message').fill(VALID.message)
   if (opts.fillHoneypot) {
     await page.locator('#contact-website').fill('http://spam.example')
   }
@@ -89,6 +89,15 @@ async function fillAndSubmit(
     })
   }
   await page.getByRole('button', { name: 'Send message' }).click()
+}
+
+/**
+ * The success panel that replaces the form. Filtered by its text: the page
+ * also carries the copy-email buttons' persistent, empty polite live regions
+ * (CopyEmailButton, 7b0567c), so a bare getByRole('status') is ambiguous.
+ */
+function successStatus(page: import('@playwright/test').Page) {
+  return page.locator('main').getByRole('status').filter({ hasText: 'Message received' })
 }
 
 async function inboxRowCount(page: import('@playwright/test').Page): Promise<number> {
@@ -116,7 +125,7 @@ test.describe('US4: abuse protection', () => {
     try {
       await fillAndSubmit(page, SEEDED_ORIGIN, { fillHoneypot: true })
       // Silent-ok: the bot sees the same success state a human would.
-      await expect(page.locator('main').getByRole('status')).toBeVisible({ timeout: 30_000 })
+      await expect(successStatus(page)).toBeVisible({ timeout: 30_000 })
 
       await loginOnSeededOrigin(page)
       // The seeded fixtures are exactly 3; the honeypot message is NOT there.
@@ -131,7 +140,7 @@ test.describe('US4: abuse protection', () => {
 
     await fillAndSubmit(page, SEEDED_ORIGIN, { clearToken: true })
     await expect(page.locator('main form').getByRole('alert')).toContainText('Verification expired')
-    await expect(page.getByLabel('Message')).toHaveValue(VALID.message)
+    await expect(page.locator('main form').getByLabel('Message')).toHaveValue(VALID.message)
 
     await loginOnSeededOrigin(page)
     expect(await inboxRowCount(page)).toBe(3)
@@ -144,7 +153,7 @@ test.describe('US4: abuse protection', () => {
       // 6 accepted submissions fill the window (fixtures untouched: 3 stay).
       for (let i = 0; i < 6; i++) {
         await fillAndSubmit(page, SEEDED_ORIGIN)
-        await expect(page.locator('main').getByRole('status')).toBeVisible({ timeout: 30_000 })
+        await expect(successStatus(page)).toBeVisible({ timeout: 30_000 })
       }
       // The 7th gets the localized rate-limit state with the retry time.
       await fillAndSubmit(page, SEEDED_ORIGIN)

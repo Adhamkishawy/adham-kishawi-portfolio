@@ -198,6 +198,8 @@ export default async function CaseStudyView({
                 dir="ltr"
                 className="overflow-x-auto rounded-lg border border-muted/30 bg-surface p-3"
               >
+                {/* next/image optimisation is unavailable on Workers Free (no image service); static files are served as is. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={study.diagram.src}
                   alt={study.diagram.alt}
@@ -289,6 +291,7 @@ export default async function CaseStudyView({
                       dir="ltr"
                       className="overflow-x-auto rounded-lg border border-muted/30 bg-surface"
                     >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={visual.src}
                         alt={visual.alt ?? ''}

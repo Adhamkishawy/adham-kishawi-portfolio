@@ -11,8 +11,10 @@
  * import them directly.
  */
 import type { Locale } from '@/i18n/routing'
+import { DEFAULT_SPINE_COLOR, isSpineColor, type SpineColor } from '@/lib/bookshelf'
 import type {
   AboutProfile,
+  Book,
   FaqEntry,
   PrivacyPolicy,
   ProcessStep,
@@ -69,6 +71,16 @@ export interface PublicFaqEntry {
 export interface PublicFaqGroup {
   topic: FaqTopic
   entries: PublicFaqEntry[]
+}
+
+/** One book on the About-page shelf (titles and authors only: no covers, no notes). */
+export interface PublicBook {
+  id: string
+  title: string
+  author: string
+  year?: number
+  spineColor: SpineColor
+  favorite: boolean
 }
 
 export interface PublicPrivacyPolicy {
@@ -136,6 +148,40 @@ export function mapTimelineEntries(
   }
 }
 
+/** One row of the compact Home experience timeline (the frames station). */
+export interface HomeExperienceEntry {
+  id: string
+  title: string
+  organization: string
+  timeframe: string
+  /** The first highlight, when there is one: the single line under the role. */
+  line?: string
+}
+
+/**
+ * The Home experience rows: the newest `limit` experience entries (already in
+ * `sortOrder`), each reduced to role, organization, timeframe and one line.
+ * Entries missing a role or an organization in this locale are skipped.
+ */
+export function selectHomeExperience(
+  experience: PublicTimelineEntry[],
+  limit = 3,
+): HomeExperienceEntry[] {
+  return experience
+    .filter((entry) => entry.title.trim() && entry.organization.trim())
+    .slice(0, limit)
+    .map((entry) => {
+      const line = entry.highlights[0]?.trim()
+      return {
+        id: entry.id,
+        title: entry.title,
+        organization: entry.organization,
+        timeframe: entry.timeframe,
+        ...(line ? { line } : {}),
+      }
+    })
+}
+
 // --- Services ---
 
 /**
@@ -163,6 +209,20 @@ export function mapServices(docs: Service[], locale: Locale): PublicServiceOffer
         featuredOnHome: doc.featuredOnHome === true,
       }
     })
+}
+
+/**
+ * The starting price a service card may show: only while the Site settings
+ * `showServicePrices` toggle is on AND the offer has a non-blank price.
+ * Anything else renders no price at all (never "$0", never a placeholder).
+ */
+export function visibleStartingPrice(
+  service: Pick<PublicServiceOffer, 'startingPrice'>,
+  showServicePrices: boolean,
+): string | undefined {
+  if (showServicePrices !== true) return undefined
+  const price = service.startingPrice?.trim()
+  return price ? price : undefined
 }
 
 /** The Home services strip: `featuredOnHome` offers in order, at most 3. */
@@ -214,6 +274,37 @@ export function groupFaqByTopic(entries: PublicFaqEntry[]): PublicFaqGroup[] {
 /** The FAQ entries featured on the Services page. */
 export function selectServicesFaqEntries(entries: PublicFaqEntry[]): PublicFaqEntry[] {
   return entries.filter((entry) => entry.featuredOnServices)
+}
+
+// --- Bookshelf ---
+
+/**
+ * Published books in ascending `shelfOrder` (ties: newer first). A book missing
+ * its title or author in the active locale is skipped rather than shown as a
+ * blank spine; an unknown colour falls back to the default cloth.
+ */
+export function mapBooks(docs: Book[], locale: Locale): PublicBook[] {
+  return docs
+    .filter((doc) => doc.status === 'published')
+    .map((doc) => ({ doc, sortOrder: doc.shelfOrder, updatedAt: doc.updatedAt }))
+    .sort(bySortOrder)
+    .flatMap(({ doc }) => {
+      const title = readBilingual(doc.title, locale).trim()
+      const author = readBilingual(doc.author, locale).trim()
+      if (!title || !author) return []
+      const year =
+        typeof doc.year === 'number' && Number.isInteger(doc.year) ? doc.year : undefined
+      return [
+        {
+          id: String(doc.id),
+          title,
+          author,
+          ...(year !== undefined ? { year } : {}),
+          spineColor: isSpineColor(doc.spineColor) ? doc.spineColor : DEFAULT_SPINE_COLOR,
+          favorite: doc.favorite === true,
+        },
+      ]
+    })
 }
 
 // --- Privacy policy ---

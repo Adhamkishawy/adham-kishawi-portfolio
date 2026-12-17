@@ -11,4 +11,13 @@ export default defineCloudflareConfig({
   incrementalCache: kvIncrementalCache,
   tagCache: d1NextTagCache,
   queue: doQueue,
+  // Serve cached ISR/SSG pages straight from the routing layer (after src/proxy.ts),
+  // before the Next server bundle — Next + Payload + every route module, ~14.6 MiB —
+  // is evaluated. A cache hit then costs one KV read + one D1 tag lookup instead of
+  // a full Next request on a cold isolate (the Workers Free CPU limit is 10 ms).
+  // Middleware headers and the proxy's 404 rewrite status are still applied
+  // (@opennextjs/aws routingHandler → applyResponseHeaders / computeStatusCode).
+  // Safe here because the app does not use Cache Components / PPR (next.config.ts).
+  // Misses, server actions, revalidation requests and dynamic routes fall through.
+  enableCacheInterception: true,
 })

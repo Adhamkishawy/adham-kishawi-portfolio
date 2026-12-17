@@ -33,6 +33,19 @@ export function resolveMotionGate(input: MotionGateInput): MotionGate {
     : 'full'
 }
 
+/**
+ * The STORY gate (2026-12-17, owner's call — supersedes "one control, one
+ * meaning" for everything that is not decoration): scroll-driven storytelling
+ * (section reveals, the About comic's 3D camera, the studio-day stage, Lenis,
+ * page transitions, header strokes) obeys only the visitor's system motion
+ * preferences. The header's ambient toggle pauses DECORATION (snow, frost,
+ * room-life loops) — `resolveMotionGate` above — never the story itself.
+ * A hidden tab needs no gate here: rAF-driven work stops by itself.
+ */
+export function resolveStoryGate(input: MotionGateInput): MotionGate {
+  return input.prefersReducedMotion || input.saveData ? 'static' : 'full'
+}
+
 type MotionEnvironment = {
   /** Snapshot of the four gate inputs. */
   read(): MotionGateInput

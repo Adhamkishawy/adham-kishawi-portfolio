@@ -17,6 +17,10 @@ import { expect, test } from '@playwright/test'
 const isArabicProject = () => test.info().project.name === 'ar-desktop'
 const locale = () => (isArabicProject() ? 'ar' : 'en')
 
+/** The success panel's headline (messages/*.json contact.states.success). */
+const successText = () =>
+  locale() === 'ar' ? 'وصلت رسالتك — شكرًا لك!' : 'Message received — thank you!'
+
 const VALID = {
   name: 'Sara Recruiter',
   email: 'sara@example.com',
@@ -26,15 +30,15 @@ const VALID = {
 
 async function fillValidForm(page: import('@playwright/test').Page) {
   const l = locale()
-  await page.getByLabel(l === 'ar' ? 'الاسم' : 'Name').fill(VALID.name)
-  await page.getByLabel(l === 'ar' ? 'البريد الإلكتروني' : 'Email').fill(VALID.email)
+  await page.locator('main form').getByLabel(l === 'ar' ? 'الاسم' : 'Name').fill(VALID.name)
+  await page.locator('main form').getByLabel(l === 'ar' ? 'البريد الإلكتروني' : 'Email').fill(VALID.email)
   await page
     .getByLabel(l === 'ar' ? 'الشركة أو الجهة (اختياري)' : 'Company or team (optional)')
     .fill(VALID.company)
   await page
     .getByLabel(l === 'ar' ? 'سبب التواصل' : 'Why are you reaching out?')
     .selectOption('hiring')
-  await page.getByLabel(l === 'ar' ? 'الرسالة' : 'Message').fill(VALID.message)
+  await page.locator('main form').getByLabel(l === 'ar' ? 'الرسالة' : 'Message').fill(VALID.message)
 }
 
 /** The widget writes its token into its own hidden input inside the form. */
@@ -71,7 +75,11 @@ test.describe('US1: contact form — happy path, validation, counters & prefill'
     await waitForTurnstileToken(page)
     await page.getByRole('button', { name: locale() === 'ar' ? 'أرسل الرسالة' : 'Send message' }).click()
 
-    const status = page.locator('main').getByRole('status')
+    // The success panel replaces the form. Filter by its text: the page also
+    // carries the copy-email buttons' persistent (empty until copied) polite
+    // live regions (CopyEmailButton, 7b0567c), so a bare getByRole('status')
+    // is ambiguous by design.
+    const status = page.locator('main').getByRole('status').filter({ hasText: successText() })
     await expect(status).toBeVisible({ timeout: 150_000 })
     // The promise comes from SiteSettings (seeded: 24 hours / ٢٤ ساعة).
     await expect(status).toContainText(locale() === 'ar' ? '٢٤' : '24')
@@ -99,24 +107,24 @@ test.describe('US1: contact form — happy path, validation, counters & prefill'
     await expect(alert.filter({ hasText: l === 'ar' ? 'اكتب رسالتك' : 'Write your message' })).toBeVisible()
 
     // Fix one field at a time — the other values were never lost.
-    await page.getByLabel(l === 'ar' ? 'الاسم' : 'Name').fill(VALID.name)
-    await page.getByLabel(l === 'ar' ? 'البريد الإلكتروني' : 'Email').fill('fixed@example.com')
+    await page.locator('main form').getByLabel(l === 'ar' ? 'الاسم' : 'Name').fill(VALID.name)
+    await page.locator('main form').getByLabel(l === 'ar' ? 'البريد الإلكتروني' : 'Email').fill('fixed@example.com')
     await page
       .getByLabel(l === 'ar' ? 'سبب التواصل' : 'Why are you reaching out?')
       .selectOption('other')
-    await page.getByLabel(l === 'ar' ? 'الرسالة' : 'Message').fill('Now a valid message.')
-    await page.getByLabel(l === 'ar' ? 'الاسم' : 'Name').fill('') // still one error left
+    await page.locator('main form').getByLabel(l === 'ar' ? 'الرسالة' : 'Message').fill('Now a valid message.')
+    await page.locator('main form').getByLabel(l === 'ar' ? 'الاسم' : 'Name').fill('') // still one error left
     await waitForTurnstileToken(page)
     await page.getByRole('button', { name: locale() === 'ar' ? 'أرسل الرسالة' : 'Send message' }).click()
     await expect(alert.filter({ hasText: l === 'ar' ? 'اكتب اسمك' : 'Enter your name' })).toBeVisible({ timeout: 45_000 })
-    await expect(page.getByLabel(l === 'ar' ? 'الرسالة' : 'Message')).toHaveValue('Now a valid message.')
+    await expect(page.locator('main form').getByLabel(l === 'ar' ? 'الرسالة' : 'Message')).toHaveValue('Now a valid message.')
   })
 
   test('the character counters appear from 80% of each field limit', async ({ page }) => {
     await page.goto('/en/contact')
 
     // Message: 2000 limit -> counter from 1600.
-    const message = page.getByLabel('Message')
+    const message = page.locator('main form').getByLabel('Message')
     await message.fill('short')
     await expect(page.getByText(/\d+ \/ 2000/)).toHaveCount(0)
 
@@ -125,11 +133,11 @@ test.describe('US1: contact form — happy path, validation, counters & prefill'
 
     // Name and company: 100 each -> counters from 80 (T014 live counters).
     await expect(page.locator('#contact-counter-name')).toHaveCount(0)
-    await page.getByLabel('Name').fill('n'.repeat(84))
+    await page.locator('main form').getByLabel('Name').fill('n'.repeat(84))
     await expect(page.locator('#contact-counter-name')).toHaveText('84 / 100')
 
     await expect(page.locator('#contact-counter-company')).toHaveCount(0)
-    await page.getByLabel('Company or team (optional)').fill('c'.repeat(92))
+    await page.locator('main form').getByLabel('Company or team (optional)').fill('c'.repeat(92))
     await expect(page.locator('#contact-counter-company')).toHaveText('92 / 100')
   })
 
@@ -152,27 +160,29 @@ test.describe('US1: contact form — happy path, validation, counters & prefill'
       page.locator('main form').getByRole('alert'),
       `verification alert (${l})`,
     ).toContainText(l === 'ar' ? 'انتهت صلاحية التحقق' : 'Verification expired', { timeout: 45_000 })
-    await expect(page.getByLabel(l === 'ar' ? 'الاسم' : 'Name')).toHaveValue(VALID.name)
-    await expect(page.getByLabel(l === 'ar' ? 'الرسالة' : 'Message')).toHaveValue(VALID.message)
+    await expect(page.locator('main form').getByLabel(l === 'ar' ? 'الاسم' : 'Name')).toHaveValue(VALID.name)
+    await expect(page.locator('main form').getByLabel(l === 'ar' ? 'الرسالة' : 'Message')).toHaveValue(VALID.message)
     // The <select> has no React value tracker: without the island's
     // post-action re-sync it silently loses its selection and the retry posts
     // an empty intent (found on the deployed preview, 2026-12-14).
     await expect(
-      page.getByLabel(l === 'ar' ? 'سبب التواصل' : 'Why are you reaching out?'),
+      page.locator('main form').getByLabel(l === 'ar' ? 'سبب التواصل' : 'Why are you reaching out?'),
     ).toHaveValue('hiring')
 
     // Retry after the widget refreshes its token: full success.
     await waitForTurnstileToken(page)
     await page.getByRole('button', { name: l === 'ar' ? 'أرسل الرسالة' : 'Send message' }).click()
-    await expect(page.getByRole('status')).toBeVisible({ timeout: 150_000 })
+    await expect(
+      page.locator('main').getByRole('status').filter({ hasText: successText() }),
+    ).toBeVisible({ timeout: 150_000 })
   })
 
   test('URL prefill fills the message and intent, truncated to the limit', async ({ page }) => {
     await page.goto(
       `/en/contact?intent=hiring&message=${encodeURIComponent('I have a question about '.repeat(140))}`,
     )
-    await expect(page.getByLabel('Why are you reaching out?')).toHaveValue('hiring')
-    const message = page.getByLabel('Message')
+    await expect(page.locator('main form').getByLabel('Why are you reaching out?')).toHaveValue('hiring')
+    const message = page.locator('main form').getByLabel('Message')
     await expect(message).toHaveValue('I have a question about '.repeat(140).slice(0, 2000).trimEnd())
   })
 })

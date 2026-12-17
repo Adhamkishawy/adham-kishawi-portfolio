@@ -8,7 +8,6 @@ import SiteHeader from '@/components/SiteHeader'
 import EmptyCollectionNotice from '@/components/portfolio/EmptyCollectionNotice'
 import ProjectCard from '@/components/portfolio/ProjectCard'
 import WorkFilterBar from '@/components/portfolio/WorkFilterBar'
-import StudioPropFrame from '@/components/studio/StudioPropFrame'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import { routing } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
@@ -88,7 +87,7 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
       />
       <RouteViewTransition>
         <main id="main" className="px-6 py-12 sm:py-16">
-        <div className="mx-auto flex w-full max-w-[60rem] flex-col gap-8 wrap-anywhere">
+        <div className="mx-auto flex w-full max-w-[60rem] flex-col gap-8 wrap-anywhere xl:max-w-[72rem]">
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">
             {t('title')}
           </h1>
@@ -125,24 +124,18 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
                   </Link>
                 </section>
               ) : (
-                <ul className="mt-12 grid list-none items-stretch gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
+                /* Balanced grid: 1 column on phones, 2 from md, 3 from xl.
+                   A lone last card (odd count at 2 columns, or 3n+1 at 3)
+                   spans the row and its @container switches it to a
+                   side-by-side layout instead of leaving a broken-looking
+                   orphan. */
+                <ul className="mt-4 grid list-none gap-6 p-0 md:grid-cols-2 lg:gap-7 xl:grid-cols-3">
                   {projects.map((project, index) => (
-                    <li key={project.slug} className="h-full">
-                      {/* T024 (US2): the lead spotlight card carries the
-                          featured-monitor perch; the rest stay plain. */}
-                      {index === 0 ? (
-                        <StudioPropFrame
-                          as="div"
-                          slot="prop-featured-monitor"
-                          perchId="featured-monitor"
-                          className="relative h-full"
-                          ornamentClassName="pointer-events-none absolute -top-11 start-3 w-16"
-                        >
-                          <ProjectCard project={project} locale={locale} headingLevel={2} />
-                        </StudioPropFrame>
-                      ) : (
-                        <ProjectCard project={project} locale={locale} headingLevel={2} />
-                      )}
+                    <li
+                      key={project.slug}
+                      className="@container/card md:max-xl:[&:nth-child(odd):last-child]:col-span-2 xl:[&:nth-child(3n+1):last-child]:col-span-3"
+                    >
+                      <ProjectCard project={project} locale={locale} eager={index < 3} />
                     </li>
                   ))}
                 </ul>

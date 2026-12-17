@@ -117,4 +117,15 @@ describe('mapSiteSettings', () => {
       expect(validate(mapped), `legacy ${locale}: ${JSON.stringify(validate.errors)}`).toBe(true)
     }
   })
+
+  it('maps showServicePrices: true only when the toggle is on, false for off/legacy rows', () => {
+    expect(mapSiteSettings({ ...doc, showServicePrices: true }, 'en').showServicePrices).toBe(true)
+    expect(mapSiteSettings({ ...doc, showServicePrices: false }, 'ar').showServicePrices).toBe(false)
+    expect(mapSiteSettings({ ...doc, showServicePrices: null }, 'en').showServicePrices).toBe(false)
+
+    const { showServicePrices: _omitted, ...legacyDoc } = { ...doc, showServicePrices: true }
+    const mapped = mapSiteSettings(legacyDoc, 'en')
+    expect(mapped.showServicePrices).toBe(false)
+    expect(validate(mapped), `legacy: ${JSON.stringify(validate.errors)}`).toBe(true)
+  })
 })

@@ -8,7 +8,8 @@ import { makeRevalidateCollectionHooks } from '../hooks/revalidateContent'
  * Services (`services`, data-model.md §2.5): freelance offers rendered on the
  * Services page and the Home services strip. `featuredOnHome` picks what the
  * strip shows; `startingPrice` is an optional bilingual label hidden cleanly
- * when blank (Q2) — never a fabricated number.
+ * when blank (Q2) — never a fabricated number — and shown only while the
+ * Site settings `showServicePrices` toggle is on.
  */
 
 // FR-016a / data-model.md §1.1: every operation needs the fully verified owner
@@ -83,8 +84,8 @@ export const Services: CollectionConfig = {
       maxLength: 60,
       required: 'bothIfAnyOnPublish',
       description: {
-        en: 'E.g. "Starting at $500". Hidden when empty.',
-        ar: 'مثال: "يبدأ من ١٥٬٠٠٠ جنيه". بيختفي لما يبقى فاضي.',
+        en: 'Free text, your own wording and currency, e.g. "From $1,500". Shown only while "Show starting prices on services" is on in Site settings; hidden when empty.',
+        ar: 'نص حر بصياغتك وعملتك، مثال: "يبدأ من ١٥٠٠ دولار". بيظهر بس لما "اعرض أسعار البداية في الخدمات" تبقى شغالة في إعدادات الموقع، وبيختفي لما يبقى فاضي.',
       },
     }),
     bilingualText({

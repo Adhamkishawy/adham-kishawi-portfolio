@@ -12,6 +12,8 @@ import {
 } from '@/lib/ambient-effects'
 import { isAmbientSuppressedByEnvironment, type AmbientEffectsLevel } from '@/lib/seasons'
 
+import { cn } from '@/lib/utils'
+
 /**
  * The season never changes inside a loaded page (dashboard saves revalidate
  * through ISR), so the dial's season snapshot needs no real subscription —
@@ -30,6 +32,10 @@ type AmbientEffectsToggleProps = {
   label: string
   /** Dashboard ambient level; `'off'` never renders any markup at all. */
   ambientEffects: AmbientEffectsLevel
+  /** Extra classes (e.g. `hidden lg:inline-flex` on desktop bar). */
+  className?: string
+  /** Render the accessible label visibly next to the dial (for the mobile drawer). */
+  showLabel?: boolean
 }
 
 /**
@@ -55,7 +61,12 @@ type AmbientEffectsToggleProps = {
  * - The dial is decoration (aria-hidden) in a `dir="ltr"` wrapper — it must
  *   NOT mirror in RTL.
  */
-export default function AmbientEffectsToggle({ label, ambientEffects }: AmbientEffectsToggleProps) {
+export default function AmbientEffectsToggle({
+  label,
+  ambientEffects,
+  className,
+  showLabel = false,
+}: AmbientEffectsToggleProps) {
   const paused = useSyncExternalStore(
     subscribeAmbientPaused,
     readStoredAmbientPaused,
@@ -100,14 +111,18 @@ export default function AmbientEffectsToggle({ label, ambientEffects }: AmbientE
       type="button"
       aria-pressed={paused}
       onClick={handleClick}
-      className="ambient-toggle studio-pill px-2"
+      className={cn(
+        'ambient-toggle studio-nav-icon-btn inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full px-2',
+        showLabel && 'w-full justify-between rounded-xl px-3',
+        className,
+      )}
       title={label}
     >
       {/* direction is forced to ltr: the dial never mirrors */}
       <span dir="ltr" aria-hidden="true" className="inline-flex">
         <SeasonDial season={season} paused={paused} />
       </span>
-      <span className="sr-only">{label}</span>
+      <span className={showLabel ? 'text-sm font-medium text-ink' : 'sr-only'}>{label}</span>
     </button>
   )
 }

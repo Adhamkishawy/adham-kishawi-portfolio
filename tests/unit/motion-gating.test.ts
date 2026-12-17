@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { motionEnvironment, resolveMotionGate, type MotionGateInput } from '@/lib/motion-gating'
+import {
+  motionEnvironment,
+  resolveMotionGate,
+  resolveStoryGate,
+  type MotionGateInput,
+} from '@/lib/motion-gating'
 
 /** The four inputs, exhaustive truth table (data-model.md §2). */
 const INPUT_KEYS: Array<keyof MotionGateInput> = [
@@ -65,5 +70,17 @@ describe('resolveMotionGate', () => {
     expect(typeof input.hidden).toBe('boolean')
     expect(typeof input.saveData).toBe('boolean')
     expect(input.ambientPaused).toBe(false)
+  })
+})
+
+describe('resolveStoryGate', () => {
+  const base = { prefersReducedMotion: false, saveData: false, ambientPaused: false, hidden: false }
+  it('ignores the ambient toggle and tab visibility', () => {
+    expect(resolveStoryGate({ ...base, ambientPaused: true })).toBe('full')
+    expect(resolveStoryGate({ ...base, hidden: true })).toBe('full')
+  })
+  it('goes static only for the system preferences', () => {
+    expect(resolveStoryGate({ ...base, prefersReducedMotion: true })).toBe('static')
+    expect(resolveStoryGate({ ...base, saveData: true })).toBe('static')
   })
 })

@@ -34,9 +34,65 @@ test.describe('filtered Work language switch', () => {
 })
 
 // ---------------------------------------------------------------------------
+// 0b. Work cards (2026-12-16 redesign): a clean screenshot on top, every word
+//     below it on the paper surface, one stretched link per card. Data-free:
+//     it checks whatever published projects the server has (none = skip).
+// ---------------------------------------------------------------------------
+test.describe('Work index cards', () => {
+  for (const locale of ['en', 'ar'] as const) {
+    test(`cards keep text off the screenshot and stay one link (${locale})`, async ({ page }) => {
+      await page.goto(`/${locale}/work`, { timeout: 90_000 })
+      const cards = page.locator('main article[data-project-card]')
+      const count = await cards.count()
+      test.skip(count === 0, 'no published projects on this server')
+
+      for (let i = 0; i < count; i += 1) {
+        const card = cards.nth(i)
+        const slug = await card.getAttribute('data-project-card')
+
+        // Exactly one link per card, to its case study; its name is the title.
+        const links = card.locator('a')
+        await expect(links).toHaveCount(1)
+        await expect(links.first()).toHaveAttribute('href', `/${locale}/work/${slug}`)
+        await expect(card.getByRole('heading', { level: 2 })).toHaveText(
+          (await links.first().textContent())!.trim(),
+        )
+
+        // The title is never truncated with an ellipsis.
+        const overflow = await card
+          .getByRole('heading', { level: 2 })
+          .evaluate((el) => getComputedStyle(el).textOverflow)
+        expect(overflow).not.toBe('ellipsis')
+
+        // The media frame is LTR (never mirrored) and no text sits on top of it.
+        const frame = card.locator(':scope > div[dir="ltr"]')
+        await expect(frame).toHaveCount(1)
+        const frameBox = (await frame.boundingBox())!
+        const textBoxes = await card
+          .locator('h2, p, li, a')
+          .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))
+        for (const box of textBoxes) {
+          const overlaps =
+            box.x < frameBox.x + frameBox.width - 1 &&
+            frameBox.x < box.x + box.width - 1 &&
+            box.y < frameBox.y + frameBox.height - 1 &&
+            frameBox.y < box.y + box.height - 1
+          expect(overlaps).toBe(false)
+        }
+      }
+    })
+  }
+})
+
+// ---------------------------------------------------------------------------
 // 1. Home overview (FR-002): positioning, availability, CTAs, intent links,
 //    featured projects, grouped skills, contact band.
 // ---------------------------------------------------------------------------
+/** The hero's availability `role="status"` (same scope as us1-studio-hero). */
+function heroStatus(page: import('@playwright/test').Page) {
+  return page.locator('main:visible [data-studio-hero]').getByRole('status')
+}
+
 test.describe('Home overview', () => {
   test.skip(!AGAINST_SEED, 'needs the deterministic e2e seed fixtures')
 
@@ -51,8 +107,10 @@ test.describe('Home overview', () => {
     )
     await expect(page.locator('main p', { hasText: 'Web Developer' })).toBeVisible()
 
-    // Availability badge from SiteSettings (scoped to main so Next's dev indicator is ignored).
-    await expect(page.locator('main:visible').getByRole('status')).toContainText(
+    // Availability badge from SiteSettings, scoped to the hero: Next's dev
+    // indicator sits outside main, and the contact station's copy-email button
+    // keeps its own empty polite live region (7b0567c).
+    await expect(heroStatus(page)).toContainText(
       'Available for new work',
     )
 
@@ -66,7 +124,8 @@ test.describe('Home overview', () => {
 
     // Plain intent links (Round 1 de-duplicated primary CTAs: secondary nav leads to Services, About, Resume).
     await expect(page.locator('main nav a[href="/en/services"]')).toBeVisible()
-    await expect(page.locator('main nav a[href="/en/about"]')).toBeVisible()
+    // The browsing intent deep-links to the illustrated story (7b0567c).
+    await expect(page.locator('main nav a[href="/en/about#studio-story"]')).toBeVisible()
     await expect(page.locator('main nav a[href="/en/resume"]')).toBeVisible()
 
     // Up to 3 featured case studies, linked to their detail pages.
@@ -75,7 +134,7 @@ test.describe('Home overview', () => {
       await expect(page.locator(`#featured-work a[href="/en/work/${slug}"]`).first()).toBeVisible()
     }
     await expect(
-      page.locator('#featured-work a[href="/en/work"]', { hasText: 'View all work' }),
+      page.locator('#featured-work a[href="/en/work"]', { hasText: /^All work \(\d+\)$/ }),
     ).toBeVisible()
 
     // Grouped skills summary; chips pre-filter /work.
@@ -92,7 +151,7 @@ test.describe('Home overview', () => {
 
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
     await expect(page.locator('main h1')).toContainText('مطور ويب بيبني مواقع سريعة وبلغتين')
-    await expect(page.locator('main:visible').getByRole('status')).toContainText('متاح لشغل جديد')
+    await expect(heroStatus(page)).toContainText('متاح لشغل جديد')
     await expect(page.locator('#featured-work article')).toHaveCount(3)
     await expect(page.locator('#skills a[href="/ar/work?skill=nextjs"]')).toBeVisible()
     await expect(page.locator('#contact a[href^="mailto:"]')).toBeVisible()

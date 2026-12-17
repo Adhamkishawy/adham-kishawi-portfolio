@@ -95,3 +95,40 @@ Feature 005 local gates: **all green**. Remote: deployed and verified; LHCI pass
 ### Converge Verdict (`speckit-converge`)
 
 Assessed `specs/005-studio-immersion/{spec.md,plan.md,tasks.md}` (`T001`–`T031`) and `contracts/{room-dom,motion-layer,coffee-footer}.md`: **zero unbuilt local scope remains** (`tasks.md` kept unchanged). Remote preview re-deploy + LHCI re-check remain gated on Adham's explicit approval.
+
+---
+
+## Amendment A — "A Day in the Studio" (2026-12-16/17, branch `feat/005-studio-day`)
+
+Scope: spec Amendment A, tasks T032–T052. Branch tip at validation: `1f9c6a8`.
+
+### Local gates (T045)
+
+| Check | Command | Result |
+| --- | --- | --- |
+| TypeScript | `pnpm typecheck` | **Passed** |
+| Lint + logical CSS | `pnpm lint` | **Passed** |
+| Locale parity | `pnpm check:parity` | **Passed** |
+| Unit | `pnpm test:unit` | **Passed** — 455/455 |
+| Full e2e, all six projects (public 3100 + admin 3101 fixture suites) | `pnpm exec playwright test --workers=2` | **817 passed, 436 skipped, 6 failed, 3 did not run** (1.1 h) |
+| The six failures, rerun alone | `pnpm exec playwright test --workers=1 <6 tests>` | **16 passed, 4 skipped, 0 failed** — all six were contention timeouts (5 × admin 2FA login waiting on `#two-factor-verify`, 1 × contact form), not product defects |
+
+Before the full run, 51 stale checks left by the redesign were realigned (`3106ec1`, test files only). It also fixed a harness bug: the admin wipe now deletes `.next-admin-e2e/dev/cache/fetch-cache`, because a stale data cache was hiding the fresh seed.
+
+### Visual QA (T046)
+
+There were 120 captures: Home, About, Work, Services and Contact × EN/AR × Daylight/Lamp-on × 1440/1024/768/390, plus reduced motion. None showed horizontal overflow or console errors. The only off-screen elements are the clipped carousel and comic panels, which is intended. Findings and fixes:
+- **Placeholder Work covers.** Fixed. The portfolio case study uses real screenshots of this site (`67343fa`, EN night and AR day). The two NDA case studies use painted still lifes, with alt text and captions saying they are illustrations (`1f9c6a8`, provenance in `art/005-covers/NOTES.md`).
+- **Half-empty lower bookshelf.** Accepted: it holds 19 real books, and Adham adds more from the dashboard.
+
+### Polish (T043, T048, T051, T052 — `8986b88`)
+
+- The painting's hard edge during the hero hand-off is softened by gradient feathers (`edgeFeather`).
+- The "copy email" pill no longer wraps onto its own line.
+- Print hides the hero painting and figure.
+- The unused hero assets and the extraction script were removed, and the style-reference JPGs moved to `art/style-reference/`.
+- The hero H1 word reveal now starts at 100 ms.
+
+### Owner-gated (T047, open)
+
+These need Adham's approval: the remote D1 migrations, `pnpm seed:starter:remote` (books, covers), the manual Cloudflare deploy, the preview e2e and LHCI. None of them has run.

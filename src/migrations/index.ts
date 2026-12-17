@@ -6,6 +6,8 @@ import * as migration_20261210_003823_two_factor_must_reenrol from './20261210_0
 import * as migration_20261210_125751_portfolio_content_model from './20261210_125751_portfolio_content_model';
 import * as migration_20261211_140000_ambient_effects from './20261211_140000_ambient_effects';
 import * as migration_20261212_002801_004_contact_stack from './20261212_002801_004_contact_stack';
+import * as migration_20261216_232741_about_bookshelf from './20261216_232741_about_bookshelf';
+import * as migration_20261217_120000_service_prices_toggle from './20261217_120000_service_prices_toggle';
 
 export const migrations = [
   {
@@ -46,6 +48,16 @@ export const migrations = [
   {
     up: migration_20261212_002801_004_contact_stack.up,
     down: migration_20261212_002801_004_contact_stack.down,
-    name: '20261212_002801_004_contact_stack'
+    name: '20261212_002801_004_contact_stack',
+  },
+  {
+    up: migration_20261216_232741_about_bookshelf.up,
+    down: migration_20261216_232741_about_bookshelf.down,
+    name: '20261216_232741_about_bookshelf',
+  },
+  {
+    up: migration_20261217_120000_service_prices_toggle.up,
+    down: migration_20261217_120000_service_prices_toggle.down,
+    name: '20261217_120000_service_prices_toggle',
   },
 ];

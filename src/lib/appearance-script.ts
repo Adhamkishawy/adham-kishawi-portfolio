@@ -11,6 +11,10 @@
  * (contracts/appearance-events.md). The design prototype
  * (docs/design/theme-preview.html) uses `theme`/`data-theme`; the contract
  * names win — do not copy them.
+ *
+ * It also marks Save-Data visitors (`data-save-data`) before the first paint,
+ * so CSS-only story motion (the Home hero's intro) can stay still for them,
+ * like the JS runtimes do through resolveStoryGate.
  */
 export const appearanceScript = `(function () {
   try {
@@ -22,5 +26,9 @@ export const appearanceScript = `(function () {
     root.dataset.js = '1';
     root.dataset.appearance = night ? 'night' : 'day';
     root.style.colorScheme = night ? 'dark' : 'light';
+    try {
+      var connection = navigator.connection;
+      if (connection && connection.saveData) root.dataset.saveData = '1';
+    } catch (e) {}
   } catch (e) {}
 })();`

@@ -14,10 +14,10 @@ import { ROOM_LAYERS } from '../../src/lib/studio-room'
  * page in both locales, keep identical art orientation in RTL, hide at print,
  * and render fully static without JS.
  *
- * Furniture (window/gallery/bookcase/door) is `hidden min-[1440px]:block`:
- * attached on every viewport (the manifest-set assertion checks attachment,
- * never visibility), but only PAINTED where the gutters are wide enough —
- * so visibility assertions for furniture run on the 1600px RTL describe only.
+ * 2026-12-16 (docs/rnd/05-studio-day-direction.md §5): the free-floating
+ * gutter furniture (window/gallery/bookcase/door) was REMOVED — it clashed
+ * with the painted hero. The stage is architecture only (wall, ceiling,
+ * wainscot, floor); these specs assert the furniture stays absent.
  *
  * Route coverage: the seven fixed public routes plus the case-study template
  * (first `/work/[slug]` link when the collection has one) — Home's `#contact`
@@ -26,26 +26,14 @@ import { ROOM_LAYERS } from '../../src/lib/studio-room'
  * Runs across `en-desktop`, `ar-desktop`, `mobile-360` and `reduced-motion`.
  */
 
-const ROUTES = ['', '/work', '/about', '/services', '/resume', '/faq', '/privacy', '/contact'] as const
+const ROUTES = ['', '/work', '/about', '/services', '/resume', '/contact'] as const
 const LOCALES = ['en', 'ar'] as const
 
 const MANIFEST_LAYER_IDS = ROOM_LAYERS.map((layer) => layer.id)
+const REMOVED_FURNITURE = ['window', 'gallery', 'bookcase', 'door'] as const
 
 const isArabicProject = () => test.info().project.name === 'ar-desktop'
 const localeOf = () => (isArabicProject() ? 'ar' : 'en')
-
-// Feature 005 T022: keep the first-visit intro veil out of these checks —
-// they assert steady-state geometry, not the welcome overlay.
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    try {
-      sessionStorage.setItem('studio-intro-seen', '1')
-    } catch {
-      /* storage blocked — the veil simply stays visible; geometry tests are
-         unaffected (the veil is pointer-events-none and out of flow) */
-    }
-  })
-})
 
 async function expectRoomStagePresent(page: import('@playwright/test').Page) {
   const stage = page.locator('[data-room-stage]')
@@ -56,12 +44,17 @@ async function expectRoomStagePresent(page: import('@playwright/test').Page) {
   await expect(stage).toHaveCSS('pointer-events', 'none')
 
   // The layer SET matches the compile-time manifest. (Paint order is an
-  // implementation detail of StudioRoomStage — bands render before furniture
-  // — so this compares sets, not sequences.)
+  // implementation detail of StudioRoomStage, so this compares sets, not
+  // sequences.)
   const layerIds = await stage
     .locator('[data-room-layer]')
     .evaluateAll((els) => els.map((el) => el.getAttribute('data-room-layer')))
   expect([...layerIds].sort()).toEqual([...MANIFEST_LAYER_IDS].sort())
+
+  // The removed gutter furniture never comes back (05 §5, 2026-12-16).
+  for (const removed of REMOVED_FURNITURE) {
+    await expect(stage.locator(`[data-room-layer="${removed}"]`)).toHaveCount(0)
+  }
 
   // Every layer is inert (contract §2).
   const layerPointerEvents = await stage
@@ -151,10 +144,16 @@ test.describe('US1: the room stage behind every public page', () => {
       expect(background).not.toBe('rgba(0, 0, 0, 0)')
     }
 
-    // Furniture is attached everywhere and painted where the gutters allow
-    // (≥ 1440px — the RTL describe below runs at 1600px for visibility).
-    for (const layerId of ['window', 'gallery', 'bookcase', 'door'] as const) {
-      await expect(page.locator(`[data-room-layer="${layerId}"]`)).toBeAttached()
+    // The ceiling trim stays a full-bleed band at the very top of the room.
+    const ceiling = page.locator('[data-room-layer="ceiling"]')
+    await expect(ceiling).toBeVisible()
+    const ceilingBox = await ceiling.boundingBox()
+    expect(ceilingBox!.x).toBe(0)
+    expect(ceilingBox!.width).toBe(viewport.width)
+
+    // No gutter furniture is painted anywhere (removed 2026-12-16).
+    for (const removed of REMOVED_FURNITURE) {
+      await expect(page.locator(`[data-room-layer="${removed}"]`)).toHaveCount(0)
     }
   })
 
@@ -187,23 +186,17 @@ test.describe('US1: the room stage behind every public page', () => {
   test('season slots are exposed per the room contract', async ({ page }) => {
     await page.goto(`/${localeOf()}`)
 
-    await expect(page.locator('[data-room-layer="window"]')).toHaveAttribute(
-      'data-room-season-slot',
-      'window',
-    )
-    await expect(page.locator('[data-room-layer="bookcase"]')).toHaveAttribute(
-      'data-room-season-slot',
-      'room-props',
-    )
+    // Since the furniture removal only the floor carries a slot.
     await expect(page.locator('[data-room-layer="floor"]')).toHaveAttribute(
       'data-room-season-slot',
       'room-props',
     )
+    await expect(page.locator('[data-room-stage] [data-room-season-slot]')).toHaveCount(1)
   })
 })
 
 test.describe('US1: RTL never mirrors the room art (FR-004)', () => {
-  // Furniture only paints ≥ 1440px — run the visibility comparisons wide.
+  // Wide viewport: the widest layout the gutters ever had.
   test.use({ viewport: { width: 1600, height: 1000 } })
 
   test('physical layer coordinates are identical in EN and AR', async ({ page }) => {
@@ -218,32 +211,28 @@ test.describe('US1: RTL never mirrors the room art (FR-004)', () => {
       )
 
       boxesByLocale[locale] = []
-      for (const layerId of ['window', 'gallery', 'bookcase', 'door'] as const) {
+      for (const layerId of MANIFEST_LAYER_IDS) {
         const layer = page.locator(`[data-room-layer="${layerId}"]`)
         boxesByLocale[locale].push(await layer.boundingBox())
       }
     }
 
     // FR-004 guards MIRRORING: the horizontal geometry (x + width) of every
-    // piece is identical in AR and EN — physical anchors never flip sides.
-    // Vertical positions legitimately differ between locales: percentage
-    // (gallery) and page-bottom (bookcase/door) anchors follow the document
-    // height, and Arabic text wraps the content taller or shorter.
+    // band is identical in AR and EN — physical anchors never flip sides.
+    // Vertical positions legitimately differ between locales: the bands
+    // follow the document height, and Arabic text wraps taller or shorter.
     const horizontal = (boxes: (Record<string, number> | null)[]) =>
       boxes.map((box) => (box ? { x: box.x, width: box.width } : null))
     expect(horizontal(boxesByLocale.ar)).toEqual(horizontal(boxesByLocale.en))
 
-    // And no layer is ever scale-flipped (works attached, painted or not).
-    for (const layerId of ['window', 'gallery', 'bookcase', 'door'] as const) {
-      await page.goto('/ar')
-      const scaleX = await page
-        .locator(`[data-room-layer="${layerId}"]`)
-        .locator('svg')
-        .evaluate((el) => {
-          const transform = getComputedStyle(el).transform
-          return transform === 'none' ? 1 : new DOMMatrix(transform).a
-        })
-      expect(scaleX).toBe(1)
+    // And no layer is ever scale-flipped.
+    await page.goto('/ar')
+    for (const layerId of MANIFEST_LAYER_IDS) {
+      const scaleX = await page.locator(`[data-room-layer="${layerId}"]`).evaluate((el) => {
+        const transform = getComputedStyle(el).transform
+        return transform === 'none' ? 1 : new DOMMatrix(transform).a
+      })
+      expect(scaleX, layerId).toBe(1)
     }
   })
 })
@@ -258,6 +247,9 @@ test.describe('US1: suppression paths (contract §4)', () => {
   })
 
   test('reduced motion keeps the stage fully static', async ({ page }) => {
+    // Emulate the preference on every project (the wainscot's winter
+    // transition is legitimately 1.8s when motion is allowed).
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(`/${localeOf()}`)
 
     const stage = page.locator('[data-room-stage]')
@@ -292,9 +284,11 @@ test.describe('US1: the room with JavaScript disabled', () => {
         .locator('[data-room-layer="wainscot"]')
         .evaluate((el) => getComputedStyle(el).backgroundColor)
       expect(background).not.toBe('rgba(0, 0, 0, 0)')
-      // The window art stays attached (furniture only PAINTS ≥ 1440px —
-      // attachment, not visibility, is the no-JS guarantee).
-      await expect(page.locator('[data-room-layer="window"] svg')).toBeAttached()
+      // The floorboards stay painted with JS off too.
+      const floor = await page
+        .locator('[data-room-layer="floor"]')
+        .evaluate((el) => getComputedStyle(el).backgroundColor)
+      expect(floor).not.toBe('rgba(0, 0, 0, 0)')
     }
   })
 })

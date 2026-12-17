@@ -91,6 +91,16 @@ try {
     },
   })
 
+  // The fixture site shows starting prices (svc-alpha has one, svc-beta does
+  // not), so the Services suite proves both the price and its clean omission.
+  // Production keeps the toggle's default: off.
+  await payload.updateGlobal({
+    slug: 'site-settings',
+    overrideAccess: true,
+    context: { skipRevalidate: true },
+    data: { showServicePrices: true },
+  })
+
   // -----------------------------------------------------------------------
   // T028 (US1): deterministic public-content fixtures for the Work / Case
   // Study e2e suite. Idempotent like runSeed: each entity is created only when

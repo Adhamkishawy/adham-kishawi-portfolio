@@ -86,9 +86,6 @@ for (const locale of LOCALES) {
       )
 
       await page.setViewportSize({ width, height: 900 })
-      await page.addInitScript(() => {
-        try { sessionStorage.setItem('studio-intro-seen', '1') } catch {}
-      })
       await page.goto(`/${locale}`)
       await expect(page.locator('main h1')).toBeVisible()
 
@@ -138,46 +135,16 @@ for (const locale of LOCALES) {
       expect(intersects(heroStage, header)).toBe(false)
       expect(intersects(heroStage, footer)).toBe(false)
 
-      // T028 (Feature 005): the room's FURNITURE never sits behind TEXT or the
-      // header controls. Architecture B anchors the window/gallery/bookcase/door
-      // to the page gutters (`calc(50% ± 31rem)`) and paints them only from
-      // 1440px up. Sections may legally extend into the gutter (the hero's
-      // max-w is 68rem) — the guarantee under test is about text: every visible
-      // text element in <main> and the header band must stay clear of every
-      // painted furniture piece. Below 1440px the pieces stay hidden and the
-      // bands are full-bleed background — nothing to collide by construction.
-      const furnitureBoxes = await page
-        .locator('[data-room-stage] [data-room-layer="window"], [data-room-stage] [data-room-layer="gallery"], [data-room-stage] [data-room-layer="bookcase"], [data-room-stage] [data-room-layer="door"]')
-        .evaluateAll((els) =>
-          els
-            .filter((el) => getComputedStyle(el).display !== 'none')
-            .map((el) => {
-              const r = el.getBoundingClientRect()
-              return { x: r.x + window.scrollX, y: r.y + window.scrollY, width: r.width, height: r.height }
-            }),
-        )
-      if (furnitureBoxes.length > 0) {
-        const textBoxes = await page
-          .locator('main h1, main h2, main h3, main p, main li, main a, main button, header a, header button')
-          .evaluateAll((els) =>
-            els
-              .filter((el) => {
-                // Visible, real text-bearing elements only (skip aria-hidden
-                // decorative wrappers and anything display:none).
-                if (el.closest('[aria-hidden="true"]')) return false
-                return getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden'
-              })
-              .map((el) => {
-                const r = el.getBoundingClientRect()
-                return { x: r.x + window.scrollX, y: r.y + window.scrollY, width: r.width, height: r.height }
-              }),
-          )
-        for (const piece of furnitureBoxes) {
-          for (const text of textBoxes) {
-            expect(intersects(piece, text)).toBe(false)
-          }
-        }
-      }
+      // T028 (Feature 005), amended 2026-12-16: the room's gutter FURNITURE
+      // (window/gallery/bookcase/door) used to be checked for text collisions
+      // here. It was removed (docs/rnd/05-studio-day-direction.md §5), so the
+      // guarantee becomes structural: the stage holds only full-bleed bands
+      // and no furniture piece is in the DOM at any width.
+      await expect(
+        page.locator(
+          '[data-room-stage] :is([data-room-layer="window"], [data-room-layer="gallery"], [data-room-layer="bookcase"], [data-room-layer="door"])',
+        ),
+      ).toHaveCount(0)
 
       // --- Long fixture texts (exactly 80 chars, no break opportunities) ---
       const longText = (locale === 'ar' ? 'أدهمقيشاوي'.repeat(10) : 'LongDisplayName'.repeat(6)).slice(

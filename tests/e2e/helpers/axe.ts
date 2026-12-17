@@ -12,6 +12,23 @@ export type SeriousViolation = {
 const FAILING_IMPACTS = new Set(['serious', 'critical'])
 
 /**
+ * The scan targets the steady state. The Home hero plays a short (≤ 1.6 s)
+ * CSS entrance on every visit, and a mid-fade CTA would be measured at
+ * partial opacity by color-contrast, so wait for every FINITE animation to
+ * finish first (ambient loops are infinite and never block).
+ */
+export async function settleEntranceAnimations(page: Page): Promise<void> {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+        .map((animation) => animation.finished.catch(() => undefined)),
+    ),
+  )
+}
+
+/**
  * Run axe and return the serious/critical violations in a compact, readable
  * form (the default AxeBuilder report is huge in a failure diff).
  */
@@ -19,6 +36,7 @@ export async function scanSeriousViolations(
   page: Page,
   options: { exclude?: string[] } = {},
 ): Promise<SeriousViolation[]> {
+  await settleEntranceAnimations(page)
   let builder = new AxeBuilder({ page })
   for (const selector of options.exclude ?? []) {
     builder = builder.exclude(selector)

@@ -16,11 +16,11 @@ import { signRevalidate } from '@/lib/revalidate-signature'
  * 2. when PUBLIC_SITE_URL + REVALIDATE_SECRET are set (the local-admin dashboard
  *    writing to the production D1, T013 local-admin mode), sends ONE HMAC-signed
  *    POST to ${PUBLIC_SITE_URL}/api/revalidate (T009) so the live Worker drops the
- *    same tags at once instead of after the 60 s cacheLife.
+ *    same tags at once instead of after the one-day CONTENT_CACHE_LIFE window.
  *
  * The remote POST never fails the save: the data is already written and the public
- * cache would expire on its own within 60 s anyway — a warning is logged instead
- * (never the secret). Seed and tests opt out with `context.skipRevalidate = true`,
+ * cache refreshes on its own within a day (CONTENT_CACHE_LIFE) — a warning is
+ * logged instead (never the secret). Seed and tests opt out with `context.skipRevalidate = true`,
  * and under NODE_ENV=test the network POST is skipped entirely.
  */
 
@@ -37,6 +37,7 @@ export const ALLOWED_REVALIDATE_TAGS = [
   'faq',
   'about-profile',
   'privacy-policy',
+  'books',
 ] as const satisfies readonly string[]
 
 export type RevalidateTag = (typeof ALLOWED_REVALIDATE_TAGS)[number]
@@ -94,7 +95,8 @@ export async function revalidateContentTags(
     if (!response.ok) {
       logger?.warn(
         `Content saved, but the live site answered ${response.status} to ` +
-          '/api/revalidate — the public cache now lags by up to 60 s.',
+          '/api/revalidate — the public site keeps the old content for up to a day ' +
+          '(CONTENT_CACHE_LIFE). Save again to retry.',
       )
     }
   } catch (error) {

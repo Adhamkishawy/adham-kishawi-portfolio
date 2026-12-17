@@ -7,13 +7,11 @@ import ContactLinks from '@/components/ContactLinks'
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
 import EmptyCollectionNotice from '@/components/portfolio/EmptyCollectionNotice'
-import FaqList from '@/components/portfolio/FaqList'
 import ProcessList from '@/components/portfolio/ProcessList'
 import ServiceCard from '@/components/portfolio/ServiceCard'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import StudioPropFrame from '@/components/studio/StudioPropFrame'
 import { routing } from '@/i18n/routing'
-import { getServicesFaqEntriesSafe } from '@/lib/content/faq'
 import { getPublishedProcessStepsSafe, getPublishedServicesSafe } from '@/lib/content/services'
 import { buildPageMetadata } from '@/lib/metadata'
 import { getPublicSettingsSafe } from '@/lib/settings'
@@ -67,11 +65,10 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
     )
   }
 
-  const [t, services, steps, faqEntries] = await Promise.all([
+  const [t, services, steps] = await Promise.all([
     getTranslations({ locale, namespace: 'services' }),
     getPublishedServicesSafe(locale),
     getPublishedProcessStepsSafe(locale),
-    getServicesFaqEntriesSafe(locale),
   ])
 
   return (
@@ -107,17 +104,23 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
                 {t('offersHeading')}
               </h2>
               <ul className="mt-6 grid list-none gap-5 p-0 sm:grid-cols-2">
-                {services.map((service) => (
+                {services.map((service, index) => (
                   <li key={service.id}>
-                    <ServiceCard service={service} locale={locale} />
+                    <ServiceCard
+                      service={service}
+                      locale={locale}
+                      season={s.activeSeason}
+                      ambientEffects={s.ambientEffects}
+                      enableWebglFrost={index < 6}
+                      showPrice={s.showServicePrices}
+                    />
                   </li>
                 ))}
               </ul>
             </section>
           )}
 
-          {/* T025 (US2): the cork-board process prop and the notebook FAQ prop —
-              both framed only while their collections are populated. */}
+          {/* T025 (US2): the cork-board process prop — framed only while populated. */}
           {steps.length > 0 ? (
             <StudioPropFrame as="section" slot="prop-process-board" aria-labelledby="process-heading">
               <h2
@@ -128,20 +131,6 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
               </h2>
               <div className="mt-6">
                 <ProcessList steps={steps} />
-              </div>
-            </StudioPropFrame>
-          ) : null}
-
-          {faqEntries.length > 0 ? (
-            <StudioPropFrame as="section" slot="prop-faq-notebook" aria-labelledby="services-faq-heading">
-              <h2
-                id="services-faq-heading"
-                className="font-[family-name:var(--font-display)] text-2xl font-medium"
-              >
-                {t('faqHeading')}
-              </h2>
-              <div className="mt-6">
-                <FaqList entries={faqEntries} />
               </div>
             </StudioPropFrame>
           ) : null}

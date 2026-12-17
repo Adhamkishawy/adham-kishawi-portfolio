@@ -233,5 +233,20 @@ export const SiteSettings: GlobalConfig = {
         { value: 'normal', label: { en: 'Normal', ar: 'عادي' } },
       ],
     },
+    // Starting prices on the service cards (Home + /services): off by default.
+    // A card shows its price only when this is on AND the service has a
+    // "Starting price" filled in — a blank price never renders a placeholder.
+    {
+      name: 'showServicePrices',
+      type: 'checkbox',
+      defaultValue: false,
+      label: { en: 'Show starting prices on services', ar: 'اعرض أسعار البداية في الخدمات' },
+      admin: {
+        description: {
+          en: 'When on, each service card shows its "Starting price" (if you filled one in). Services without a price stay as they are.',
+          ar: 'لما تبقى شغالة، كل كارت خدمة بيعرض "سعر البداية" بتاعه (لو كتبته). الخدمات اللي من غير سعر بتفضل زي ما هي.',
+        },
+      },
+    },
   ],
 }

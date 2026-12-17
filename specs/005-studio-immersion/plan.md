@@ -94,6 +94,19 @@ tests/
 
 **Structure Decision**: single Next.js app (existing). The room is a layout-level decorative stage wrapping `<main>` content — content components and the prop system stay untouched except for class hooks (`data-room-anchor`), so the immersion is one coherent layer, not nine page rewrites.
 
+## Amendment A — "A Day in the Studio" (2026-12-16/17)
+
+Spec Amendment A (US5–US9, FR-018…FR-029) is built with these decisions:
+
+- **Smooth scroll**: Lenis 1.3.30 (pinned) is the only engine — `autoRaf: false`, driven by the GSAP ticker, `lenis.on('scroll', ScrollTrigger.update)`, created only under the story gate with a fine pointer, destroyed on gate/media change and unmount. No Three.js.
+- **Stage**: one wide painting as five aligned light plates (3200×1800 WebP, Real-ESRGAN x4plus upscales of 1344×756 generated plates; `-sm` variants via `srcset`). A fixed view behind the stations, clipped by a mask to the stations area; a single camera wrapper animated with transform only; cover-and-focus math in `src/lib/studio-day.ts` (pure, unit-tested). The stage starts after `load` + idle via a dynamic import (`studio-day-runtime.ts`).
+- **Hero**: full-bleed painted room + transparent painted figure over a paper scrim; the intro is a CSS timeline (first frame complete before JS; off under reduced motion, save-data and no JS); ambient life via a tiny client island under the decoration gate; a scroll hand-off blends the hero camera into the stage camera.
+- **Gates**: motion split into story vs decoration gates (data-model §5).
+- **Schema**: `books` collection and `showServicePrices` settings toggle, each with a forward D1 migration; locally applied by dev push, remotely by the deploy workflow's migrate step (owner-gated).
+- **Art pipeline**: Antigravity (`agy`) image generation outside spec-kit; provenance in `public/studio/CREDITS.md` and `art/*/NOTES.md`.
+- **New touch-points**: `src/lib/studio-day.ts`, `src/components/studio/{StudioDayLoader,StationVista,studio-day-runtime,StudioHeroArt,StudioHeroLive,FramesExperience,HomeProcessRow}.tsx/ts`, `src/components/portfolio/Bookshelf.tsx`, `src/lib/bookshelf.ts`, `src/lib/content/books.ts`, `src/collections/Books.ts`, `src/components/CairoClock.tsx`, `src/lib/locale-format.ts`; e2e `us6-studio-day`, `us7-bookshelf`, `us8-home-gaps`.
+- **Budgets**: plates ≤ ~150 KB each at 3200 px, ≤ ~70 KB at 1344 px; LCP element is the hero plate (measured ≈ 1.1–1.4 s at 1440×900 and 390×844 in Daylight on the dev server).
+
 ## Complexity Tracking
 
 > **Fill ONLY if Constitution Check has violations that must be justified**

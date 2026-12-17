@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Draft
+**Status**: Implemented — amended 2026-12-16/17 (Amendment A: "A Day in the Studio", see below)
 
 **Input**: User description: "Feature 005 — Studio Immersion: turn the whole site into the inside of Adham's illustrated studio. Full-page continuous room (walls, floor, window, door) as the page background with sections living inside the room on furniture; blueberry blue becomes the primary accent color replacing lens teal (locked-decision change, WCAG AA verified); comprehensive motion layer (living navbar with micro-interactions and scroll state, scroll-driven entrances and room parallax, page transitions + first-visit intro, continuous ambient room life like the breathing lamp working across Daylight/Lamp-on moods, all gated behind prefers-reduced-motion static fallback and perf budgets); coffee footer Easter egg ("Made with lots of coffee" bilingual + coffee icon) with a reserved mascot anchor for a future drinking animation. Decisions from the 2026-12-12 grill session with Adham."
 
@@ -79,6 +79,68 @@ At the very bottom of every page, a small bilingual signature — "Made with lot
 
 ---
 
+### Amendment A — "A Day in the Studio" (2026-12-16/17, Adham)
+
+Adham made "A Day in the Studio" ([docs/rnd/05-studio-day-direction.md](../../docs/rnd/05-studio-day-direction.md)) the completion bar of this feature: 005 is not done until the studio reaches an Awwwards-level quality bar. Tone rule (direction §4b): elegant and mature, never childish. The build/art contract is [studio-day.md](studio-day.md). Content decisions: no testimonials section, no education section, real portrait, Craft Crew named in experience.
+
+### User Story 5 - Scroll is the clock: a camera through one painted room (Priority: P1)
+
+A visitor scrolls the Home page and travels through one wide painted studio room: each content section is a station (monitor = featured work, bookshelf = skills, cork board = services + process, picture frames = experience, door = contact). The light moves from morning to night as they scroll and the desk lamp switches on by itself at the door. In the Lamp-on theme the whole film is a night shift.
+
+**Independent Test**: On desktop with motion allowed, scroll the Home page in EN and AR and confirm the camera travels one way (left to right through the room), each section sits on its own readable surface, the light changes with scroll, and in Lamp-on the room is night from top to bottom.
+
+**Acceptance Scenarios**:
+
+1. **Given** a desktop visitor (≥ 1024 px, fine pointer, motion allowed), **When** they scroll, **Then** a calm camera (no overshoot) moves between stations in room order and every section's text stays on an opaque surface (axe clean at every station, day and night).
+2. **Given** a phone, reduced motion, save-data or no JavaScript, **When** the page renders, **Then** each station shows a static framed vignette of its own moment of the day and no smooth-scroll engine or scrub runs.
+3. **Given** Arabic, **When** the stations render, **Then** the painting is never mirrored.
+
+### User Story 6 - "The studio wakes up": a hero worth opening the site for (Priority: P1)
+
+The first viewport is the opening shot of that film: the painted room fills the screen with Adham's mature painted figure standing in it and a display-scale headline. In Daylight the room opens at night and dawn comes in (the lamp fades, a sun beam crosses the wall); in Lamp-on the room falls into night and the lamp blooms. Scrolling continues the same shot into the first station.
+
+**Independent Test**: Load `/en` and `/ar` in Daylight and Lamp-on on desktop and phone; confirm the intro plays once per load, the headline, navigation and CTAs are usable at once, the room art differs by theme, and scrolling hands off into the stations without a seam.
+
+**Acceptance Scenarios**:
+
+1. **Given** any visitor, **When** the page first paints, **Then** the painted room (not the text) is the LCP element and loads within the LCP budget, and the hero is a complete static frame before any script runs.
+2. **Given** reduced motion, save-data or no JavaScript, **When** the hero renders, **Then** it shows the final frame at once (morning in Daylight, night in Lamp-on) with zero running animations.
+3. **Given** the visitor's theme is Lamp-on, **When** the hero and stations render, **Then** the room is shown at night (night plate, lamp on) — never the daylight painting.
+
+### User Story 7 - My bookshelf (Priority: P2)
+
+On the About page, a visitor finds a large, elegant bookshelf of the Arabic literature Adham reads (Ahmed Khaled Tawfik and Dr. Mohamed Taha first). Each spine can be pulled from the shelf to see title, author and year. No opinions or reviews are shown — the shelf is part of his love of reading. The owner manages the books from the dashboard.
+
+**Independent Test**: Open `/ar/about` and `/en/about`, operate the shelf by mouse and keyboard (arrows follow reading direction, Enter opens, Escape closes and returns focus), and add/remove a book in the local dashboard.
+
+**Acceptance Scenarios**:
+
+1. **Given** published books, **When** the About page renders, **Then** the shelf shows every published book as an accessible button and omits the section when none exist.
+2. **Given** reduced motion, **When** a spine is focused or opened, **Then** nothing moves and the open state is shown by a ring.
+
+### User Story 8 - The selling essentials on Home (Priority: P2)
+
+A business visitor finds what strong freelance portfolios show: a short experience timeline (frames station), "How we'll work" process steps (board station), optional starting prices (off until the owner enables them), Adham's local time in Cairo, "All work (N)", and a one-click copy of his email.
+
+**Independent Test**: Load Home in EN/AR, confirm each piece renders from dashboard content (or is omitted when empty), toggle "show service prices" in the local dashboard and confirm prices appear only when on.
+
+**Acceptance Scenarios**:
+
+1. **Given** the price toggle is off (default), **When** services render, **Then** no starting price is shown anywhere, even if one is filled in.
+2. **Given** the Clipboard API is unavailable, **When** the visitor activates copy email, **Then** the action falls back gracefully and a polite status is announced when copying succeeds.
+
+### User Story 9 - The snow switch pauses decoration, not the story (Priority: P2)
+
+A visitor who pauses ambient effects (the header's weather/snow control) still gets the site's storytelling motion: section reveals, the About comic's 3D camera, the studio-day camera, smooth scroll and page transitions. Only decoration (snow, frost, room-life loops) stops. Reduced motion and save-data still stop everything.
+
+**Independent Test**: Pause ambient effects, navigate and scroll; confirm snow/loops stop while reveals, transitions, the comic and the stage keep running; then enable OS reduced motion and confirm everything is static.
+
+**Acceptance Scenarios**:
+
+1. **Given** ambient effects are paused, **When** the visitor navigates and scrolls, **Then** story motion runs and decoration does not.
+
+---
+
 ### Edge Cases
 
 - What happens when JavaScript never loads (scripts disabled)? The full room, palette, all content and links render statically; nothing depends on motion layers; no empty frames.
@@ -105,18 +167,36 @@ At the very bottom of every page, a small bilingual signature — "Made with lot
 - **FR-009**: The dashboard-selected season MUST continue to coordinate its four layers (highlight accent, window scenery, desk/room accents, particles) inside the new room and new palette without code changes or redeploys, within one minute of a dashboard save.
 - **FR-010**: The navbar MUST provide hover/focus micro-interactions, a scrolled/compact state, and an active-page indicator, all keyboard-operable with visible focus and ≥ 44×44px touch targets, in both locales.
 - **FR-011**: Content sections MUST reveal on scroll with subtle motion that causes zero layout shift, and decorative room layers MAY move at a gentle differential rate (parallax); reveals and parallax MUST be off under reduced-motion.
-- **FR-012**: Page-to-page navigation MUST include a smooth transition that never delays content availability beyond the performance budgets, plus a first-visit-only, skippable studio intro that never replays after the first visit and never precedes the headline in first paint.
-- **FR-013**: Continuous ambient room life (e.g., a lamp glow that breathes across both moods, gentle plant sway, seasonal particles) MUST be offered by default, remain subtle, pause when the tab is hidden or the area leaves view, and stop completely (0 active updates) when the visitor pauses ambient effects or the device reports reduced motion/save-data/low power.
+- **FR-012**: Page-to-page navigation MUST include a smooth transition that never delays content availability beyond the performance budgets. *(Amended 2026-12-16: the first-visit studio intro veil is retired; the composed hero intro of FR-024 replaces it.)*
+- **FR-013**: Continuous ambient room life (e.g., a lamp glow that breathes across both moods, gentle plant sway, seasonal particles) MUST be offered by default, remain subtle, pause when the tab is hidden or the area leaves view, and stop completely (0 active updates) when the visitor pauses ambient effects or the device reports reduced motion/save-data/low power. *(Amended 2026-12-17, see FR-028: the ambient pause stops decoration only; story motion stops only for reduced motion/save-data.)*
 - **FR-014**: Every page footer MUST show the bilingual coffee signature ("Made with lots of coffee" / "صُنع بالكثير من القهوة") with a coffee icon, real localized text, AA contrast, and a documented stable anchor contract for the future mascot drinking animation; no mascot behavior is built in this feature.
 - **FR-015**: Print styles MUST hide all room backdrops, props, ambient overlays and motion, keeping clean black-on-white output (especially the Resume page).
 - **FR-016**: All motion work MUST respect the constitutional performance budgets: p75 mobile LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1; decorative/motion layers MUST stay off the critical path (loaded after LCP/idle); a single shared animation loop that pauses when hidden.
 - **FR-017**: All new user-facing strings (coffee signature, any motion-related labels) MUST exist in both locales with parity, and no hardcoded visitor-facing content may be introduced (dashboard-driven content remains untouched by this feature).
+
+#### Amendment A requirements (2026-12-16/17)
+
+- **FR-018**: The Home sections after the hero MUST be stations of one wide painted room, ordered to match the room left to right (monitor → shelf → board → frames → door); sections without content are omitted from the camera route.
+- **FR-019**: On desktop with motion allowed, the camera MUST move between stations with calm eased glides (no bounce or overshoot), animating only transform/opacity on a single animation loop, paused off-screen.
+- **FR-020**: Five aligned light plates (morning, noon, golden, dusk, night) MUST cross-fade with scroll in Daylight; in Lamp-on the stations MUST stay at night with the lamp on throughout.
+- **FR-021**: Phones, reduced motion, save-data and no-JS MUST get static framed vignettes per station; no smooth-scroll engine or scrub runs there.
+- **FR-022**: Lenis MUST be the only smooth-scroll engine, wired to ScrollTrigger, created only under the story gate with a fine pointer, and destroyed on gate change or unmount.
+- **FR-023**: The hero MUST be full-bleed (painted room + Adham's mature painted figure + display-scale headline over a readable scrim), never mirror the art in RTL, and keep text and figure from overlapping at 1024–2560 px in both directions.
+- **FR-024**: The hero MUST play a composed intro (≤ ~2.6 s desktop, ≤ 1.4 s mobile) whose room art differs by theme (dawn in Daylight, lamp blooming into night in Lamp-on), never blocking input, and MUST show its final frame immediately under reduced motion, save-data or no JS.
+- **FR-025**: Scrolling out of the hero MUST continue the same camera into the first station without a visible seam or an empty band.
+- **FR-026**: The About page MUST show a dashboard-driven bookshelf (collection `books`: title, author, year, spine colour, favourite, order, status) with keyboard-operable spines (roving tabindex, reading-direction arrows, Enter/Escape), no cover images and no opinion text.
+- **FR-027**: Home MUST show, from dashboard content: an experience timeline at the frames station, process steps at the board station, "All work (N)", a click-to-copy email with a polite status, and Adham's local time in Cairo (hydration-safe, no layout shift); service starting prices MUST be shown only when the settings toggle `showServicePrices` (default off) is on.
+- **FR-028**: Motion MUST be split into two gates: the **story gate** (reveals, page transitions, comic and stage cameras, Lenis, header strokes) obeys only reduced motion and save-data; the **decoration gate** (snow, frost, room-life loops, ambient particles) additionally obeys the visitor's ambient pause and tab visibility.
+- **FR-029**: Every generated image served by the site MUST be listed with tool, sources and date in `public/studio/CREDITS.md`; plates are served at 3200 px with 1344 px variants for small viewports via `srcset`.
 
 ### Key Entities
 
 - **Studio Room Scene**: The layered, decorative full-page room environment (wall, floor, window, door, furniture bands) that replaces the plain page background, adapting to page length, mood, season and locale direction.
 - **Blueberry Primary Accent**: The new locked primary brand tone (with its Daylight and Lamp-on calibrated values) used for interactive emphasis site-wide, recorded as a palette decision amendment.
 - **Motion Layer**: The coordinated set of navbar micro-interactions, scroll reveals, room parallax, page transitions, first-visit intro, and continuous ambient room life — one system with one reduced-motion/static fallback path.
+- **Station**: A Home section anchored to a focal point of the painted room (id, focal x/y, zoom), with a camera pose and a moment of the day.
+- **Light Plate**: One lighting state of the wide room painting (morning, noon, golden, dusk, night), all aligned to the same composition.
+- **Book**: A dashboard entry on the About bookshelf (title, author, year, spine colour, favourite, order, status).
 - **Coffee Footer Signature**: The bilingual footer line + icon plus its reserved anchor contract for the future mascot "drinking coffee" interaction.
 
 ## Success Criteria *(mandatory)*
@@ -131,11 +211,17 @@ At the very bottom of every page, a small bilingual signature — "Made with lot
 - **SC-006**: The first-visit intro plays exactly once per visitor (persisted), is skippable, and never delays the headline beyond budget; page transitions never delay content availability beyond the same budgets.
 - **SC-007**: `docs/rnd/00-decisions.md` and the theme preview reflect the blueberry primary and the room art direction at review time, with the amendment reason recorded.
 
+- **SC-008**: Home LCP on the dev server is the hero painting and stays ≤ 2.5 s at 1440×900 and 390×844 in Daylight; the preview deploy is measured with LHCI before release.
+- **SC-009**: axe records 0 serious/critical violations at every station, on the bookshelf with a book open, and on the new Home pieces, in EN/AR × Daylight/Lamp-on.
+- **SC-010**: With ambient effects paused, story motion still runs (`data-motion-active="true"`), while with reduced motion the hero and stations record 0 running animations.
+- **SC-011**: In Lamp-on, every station and the hero show the night plate (automated plate-mix unit tests + visual QA frames).
+- **SC-012**: Every station's camera route is strictly left to right through the room (unit-tested focal order).
+
 ## Assumptions
 
 - The current cel-shaded vector art style continues as the base; richer hand-drawn art from the planned illustration pipeline swaps into the same slots later without structural change (same assumption as Feature 003).
 - Blueberry is a blue tone family chosen for AA-compliance on both moods; exact hex values are selected and verified during planning (with the theme-preview artifact updated), not in this spec.
 - No new paid services; all motion runs on the existing stack (GSAP + CSS) within free limits.
 - The mascot, its rig, and its interactions stay OUT of this feature (only the coffee anchor contract is prepared); the mascot feature follows separately per `docs/rnd/00-decisions.md` v1 plan.
-- The existing section props, season infrastructure, ambient pause control, and dashboard-driven content model are reused as-is; no content schema changes.
+- The existing section props, season infrastructure, ambient pause control, and dashboard-driven content model are reused as-is. *(Amendment A adds two schema changes: the `books` collection and the `showServicePrices` settings toggle, each with a forward D1 migration that must run on the remote D1 before deploy.)*
 - Dummy DEMO content currently seeding the preview deploy is unrelated to this feature and removable at any time via its own chore script.

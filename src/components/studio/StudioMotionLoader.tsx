@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 
-import { motionEnvironment } from '@/lib/motion-gating'
+import { motionEnvironment, resolveStoryGate } from '@/lib/motion-gating'
 import { ROOM_LAYERS, parallaxDisplacementPx } from '@/lib/studio-room'
 
 /**
@@ -13,11 +13,15 @@ import { ROOM_LAYERS, parallaxDisplacementPx } from '@/lib/studio-room'
  *    (reduced-motion / save-data / hidden tab ⇒ "false" and every animation
  *    torn down — zero running updates).
  * 2. Under "full": registers GSAP + ScrollTrigger ONCE and owns
- *    - section reveals: every `main [data-reveal]` section (the opt-in
- *      contract, contracts/room-dom.md §3 — the panel treatment uses the same
- *      attribute, so Home and every inner template reveal alike) fades/slides
- *      in once on entry (progressive: elements are visible by default, so
- *      no-JS and pre-boot views are identical);
+ *    - section reveals (`revealChoreography` below): every
+ *      `main [data-reveal]` / `main [data-choreo]` section enters once on
+ *      scroll. Sections that opt into choreography (Home) reveal their
+ *      split headings word by word, then leads/cards in short staggers, and
+ *      the featured carousel stage with its cards fanning out; any other
+ *      `data-reveal` section (inner pages) keeps the whole-section fade/rise.
+ *      Progressive: everything is visible by default, so no-JS and pre-boot
+ *      views are identical — and anything already on screen when the runtime
+ *      boots is left alone (hiding it then would flash);
  *    - room parallax: each `[data-room-layer]` drifts by its manifest factor
  *      (≤ 24 px cumulative, scrubbed, transform-only).
  *
@@ -28,7 +32,7 @@ import { ROOM_LAYERS, parallaxDisplacementPx } from '@/lib/studio-room'
 export default function StudioMotionLoader() {
   useEffect(() => {
     let killed = false
-    let context: { revert: () => void } | undefined
+    let context: { revert: () => void; add: (fn: () => void) => void } | undefined
     let idle: number | undefined
     let booting = false
 
@@ -51,21 +55,7 @@ export default function StudioMotionLoader() {
         gsap.registerPlugin(ScrollTrigger)
 
       context = gsap.context(() => {
-        // Reveals: sections enter once, gently. `from` states only ever apply
-        // inside this context — revert() restores the default-visible CSS.
-        gsap.utils.toArray<HTMLElement>('main [data-reveal]').forEach((el) => {
-          gsap.fromTo(
-            el,
-            { autoAlpha: 0.001, y: 18 },
-            {
-              autoAlpha: 1,
-              y: 0,
-              duration: 0.45,
-              ease: 'power2.out',
-              scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-            },
-          )
-        })
+        revealChoreography(gsap, ScrollTrigger, (fn) => context?.add(fn))
 
         // Room parallax: manifest-driven, capped, scrubbed.
         for (const layer of ROOM_LAYERS) {
@@ -86,8 +76,7 @@ export default function StudioMotionLoader() {
       })
 
       // Re-check the gate in case it flipped while the chunk loaded.
-      const input = motionEnvironment().read()
-      if (input.prefersReducedMotion || input.saveData || input.ambientPaused || input.hidden) {
+      if (resolveStoryGate(motionEnvironment().read()) === 'static') {
         teardown()
         setFlag(false)
       }
@@ -97,8 +86,9 @@ export default function StudioMotionLoader() {
     }
 
     const env = motionEnvironment()
-    const unsub = env.subscribe((gate) => {
-      if (gate === 'static') {
+    // Story gate: the ambient toggle pauses decoration only (resolveStoryGate).
+    const unsub = env.subscribe((_gate, input) => {
+      if (resolveStoryGate(input) === 'static') {
         teardown()
         setFlag(false)
       } else {
@@ -141,4 +131,141 @@ export default function StudioMotionLoader() {
   }, [])
 
   return null
+}
+
+type Gsap = typeof import('gsap').gsap
+type ScrollTriggerType = typeof import('gsap/ScrollTrigger').ScrollTrigger
+
+/** Calm, cinematic entrance curve shared by every reveal (expo-out). */
+const REVEAL_EASE = 'expo.out'
+/** Inline styles a finished reveal hands back to the stylesheet (hover lifts etc.). */
+const REVEAL_CLEAR = 'transform,opacity,transition'
+
+/**
+ * Home section choreography + the legacy `data-reveal` contract.
+ *
+ * Markers (all opt-in, all default-visible):
+ * - `[data-split-words]` (SplitWords) — heading words rise from their masks;
+ * - `[data-reveal-lead]` / `[data-reveal-item]` — subtitles, links, cards and
+ *   list items fade/rise in scroll-batched, short staggers;
+ * - `[data-reveal-stage]` — a composed stage (the featured carousel) rises,
+ *   and its `[data-reveal-fan]` cards fan out from behind the centre card.
+ *
+ * Every element animates once (ScrollTrigger `once`), transform/opacity only.
+ * Hidden states use opacity 0.001, never `visibility: hidden` (autoAlpha):
+ * unrevealed links stay in the tab order — focusing one scrolls it into view,
+ * which reveals it — and embedded widgets (Turnstile) keep rendering.
+ * Layout is read in ONE pass before any style is written (no thrash), and
+ * anything already on screen at boot is skipped so it never flashes.
+ * `add` records tweens created later in batch callbacks into the same
+ * context, so a gate flip reverts them too.
+ */
+function revealChoreography(
+  gsap: Gsap,
+  ScrollTrigger: ScrollTriggerType,
+  add: (fn: () => void) => void,
+) {
+  const sections = gsap.utils.toArray<HTMLElement>('main [data-reveal], main [data-choreo]')
+  const viewport = window.innerHeight
+  const belowFold = (el: Element) => el.getBoundingClientRect().top >= viewport * 0.98
+
+  // READ pass: classify every candidate before any style is written.
+  const plain: HTMLElement[] = []
+  const headings: HTMLElement[] = []
+  const singles: HTMLElement[] = []
+  const stages: HTMLElement[] = []
+  for (const section of sections) {
+    const groups = section.querySelectorAll<HTMLElement>('[data-split-words]')
+    const parts = section.querySelectorAll<HTMLElement>('[data-reveal-lead], [data-reveal-item]')
+    const stageEls = section.querySelectorAll<HTMLElement>('[data-reveal-stage]')
+    if (!groups.length && !parts.length && !stageEls.length) {
+      if (section.hasAttribute('data-reveal') && belowFold(section)) plain.push(section)
+      continue
+    }
+    groups.forEach((el) => belowFold(el) && headings.push(el))
+    parts.forEach((el) => belowFold(el) && singles.push(el))
+    stageEls.forEach((el) => belowFold(el) && stages.push(el))
+  }
+
+  // WRITE pass.
+  for (const section of plain) {
+    gsap.fromTo(
+      section,
+      { opacity: 0.001, y: 24 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.9,
+        ease: REVEAL_EASE,
+        clearProps: REVEAL_CLEAR,
+        scrollTrigger: { trigger: section, start: 'top 88%', once: true },
+      },
+    )
+  }
+
+  for (const group of headings) {
+    gsap.fromTo(
+      group.querySelectorAll<HTMLElement>('.split-word'),
+      { yPercent: 105, opacity: 0.001 },
+      {
+        yPercent: 0,
+        opacity: 1,
+        duration: 1,
+        ease: REVEAL_EASE,
+        stagger: 0.06,
+        clearProps: REVEAL_CLEAR,
+        scrollTrigger: { trigger: group, start: 'top 90%', once: true },
+      },
+    )
+  }
+
+  for (const stage of stages) {
+    const fans = Array.from(stage.querySelectorAll<HTMLElement>('[data-reveal-fan]')).filter(
+      (el) => Number(el.dataset.revealFan) !== 0,
+    )
+    const timeline = gsap.timeline({
+      defaults: { ease: REVEAL_EASE },
+      scrollTrigger: { trigger: stage, start: 'top 86%', once: true },
+    })
+    timeline.fromTo(
+      stage,
+      { opacity: 0.001, y: 40 },
+      { opacity: 1, y: 0, duration: 1.1, clearProps: REVEAL_CLEAR },
+      0,
+    )
+    if (fans.length) {
+      // The individual `translate` property composes with the cards' own
+      // inline `transform` (their fan position), so React's state stays intact.
+      timeline.fromTo(
+        fans,
+        { translate: (_i: number, el: HTMLElement) => `${-Number(el.dataset.revealFan) * 0.7}% 0px` },
+        { translate: '0% 0px', duration: 1.3, clearProps: 'translate' },
+        0.12,
+      )
+    }
+  }
+
+  if (singles.length) {
+    // `transition: none` while revealing: cards carry CSS transform
+    // transitions for hover, which would smear a tween frame by frame.
+    gsap.set(singles, { opacity: 0.001, y: 28, transition: 'none' })
+    ScrollTrigger.batch(singles, {
+      start: 'top 92%',
+      once: true,
+      interval: 0.12,
+      onEnter: (batch) =>
+        add(() => {
+          gsap.to(batch, {
+            opacity: 1,
+            y: 0,
+            duration: 0.9,
+            delay: 0.12,
+            ease: REVEAL_EASE,
+            stagger: 0.08,
+            overwrite: true,
+            clearProps: REVEAL_CLEAR,
+          })
+        }),
+    })
+  }
 }

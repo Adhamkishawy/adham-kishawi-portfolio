@@ -18,3 +18,14 @@ if (process.env.WRANGLER_PERSIST_PATH !== E2E_STATE) {
 }
 rmSync(path.resolve(process.cwd(), E2E_STATE), { recursive: true, force: true })
 console.log(`e2e state wiped: ${E2E_STATE}`)
+
+// The admin server's Next data cache (unstable_cache entries for site-settings,
+// about-profile, … — revalidate 86 400 s) lives in its own dist dir
+// (next.config.ts `E2E_ADMIN_DIST` → `.next-admin-e2e`) and SURVIVES the
+// database wipe. Without clearing it, a fresh seed is masked by the previous
+// run's last cached values (observed 2026-12-17: Home showed "Not taking new
+// work" and no Facebook link — both left behind by the us2-settings suite of
+// the run before). Only the data cache goes; the compile cache stays warm.
+const E2E_DATA_CACHE = '.next-admin-e2e/dev/cache/fetch-cache'
+rmSync(path.resolve(process.cwd(), E2E_DATA_CACHE), { recursive: true, force: true })
+console.log(`e2e data cache wiped: ${E2E_DATA_CACHE}`)

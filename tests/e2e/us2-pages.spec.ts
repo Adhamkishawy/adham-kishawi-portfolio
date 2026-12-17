@@ -67,34 +67,35 @@ test.describe('navigation', () => {
       inHeaderNav: boolean
     }> = [
       {
-        link: 'header:visible nav a[href="/en/work"]',
+        link: 'header:visible nav a[href="/en/work"]:visible',
         url: '/en/work',
         h1: 'Work',
         inHeaderNav: true,
       },
       {
-        link: 'header:visible nav a[href="/en/about"]',
+        link: 'header:visible nav a[href="/en/about"]:visible',
         url: '/en/about',
         h1: 'About',
         inHeaderNav: true,
       },
       {
-        link: 'header:visible nav a[href="/en/services"]',
+        link: 'header:visible nav a[href="/en/services"]:visible',
         url: '/en/services',
         h1: 'Services',
         inHeaderNav: true,
       },
       {
-        link: 'header:visible nav a[href="/en/resume"]',
+        link: 'header:visible nav a[href="/en/resume"]:visible',
         url: '/en/resume',
         h1: 'Adham Kishawi',
         inHeaderNav: true,
       },
       {
-        link: 'header:visible nav a[href="/en/faq"]',
+        // FAQ and Privacy live in the footer since the 2026-12-16 redesign (befb797).
+        link: 'footer:visible a[href="/en/faq"]',
         url: '/en/faq',
         h1: 'FAQ',
-        inHeaderNav: true,
+        inHeaderNav: false,
       },
       {
         link: 'footer:visible a[href="/en/privacy"]',
@@ -103,29 +104,51 @@ test.describe('navigation', () => {
         inHeaderNav: false,
       },
       {
-        link: 'header:visible nav a[href="/en"]',
+        // Home is the AK brand mark since the floating nav (d4cf974) — it sits
+        // outside the nav list, which carries no "Home" item (so no
+        // aria-current inside the nav on Home).
+        link: 'header:visible a[href="/en"]:not([hreflang])',
         url: '/en',
         h1: 'bilingual websites',
-        inHeaderNav: true,
+        inHeaderNav: false,
       },
     ]
 
+    // Below `lg` (mobile-360) the nav list lives in the menu drawer, which only
+    // renders while open (FloatingMobileDrawer) — open it before using it. The
+    // desktop nav stays in the DOM (display: none), hence `:visible` on links.
+    const menuButton = page.locator('header:visible button[aria-controls="studio-mobile-nav"]')
+    const openMenuIfCompact = async () => {
+      if (!(await menuButton.isVisible())) return
+      if ((await menuButton.getAttribute('aria-expanded')) !== 'true') await menuButton.click()
+      await expect(page.locator('#studio-mobile-nav nav')).toBeVisible()
+    }
+    const closeMenuIfOpen = async () => {
+      if ((await menuButton.isVisible()) && (await menuButton.getAttribute('aria-expanded')) === 'true') {
+        await menuButton.click()
+        await expect(page.locator('#studio-mobile-nav')).toHaveCount(0)
+      }
+    }
+
     for (const { link, url, h1, inHeaderNav } of stops) {
+      if (link.includes(' nav ')) await openMenuIfCompact()
       const target = page.locator(link)
       await target.scrollIntoViewIfNeeded()
       // Keyboard Enter avoids Next.js dev mode's floating bottom-corner portal overlay.
       await target.focus()
       await page.keyboard.press('Enter')
       await expect(page).toHaveURL(url, { timeout: 45_000 })
+      await openMenuIfCompact()
       if (inHeaderNav) {
         // The visible header marks the active route (contracts/routes.md §3).
-        await expect(page.locator('header:visible nav a[aria-current="page"]')).toHaveAttribute(
+        await expect(page.locator('header:visible nav a[aria-current="page"]:visible')).toHaveAttribute(
           'href',
           url,
         )
       } else {
-        await expect(page.locator('header:visible nav a[aria-current="page"]')).toHaveCount(0)
+        await expect(page.locator('header:visible nav a[aria-current="page"]:visible')).toHaveCount(0)
       }
+      await closeMenuIfOpen()
       await expect(page.getByRole('heading', { level: 1 })).toContainText(h1)
     }
   })
@@ -200,7 +223,7 @@ test.describe('Services page and Home strip', () => {
     await expect(beta).toContainText('Ongoing, monthly')
   })
 
-  test('orders the process steps by step number and shows only service-featured FAQs', async ({
+  test('orders the process steps by step number', async ({
     page,
   }) => {
     await page.goto('/en/services', { timeout: 90_000 })
@@ -213,15 +236,6 @@ test.describe('Services page and Home strip', () => {
     await expect(steps.first()).toContainText('1')
     await expect(steps.nth(1)).toContainText('Build in the open')
     await expect(steps.nth(1)).toContainText('2')
-
-    // Only the featuredOnServices pricing FAQ appears (the technical one is
-    // published but not featured; the draft never leaks).
-    await expect(page.locator('main:visible details')).toHaveCount(1)
-    await expect(page.locator('main:visible details summary')).toContainText(
-      'How do you price a project?',
-    )
-    await expect(page.locator('main:visible')).not.toContainText('Which stack do you ship?')
-    await expect(page.locator('main:visible')).not.toContainText('Draft secret question')
   })
 
   test('renders the Arabic Services RTL with the localized price', async ({ page }) => {
@@ -298,6 +312,7 @@ test.describe('Resume page', () => {
     await expect(page.locator('main:visible a[href^="mailto:"]')).toBeVisible()
   })
 })
+
 
 // ---------------------------------------------------------------------------
 // 4. FAQ (FR-013): grouped by topic in the canonical order, empty topics

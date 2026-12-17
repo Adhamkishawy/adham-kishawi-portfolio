@@ -1,0 +1,630 @@
+{
+  "_note": "Starter content (Feature 007, docs/rnd/05-studio-day-direction.md §8): honest, specific filler that replaces the TEMPORARY \"DEMO —\" preview entries and that Adham edits later from the dashboard. Every fact comes from his real repositories (this portfolio, a confidential multi-tenant SaaS control panel and a confidential script-to-video product built at work); company products are marked NDA with generic labels, and no client names, links, keys or invented metrics appear. There are NO testimonials on purpose (Principle VII): with fewer than 2 published testimonials the section hides itself. Created by `pnpm seed:starter` (local) / `pnpm seed:starter:remote` (production, only with Adham's approval), which first removes the DEMO entries and never overwrites existing ones. `books` is the About-page bookshelf: real Arabic books Adham reads (titles and authors only: no covers, no notes, years only where certain), seeded only into an empty `books` collection.",
+  "projects": [
+    {
+      "slug": "multi-tenant-saas-control-panel",
+      "category": "client",
+      "featured": true,
+      "sortOrder": 0,
+      "title": {
+        "en": "Control panel for a multi-tenant SaaS platform",
+        "ar": "لوحة تحكم لمنصة SaaS متعددة العملاء"
+      },
+      "summary": {
+        "en": "One bilingual Next.js app for three audiences — a public storefront, a customer portal and a staff console — backed by a NestJS and PostgreSQL API that isolates each customer's data.",
+        "ar": "تطبيق Next.js واحد بلغتين بيخدم 3 أنواع مستخدمين — واجهة عامة، وبوابة للعملاء، ولوحة لفريق التشغيل — وورا منه API بـ NestJS وPostgreSQL بيعزل بيانات كل عميل عن التاني."
+      },
+      "outcomeHeadline": {
+        "en": "Storefront, customer portal and staff console ship from one bilingual codebase",
+        "ar": "الواجهة العامة وبوابة العملاء ولوحة الفريق طالعين من كود واحد بلغتين"
+      },
+      "isNda": true,
+      "clientOrContext": {
+        "en": "Confidential — a company's SaaS platform (NDA)",
+        "ar": "سري — منصة SaaS لشركة (NDA)"
+      },
+      "year": "2026",
+      "duration": { "en": "Since November 2026 (ongoing)", "ar": "من نوفمبر 2026 (لسه مستمر)" },
+      "role": { "en": "Full-stack developer", "ar": "مطوّر Full-stack" },
+      "teamSize": {
+        "en": "2 developers + AI coding agents",
+        "ar": "مطوّرين اتنين + وكلاء برمجة بالذكاء الاصطناعي"
+      },
+      "skills": ["nextjs", "react", "typescript", "tailwind", "nodejs", "git"],
+      "contextProblem": {
+        "en": "The company needed one place to run a SaaS platform that sells several applications to many organizations: a public storefront with plans and a cost calculator, a portal where each customer's admins manage members, branches, subscriptions, billing and usage, and a console where the platform team manages customers, pricing, invoices and support.\n\nThe frontend had to ship before the real backend existed, work fully in English and Arabic (right-to-left), and never let one customer see another customer's data — not through a hidden button, a URL or a request header.",
+        "ar": "الشركة كانت محتاجة مكان واحد تدير منه منصة SaaS بتبيع كذا تطبيق لمؤسسات كتير: واجهة عامة فيها الباقات وحاسبة للتكلفة، وبوابة يدير منها الأدمن عند كل عميل الأعضاء والفروع والاشتراكات والفواتير والاستهلاك، ولوحة يدير منها فريق المنصة العملاء والأسعار والفواتير والدعم.\n\nالواجهة كان لازم تطلع قبل ما الباك إند الحقيقي يبقى موجود، وتشتغل بالكامل بالإنجليزي والعربي (من اليمين للشمال)، ومستحيل عميل يشوف بيانات عميل تاني — لا من زرار مستخبي، ولا من لينك، ولا من header في الطلب."
+      },
+      "roleAndAi": {
+        "en": "I worked across the frontend and the backend: the Next.js app and its server-side proxy layer (BFF), routing each audience to its own host, the bilingual right-to-left layouts, and NestJS backend features planned as written specs.\n\nMost of the code was written by AI coding agents — Claude Code, plus GLM, Codex and Antigravity — working from specs I prepared with them. My job was to split the work into features, brief the agents, review every diff, run the tests and quality gates, send work back when it was wrong, and land it. Architecture and scope decisions were made with the product owner, not by the AI.",
+        "ar": "اشتغلت على الواجهة والباك إند مع بعض: تطبيق Next.js وطبقة الـ BFF اللي على السيرفر، وتوجيه كل نوع مستخدمين على الـ host بتاعه، وتخطيطات العربي من اليمين للشمال، وفيتشرز في باك إند NestJS اتخططت كـ specs مكتوبة.\n\nمعظم الكود كتبه وكلاء برمجة بالذكاء الاصطناعي — Claude Code، ومعاه GLM وCodex وAntigravity — شغالين من specs جهّزتها معاهم. شغلي كان إني أقسّم الشغل لفيتشرز، وأكتب البريف للوكلاء، وأراجع كل تعديل، وأشغّل الاختبارات وبوابات الجودة، وأرجّع الشغل لو فيه غلط، وبعدين أدمجه. قرارات المعمارية والنطاق اتاخدت مع صاحب المنتج، مش الذكاء الاصطناعي."
+      },
+      "hardPart": {
+        "en": "Tenant isolation. Hiding screens in the UI is not security, so every query on customer-owned data runs through one database access boundary that sets the customer scope per transaction, and PostgreSQL row-level security refuses anything outside it. Tests that try to read one customer's data as another are part of the gates: if one of them passes, the feature does not ship.\n\nOn the frontend, the browser never holds an API token. Every call goes through the Next.js server, the session lives in an httpOnly cookie, and changes need a CSRF header and a matching origin.",
+        "ar": "عزل بيانات العملاء. إخفاء الشاشات في الواجهة مش أمان، فكل استعلام على بيانات عميل بيعدّي من بوابة واحدة للداتابيز بتحدد نطاق العميل في كل transaction، وRow-Level Security في PostgreSQL بترفض أي حاجة برّه النطاق ده. واختبارات بتحاول تقرا بيانات عميل وهي داخلة كعميل تاني جزء من بوابات الجودة: لو واحد فيهم نجح، الفيتشر مبتطلعش.\n\nوفي الواجهة، المتصفح عمره ما بيمسك توكن الـ API. كل طلب بيعدّي على سيرفر Next.js، والسيشن في كوكي httpOnly، وأي تعديل محتاج header للـ CSRF وorigin مطابق."
+      },
+      "outcome": {
+        "en": "The storefront, customer portal and staff console run from one bilingual codebase — first against a mock API that implements the same contracts as the real backend, then wired to the NestJS API feature by feature. The work is ongoing and the product is not public, so there are no live links or numbers here.",
+        "ar": "الواجهة العامة وبوابة العملاء ولوحة الفريق شغالين من كود واحد بلغتين — الأول على mock API بينفّذ نفس العقود اللي الباك إند الحقيقي بينفّذها، وبعدين اتوصلوا بـ API الـ NestJS فيتشر ورا فيتشر. الشغل لسه مستمر والمنتج مش منشور للعامة، فمفيش لينكات ولا أرقام هنا."
+      },
+      "learnings": {
+        "en": "Shared contracts let the frontend and the backend move without waiting for each other. Directing AI agents works when the spec is precise and the review is strict: the agents write fast, but every merge is still my responsibility.",
+        "ar": "العقود المشتركة بتخلّي الواجهة والباك إند يمشوا من غير ما حد فيهم يستنى التاني. وتوجيه وكلاء الذكاء الاصطناعي بينجح لما الـ spec يبقى دقيق والمراجعة صارمة: الوكلاء بيكتبوا بسرعة، بس كل دمج لسه مسؤوليتي أنا."
+      },
+      "visuals": [
+        {
+          "kind": "image",
+          "layout": "standard",
+          "src": "/work/multi-tenant-saas-control-panel.webp",
+          "alt": {
+            "en": "Painted illustration, not a screenshot: three framed panels with different abstract layouts on a desk, a key ring with three keys and colour-tabbed folders",
+            "ar": "رسمة مش لقطة شاشة: تلات براويز على مكتب كل واحد فيه تخطيط مختلف، وميدالية فيها تلات مفاتيح، وملفات بتابات ملوّنة"
+          },
+          "caption": {
+            "en": "An illustration of the idea: three audiences, one codebase, each tenant behind its own key. The product is under NDA, so no screenshots.",
+            "ar": "رسمة للفكرة: تلات أنواع مستخدمين وكود واحد، وكل عميل ورا مفتاحه. المنتج تحت NDA، فمفيش لقطات شاشة."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "bilingual-studio-portfolio",
+      "category": "product",
+      "featured": true,
+      "sortOrder": 1,
+      "title": {
+        "en": "This portfolio: a bilingual studio site",
+        "ar": "البورتفوليو ده: موقع استوديو بلغتين"
+      },
+      "summary": {
+        "en": "The site you are on: English and Egyptian Arabic, edited from a Payload dashboard, hosted on Cloudflare's free tier, with a custom two-factor login and a spam-protected contact form.",
+        "ar": "الموقع اللي أنت عليه دلوقتي: إنجليزي وعربي مصري، بيتعدّل من داشبورد Payload، ومستضاف على الباقة المجانية من Cloudflare، وفيه تسجيل دخول بخطوتين معمول مخصوص وفورم تواصل محمي من السبام."
+      },
+      "outcomeHeadline": {
+        "en": "Ships in English and Arabic from one dashboard, on free-tier hosting",
+        "ar": "بيطلع بالإنجليزي والعربي من داشبورد واحد، على استضافة مجانية"
+      },
+      "isNda": false,
+      "clientOrContext": { "en": "Self-initiated — my own site", "ar": "مشروع شخصي — موقعي أنا" },
+      "year": "2026",
+      "duration": { "en": "Since December 2026 (ongoing)", "ar": "من ديسمبر 2026 (لسه مستمر)" },
+      "role": {
+        "en": "Solo owner — direction, build and content",
+        "ar": "صاحب المشروع لوحدي — التوجيه والبناء والمحتوى"
+      },
+      "teamSize": {
+        "en": "1 developer + AI coding agents",
+        "ar": "مطوّر واحد + وكلاء برمجة بالذكاء الاصطناعي"
+      },
+      "skills": [
+        "nextjs",
+        "react",
+        "typescript",
+        "tailwind",
+        "payload",
+        "sqlite",
+        "cloudflare",
+        "git"
+      ],
+      "contextProblem": {
+        "en": "I needed a portfolio that speaks to two audiences — teams hiring a developer and clients looking for one — in both English and Egyptian Arabic, without either language feeling like a translation.\n\nThe constraints were strict: no monthly hosting bill, everything editable from a dashboard (projects, FAQ, services, availability, even the season shown in the studio), fast on mid-range phones, and usable with a keyboard and a screen reader.",
+        "ar": "كنت محتاج بورتفوليو يكلّم جمهورين — الشركات اللي عايزة توظّف مطوّر، والعملاء اللي بيدوّروا على حد يعملهم موقع — بالإنجليزي والعربي المصري، من غير ما أي لغة فيهم تحس إنها مترجمة.\n\nالقيود كانت واضحة: مفيش فاتورة استضافة شهرية، وكل حاجة تتعدّل من الداشبورد (المشاريع والأسئلة والخدمات والإتاحة، وحتى الموسم اللي ظاهر في الاستوديو)، وسريع على الموبايلات المتوسطة، وينفع يتستخدم بالكيبورد وقارئ الشاشة."
+      },
+      "roleAndAi": {
+        "en": "I set the direction, the constraints and the content, wrote the specs, and reviewed and tested every change before it landed. The code was written mostly by AI coding agents — Claude Code as the lead, with GLM and Antigravity on delegated tasks — working from those specs. The studio illustration concepts were made with AI image tools from my direction. Text drafts, including this starter text, were written with AI help and are reviewed and edited by me.",
+        "ar": "أنا اللي حددت الاتجاه والقيود والمحتوى، وكتبت الـ specs، وراجعت واختبرت كل تعديل قبل ما يندمج. الكود كتبه في الغالب وكلاء برمجة بالذكاء الاصطناعي — Claude Code في المقدمة، ومعاه GLM وAntigravity في مهام محددة — شغالين من الـ specs دي. وتصورات رسومات الاستوديو اتعملت بأدوات صور بالذكاء الاصطناعي على حسب توجيهي. ومسودات النصوص، ومنها النص ده، اتكتبت بمساعدة الذكاء الاصطناعي وأنا براجعها وأعدّلها."
+      },
+      "hardPart": {
+        "en": "Running a Payload dashboard on Cloudflare Workers Free. A measured spike showed the dashboard needs far more CPU per request than the free plan allows, so the dashboard runs only on my machine against the production database while the public site stays on the Worker. Every save sends a signed request that tells the live site to drop its cache, so edits show up right away without paying for a bigger plan.",
+        "ar": "تشغيل داشبورد Payload على باقة Cloudflare Workers المجانية. تجربة مقاسة وضّحت إن الداشبورد محتاج CPU في كل طلب أكتر بكتير من المسموح في الباقة المجانية، فالداشبورد بقى شغال على جهازي بس وبيكلّم الداتابيز الحقيقية، والموقع العام فاضل على الـ Worker. وكل حفظ بيبعت طلب موقّع بيقول للموقع الحي يمسح الكاش، فالتعديلات بتظهر على طول من غير ما أدفع في باقة أكبر."
+      },
+      "outcome": {
+        "en": "The site runs in English and Egyptian Arabic with proper right-to-left layouts, and every visitor-facing text comes from the dashboard. The owner login uses custom two-factor codes with backup codes, and contact messages are saved in the dashboard before any email goes out through Resend, behind a Cloudflare Turnstile check. Every feature has to pass typecheck, lint, unit, integration and Playwright tests in both languages, axe accessibility scans and Lighthouse checks before it is merged.",
+        "ar": "الموقع شغال بالإنجليزي والعربي المصري بتخطيط مظبوط من اليمين للشمال، وكل نص بيشوفه الزائر جاي من الداشبورد. تسجيل دخول صاحب الموقع بأكواد خطوتين معمولة مخصوص ومعاها أكواد احتياطية، ورسايل التواصل بتتحفظ في الداشبورد قبل ما أي إيميل يطلع عن طريق Resend، وورا تحقق Cloudflare Turnstile. وكل فيتشر لازم تعدّي typecheck وlint واختبارات unit وintegration وPlaywright باللغتين، وفحص وصولية بـ axe، وفحوصات Lighthouse قبل ما تندمج."
+      },
+      "learnings": {
+        "en": "Measure the risky part first: the spike caught the dashboard limit before any feature depended on it. And bilingual parity is a check, not a promise — a missing Arabic string fails the gates.",
+        "ar": "قيس الجزء الخطر الأول: التجربة كشفت حد الداشبورد قبل ما أي فيتشر تعتمد عليه. والتكافؤ بين اللغتين فحص مش وعد — أي نص عربي ناقص بيوقّع بوابات الجودة."
+      },
+      "visuals": [
+        {
+          "kind": "image",
+          "layout": "standard",
+          "src": "/work/bilingual-studio-portfolio.webp",
+          "alt": {
+            "en": "Screenshot of this site's English home page at night: the headline beside the painted studio with Adham by his desk",
+            "ar": "لقطة شاشة للصفحة الرئيسية للموقع ده بالإنجليزي بالليل: العنوان جنب الاستوديو المرسوم وأدهم جنب مكتبه"
+          },
+          "caption": {
+            "en": "The home page in the Lamp-on theme: the studio at night.",
+            "ar": "الصفحة الرئيسية في وضع النور الليلي: الاستوديو بالليل."
+          }
+        },
+        {
+          "kind": "image",
+          "layout": "standard",
+          "src": "/work/bilingual-studio-portfolio-ar.webp",
+          "alt": {
+            "en": "Screenshot of the Arabic home page by day: the text runs right to left while the painting stays unmirrored",
+            "ar": "لقطة شاشة للصفحة الرئيسية بالعربي بالنهار: الكلام من اليمين للشمال والرسمة زي ما هي من غير ما تتقلب"
+          },
+          "caption": {
+            "en": "The same page in Arabic: the layout mirrors, the art never does.",
+            "ar": "نفس الصفحة بالعربي: التخطيط بيتقلب، والرسمة لأ."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "script-to-video-saas",
+      "category": "client",
+      "featured": true,
+      "sortOrder": 2,
+      "title": {
+        "en": "Script-to-video SaaS for Arabic and English",
+        "ar": "منصة SaaS بتحوّل السكريبت لفيديو بالعربي والإنجليزي"
+      },
+      "summary": {
+        "en": "A web app that turns a pasted script into a short branded video: AI scene planning, stock footage, a voiceover, word-by-word captions in Arabic or English, and a server-side render to MP4.",
+        "ar": "تطبيق ويب بياخد سكريبت ويطلّع منه فيديو قصير بهوية البراند: تقسيم مشاهد بالذكاء الاصطناعي، ولقطات stock، وتعليق صوتي، وكابشن كلمة بكلمة بالعربي أو الإنجليزي، ورندر على السيرفر لملف MP4."
+      },
+      "outcomeHeadline": {
+        "en": "Turns an Arabic or English script into a captioned, branded video — in development",
+        "ar": "بيحوّل سكريبت عربي أو إنجليزي لفيديو بهوية البراند وعليه كابشن — لسه تحت التطوير"
+      },
+      "isNda": true,
+      "clientOrContext": {
+        "en": "Confidential — internal company product (NDA)",
+        "ar": "سري — منتج داخلي لشركة (NDA)"
+      },
+      "year": "2026",
+      "duration": { "en": "Since December 2026 (ongoing)", "ar": "من ديسمبر 2026 (لسه مستمر)" },
+      "role": {
+        "en": "Solo developer, directing AI coding agents",
+        "ar": "المطوّر الوحيد، وبوجّه وكلاء برمجة بالذكاء الاصطناعي"
+      },
+      "teamSize": {
+        "en": "1 developer + AI coding agents",
+        "ar": "مطوّر واحد + وكلاء برمجة بالذكاء الاصطناعي"
+      },
+      "skills": ["nextjs", "react", "typescript", "tailwind", "nodejs", "cloudflare", "git"],
+      "contextProblem": {
+        "en": "The company wanted short branded videos without filming: paste a script — or describe an idea and let AI draft one — and get back a faceless video with stock footage, a voiceover, music and captions, in Arabic or English, vertical or horizontal.\n\nIt also had to be cheap to run and easy to move: every outside service (AI model, voice, footage, storage, job queue) sits behind an interface, so the whole system can move to the company's own servers later.",
+        "ar": "الشركة كانت عايزة فيديوهات قصيرة بهوية البراند من غير تصوير: تحط سكريبت — أو توصف فكرة والذكاء الاصطناعي يكتبه — وترجعلك فيديو من غير وشوش فيه لقطات stock وتعليق صوتي ومزيكا وكابشن، بالعربي أو الإنجليزي، طولي أو عرضي.\n\nوكان لازم يبقى رخيص في التشغيل وسهل ينتقل: كل خدمة خارجية (موديل الذكاء الاصطناعي، والصوت، واللقطات، والتخزين، وطابور المهام) ورا interface، عشان السيستم كله يقدر يتنقل على سيرفرات الشركة بعدين."
+      },
+      "roleAndAi": {
+        "en": "I build it end to end as the only developer: product decisions agreed with management, a written spec for every feature, and a review of every change. The code is written mostly by AI coding agents (Claude Code, GLM, Codex and Antigravity) that I brief, review, test and land. Inside the product, an AI model splits the script into scenes and suggests footage keywords — that is a feature of the app, not a shortcut in building it.",
+        "ar": "ببنيه من الأول للآخر كمطوّر وحيد: قرارات المنتج متفق عليها مع الإدارة، وspec مكتوب لكل فيتشر، ومراجعة لكل تعديل. الكود بيكتبه في الغالب وكلاء برمجة بالذكاء الاصطناعي (Claude Code وGLM وCodex وAntigravity)، وأنا اللي بكتبلهم البريف وبراجع وبختبر وبدمج. وجوه المنتج نفسه، فيه موديل ذكاء اصطناعي بيقسّم السكريبت لمشاهد ويقترح كلمات البحث عن اللقطات — ودي ميزة في التطبيق، مش اختصار في بنائه."
+      },
+      "hardPart": {
+        "en": "Arabic captions that stay in sync. The voice service returns a timing for every word, and those timings drive the word-by-word captions directly — no second speech-recognition pass. The Arabic text then has to be shaped and laid out right-to-left inside the video itself, which means rendering subtitles with FFmpeg and libass in a Docker worker and checking real Arabic output, not just English.",
+        "ar": "كابشن عربي متزامن مع الصوت. خدمة الصوت بترجّع توقيت كل كلمة، والتوقيتات دي هي اللي بتحرّك الكابشن كلمة بكلمة على طول — من غير مرحلة تانية للتعرّف على الكلام. وبعدين النص العربي لازم يتشكّل ويتكتب من اليمين للشمال جوه الفيديو نفسه، وده معناه رندر الترجمة بـ FFmpeg وlibass جوه worker في Docker، والتأكد من ناتج عربي حقيقي، مش إنجليزي بس."
+      },
+      "outcome": {
+        "en": "The brand kit (logo, colors, fonts, voice, music and a media library) and the script-to-video flow — storyboard, scene review and render — are built and tested in development. Payments are built against a sandbox and switched off for the internal demo. The product is not public yet, so there are no links or usage numbers here.",
+        "ar": "الـ brand kit (اللوجو والألوان والخطوط والصوت والمزيكا ومكتبة الميديا) ومسار السكريبت للفيديو — المشاهد ومراجعتها والرندر — متبنيين ومتختبرين في بيئة التطوير. الدفع متبني على sandbox ومقفول في الديمو الداخلي. المنتج لسه مش منشور للعامة، فمفيش لينكات ولا أرقام استخدام هنا."
+      },
+      "learnings": {
+        "en": "Put every provider behind an interface from day one: switching the voice or the footage source is a configuration change, not a rewrite. And test the Arabic path first — that is where rendering breaks.",
+        "ar": "حط كل مزوّد خدمة ورا interface من أول يوم: تغيير مصدر الصوت أو اللقطات بقى تعديل في الإعدادات، مش إعادة كتابة. واختبر المسار العربي الأول — هو المكان اللي الرندر بيبوظ فيه."
+      },
+      "visuals": [
+        {
+          "kind": "image",
+          "layout": "standard",
+          "src": "/work/script-to-video-saas.webp",
+          "alt": {
+            "en": "Painted illustration, not a screenshot: script pages on a desk flow into a film strip, a small screen with an empty caption bar and a desk microphone",
+            "ar": "رسمة مش لقطة شاشة: ورق سكريبت على مكتب بيتحوّل لشريط فيلم، وشاشة صغيرة عليها شريط كابشن فاضي، وميكروفون مكتب"
+          },
+          "caption": {
+            "en": "An illustration of the idea: a written script becomes a captioned video. The product is under NDA, so no screenshots.",
+            "ar": "رسمة للفكرة: سكريبت مكتوب بيتحوّل لفيديو عليه كابشن. المنتج تحت NDA، فمفيش لقطات شاشة."
+          }
+        }
+      ]
+    }
+  ],
+  "services": [
+    {
+      "title": { "en": "Bilingual business website", "ar": "موقع شركة بلغتين" },
+      "idealFor": {
+        "en": "Businesses and freelancers in Egypt and the region who need a fast site that works properly in English and Arabic.",
+        "ar": "الشركات والفريلانسرز في مصر والمنطقة اللي محتاجين موقع سريع وشغال صح بالإنجليزي والعربي."
+      },
+      "summary": {
+        "en": "I design and build your site in English and Arabic from the start — right-to-left done properly, not flipped at the end — with a dashboard where you edit your own text, services and work. I keep pages light so they open fast on phones, and I check keyboard and screen-reader use before launch.",
+        "ar": "بصمّم وأبني موقعك بالإنجليزي والعربي من الأول — والاتجاه من اليمين للشمال متظبط صح، مش معكوس في الآخر وخلاص — ومعاه داشبورد تعدّل منه نصوصك وخدماتك وشغلك بنفسك. وبخلّي الصفحات خفيفة عشان تفتح بسرعة على الموبايل، وبراجع الاستخدام بالكيبورد وقارئ الشاشة قبل الإطلاق."
+      },
+      "deliverables": [
+        {
+          "item": {
+            "en": "Pages designed and built in English and Arabic (RTL)",
+            "ar": "صفحات متصممة ومتبنية بالإنجليزي والعربي (RTL)"
+          }
+        },
+        {
+          "item": {
+            "en": "A dashboard to edit your content without code",
+            "ar": "داشبورد تعدّل منه محتواك من غير كود"
+          }
+        },
+        {
+          "item": {
+            "en": "A contact form with spam protection",
+            "ar": "فورم تواصل محمي من السبام"
+          }
+        },
+        {
+          "item": {
+            "en": "Launch on hosting that fits your budget, free tiers first",
+            "ar": "إطلاق على استضافة على قد ميزانيتك، والباقات المجانية الأول"
+          }
+        },
+        {
+          "item": {
+            "en": "A walkthrough of how to edit and update the site",
+            "ar": "جلسة أشرحلك فيها إزاي تعدّل وتحدّث الموقع"
+          }
+        }
+      ],
+      "startingPrice": {},
+      "timelineEstimate": {
+        "en": "Usually 3–6 weeks, depending on scope",
+        "ar": "غالبًا من 3 لـ 6 أسابيع حسب النطاق"
+      },
+      "featuredOnHome": true,
+      "sortOrder": 0
+    },
+    {
+      "title": { "en": "Web app or MVP", "ar": "تطبيق ويب أو نسخة أولى (MVP)" },
+      "idealFor": {
+        "en": "Founders and teams who want to test an idea with a working product, in one language or both.",
+        "ar": "المؤسسين والفرق اللي عايزين يجرّبوا فكرة بمنتج شغال فعلًا، بلغة واحدة أو باللغتين."
+      },
+      "summary": {
+        "en": "We agree on the two or three flows that carry the idea, and I build those first — accounts, data and an admin view only where they are really needed. You get a preview link early and see progress every week. I work with AI coding agents to move faster, and I review every change before it reaches you.",
+        "ar": "بنتفق على المسارين أو التلاتة اللي شايلين الفكرة، وأبنيهم الأول — حسابات وداتا ولوحة أدمن بس لو محتاجينهم فعلًا. بتاخد لينك معاينة بدري وبتشوف التقدم كل أسبوع. وبشتغل مع وكلاء برمجة بالذكاء الاصطناعي عشان نتحرك أسرع، وبراجع كل تعديل قبل ما يوصلك."
+      },
+      "deliverables": [
+        {
+          "item": {
+            "en": "Core flows agreed in writing before building",
+            "ar": "المسارات الأساسية متفق عليها كتابةً قبل البناء"
+          }
+        },
+        {
+          "item": { "en": "Weekly preview links", "ar": "لينكات معاينة كل أسبوع" }
+        },
+        {
+          "item": {
+            "en": "Automated tests for the critical paths",
+            "ar": "اختبارات أوتوماتيك للمسارات المهمة"
+          }
+        },
+        {
+          "item": {
+            "en": "Full code handover with setup notes",
+            "ar": "تسليم الكود كامل مع ملاحظات التشغيل"
+          }
+        }
+      ],
+      "startingPrice": {},
+      "timelineEstimate": {
+        "en": "Usually 6–12 weeks, depending on scope",
+        "ar": "غالبًا من 6 لـ 12 أسبوع حسب النطاق"
+      },
+      "featuredOnHome": true,
+      "sortOrder": 1
+    },
+    {
+      "title": {
+        "en": "Performance & accessibility audit",
+        "ar": "مراجعة الأداء والوصولية"
+      },
+      "idealFor": {
+        "en": "Teams with a site that feels slow on phones, or that fails accessibility checks.",
+        "ar": "الفرق اللي عندها موقع تقيل على الموبايل، أو بيقع في فحوصات الوصولية."
+      },
+      "summary": {
+        "en": "I measure your key pages with Lighthouse and Core Web Vitals data where it exists, test them with a keyboard and a screen reader against WCAG 2.2 AA, and run automated axe scans. You get a written report with each issue, why it matters and how to fix it, ordered by impact. If you want, I fix them too, as a separate step.",
+        "ar": "بقيس الصفحات المهمة عندك بـ Lighthouse وبيانات Core Web Vitals لو موجودة، وبجرّبها بالكيبورد وقارئ الشاشة على معايير WCAG 2.2 AA، وبشغّل فحص أوتوماتيك بـ axe. بتاخد تقرير مكتوب فيه كل مشكلة، وليه مهمة، وتتصلح إزاي، ومترتبة حسب تأثيرها. ولو حابب، أصلّحها كمان كخطوة منفصلة."
+      },
+      "deliverables": [
+        {
+          "item": {
+            "en": "Measurements of your key pages (lab, and field data where available)",
+            "ar": "قياسات للصفحات المهمة (معملية، وميدانية لو متاحة)"
+          }
+        },
+        {
+          "item": {
+            "en": "Keyboard, screen-reader and axe accessibility review",
+            "ar": "مراجعة وصولية بالكيبورد وقارئ الشاشة وaxe"
+          }
+        },
+        {
+          "item": {
+            "en": "A prioritized fix list in plain language",
+            "ar": "قائمة إصلاحات مترتبة بالأولوية وبكلام بسيط"
+          }
+        },
+        {
+          "item": {
+            "en": "Optional: I implement the fixes",
+            "ar": "اختياري: أنفّذ الإصلاحات بنفسي"
+          }
+        }
+      ],
+      "startingPrice": {},
+      "timelineEstimate": {
+        "en": "Usually 1–2 weeks",
+        "ar": "غالبًا من أسبوع لأسبوعين"
+      },
+      "featuredOnHome": true,
+      "sortOrder": 2
+    }
+  ],
+  "timeline": [
+    {
+      "entryType": "experience",
+      "organization": { "en": "Craft Crew", "ar": "Craft Crew" },
+      "title": { "en": "Web developer", "ar": "مطوّر ويب" },
+      "timeframe": { "en": "2026 – Present", "ar": "من 2026 لحد دلوقتي" },
+      "highlights": [
+        {
+          "text": {
+            "en": "Building the bilingual frontend and parts of the NestJS + PostgreSQL backend of a multi-tenant SaaS control panel",
+            "ar": "ببني الواجهة بلغتين وأجزاء من الباك إند (NestJS وPostgreSQL) للوحة تحكم منصة SaaS متعددة العملاء"
+          }
+        },
+        {
+          "text": {
+            "en": "Building a script-to-video product end to end: AI scene planning, voiceover, Arabic captions and FFmpeg rendering",
+            "ar": "ببني منتج بيحوّل السكريبت لفيديو من الأول للآخر: تقسيم مشاهد بالذكاء الاصطناعي، وتعليق صوتي، وكابشن عربي، ورندر بـ FFmpeg"
+          }
+        },
+        {
+          "text": {
+            "en": "Running the work through written specs and AI coding agents, reviewing and testing every change before it lands",
+            "ar": "بمشّي الشغل بـ specs مكتوبة ووكلاء برمجة بالذكاء الاصطناعي، وبراجع وبختبر كل تعديل قبل ما يندمج"
+          }
+        }
+      ],
+      "sortOrder": 0
+    }
+  ],
+  "faq": [
+    {
+      "topic": "hiring",
+      "question": {
+        "en": "What kind of work do you do?",
+        "ar": "بتشتغل في إيه بالظبط؟"
+      },
+      "answer": {
+        "en": "I build web products with Next.js, TypeScript and Node.js, across the frontend and the backend. I'm strongest where bilingual English/Arabic interfaces, accessibility and performance matter. Whether I'm open to a new role or project right now is shown in the availability badge at the top of the site — it comes from my dashboard, so it stays current.",
+        "ar": "ببني منتجات ويب بـ Next.js وTypeScript وNode.js، في الواجهة والباك إند. وأقوى حاجة عندي الواجهات اللي بالإنجليزي والعربي، والوصولية، والأداء. ولو عايز تعرف أنا متاح لوظيفة أو مشروع جديد دلوقتي ولا لأ، بص على شارة الإتاحة اللي فوق في الموقع — جاية من الداشبورد بتاعي، فدايمًا محدّثة."
+      },
+      "featuredOnServices": false,
+      "sortOrder": 0
+    },
+    {
+      "topic": "hiring",
+      "question": {
+        "en": "How do you use AI in your work?",
+        "ar": "بتستخدم الذكاء الاصطناعي في شغلك إزاي؟"
+      },
+      "answer": {
+        "en": "I work with AI coding agents such as Claude Code every day. I write the spec, brief the agent, review every change, run the tests and decide what lands. The agent types faster than I do; the judgment and the responsibility stay mine. Every case study on this site says exactly what AI did on that project.",
+        "ar": "بشتغل كل يوم مع وكلاء برمجة بالذكاء الاصطناعي زي Claude Code. أنا اللي بكتب الـ spec، وبدي البريف للوكيل، وبراجع كل تعديل، وبشغّل الاختبارات، وبقرر إيه اللي يندمج. الوكيل بيكتب أسرع مني، لكن القرار والمسؤولية فاضلين عندي. وكل دراسة حالة في الموقع بتقول بالظبط الذكاء الاصطناعي عمل إيه في المشروع ده."
+      },
+      "featuredOnServices": false,
+      "sortOrder": 1
+    },
+    {
+      "topic": "freelance",
+      "question": {
+        "en": "How do we start a project together?",
+        "ar": "نبدأ مشروع مع بعض إزاي؟"
+      },
+      "answer": {
+        "en": "Send me a short message through the contact form or WhatsApp with what you need and when you need it. We then have one call to agree on the scope, and I send a written proposal with the deliverables, milestones and cost before any work starts. After that you see progress on a preview link every week until launch.",
+        "ar": "ابعتلي رسالة قصيرة من فورم التواصل أو على واتساب، قولّي فيها محتاج إيه ومحتاجه إمتى. بعدها بنعمل مكالمة واحدة نتفق فيها على النطاق، وببعتلك عرض مكتوب فيه المخرجات والمراحل والتكلفة قبل ما أي شغل يبدأ. وبعد كده بتشوف التقدم على لينك معاينة كل أسبوع لحد الإطلاق."
+      },
+      "featuredOnServices": true,
+      "sortOrder": 2
+    },
+    {
+      "topic": "pricing",
+      "question": {
+        "en": "How much does a website cost?",
+        "ar": "الموقع بيتكلف كام؟"
+      },
+      "answer": {
+        "en": "It depends on the number of pages, the features and how much content is ready, so I don't publish fixed prices. After a short call I send a written quote with the exact cost and what it includes, so there are no surprises later.",
+        "ar": "ده بيعتمد على عدد الصفحات والمميزات والمحتوى الجاهز قد إيه، فمش بحط أسعار ثابتة. بعد مكالمة قصيرة ببعتلك عرض سعر مكتوب فيه التكلفة بالظبط وبيشمل إيه، فمفيش مفاجآت بعدين."
+      },
+      "featuredOnServices": true,
+      "sortOrder": 3
+    },
+    {
+      "topic": "freelance",
+      "question": {
+        "en": "Will I be able to edit the site myself?",
+        "ar": "هقدر أعدّل الموقع بنفسي؟"
+      },
+      "answer": {
+        "en": "Yes. The sites I build come with a dashboard where you change your text, services and listings in both languages without touching code. Before handover I walk you through it, so you are not dependent on me for every small change.",
+        "ar": "أيوه. المواقع اللي ببنيها بيبقى معاها داشبورد تغيّر منه نصوصك وخدماتك والحاجات اللي بتعرضها باللغتين من غير ما تلمس الكود. وقبل التسليم بشرحهولك خطوة بخطوة، عشان متبقاش محتاجني في كل تعديل صغير."
+      },
+      "featuredOnServices": true,
+      "sortOrder": 4
+    },
+    {
+      "topic": "technical",
+      "question": {
+        "en": "Do you build Arabic sites properly, or just translate them?",
+        "ar": "بتعمل المواقع العربي صح، ولا بتترجمها وخلاص؟"
+      },
+      "answer": {
+        "en": "Arabic is planned from the first day, not added at the end. Layouts use CSS logical properties so they flip correctly for right-to-left, illustrations are never mirrored, fonts are chosen for Arabic, and every text has to exist in both languages before it can be published. This site works exactly that way.",
+        "ar": "العربي بيتخطط من أول يوم، مش بيتضاف في الآخر. التخطيط معمول بخصائص CSS المنطقية فبيتقلب صح من اليمين للشمال، والرسومات عمرها ما بتتعكس، والخطوط بتتختار عشان تناسب العربي، وأي نص لازم يبقى موجود باللغتين قبل ما يتنشر. والموقع ده نفسه شغال بالطريقة دي بالظبط."
+      },
+      "featuredOnServices": false,
+      "sortOrder": 5
+    },
+    {
+      "topic": "technical",
+      "question": {
+        "en": "Which technologies do you work with?",
+        "ar": "بتشتغل بأنهي تقنيات؟"
+      },
+      "answer": {
+        "en": "Mostly Next.js, React, TypeScript and Tailwind on the frontend; Node.js with Payload CMS or NestJS and SQL databases (SQLite/D1, PostgreSQL) on the backend; and Cloudflare for hosting. I pick the stack to fit your budget and your team, and I prefer free tiers and open-source tools wherever they are enough.",
+        "ar": "غالبًا Next.js وReact وTypeScript وTailwind في الواجهة؛ وNode.js مع Payload CMS أو NestJS وقواعد بيانات SQL (زي SQLite/D1 وPostgreSQL) في الباك إند؛ وCloudflare للاستضافة. وباختار التقنيات على حسب ميزانيتك وفريقك، وبفضّل الباقات المجانية والأدوات مفتوحة المصدر طول ما هي كفاية."
+      },
+      "featuredOnServices": false,
+      "sortOrder": 6
+    }
+  ],
+  "books": [
+    {
+      "title": { "en": "Utopia", "ar": "يوتوبيا" },
+      "author": { "en": "Ahmed Khaled Tawfik", "ar": "أحمد خالد توفيق" },
+      "year": 2008,
+      "spineColor": "oxblood",
+      "favorite": true,
+      "shelfOrder": 1
+    },
+    {
+      "title": { "en": "Paranormal", "ar": "ما وراء الطبيعة" },
+      "author": { "en": "Ahmed Khaled Tawfik", "ar": "أحمد خالد توفيق" },
+      "spineColor": "forest",
+      "favorite": true,
+      "shelfOrder": 2
+    },
+    {
+      "title": { "en": "Fantasia", "ar": "فانتازيا" },
+      "author": { "en": "Ahmed Khaled Tawfik", "ar": "أحمد خالد توفيق" },
+      "spineColor": "plum",
+      "favorite": true,
+      "shelfOrder": 3
+    },
+    {
+      "title": { "en": "Safari", "ar": "سفاري" },
+      "author": { "en": "Ahmed Khaled Tawfik", "ar": "أحمد خالد توفيق" },
+      "spineColor": "sand",
+      "favorite": true,
+      "shelfOrder": 4
+    },
+    {
+      "title": { "en": "Fi Mamar al-Fe'ran", "ar": "في ممر الفئران" },
+      "author": { "en": "Ahmed Khaled Tawfik", "ar": "أحمد خالد توفيق" },
+      "spineColor": "slate",
+      "favorite": true,
+      "shelfOrder": 5
+    },
+    {
+      "title": { "en": "Al-Sanga", "ar": "السنجة" },
+      "author": { "en": "Ahmed Khaled Tawfik", "ar": "أحمد خالد توفيق" },
+      "spineColor": "rust",
+      "favorite": true,
+      "shelfOrder": 6
+    },
+    {
+      "title": { "en": "Like Icarus", "ar": "مثل إيكاروس" },
+      "author": { "en": "Ahmed Khaled Tawfik", "ar": "أحمد خالد توفيق" },
+      "spineColor": "navy",
+      "favorite": true,
+      "shelfOrder": 7
+    },
+    {
+      "title": { "en": "Shaabeeb", "ar": "شآبيب" },
+      "author": { "en": "Ahmed Khaled Tawfik", "ar": "أحمد خالد توفيق" },
+      "spineColor": "teal",
+      "favorite": true,
+      "shelfOrder": 8
+    },
+    {
+      "title": { "en": "Qahwa bil-Uranium", "ar": "قهوة باليورانيوم" },
+      "author": { "en": "Ahmed Khaled Tawfik", "ar": "أحمد خالد توفيق" },
+      "spineColor": "linen",
+      "favorite": true,
+      "shelfOrder": 9
+    },
+    {
+      "title": { "en": "El-Khorouj an El-Nass", "ar": "الخروج عن النص" },
+      "author": { "en": "Dr. Mohamed Taha", "ar": "د. محمد طه" },
+      "spineColor": "olive",
+      "favorite": true,
+      "shelfOrder": 10
+    },
+    {
+      "title": { "en": "Alaqat Khatira", "ar": "علاقات خطرة" },
+      "author": { "en": "Dr. Mohamed Taha", "ar": "د. محمد طه" },
+      "spineColor": "oxblood",
+      "favorite": true,
+      "shelfOrder": 11
+    },
+    {
+      "title": { "en": "La' be-Ta'm el-Flamenco", "ar": "لأ بطعم الفلامنكو" },
+      "author": { "en": "Dr. Mohamed Taha", "ar": "د. محمد طه" },
+      "spineColor": "tobacco",
+      "favorite": true,
+      "shelfOrder": 12
+    },
+    {
+      "title": { "en": "Palace Walk", "ar": "بين القصرين" },
+      "author": { "en": "Naguib Mahfouz", "ar": "نجيب محفوظ" },
+      "year": 1956,
+      "spineColor": "navy",
+      "favorite": false,
+      "shelfOrder": 13
+    },
+    {
+      "title": { "en": "Children of the Alley", "ar": "أولاد حارتنا" },
+      "author": { "en": "Naguib Mahfouz", "ar": "نجيب محفوظ" },
+      "spineColor": "linen",
+      "favorite": false,
+      "shelfOrder": 14
+    },
+    {
+      "title": { "en": "Granada Trilogy", "ar": "ثلاثية غرناطة" },
+      "author": { "en": "Radwa Ashour", "ar": "رضوى عاشور" },
+      "spineColor": "teal",
+      "favorite": false,
+      "shelfOrder": 15
+    },
+    {
+      "title": { "en": "The Blue Elephant", "ar": "الفيل الأزرق" },
+      "author": { "en": "Ahmed Mourad", "ar": "أحمد مراد" },
+      "year": 2012,
+      "spineColor": "slate",
+      "favorite": false,
+      "shelfOrder": 16
+    },
+    {
+      "title": { "en": "Azazeel", "ar": "عزازيل" },
+      "author": { "en": "Youssef Ziedan", "ar": "يوسف زيدان" },
+      "year": 2008,
+      "spineColor": "sand",
+      "favorite": false,
+      "shelfOrder": 17
+    },
+    {
+      "title": { "en": "The Days", "ar": "الأيام" },
+      "author": { "en": "Taha Hussein", "ar": "طه حسين" },
+      "spineColor": "tobacco",
+      "favorite": false,
+      "shelfOrder": 18
+    },
+    {
+      "title": { "en": "Sunset Oasis", "ar": "واحة الغروب" },
+      "author": { "en": "Bahaa Taher", "ar": "بهاء طاهر" },
+      "year": 2006,
+      "spineColor": "rust",
+      "favorite": false,
+      "shelfOrder": 19
+    }
+  ]
+}

@@ -5,12 +5,16 @@ import { notFound } from 'next/navigation'
 
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
+import Bookshelf from '@/components/portfolio/Bookshelf'
 import Paragraphs from '@/components/portfolio/Paragraphs'
 import TimelineList from '@/components/portfolio/TimelineList'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
+import SplitWords from '@/components/studio/SplitWords'
 import StudioPropFrame from '@/components/studio/StudioPropFrame'
+import InkwellScrollComic from '@/components/ui/inkwell-scroll-comic'
 import { routing } from '@/i18n/routing'
 import { getPublicAboutProfileSafe } from '@/lib/content/about'
+import { getPublishedBooksSafe } from '@/lib/content/books'
 import { getPublishedTimelineSafe } from '@/lib/content/timeline'
 import { buildPageMetadata } from '@/lib/metadata'
 import { getPublicSettingsSafe } from '@/lib/settings'
@@ -35,7 +39,8 @@ export async function generateMetadata({ params }: AboutPageProps): Promise<Meta
 // T049 (US2, FR-010): the About page — story, optional real photo, values,
 // spoken languages and the compact experience / education timeline. Every
 // optional block comes from the dashboard readers and omits itself cleanly
-// when empty (FR-021). Zero client JS.
+// when empty (FR-021). The bookshelf is the one client island (keyboard
+// browsing + the detail card); its spines are server-rendered HTML.
 export default async function AboutPage({ params }: AboutPageProps) {
   const { locale } = await params
 
@@ -63,9 +68,10 @@ export default async function AboutPage({ params }: AboutPageProps) {
     )
   }
 
-  const [profile, timeline] = await Promise.all([
+  const [profile, timeline, books] = await Promise.all([
     getPublicAboutProfileSafe(locale),
     getPublishedTimelineSafe(locale),
+    getPublishedBooksSafe(locale),
   ])
   const t = await getTranslations({ locale, namespace: 'about' })
 
@@ -84,6 +90,33 @@ export default async function AboutPage({ params }: AboutPageProps) {
             {t('title')}
           </h1>
 
+          <section id="studio-story" aria-labelledby="studio-comic-heading" data-reveal>
+            <h2
+              id="studio-comic-heading"
+              className="mb-4 font-[family-name:var(--font-display)] text-2xl font-medium"
+            >
+              {t('comic.sectionHeading')}
+            </h2>
+            <InkwellScrollComic
+              locale={locale}
+              name={s.owner.name}
+              chapterPrefix={t('comic.chapterPrefix')}
+              scrollHint={t('comic.scrollHint')}
+              outroTitle={t('comic.outroTitle')}
+              outroSubtitle={t('comic.outroSubtitle')}
+              cta={{ label: t('comic.ctaLabel'), href: '/contact' }}
+              panelAlts={[t('comic.panelOneAlt'), t('comic.panelTwoAlt'), t('comic.panelThreeAlt')]}
+              captions={[
+                t('comic.cap1'),
+                t('comic.cap2'),
+                t('comic.cap3'),
+                t('comic.cap4'),
+                t('comic.cap5'),
+                t('comic.cap6'),
+              ]}
+            />
+          </section>
+
           {profile ? (
             <>
               {/* FR-025: the real photo, never mirrored in RTL — the `dir="ltr"`
@@ -93,6 +126,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
               {profile.photo ? (
                 <StudioPropFrame as="div" slot="prop-about-photo">
                   <div dir="ltr" className="flex">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={profile.photo.src}
                       alt={profile.photo.alt}
@@ -204,6 +238,35 @@ export default async function AboutPage({ params }: AboutPageProps) {
                 </div>
               </StudioPropFrame>
             )
+          ) : null}
+
+          {/* "My bookshelf / مكتبتي": the real books Adham reads, as spines.
+              Omitted entirely while no book is published. */}
+          {books.length > 0 ? (
+            <section id="bookshelf" aria-labelledby="bookshelf-heading" data-reveal>
+              <h2
+                id="bookshelf-heading"
+                className="font-[family-name:var(--font-display)] text-2xl font-medium"
+              >
+                <SplitWords text={t('bookshelf.heading')} />
+              </h2>
+              <p data-reveal-lead className="mt-2 max-w-[40rem] text-muted">
+                {t('bookshelf.subtitle')}
+              </p>
+              <div data-reveal-lead className="mt-6">
+                <Bookshelf
+                  books={books}
+                  isRtl={locale === 'ar'}
+                  labels={{
+                    shelf: t('bookshelf.shelfLabel'),
+                    hint: t('bookshelf.hint'),
+                    favorite: t('bookshelf.favorite'),
+                    published: t('bookshelf.published'),
+                    close: t('bookshelf.close'),
+                  }}
+                />
+              </div>
+            </section>
           ) : null}
         </div>
       </main>

@@ -74,8 +74,7 @@ const POPULATED_STUDIO_PAGES: readonly string[] = process.env.E2E_BASE_URL
     ]
 
 // Compact scans on mobile-360/reduced-motion: the home pages plus a
-// representative Feature 002 slice (the filterable Work index and the
-// long-form FAQ). Everything else is desktop-scanned above.
+// representative Feature 002 slice.
 const COMPACT_PAGES: readonly string[] = [
   '/en',
   '/ar',
@@ -111,10 +110,6 @@ for (const appearance of ['day', 'night'] as const) {
       // script: the inline pre-paint script then paints the requested look
       // with no flash. (Payload's admin ignores it — still scanned as-is.)
       await page.addInitScript(seedStoredAppearance, appearance)
-      // Feature 005: skip the first-visit intro veil — the scan targets the steady state.
-      await page.addInitScript(() => {
-        try { sessionStorage.setItem('studio-intro-seen', '1') } catch {}
-      })
 
       await page.goto(path) // 404s intentionally return 404; the DOM is what matters
 
@@ -131,10 +126,6 @@ for (const appearance of ['day', 'night'] as const) {
       test.setTimeout(120_000) // the 3101 dev server compiles the route on first hit
 
       await page.addInitScript(seedStoredAppearance, appearance)
-      // Feature 005: skip the first-visit intro veil — the scan targets the steady state.
-      await page.addInitScript(() => {
-        try { sessionStorage.setItem('studio-intro-seen', '1') } catch {}
-      })
 
       await page.route('**/images/e2e/**', (route) =>
         route.fulfill({ contentType: 'image/svg+xml', body: TINY_SVG }),
@@ -153,10 +144,6 @@ for (const appearance of ['day', 'night'] as const) {
       test.setTimeout(120_000) // the 3101 dev server compiles the route on first hit
 
       await page.addInitScript(seedStoredAppearance, appearance)
-      // Feature 005: skip the first-visit intro veil — the scan targets the steady state.
-      await page.addInitScript(() => {
-        try { sessionStorage.setItem('studio-intro-seen', '1') } catch {}
-      })
 
       // No page.route needed here: the populated surfaces render inline
       // StudioPropArtwork SVGs and text-only ProjectCards — fixture media
@@ -209,9 +196,6 @@ for (const appearance of ['day', 'night'] as const) {
     )
 
     await page.addInitScript(seedStoredAppearance, appearance)
-    await page.addInitScript(() => {
-      try { sessionStorage.setItem('studio-intro-seen', '1') } catch {}
-    })
 
     await page.goto('/en')
 
@@ -261,9 +245,6 @@ for (const appearance of ['day', 'night'] as const) {
 
     const locale = test.info().project.name === 'ar-desktop' ? 'ar' : 'en'
     await page.addInitScript(seedStoredAppearance, appearance)
-    await page.addInitScript(() => {
-      try { sessionStorage.setItem('studio-intro-seen', '1') } catch {}
-    })
 
     await page.goto(`/${locale}/contact`)
     // Wait for Turnstile test token so submit reaches validation (not verification retry)

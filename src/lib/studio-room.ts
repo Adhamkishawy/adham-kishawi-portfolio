@@ -6,25 +6,21 @@
  * - Mood is handled by CSS custom properties (`data-appearance` on <html>), so
  *   layers carry no day/night duplication here — `mood: 'css'` documents that.
  * - `seasonSlot` marks which pieces the `[data-season]` presets retint
- *   (window view / room prop accents), matching Feature 003's contract.
+ *   (room prop accents), matching Feature 003's contract. Since 2026-12-16
+ *   only the floor carries a slot: the gutter furniture (window, gallery,
+ *   bookcase, door) was removed (docs/rnd/05-studio-day-direction.md §5). The
+ *   hero's own window keeps its season theme via `data-season-window` in
+ *   StudioHero — that is not a room layer.
  * - `parallax` is a 0…1 differential rate factor; the US3 runtime multiplies
  *   it by PARALLAX_MAX_DISPLACEMENT_PX (≤ 24 px, research §5). 0 = scrolls
- *   exactly with the page (the default for anchored furniture).
+ *   exactly with the page.
  * - `rtlInvariant` is always true and enforced by a unit test: room art uses
  *   physical coordinates and is NEVER mirrored in Arabic (constitution II).
  */
 
-export type RoomLayerId =
-  | 'wall'
-  | 'wainscot'
-  | 'ceiling'
-  | 'window'
-  | 'door'
-  | 'gallery'
-  | 'bookcase'
-  | 'floor'
+export type RoomLayerId = 'wall' | 'wainscot' | 'ceiling' | 'floor'
 
-export type RoomSeasonSlot = 'window' | 'room-props'
+export type RoomSeasonSlot = 'room-props'
 
 export type RoomLayer = {
   id: RoomLayerId
@@ -42,10 +38,6 @@ export const ROOM_LAYERS: readonly RoomLayer[] = [
   { id: 'wall', mood: 'css', seasonSlot: null, parallax: 0, rtlInvariant: true },
   { id: 'ceiling', mood: 'css', seasonSlot: null, parallax: 0.1, rtlInvariant: true },
   { id: 'wainscot', mood: 'css', seasonSlot: null, parallax: 0.05, rtlInvariant: true },
-  { id: 'window', mood: 'css', seasonSlot: 'window', parallax: 0.15, rtlInvariant: true },
-  { id: 'gallery', mood: 'css', seasonSlot: null, parallax: 0.1, rtlInvariant: true },
-  { id: 'bookcase', mood: 'css', seasonSlot: 'room-props', parallax: 0.05, rtlInvariant: true },
-  { id: 'door', mood: 'css', seasonSlot: null, parallax: 0.05, rtlInvariant: true },
   { id: 'floor', mood: 'css', seasonSlot: 'room-props', parallax: 0.02, rtlInvariant: true },
 ] as const
 

@@ -19,7 +19,7 @@ export type { PublicProcessStep, PublicServiceOffer } from '@/lib/content/conten
  *
  * Every reader uses `unstable_cache` tagged `services` — the single tag
  * both collections share (data-model.md §1.4), so one revalidation drop
- * refreshes the whole Services page — with the shared 60 s revalidate window.
+ * refreshes the whole Services page — with the shared CONTENT_CACHE_LIFE revalidate window.
  * Queries run at `depth: 0` with `overrideAccess` and
  * `where: { status: { equals: 'published' } }` — drafts never enter a public
  * view model (FR-018).

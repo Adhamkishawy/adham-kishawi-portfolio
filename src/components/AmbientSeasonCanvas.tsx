@@ -87,6 +87,7 @@ export default function AmbientSeasonCanvas({ season, ambientEffects }: AmbientS
     let lastTimestamp = 0
     let running = false
     let offScreen = false
+    let fadeClearTimer = 0
 
     const clearCanvas = (): void => {
       if (!state) return
@@ -125,6 +126,10 @@ export default function AmbientSeasonCanvas({ season, ambientEffects }: AmbientS
     }
 
     const start = (): void => {
+      if (fadeClearTimer) {
+        window.clearTimeout(fadeClearTimer)
+        fadeClearTimer = 0
+      }
       if (running) return
       if (
         !shouldRunAmbientParticles({
@@ -137,13 +142,32 @@ export default function AmbientSeasonCanvas({ season, ambientEffects }: AmbientS
       ) {
         return
       }
+      canvas.style.transition = 'opacity 1400ms ease'
+      canvas.style.opacity = '1'
       running = true
       lastTimestamp = 0
       rafId = window.requestAnimationFrame(frame)
     }
 
-    const stop = (): void => {
+    const stop = (smoothFade = false): void => {
       if (!running) return
+      if (smoothFade && !reducedMotionQuery.matches && !document.hidden) {
+        canvas.style.transition = 'opacity 1500ms ease'
+        canvas.style.opacity = '0'
+        if (fadeClearTimer) window.clearTimeout(fadeClearTimer)
+        fadeClearTimer = window.setTimeout(() => {
+          fadeClearTimer = 0
+          running = false
+          window.cancelAnimationFrame(rafId)
+          clearCanvas()
+        }, 1500)
+        return
+      }
+      if (fadeClearTimer) {
+        window.clearTimeout(fadeClearTimer)
+        fadeClearTimer = 0
+      }
+      canvas.style.opacity = '0'
       running = false
       window.cancelAnimationFrame(rafId)
       clearCanvas()
@@ -163,7 +187,7 @@ export default function AmbientSeasonCanvas({ season, ambientEffects }: AmbientS
 
     const onAmbientEffectsChange = (event: Event): void => {
       const detail = (event as CustomEvent<AmbientEffectsChangeDetail>).detail
-      if (detail?.paused) stop()
+      if (detail?.paused) stop(true)
       else start()
     }
 
@@ -201,6 +225,7 @@ export default function AmbientSeasonCanvas({ season, ambientEffects }: AmbientS
     start()
 
     return () => {
+      if (fadeClearTimer) window.clearTimeout(fadeClearTimer)
       stop()
       intersectionObserver.disconnect()
       document.removeEventListener('visibilitychange', onVisibilityChange)

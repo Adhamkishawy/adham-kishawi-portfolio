@@ -36,7 +36,7 @@ export const STUDIO_PROP_SLOT_IDS = [
 
 export type StudioPropSlotId = (typeof STUDIO_PROP_SLOT_IDS)[number]
 
-export const STUDIO_SLOT_IDS = ['hero-desktop', 'hero-mobile', ...STUDIO_PROP_SLOT_IDS] as const
+export const STUDIO_SLOT_IDS = ['hero', ...STUDIO_PROP_SLOT_IDS] as const
 
 export type StudioSlotId = (typeof STUDIO_SLOT_IDS)[number]
 
@@ -51,19 +51,15 @@ export interface StudioSlotConfig {
 }
 
 export const STUDIO_ASSET_MANIFEST: Record<StudioSlotId, StudioSlotConfig> = {
-  'hero-desktop': {
-    id: 'hero-desktop',
-    kind: 'vector',
+  // The Home hero's painted room (StudioHeroArt): one slot for every width —
+  // the camera crop, not a second artwork, adapts it (2026-12-17).
+  hero: {
+    id: 'hero',
+    kind: 'raster',
     perchId: 'hero-stage',
-    defaultAspectRatio: '640 / 460',
+    defaultAspectRatio: '16 / 9',
     altRole: 'decorative',
-  },
-  'hero-mobile': {
-    id: 'hero-mobile',
-    kind: 'vector',
-    perchId: 'hero-stage',
-    defaultAspectRatio: '360 / 190',
-    altRole: 'decorative',
+    rasterSrc: '/studio/day/wide-morning.webp',
   },
   'prop-featured-monitor': {
     id: 'prop-featured-monitor',
@@ -125,7 +121,7 @@ export const STUDIO_ASSET_MANIFEST: Record<StudioSlotId, StudioSlotConfig> = {
     id: 'prop-footer-doormat',
     kind: 'vector',
     perchId: 'footer-doormat',
-    defaultAspectRatio: '96 / 28',
+    defaultAspectRatio: '120 / 34',
     altRole: 'decorative',
   },
 }

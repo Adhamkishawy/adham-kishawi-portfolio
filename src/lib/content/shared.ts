@@ -12,12 +12,23 @@ import type { Locale } from '@/i18n/routing'
  */
 
 /**
- * Cache profile for every content reader (matches `getPublicSettings`,
- * data-model.md §1.1 / contracts/public-content.md): fresh for 60 s, revalidated
- * in the background, and a hard 1 h expiry so a missed revalidation tag can
- * never pin stale content longer than an hour.
+ * Cache profile for every content reader (matches `getPublicSettings` and the
+ * `revalidate` segment config in app/(frontend)/[locale]/layout.tsx).
+ *
+ * Freshness comes from ON-DEMAND tag revalidation: every dashboard save drops
+ * its tags locally and on the live Worker (signed POST to /api/revalidate,
+ * src/hooks/revalidateContent.ts), so edits show within KV's ~60 s propagation.
+ * The time window is only a safety net for a missed revalidate POST (the
+ * dashboard logs a warning; re-saving retries), so it is one day, not 60 s.
+ *
+ * Why not 60 s (perf investigation 2026-12-16): unstable_cache's `revalidate`
+ * also caps the ISR window of every page that reads it, and a 60 s window is no
+ * longer than KV's own edge-cache/propagation delay (~60 s). Pages were
+ * therefore served STALE on every hit, and every hit queued a background
+ * re-render (DO queue → full Payload render → KV writes): 266 queue runs for
+ * 329 Worker requests in one hour, and 325–703 of the 1,000 free KV writes/day.
  */
-export const CONTENT_CACHE_LIFE = { stale: 60, revalidate: 60, expire: 3600 } as const
+export const CONTENT_CACHE_LIFE = { stale: 60, revalidate: 86_400, expire: 604_800 } as const
 
 /** The `{ en, ar }` pair stored by `bilingualText` fields. */
 export type BilingualFieldValue = { en?: string | null; ar?: string | null } | null | undefined

@@ -27,9 +27,12 @@ test.describe('US3: alternative contact channels', () => {
       /^https:\/\/wa\.me\/\+?\d+\?text=.+/,
     )
 
-    const copy = page.getByRole('button', { name: 'Copy email address' })
+    // The channels card's copy button (the footer carries its own too).
+    const main = page.locator('main')
+    const copy = main.getByRole('button', { name: 'Copy email address' })
     await copy.click()
-    await expect(page.getByRole('button', { name: 'Copied!' })).toBeVisible({ timeout: 20_000 })
+    await expect(main.getByRole('button', { name: 'Copied!' })).toBeVisible({ timeout: 20_000 })
+    await expect(main.getByRole('status').filter({ hasText: 'Copied!' })).toHaveCount(1)
   })
 
   test('renders the channels heading in Arabic with the same links', async ({ page }) => {

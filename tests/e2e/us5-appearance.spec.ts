@@ -221,8 +221,10 @@ test.describe('without JavaScript', () => {
       bg: getComputedStyle(document.body).backgroundColor,
       ink: getComputedStyle(document.body).color,
     }))
-    // Night tokens from src/styles/tokens.css: --bg #121921, --ink #EDEFE8.
-    expect(colors.bg).toBe('rgb(18, 25, 33)')
-    expect(colors.ink).toBe('rgb(237, 239, 232)')
+    // Night tokens from src/styles/tokens.css (warm editorial palette,
+    // 204521a): --bg #0F141F, --ink #F3EFE6 — the same values as the
+    // [data-appearance="night"] block, so no-JS dark matches the lamp-off night.
+    expect(colors.bg).toBe('rgb(15, 20, 31)')
+    expect(colors.ink).toBe('rgb(243, 239, 230)')
   })
 })

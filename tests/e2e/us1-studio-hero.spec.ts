@@ -26,110 +26,108 @@ const isMobileProject = () => test.info().project.name === 'mobile-360'
 const isArabicProject = () => test.info().project.name === 'ar-desktop'
 
 test.describe('US1: StudioHero viewport framing, mood & RTL parity', () => {
-  test('renders dedicated desktop or portrait mobile scene with clean above-the-fold typography', async ({
-    page,
-  }) => {
+  test('opens on the full-bleed studio with clean above-the-fold typography', async ({ page }) => {
     const locale = isArabicProject() ? 'ar' : 'en'
     await page.goto(`/${locale}`)
 
     const stage = page.locator('[data-perch="hero-stage"]')
     await expect(stage).toBeVisible()
 
-    const desktopSlot = page.locator('[data-studio-slot="hero-desktop"]')
-    const mobileSlot = page.locator('[data-studio-slot="hero-mobile"]')
+    // One painted room for every viewport: the camera crops it (no separate
+    // desktop / mobile scenes any more).
+    const art = page.locator('[data-studio-slot="hero"]')
+    await expect(art).toBeVisible()
+    await expect(art).toHaveAttribute('dir', 'ltr')
+    await expect(art).toHaveAttribute('aria-hidden', 'true')
+    await expect(art.locator('img.hero-plate').first()).toBeVisible()
 
-    if (isMobileProject()) {
-      await expect(mobileSlot).toBeVisible()
-      await expect(desktopSlot).toBeHidden()
-    } else {
-      await expect(desktopSlot).toBeVisible()
-      await expect(mobileSlot).toBeHidden()
-    }
+    // Adham stands in the room, and the copy never runs over him.
+    const figure = art.locator('.studio-figure')
+    await expect(figure).toBeVisible()
+    const figureBox = await box(figure)
 
-    const activeArtwork = isMobileProject() ? mobileSlot : desktopSlot
-    await expect(activeArtwork).toHaveAttribute('dir', 'ltr')
-    await expect(activeArtwork).toHaveAttribute('aria-hidden', 'true')
-    await expect(activeArtwork.locator('img').first()).toBeVisible()
-
-    // Above-the-fold framing: H1, availability badge, and primary CTAs sit cleanly
-    // in the initial viewport without colliding with the studio illustration.
     const viewport = page.viewportSize()!
     const h1 = await box(page.locator('main h1'))
-    const badge = await box(page.locator('main:visible').getByRole('status'))
-    const artBox = await box(activeArtwork)
+    const badge = await box(page.locator('[data-studio-hero]').getByRole('status'))
 
     expect(h1.y).toBeGreaterThanOrEqual(0)
     expect(h1.y + h1.height).toBeLessThanOrEqual(viewport.height)
     expect(badge.y + badge.height).toBeLessThanOrEqual(viewport.height)
-    expect(intersects(h1, artBox)).toBe(false)
-    expect(intersects(badge, artBox)).toBe(false)
+    expect(intersects(h1, figureBox)).toBe(false)
+    expect(intersects(badge, figureBox)).toBe(false)
 
-    // Primary CTAs stay inside initial fold cleanly and never overlap artwork.
     const ctaLinks = page.locator('main section').first().locator('a')
     const ctaCount = await ctaLinks.count()
     expect(ctaCount).toBeGreaterThanOrEqual(2)
     const firstCta = await box(ctaLinks.first())
     expect(firstCta.y + firstCta.height).toBeLessThanOrEqual(viewport.height)
-    expect(intersects(firstCta, artBox)).toBe(false)
+    expect(intersects(firstCta, figureBox)).toBe(false)
+
+    if (!isMobileProject()) {
+      // Desktop: the room fills the first viewport under the header — no
+      // empty band before the stations.
+      const hero = await box(page.locator('[data-studio-hero]'))
+      expect(hero.y + hero.height).toBeGreaterThanOrEqual(viewport.height - 1)
+    }
   })
 
   test('never mirrors hero artwork in Arabic RTL', async ({ page }) => {
     await page.goto('/ar')
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
 
-    const slot = isMobileProject()
-      ? page.locator('[data-studio-slot="hero-mobile"]')
-      : page.locator('[data-studio-slot="hero-desktop"]')
-    await expect(slot).toBeVisible()
-    await expect(slot).toHaveAttribute('dir', 'ltr')
+    const art = page.locator('[data-studio-slot="hero"]')
+    await expect(art).toBeVisible()
+    await expect(art).toHaveAttribute('dir', 'ltr')
 
-    const scaleX = await slot
-      .locator('img')
-      .first()
-      .evaluate((el) => {
-        const transform = getComputedStyle(el).transform
-        return transform === 'none' ? 1 : new DOMMatrix(transform).a
-      })
-    expect(scaleX).toBe(1)
+    for (const selector of ['.hero-camera', 'img.hero-plate', '.studio-figure-img']) {
+      const scaleX = await art
+        .locator(selector)
+        .first()
+        .evaluate((el) => {
+          const transform = getComputedStyle(el).transform
+          return transform === 'none' ? 1 : new DOMMatrix(transform).a
+        })
+      expect(scaleX).toBeGreaterThan(0)
+    }
   })
 
-  test('shifts studio lamp glow layer cleanly between Daylight and Lamp-on', async ({ page }) => {
+  test('re-lights the room between Daylight and Lamp-on', async ({ page }) => {
     const locale = isArabicProject() ? 'ar' : 'en'
     await page.addInitScript(appearanceEventListenerInitScript)
     await page.goto(`/${locale}`)
     await waitForLampHydration(page)
 
-    const slot = isMobileProject()
-      ? page.locator('[data-studio-slot="hero-mobile"]')
-      : page.locator('[data-studio-slot="hero-desktop"]')
-    const glow = slot.locator('.studio-lamp-glow').first()
+    const art = page.locator('[data-studio-slot="hero"]')
+    const night = art.locator('img.hero-plate[data-plate="night"]')
+    const glow = art.locator('[data-hero-lamp]')
     await expect(glow).toBeAttached()
+    const opacity = (locator: Locator) =>
+      locator.evaluate((el) => Number(getComputedStyle(el).opacity))
 
-    const dayOpacity = Number(await glow.evaluate((el) => getComputedStyle(el).opacity))
-    expect(dayOpacity).toBeLessThan(0.3)
+    await expect.poll(() => opacity(night)).toBeLessThan(0.05)
+    await expect.poll(() => opacity(glow)).toBeLessThan(0.3)
 
     const lampLabel = locale === 'ar' ? 'اللمبة' : 'Lamp'
     await page.getByRole('button', { name: lampLabel }).click()
     await expect(page.locator('html')).toHaveAttribute('data-appearance', 'night')
 
-    await expect
-      .poll(async () => Number(await glow.evaluate((el) => getComputedStyle(el).opacity)))
-      .toBeGreaterThan(0.4)
+    // The drawing itself changes: the night plate takes over and the lamp blooms.
+    await expect.poll(() => opacity(night)).toBeGreaterThan(0.95)
+    await expect.poll(() => opacity(glow)).toBeGreaterThan(0.4)
   })
 })
 
 test.describe('US1: StudioHero works with JavaScript disabled', () => {
   test.use({ javaScriptEnabled: false })
 
-  test('renders seasonal studio illustration and CTAs statically without JS', async ({ page }) => {
+  test('renders the studio and CTAs statically without JS', async ({ page }) => {
     for (const locale of ['en', 'ar'] as const) {
       await page.goto(`/${locale}`)
       await expect(page.locator('main h1')).toBeVisible()
       await expect(page.locator('[data-perch="hero-stage"]')).toBeVisible()
-      const slot = isMobileProject()
-        ? page.locator('[data-studio-slot="hero-mobile"]')
-        : page.locator('[data-studio-slot="hero-desktop"]')
-      await expect(slot.locator('img').first()).toBeVisible()
+      const art = page.locator('[data-studio-slot="hero"]')
+      await expect(art.locator('img.hero-plate[data-plate="morning"]')).toBeVisible()
+      await expect(art.locator('.studio-figure-img')).toBeVisible()
     }
   })
 })

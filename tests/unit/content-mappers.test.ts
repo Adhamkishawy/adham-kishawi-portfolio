@@ -8,9 +8,12 @@ import {
   mapProcessSteps,
   mapServices,
   mapTimelineEntries,
+  selectHomeExperience,
   selectHomeServices,
   selectServicesFaqEntries,
+  visibleStartingPrice,
   type PublicServiceOffer,
+  type PublicTimelineEntry,
 } from '@/lib/content/content-mappers'
 import type { FaqEntry, PrivacyPolicy, ProcessStep, Service, TimelineEntry } from '@/payload-types'
 
@@ -262,6 +265,70 @@ describe('selectHomeServices (Home strip cap)', () => {
 
   it('returns an empty list when nothing is featured', () => {
     expect(selectHomeServices([offer('1', false)])).toEqual([])
+  })
+})
+
+describe('visibleStartingPrice (Site settings price gate)', () => {
+  it('shows the price only when the toggle is on AND the offer has one', () => {
+    expect(visibleStartingPrice({ startingPrice: 'From $1,500' }, true)).toBe('From $1,500')
+    expect(visibleStartingPrice({ startingPrice: 'يبدأ من ١٥٠٠ دولار' }, true)).toBe(
+      'يبدأ من ١٥٠٠ دولار',
+    )
+  })
+
+  it('hides the price while the toggle is off, even when the offer has one', () => {
+    expect(visibleStartingPrice({ startingPrice: 'From $1,500' }, false)).toBeUndefined()
+  })
+
+  it('never renders a blank or missing price', () => {
+    expect(visibleStartingPrice({}, true)).toBeUndefined()
+    expect(visibleStartingPrice({ startingPrice: '   ' }, true)).toBeUndefined()
+    expect(visibleStartingPrice({ startingPrice: '' }, false)).toBeUndefined()
+  })
+})
+
+describe('selectHomeExperience (frames station rows)', () => {
+  const entry = (
+    id: string,
+    overrides: Partial<PublicTimelineEntry> = {},
+  ): PublicTimelineEntry => ({
+    id,
+    entryType: 'experience',
+    organization: `Org ${id}`,
+    title: `Role ${id}`,
+    timeframe: '2026 – Present',
+    highlights: [],
+    ...overrides,
+  })
+
+  it('keeps role, organization, timeframe and the first highlight as the one line', () => {
+    const [row] = selectHomeExperience([
+      entry('1', { highlights: ['First line', 'Second line'] }),
+    ])
+    expect(row).toEqual({
+      id: '1',
+      title: 'Role 1',
+      organization: 'Org 1',
+      timeframe: '2026 – Present',
+      line: 'First line',
+    })
+  })
+
+  it('omits the line when the entry has no highlights', () => {
+    expect(selectHomeExperience([entry('1')])[0]).not.toHaveProperty('line')
+  })
+
+  it('caps the rows (default 3) and keeps the incoming sortOrder', () => {
+    const rows = selectHomeExperience(['1', '2', '3', '4'].map((id) => entry(id)))
+    expect(rows.map((row) => row.id)).toEqual(['1', '2', '3'])
+    expect(selectHomeExperience(['1', '2'].map((id) => entry(id)), 1)).toHaveLength(1)
+  })
+
+  it('skips entries missing a role or an organization, and is empty for no entries', () => {
+    expect(
+      selectHomeExperience([entry('1', { title: ' ' }), entry('2', { organization: '' })]),
+    ).toEqual([])
+    expect(selectHomeExperience([])).toEqual([])
   })
 })
 

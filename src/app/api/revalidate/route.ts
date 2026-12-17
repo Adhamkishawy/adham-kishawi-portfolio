@@ -6,7 +6,7 @@ import { verifyRevalidate } from '@/lib/revalidate-signature'
 // T044 → T009 (FR-019, contracts/routes.md §6): the one API route the deployed
 // Worker answers. A save in the LOCAL dashboard (which edits the production D1
 // through remote bindings, T013 local-admin mode) POSTs here so the LIVE site
-// drops its cache at once instead of after the 60 s cacheLife.
+// drops its cache at once instead of after the one-day CONTENT_CACHE_LIFE window.
 //
 // The body is either `{ tag }` (Feature 001 compatible) or `{ tags: [...] }`
 // (Feature 002 batches several collections in one save). Every entry must be in
