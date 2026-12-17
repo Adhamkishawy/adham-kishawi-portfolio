@@ -358,20 +358,23 @@ export default async function HomePage({ params }: HomePageProps) {
                         <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
                       </Link>
                       {s.contact.email ? (
-                        <a
-                          href={`mailto:${s.contact.email}`}
-                          className="inline-flex min-h-11 items-center rounded-full border border-ink-line/30 bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent"
-                        >
-                          <bdi dir="ltr">{s.contact.email}</bdi>
-                        </a>
-                      ) : null}
-                      {s.contact.email ? (
-                        <CopyEmailButton
-                          email={s.contact.email}
-                          label={tChannels('copyEmail')}
-                          copiedLabel={tChannels('copied')}
-                          variant="pill"
-                        />
+                        // The address and its copy pill travel together: when the
+                        // row runs out of room they drop to the next line as one
+                        // unit instead of leaving the pill stranded (T043).
+                        <span className="inline-flex flex-wrap items-center gap-3">
+                          <a
+                            href={`mailto:${s.contact.email}`}
+                            className="inline-flex min-h-11 items-center rounded-full border border-ink-line/30 bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent"
+                          >
+                            <bdi dir="ltr">{s.contact.email}</bdi>
+                          </a>
+                          <CopyEmailButton
+                            email={s.contact.email}
+                            label={tChannels('copyEmail')}
+                            copiedLabel={tChannels('copied')}
+                            variant="pill"
+                          />
+                        </span>
                       ) : null}
                     </div>
                   </SeasonalFrostFrame>

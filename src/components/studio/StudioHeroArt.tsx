@@ -205,6 +205,9 @@ export default function StudioHeroArt({ ambient }: StudioHeroArtProps) {
             </div>
           </div>
         </div>
+        {/* Paper feathers for the painting's side edges, driven by the hand-off. */}
+        <span data-hero-edge="left" className="studio-edge studio-edge-left" />
+        <span data-hero-edge="right" className="studio-edge studio-edge-right" />
         <div data-hero-scrim="" className="hero-scrim" />
       </div>
     </div>

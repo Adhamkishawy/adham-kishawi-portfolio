@@ -15,7 +15,7 @@ All three images were generated with the `image-generator` subagent (`generate_i
   - *Try 1* was rejected because it introduced angled perspective side walls, an Apple logo on the monitor chin, horizontal text-like lines on a corkboard card, and 6 wall frames instead of 4.
   - *Try 2* fixed all four issues and was accepted.
 - **Reference Images Passed:**
-  1. `public/studio/hero-studio-day.jpg` (style reference)
+  1. `art/style-reference/hero-studio-day.jpg` (style reference)
 - **Exact Prompt Used (Try 2 — Accepted):**
 
 ```text
@@ -42,7 +42,7 @@ Strict constraints: absolutely NO text, NO letters, NO numbers, NO logos (not ev
 - **Output Pixel Size:** `1344 × 756` (PNG)
 - **Tries:** `1`
 - **Reference Images Passed:**
-  1. `public/studio/hero-studio-day.jpg` (style reference)
+  1. `art/style-reference/hero-studio-day.jpg` (style reference)
   2. `art/005-spike/studio-wide-morning.png` (room layout & object placement lock)
 - **Alignment Check vs A:** Edge-map Pearson correlation `0.9877` overall (`0.9868`–`0.9905` across all five room zones).
 - **Exact Prompt Used (Try 1 — Accepted):**
@@ -75,7 +75,7 @@ Strict constraints: absolutely NO text, NO letters, NO numbers, NO logos, NO wat
 - **Output Pixel Size:** `1344 × 756` (PNG)
 - **Tries:** `1`
 - **Reference Images Passed:**
-  1. `public/studio/hero-studio-day.jpg` (style reference)
+  1. `art/style-reference/hero-studio-day.jpg` (style reference)
   2. `art/005-spike/studio-wide-morning.png` (desk & room consistency reference)
 - **Screen Flatness Check:** Sampled display interior mean RGB `(29.4, 36.6, 61.3)` = `#1D253D` (target `#1B2440` = `(27, 36, 64)`), channel std dev `(1.04, 1.17, 1.39)` — flat matte dark navy with no UI, no glare/reflections, and no text.
 - **Exact Prompt Used (Try 1 — Accepted):**

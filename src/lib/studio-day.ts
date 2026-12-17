@@ -580,6 +580,30 @@ export function heroHandoff(scroll: number, distance: number): number {
   return distance > 0 ? calmEase(clamp01(scroll / distance)) : 1
 }
 
+/** Width in px of the paper feather laid over a painting edge inside the view. */
+export const EDGE_FEATHER = 160
+
+/**
+ * Strength 0…1 of the paper feather on each side edge of the painting `box`
+ * (viewport px) in a `viewWidth`-wide view. While the hero hands off, the
+ * painting's edge can sit inside the view and would read as a hard cut;
+ * the feather softens it, and it fades to nothing as the edge reaches the
+ * view's border, so the cover-framed stage (edges always outside) never
+ * shows it and nothing pops when the hand-off ends. Left/right are physical:
+ * the painting is never mirrored.
+ */
+export function edgeFeather(
+  box: { x: number; w: number },
+  viewWidth: number,
+  feather: number = EDGE_FEATHER,
+): { left: number; right: number } {
+  if (feather <= 0) return { left: 0, right: 0 }
+  return {
+    left: clamp01(box.x / feather),
+    right: clamp01((viewWidth - (box.x + box.w)) / feather),
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------

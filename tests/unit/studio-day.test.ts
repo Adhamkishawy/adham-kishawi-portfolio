@@ -28,6 +28,8 @@ import {
   figurePresence,
   heroCamera,
   heroHandoff,
+  edgeFeather,
+  EDGE_FEATHER,
   interpolateStation,
   lampLevel,
   layerOpacities,
@@ -504,5 +506,27 @@ describe('hero framing ("the studio wakes up")', () => {
     expect(figurePresence(0.92)).toBe(0)
     expect(figurePresence(3)).toBe(0)
     expect(figurePresence(0.6)).toBeGreaterThan(figurePresence(0.8))
+  })
+})
+
+describe('edgeFeather (T043: no hard painting edge during the hand-off)', () => {
+  it('is off when the painting covers the view (the stage framing)', () => {
+    expect(edgeFeather({ x: -40, w: 2000 }, 1440)).toEqual({ left: 0, right: 0 })
+    expect(edgeFeather({ x: 0, w: 1440 }, 1440)).toEqual({ left: 0, right: 0 })
+  })
+
+  it('grows with how far an edge sits inside the view, capped at full', () => {
+    expect(edgeFeather({ x: EDGE_FEATHER / 2, w: 2000 }, 1440).left).toBeCloseTo(0.5)
+    expect(edgeFeather({ x: 313, w: 2000 }, 1440).left).toBe(1)
+  })
+
+  it('handles the far edge too (the painting sits left in RTL)', () => {
+    const f = edgeFeather({ x: -600, w: 1800 }, 1440)
+    expect(f.left).toBe(0)
+    expect(f.right).toBe(1)
+  })
+
+  it('is continuous at the border, so the stage take-over never pops', () => {
+    expect(edgeFeather({ x: 1, w: 2000 }, 1440).left).toBeLessThan(0.01)
   })
 })

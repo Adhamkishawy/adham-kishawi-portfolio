@@ -855,7 +855,7 @@
       .studio-hero-title
       .split-word {
       animation: word-rise calc(var(--hero-t) * 950ms) var(--ease-out-expo)
-        calc(var(--hero-t) * (300ms + min(var(--word-index, 0), 10) * 70ms)) backwards;
+        calc(var(--hero-t) * (100ms + min(var(--word-index, 0), 10) * 70ms)) backwards;
     }
 
     html[data-js]:not([data-save-data])
@@ -1769,6 +1769,28 @@
     --hero-paper: var(--bg);
   }
 
+  /* Paper feathers over the painting's side edges (T043): placed and faded
+     by the runtime (edgeFeather) while an edge is inside the view, so the
+     painting never ends in a hard vertical cut during the hero hand-off.
+     Physical sides: the painting is never mirrored. */
+  .studio-edge {
+    position: absolute;
+    inset-block: 0;
+    left: 0; /* logical-css-ignore: physical painting edge, never mirrored */
+    inline-size: 160px; /* = EDGE_FEATHER (src/lib/studio-day.ts) */
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .studio-edge-left {
+    background-image: linear-gradient(to right, var(--bg), transparent); /* logical-css-ignore: physical painting edge */
+  }
+
+  .studio-edge-right {
+    background-image: linear-gradient(to left, var(--bg), transparent); /* logical-css-ignore: physical painting edge */
+  }
+
   /* At full flood the lamp's light reaches across the whole room, so it
      warms the door even though the lamp itself is out of frame there. */
   .studio-stage-lamp {
@@ -2172,7 +2194,9 @@
   [data-room-stage],
   [data-studio-stage-host],
   [data-station-vista],
-  [data-ambient-canvas] {
+  [data-ambient-canvas],
+  [data-hero-art],
+  [data-figure] {
     display: none !important;
   }
 

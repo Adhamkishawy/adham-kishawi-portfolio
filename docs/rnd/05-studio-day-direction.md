@@ -75,10 +75,10 @@ Every station is a **generic** spot in the room (Principle III: new content neve
 - CSS for hover/focus/tap; React `<ViewTransition>` for page changes (already in place).
 
 ## 7. Art pipeline (manual milestone, outside spec-kit)
-- Style bible: the current painted studio (`public/studio/hero-studio-day.jpg`, `hero-*.png`) +
+- Style bible: the current painted studio (`art/style-reference/hero-studio-day.jpg`, moved out of `public/` in 005 T051) +
   Concept C (`concepts/concept-c-mascot-pop.png`). Never the private `references/` photos.
 - Generator: Antigravity (`agy`, Gemini image model, free tier). Pieces are generated on flat
-  backgrounds, cut out with the BFS script pattern (`scripts/extract-hero-mascot.py`), and
+  backgrounds, cut out with a flood-fill cutout script (the retired `scripts/extract-hero-mascot.py` pattern; 005 used `art/005-hero-figure/NOTES.md`), and
   normalised (palette, outline colour, key light top-left).
 - Spike first (Principle VIII): one wide room painting + the same room at golden hour + one station
   close-up (monitor). Pass = same room, same line weight, same palette, no visible seams.

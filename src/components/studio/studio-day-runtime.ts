@@ -32,6 +32,8 @@ import {
   dayProgress,
   figurePresence,
   heroHandoff,
+  edgeFeather,
+  EDGE_FEATHER,
   lampLevel,
   layerOpacities,
   moveWindowFor,
@@ -150,6 +152,11 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
   const stageScrim = el('div', 'hero-scrim studio-stage-scrim')
   stageScrim.style.opacity = '0'
   view.appendChild(stageScrim)
+  // Paper feathers over the painting's side edges while one is in view.
+  const edgeLeft = el('div', 'studio-edge studio-edge-left')
+  const edgeRight = el('div', 'studio-edge studio-edge-right')
+  view.appendChild(edgeLeft)
+  view.appendChild(edgeRight)
   host.appendChild(view)
 
   // ---- Geometry (read once per refresh) ----------------------------------
@@ -241,6 +248,16 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     )
     write(figure, 'figure', 'opacity', presence.toFixed(3))
     write(stageScrim, 'scrim', 'opacity', scrim.toFixed(3))
+    const edges = edgeFeather(box, fw)
+    write(edgeLeft, 'edge-l-o', 'opacity', edges.left.toFixed(3))
+    write(edgeLeft, 'edge-l-t', 'transform', `translate3d(${box.x.toFixed(2)}px,0,0)`)
+    write(edgeRight, 'edge-r-o', 'opacity', edges.right.toFixed(3))
+    write(
+      edgeRight,
+      'edge-r-t',
+      'transform',
+      `translate3d(${(box.x + box.w - EDGE_FEATHER).toFixed(2)}px,0,0)`,
+    )
 
     write(view, 'view', 'opacity', clamp01(window.scrollY / fadeEnd).toFixed(3))
   }
@@ -397,6 +414,8 @@ function createHeroHandoff(plates: readonly PlateId[]): HeroHandoff | null {
   const details = root.querySelector<HTMLElement>('[data-hero-details]')
   const scrimEl = root.querySelector<HTMLElement>('[data-hero-scrim]')
   const copy = root.querySelector<HTMLElement>('[data-hero-copy]')
+  const edgeLeft = root.querySelector<HTMLElement>('[data-hero-edge="left"]')
+  const edgeRight = root.querySelector<HTMLElement>('[data-hero-edge="right"]')
 
   // The stage's noon plate joins the hero (it is already loading for the stage).
   const plateEls = new Map<PlateId, HTMLElement>()
@@ -433,7 +452,17 @@ function createHeroHandoff(plates: readonly PlateId[]): HeroHandoff | null {
     last.set(node, key)
     node.style[prop] = value
   }
-  const touched = () => [rig, lamp, figure, details, scrimEl, copy, ...plateEls.values()]
+  const touched = () => [
+    rig,
+    lamp,
+    figure,
+    details,
+    scrimEl,
+    copy,
+    edgeLeft,
+    edgeRight,
+    ...plateEls.values(),
+  ]
 
   const reset = () => {
     for (const node of touched()) {
@@ -522,6 +551,19 @@ function createHeroHandoff(plates: readonly PlateId[]): HeroHandoff | null {
       set(scrimEl, 'opacity', scrim.toFixed(3))
       set(copy, 'opacity', clamp01(1 - h * 1.25).toFixed(3))
       set(copy, 'transform', `translate3d(0,${(-48 * h).toFixed(1)}px,0)`)
+
+      // Soften the painting's side edges while they are inside the frame
+      // (the stage draws the same feathers, in viewport px).
+      const edges = edgeFeather(box, window.innerWidth)
+      const frameX = box.x - frameLeft
+      set(edgeLeft, 'opacity', edges.left.toFixed(3))
+      set(edgeLeft, 'transform', `translate3d(${frameX.toFixed(2)}px,0,0)`)
+      set(edgeRight, 'opacity', edges.right.toFixed(3))
+      set(
+        edgeRight,
+        'transform',
+        `translate3d(${(frameX + box.w - EDGE_FEATHER).toFixed(2)}px,0,0)`,
+      )
       return { box, weights, lamp: level, presence, scrim }
     },
     stop() {
