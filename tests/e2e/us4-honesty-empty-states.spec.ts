@@ -82,7 +82,8 @@ test.describe('honest empty states (unseeded collections)', () => {
 
 // ---------------------------------------------------------------------------
 // 2. Honesty rules on the seeded server (3101) — read-only checks; the
-//    DB-mutating 0 → 1 → 2 testimonials gate lives in
+//    DB-mutating check (two quotes published, Home still shows none — the
+//    section was removed on 2026-12-16) lives in
 //    tests/e2e/admin/us4-testimonials-gate.spec.ts (serial admin workers).
 // ---------------------------------------------------------------------------
 test.describe('honesty on the seeded server', () => {

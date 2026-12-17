@@ -3,17 +3,20 @@ import { expect, test, type Page } from '@playwright/test'
 import { login } from '../helpers/login'
 
 /**
- * T060 (US4, FR-021): the testimonials honesty gate LIVE, on the isolated 3101
- * admin server — the one suite allowed to MUTATE the testimonials collection,
- * because tests/e2e/admin/ runs serially (workers: 1) while the parallel
- * public projects only ever read it.
+ * T060 (US4, FR-021) — REVISED for the 2026-12-16 owner decision: the Home
+ * page has NO testimonials section any more (src/app/(frontend)/[locale]/
+ * page.tsx; specs/005-studio-immersion/spec.md "no testimonials section").
+ * The old 0 → 1 → 2 strip lifecycle is therefore retired; the `>= 2`
+ * published-only selector itself stays covered by tests/unit/honesty-rules
+ * .test.ts (gateTestimonials + mapTestimonials).
  *
- * The whole 0 → 1 → 2 lifecycle runs through the REAL admin UI (the dashboard
- * is how quotes will actually be added): publish one testimonial → the strip
- * stays hidden (1 < 2, in both locales); publish a second → `#testimonials`
- * appears with BOTH quotes; then delete both through the REST API so the
- * database returns to its seeded 0-quote state for the sibling admin-ar run
- * and every later suite.
+ * What this suite still proves LIVE, on the isolated 3101 admin server (the
+ * one suite allowed to MUTATE the testimonials collection — tests/e2e/admin/
+ * runs serially, workers: 1): quotes can still be published through the REAL
+ * dashboard, and even with two published (the old threshold) Home renders no
+ * `#testimonials` and none of the quote text, in both locales. Both quotes are
+ * deleted through the REST API afterwards so the database returns to its
+ * seeded 0-quote state for the sibling admin-ar run and every later suite.
  *
  * The file runs under BOTH admin-en and admin-ar against the same server, so
  * every admin label is matched with an EN|AR regex (like us3-content-dashboard).
@@ -83,42 +86,34 @@ async function createPublishedTestimonial(
   return doc.id
 }
 
-/** Poll Home until it settles: `#testimonials` absent in the given locale. */
-async function expectStripHidden(page: Page, locale: 'en' | 'ar') {
+/** Poll Home until it settles: no `#testimonials` and no fixture quote text. */
+async function expectNoTestimonialsOnHome(page: Page, locale: 'en' | 'ar') {
   await expect(async () => {
     await page.goto(`/${locale}`)
     await expect(page.locator('#testimonials')).toHaveCount(0)
+    for (const fixture of FIXTURE_QUOTES) {
+      await expect(page.locator('main')).not.toContainText(fixture.quote[locale])
+    }
   }).toPass({ timeout: 60_000 })
 }
 
-test('0 → 1 → 2 published testimonials gate the Home strip in both locales', async ({ page }) => {
+test('Home never renders a testimonials strip, even with two published quotes', async ({
+  page,
+}) => {
   await login(page)
   const createdIds: number[] = []
 
   try {
-    // --- 0 published (the seeded state): the strip renders NOTHING. ---
-    await expectStripHidden(page, 'en')
-    await expectStripHidden(page, 'ar')
+    // --- 0 published (the seeded state). ---
+    await expectNoTestimonialsOnHome(page, 'en')
+    await expectNoTestimonialsOnHome(page, 'ar')
 
-    // --- 1 published: STILL hidden — a single quote reads as cherry-picking. ---
+    // --- 2 published through the real dashboard (the old strip threshold):
+    //     Home still shows nothing — the section was removed on purpose. ---
     createdIds.push(await createPublishedTestimonial(page, FIXTURE_QUOTES[0]!))
-    await expectStripHidden(page, 'en')
-    await expectStripHidden(page, 'ar')
-
-    // --- 2 published: the strip appears with BOTH quotes in both locales. ---
     createdIds.push(await createPublishedTestimonial(page, FIXTURE_QUOTES[1]!))
-    await expect(async () => {
-      await page.goto('/en')
-      await expect(page.locator('#testimonials')).toBeVisible()
-    }).toPass({ timeout: 60_000 })
-    await expect(page.locator('#testimonials blockquote')).toHaveCount(2)
-    await expect(page.locator('#testimonials')).toContainText(FIXTURE_QUOTES[0]!.quote.en)
-    await expect(page.locator('#testimonials')).toContainText(FIXTURE_QUOTES[1]!.quote.en)
-
-    await page.goto('/ar')
-    await expect(page.locator('#testimonials blockquote')).toHaveCount(2)
-    await expect(page.locator('#testimonials')).toContainText(FIXTURE_QUOTES[0]!.quote.ar)
-    await expect(page.locator('#testimonials')).toContainText(FIXTURE_QUOTES[1]!.quote.ar)
+    await expectNoTestimonialsOnHome(page, 'en')
+    await expectNoTestimonialsOnHome(page, 'ar')
   } finally {
     // --- Clean up through the REST API (admin session cookies ride along):
     //     back to the seeded 0-quote state no matter where the test failed. ---
@@ -132,8 +127,4 @@ test('0 → 1 → 2 published testimonials gate the Home strip in both locales',
       expect(status).toBe(200)
     }
   }
-
-  // --- Back to 0 published: the strip hides again (belt and suspenders for
-  //     the sibling admin-ar run and every later suite). ---
-  await expectStripHidden(page, 'en')
 })

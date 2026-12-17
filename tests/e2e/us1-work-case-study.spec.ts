@@ -88,6 +88,11 @@ test.describe('Work index cards', () => {
 // 1. Home overview (FR-002): positioning, availability, CTAs, intent links,
 //    featured projects, grouped skills, contact band.
 // ---------------------------------------------------------------------------
+/** The hero's availability `role="status"` (same scope as us1-studio-hero). */
+function heroStatus(page: import('@playwright/test').Page) {
+  return page.locator('main:visible [data-studio-hero]').getByRole('status')
+}
+
 test.describe('Home overview', () => {
   test.skip(!AGAINST_SEED, 'needs the deterministic e2e seed fixtures')
 
@@ -102,8 +107,10 @@ test.describe('Home overview', () => {
     )
     await expect(page.locator('main p', { hasText: 'Web Developer' })).toBeVisible()
 
-    // Availability badge from SiteSettings (scoped to main so Next's dev indicator is ignored).
-    await expect(page.locator('main:visible').getByRole('status')).toContainText(
+    // Availability badge from SiteSettings, scoped to the hero: Next's dev
+    // indicator sits outside main, and the contact station's copy-email button
+    // keeps its own empty polite live region (7b0567c).
+    await expect(heroStatus(page)).toContainText(
       'Available for new work',
     )
 
@@ -117,7 +124,8 @@ test.describe('Home overview', () => {
 
     // Plain intent links (Round 1 de-duplicated primary CTAs: secondary nav leads to Services, About, Resume).
     await expect(page.locator('main nav a[href="/en/services"]')).toBeVisible()
-    await expect(page.locator('main nav a[href="/en/about"]')).toBeVisible()
+    // The browsing intent deep-links to the illustrated story (7b0567c).
+    await expect(page.locator('main nav a[href="/en/about#studio-story"]')).toBeVisible()
     await expect(page.locator('main nav a[href="/en/resume"]')).toBeVisible()
 
     // Up to 3 featured case studies, linked to their detail pages.
@@ -143,7 +151,7 @@ test.describe('Home overview', () => {
 
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
     await expect(page.locator('main h1')).toContainText('مطور ويب بيبني مواقع سريعة وبلغتين')
-    await expect(page.locator('main:visible').getByRole('status')).toContainText('متاح لشغل جديد')
+    await expect(heroStatus(page)).toContainText('متاح لشغل جديد')
     await expect(page.locator('#featured-work article')).toHaveCount(3)
     await expect(page.locator('#skills a[href="/ar/work?skill=nextjs"]')).toBeVisible()
     await expect(page.locator('#contact a[href^="mailto:"]')).toBeVisible()

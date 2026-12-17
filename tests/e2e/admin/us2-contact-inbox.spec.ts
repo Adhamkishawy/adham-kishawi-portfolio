@@ -91,10 +91,10 @@ test.describe('US2: contact message inbox', () => {
       const probeCtx = await browser.newContext({ userAgent: CHROME_140_UA })
       const probePage = await probeCtx.newPage()
       await probePage.goto('/en/contact')
-      await probePage.getByLabel('Name').fill('Delete Probe')
-      await probePage.getByLabel('Email').fill('delete-probe@example.test')
-      await probePage.getByLabel('Why are you reaching out?').selectOption('other')
-      await probePage.getByLabel('Message').fill('Disposable row for inbox delete check.')
+      await probePage.locator('main form').getByLabel('Name').fill('Delete Probe')
+      await probePage.locator('main form').getByLabel('Email').fill('delete-probe@example.test')
+      await probePage.locator('main form').getByLabel('Why are you reaching out?').selectOption('other')
+      await probePage.locator('main form').getByLabel('Message').fill('Disposable row for inbox delete check.')
       await expect(async () => {
         const token = await probePage
           .locator('input[name="cf-turnstile-response"]')
@@ -104,7 +104,11 @@ test.describe('US2: contact message inbox', () => {
         expect(token.length).toBeGreaterThan(0)
       }).toPass({ timeout: 120_000 })
       await probePage.getByRole('button', { name: 'Send message' }).click()
-      await expect(probePage.locator('main').getByRole('status')).toBeVisible({ timeout: 45_000 })
+      // Filtered by the success text: the copy-email buttons keep persistent,
+      // empty polite live regions on the page too (CopyEmailButton, 7b0567c).
+      await expect(
+        probePage.locator('main').getByRole('status').filter({ hasText: 'Message received' }),
+      ).toBeVisible({ timeout: 45_000 })
       await probeCtx.close()
 
       await login(page)

@@ -13,9 +13,13 @@ function baseURL(): string {
   return url
 }
 
-/** The footer contact/social anchors (excluding the in-page and locale links). */
+/**
+ * The footer contact/social anchors (ContactLinks tags each with
+ * `data-channel`). Not `footer ul a`: the footer also lists the localized
+ * FAQ/privacy page links, which legitimately differ between /en and /ar.
+ */
 async function footerContactHrefs(page: Page): Promise<string[]> {
-  return page.locator('footer ul a').evaluateAll((anchors) =>
+  return page.locator('footer a[data-channel]').evaluateAll((anchors) =>
     anchors.map((a) => (a as HTMLAnchorElement).getAttribute('href') ?? ''),
   )
 }
@@ -110,8 +114,9 @@ test.describe('footer links', () => {
     expect(enHrefs.some((href) => href.startsWith('tel:+'))).toBe(true)
     expect(enHrefs.filter((href) => href.startsWith('https://')).length).toBeGreaterThanOrEqual(2)
 
-    // The phone number is wrapped in <bdi dir="ltr"> so it reads correctly in RTL.
-    await expect(page.locator('footer bdi[dir="ltr"]').first()).toBeVisible()
+    // The footer dock is icon-only (d4cf974): no visible number to isolate in a
+    // <bdi>, so the phone link carries the number in its accessible name.
+    await expect(page.locator('footer a[href^="tel:+"]')).toHaveAccessibleName(/\+\d{6,}/)
 
     await page.goto('/ar')
     const arHrefs = await footerContactHrefs(page)
