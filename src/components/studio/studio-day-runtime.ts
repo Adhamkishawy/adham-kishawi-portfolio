@@ -20,6 +20,7 @@ import {
   LAMP_FOCAL,
   PAINTING,
   PLATES,
+  PLATE_SIZES,
   STATIONS,
   DAY_SEQUENCE,
   NIGHT_SHIFT_SEQUENCE,
@@ -36,12 +37,15 @@ import {
   layerOpacities,
   moveWindowFor,
   plateMix,
+  plateSrcSet,
   lerp,
+  responsiveCameraPose,
   stationProgress,
   STATION_POSES,
   availablePoses,
   poseWeights,
   type CameraBox,
+  type CameraPose,
   type MoveWindow,
   type PlateId,
   type StationId,
@@ -120,8 +124,8 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
 
   const plates = availablePlates()
   const fullRoute: StationId[] = ['desk', ...route]
-  const poses = fullRoute.map((id) => STATIONS[id])
-  const maxZoom = Math.max(...poses.map((pose) => pose.zoom))
+  let poses: CameraPose[] = fullRoute.map((id) => STATIONS[id])
+  let maxZoom = Math.max(...poses.map((pose) => pose.zoom))
 
   // ---- DOM (decorative, never mirrored) ----------------------------------
   const view = el('div', 'studio-stage-view')
@@ -137,6 +141,8 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     img.width = PAINTING.width
     img.height = PAINTING.height
     img.draggable = false
+    img.srcset = plateSrcSet(id)
+    img.sizes = PLATE_SIZES
     img.src = PLATES[id].src
     img.style.opacity = i === 0 ? '1' : '0'
     return img
@@ -185,6 +191,8 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
   const measure = () => {
     fw = view.clientWidth || window.innerWidth
     fh = view.clientHeight || window.innerHeight
+    poses = fullRoute.map((id) => responsiveCameraPose(STATIONS[id], fw, fh))
+    maxZoom = Math.max(...poses.map((pose) => pose.zoom))
     const bz = baseZoom(PAINTING.width, PAINTING.height, fw, fh, maxZoom)
     const base = coverBox(PAINTING.width, PAINTING.height, fw, fh, bz, 0.5, 0.5)
     baseW = base.w
@@ -199,12 +207,10 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     })
     // The painting fades in with the first scroll only: at the top of the
     // page it is fully transparent, so it never competes with the hero's
-    // LCP plate — and its paint lands after the first input. With the hero
-    // handing off, it is opaque by the time the seam can show.
+    // LCP plate — and its paint lands after the first input. With the desktop
+    // hero handing off, it is opaque by the time the seam can show.
     hero?.measure()
-    // (with the hero handing off, the stage shows the same shot, so it may
-    // be opaque from the first scrolled pixel).
-    fadeEnd = hero ? 1 : Math.max(1, (windows[0]?.end ?? fh) * 0.8)
+    fadeEnd = hero && fw >= 1024 ? 1 : Math.max(1, (windows[0]?.end ?? fh) * 0.8)
   }
 
   // ---- Frame (transform + opacity only) ----------------------------------
@@ -219,14 +225,23 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
   const hydratePoses = () => {
     if (posesHydrated) return
     posesHydrated = true
-    for (const [id, layer] of figures) {
-      if (id !== 'desk') hydrateFigure(layer, STATION_POSES[id])
+    for (const [id, layer] of [...figures.entries()]) {
+      if (id === 'desk') continue
+      hydrateFigure(layer, STATION_POSES[id], () => {
+        posesLive = posesLive.filter((live) => live !== id)
+        layer.remove()
+        figures.delete(id)
+        render(proxy.q)
+      })
     }
     hero?.hydrateNext()
   }
 
   const render = (q: number) => {
-    if (window.scrollY > 0 || q > 0) hydratePoses()
+    // At scrollY === 0 the stage view is transparent (opacity: 0), so even when
+    // a tall mobile viewport puts station 1 inside windows[0].start (q > 0), keep
+    // non-desk poses unrequested until the visitor actually scrolls (FR-011).
+    if (window.scrollY > 0) hydratePoses()
     const pose = cameraAt(q, poses)
     let box = coverBox(PAINTING.width, PAINTING.height, fw, fh, pose.zoom, pose.fx, pose.fy)
 
@@ -346,21 +361,6 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     attributeFilter: ['data-appearance', 'data-ambient-paused'],
   })
 
-  // A pose that fails to load leaves its station empty for this visit (FR-012).
-  for (const [id, layer] of figures) {
-    if (id === 'desk') continue
-    layer.querySelector('img')?.addEventListener(
-      'error',
-      () => {
-        posesLive = posesLive.filter((live) => live !== id)
-        layer.remove()
-        figures.delete(id)
-        render(proxy.q)
-      },
-      { once: true },
-    )
-  }
-
   // Late layout (web fonts, images above) moves the vistas: re-measure.
   let refreshTimer: number | undefined
   const resizeObserver = new ResizeObserver(() => {
@@ -401,26 +401,31 @@ function buildFigure(pose: StationPose = STATION_POSES.desk, defer = false): HTM
   figure.style.setProperty('--fig-w', String(box.w))
   figure.style.setProperty('--fig-h', String(box.h))
   const shadow = el('span', 'studio-figure-shadow')
-  const img = el('img', 'studio-figure-img')
-  img.alt = ''
-  img.decoding = 'async'
-  img.loading = 'lazy'
-  img.width = pose.width
-  img.height = pose.height
-  img.draggable = false
   const warm = el('span', 'studio-figure-light studio-figure-warm')
   const shade = el('span', 'studio-figure-light studio-figure-shade')
-  for (const node of [shadow, img, warm, shade]) figure.appendChild(node)
+  for (const node of [shadow, warm, shade]) figure.appendChild(node)
   if (!defer) hydrateFigure(figure, pose)
   return figure
 }
 
-/** Populates the pose `src` and night-light mask once the visitor scrolls (FR-011). */
-function hydrateFigure(layer: HTMLElement, pose: StationPose): void {
+/**
+ * Creates a fresh eager pose `<img>` and attaches its night-light masks once the
+ * visitor scrolls (FR-011). Inserting `<img>` with `src` already set avoids a
+ * Blink compositor bug where assigning `src` later onto an initially empty
+ * `loading="lazy"` element can keep the decoded bitmap unpainted.
+ */
+function hydrateFigure(layer: HTMLElement, pose: StationPose, onError?: () => void): void {
   if (layer.dataset.poseLoaded === '1') return
   layer.dataset.poseLoaded = '1'
-  const img = layer.querySelector<HTMLImageElement>('img.studio-figure-img')
-  if (img) img.src = pose.src
+  const img = el('img', 'studio-figure-img')
+  img.alt = ''
+  img.decoding = 'async'
+  img.width = pose.width
+  img.height = pose.height
+  img.draggable = false
+  if (onError) img.addEventListener('error', onError, { once: true })
+  img.src = pose.src
+  layer.insertBefore(img, layer.querySelector('.studio-figure-light'))
   const mask = `url(${pose.src})`
   for (const light of layer.querySelectorAll<HTMLElement>('.studio-figure-light')) {
     light.style.setProperty('mask-image', mask)
@@ -574,6 +579,10 @@ function createHeroHandoff(
       if (nextLayer && nextPose) hydrateFigure(nextLayer, nextPose)
     },
     render(stage, lampOn) {
+      if (window.innerWidth < 1024) {
+        if (active) reset()
+        return null
+      }
       const scroll = window.scrollY
       const h = heroHandoff(scroll, span)
       if (h <= 0) {

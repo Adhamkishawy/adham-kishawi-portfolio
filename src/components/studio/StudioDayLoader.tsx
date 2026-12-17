@@ -21,8 +21,8 @@ type Part = { stop?: () => void; starting: boolean; generation: number }
  * stage is built into (`aria-hidden`, absolutely positioned — no layout).
  *
  * After `load` + idle, and only while the motion gate is full (no reduced
- * motion, no save-data, ambient motion not paused):
- * - the stage, on the cinematic layout (≥ 1024 px, CINEMATIC_QUERY);
+ * motion, no save-data):
+ * - the stage, on all screen sizes (`CINEMATIC_QUERY`);
  * - Lenis, on fine pointers only (touch keeps its native feel).
  * Both are torn down when the gate or the media queries change, and on
  * unmount. A hidden tab needs no teardown: rAF — and with it the GSAP ticker

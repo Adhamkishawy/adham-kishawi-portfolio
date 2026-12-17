@@ -190,23 +190,33 @@ test.describe('studio day static fallbacks', () => {
   })
 
   for (const locale of ['en', 'ar'] as const) {
-    test(`mobile: no stage, static bands, same crop in both locales (${locale})`, async ({
-      browser,
-    }) => {
+    test(`mobile: stage is live on touch screens (${locale})`, async ({ browser }) => {
       const page = await open(browser, `/${locale}`, {
         viewport: { width: 390, height: 844 },
         isMobile: true,
         hasTouch: true,
       })
-      await page.waitForTimeout(3000)
-      await expect(page.locator('.studio-stage-view')).toHaveCount(0)
+      const host = page.locator('[data-studio-stage-host]')
+      await expect(host).toHaveCount(1)
+      await expect(host).toHaveAttribute('aria-hidden', 'true')
+      await waitForLiveStage(page)
+      const view = host.locator('.studio-stage-view')
+      await expect(view).toHaveCount(1)
+      await expect(view).toHaveAttribute('dir', 'ltr')
+      // Touch keeps native scrolling (no Lenis), while GSAP still drives the stage camera.
       await expect(page.locator('html')).not.toHaveClass(/(^|\s)lenis(\s|$)/)
-      await expectStaticBands(page)
+
+      await scrollToAndSettle(page, await arrivalScroll(page, 'door'))
+      expect(Number(await view.evaluate((el) => getComputedStyle(el).opacity))).toBe(1)
+      const lamp = Number(
+        await host.locator('.studio-stage-lamp').evaluate((el) => getComputedStyle(el).opacity),
+      )
+      expect(lamp).toBeGreaterThan(0.5)
       await page.context().close()
     })
   }
 
-  test('mobile vignettes crop identically in English and Arabic (art not mirrored)', async ({
+  test('mobile reduced-motion vignettes crop identically in English and Arabic (art not mirrored)', async ({
     browser,
   }) => {
     const crop = async (locale: 'en' | 'ar') => {
@@ -214,6 +224,7 @@ test.describe('studio day static fallbacks', () => {
         viewport: { width: 390, height: 844 },
         isMobile: true,
         hasTouch: true,
+        reducedMotion: 'reduce',
       })
       const offsets = await page.locator('[data-station-vista]').evaluateAll((vistas) =>
         vistas.map((vista) => {
@@ -268,7 +279,7 @@ test.describe('studio day layout', () => {
     for (const width of WIDTHS) {
       test(`no horizontal overflow at ${width}px (${locale})`, async ({ browser }) => {
         const page = await open(browser, `/${locale}`, { viewport: { width, height: 900 } })
-        if (width >= 1024) await waitForLiveStage(page)
+        await waitForLiveStage(page)
         const overflow = () =>
           page.evaluate(
             () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

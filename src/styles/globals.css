@@ -542,6 +542,10 @@
       margin-block-start: 0.75rem;
     }
 
+    .studio-hero-art {
+      block-size: clamp(18rem, 48svh, 30rem);
+    }
+
     .studio-hero-copy {
       padding-inline: 1.5rem;
     }
@@ -1647,34 +1651,33 @@
   }
 
   /*
-   * Desktop cinematic layout (must match CINEMATIC_QUERY in src/lib/studio-day.ts;
-   * `html[data-js]` comes from the pre-paint appearance script, so JS-off
-   * visitors keep the bands). Each vista becomes a tall window onto the stage
-   * behind the page; its framed still only shows when the stage cannot run
-   * (`data-studio-stage="static"`: save-data, paused ambient motion). While the
-   * stage is live, every station section sits on its own paper sheet (spread
-   * shadows: no layout change) so text contrast never depends on the art.
+   * Cinematic layout across all screen sizes (must match CINEMATIC_QUERY in
+   * src/lib/studio-day.ts; `html[data-js]` comes from the pre-paint
+   * appearance script, so JS-off and reduced-motion visitors keep the static
+   * vignette bands). Each vista becomes an open window onto the stage behind
+   * the page; its framed still only shows when the stage cannot run
+   * (`data-studio-stage="static"`). While the stage is live, every station
+   * section sits on its own paper sheet (spread shadows: no layout change)
+   * so text contrast never depends on the art.
    */
-  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-    /* The stations start flush under the hero: its camera hands off straight
-       into the stage (studio-day-runtime.ts → createHeroHandoff). */
+  @media (prefers-reduced-motion: no-preference) {
     html[data-js] .studio-home-flow {
-      padding-block-start: 0;
+      padding-block-start: 1.5rem;
     }
 
     html[data-js] .station-group {
       gap: 0;
     }
 
-    /* The stage bleeds over <main>'s inline padding (sm:px-6) so the
+    /* The stage bleeds over <main>'s inline padding (px-4 / sm:px-6) so the
        painting reaches the viewport edges. */
     html[data-js] .studio-stage {
-      inset-inline: -1.5rem;
+      inset-inline: -1rem;
     }
 
     html[data-js] .station-vista {
       max-inline-size: none;
-      block-size: clamp(20rem, 64svh, 42rem);
+      block-size: clamp(16rem, 48svh, 28rem);
     }
 
     html[data-js] .station-vista-frame {
@@ -1692,12 +1695,38 @@
     }
 
     html[data-js] [data-studio-day] [data-station][data-reveal] {
-      --sheet-pad: clamp(1.5rem, 2.6vw, 2.5rem);
-      padding-block-start: clamp(2rem, 3.8vw, 3rem);
+      --sheet-pad: 0.75rem;
+      padding-block-start: clamp(1.5rem, 3.8vw, 3rem);
       border-radius: 0.5rem;
       transition:
         background-color 900ms var(--ease-out-quint),
         box-shadow 900ms var(--ease-out-quint);
+    }
+
+    @media (min-width: 640px) {
+      html[data-js] .studio-stage {
+        inset-inline: -1.5rem;
+      }
+
+      html[data-js] .station-vista {
+        block-size: clamp(18rem, 56svh, 34rem);
+      }
+
+      html[data-js] [data-studio-day] [data-station][data-reveal] {
+        --sheet-pad: clamp(1.5rem, 2.6vw, 2.5rem);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      /* The stations start flush under the hero: its camera hands off straight
+         into the stage (studio-day-runtime.ts → createHeroHandoff). */
+      html[data-js] .studio-home-flow {
+        padding-block-start: 0;
+      }
+
+      html[data-js] .station-vista {
+        block-size: clamp(20rem, 64svh, 42rem);
+      }
     }
 
     html[data-js][data-studio-stage='live'] [data-studio-day] [data-station][data-reveal] {

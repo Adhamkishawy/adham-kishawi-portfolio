@@ -177,9 +177,39 @@ test.describe('resting Adham ("Ambient motion" off)', () => {
   })
 })
 
+test.describe('painted companion on mobile screens (live stage)', () => {
+  test('phone shows each station pose on the live stage without overflow', async ({ browser }) => {
+    const errors: string[] = []
+    const page = await open(browser, '/en', {
+      viewport: PHONE,
+      isMobile: true,
+      hasTouch: true,
+    })
+    page.on('pageerror', (error) => errors.push(String(error)))
+    await waitForLiveStage(page)
+
+    const route = await stations(page)
+    expect(route.length).toBeGreaterThan(0)
+    for (const id of route) {
+      await scrollToAndSettle(page, await arrivalScroll(page, id))
+      const ops = await stageOpacities(page)
+      expect(ops[id], `${id} pose at its mobile station`).toBeGreaterThanOrEqual(0.95)
+      for (const [other, value] of Object.entries(ops)) {
+        if (other !== id) expect(value, `${other} hidden at mobile ${id}`).toBeLessThanOrEqual(0.05)
+      }
+    }
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(overflow).toBeLessThanOrEqual(0)
+    expect(errors).toEqual([])
+    await page.context().close()
+  })
+})
+
 test.describe('static fallbacks', () => {
   const cases: Array<[string, Open]> = [
-    ['phone', { viewport: PHONE, isMobile: true, hasTouch: true }],
     ['reduced motion', { reducedMotion: 'reduce' }],
     ['no JavaScript', { javaScriptEnabled: false }],
   ]

@@ -310,6 +310,47 @@ export function coverBox(
   }
 }
 
+/**
+ * Station camera pose adapted to the current viewport size (`fw × fh`).
+ * On desktop (`fw >= 1024`) `fx` and `zoom` stay exact; on narrow screens,
+ * extreme aspect-ratio crops soften `zoom` (capped at 1.9) and blend `fx` toward
+ * Adham's painted pose box so his full figure stays inside `[0, fw]`.
+ * On ALL viewports, `fy` for non-desk stations ensures Adham's head sits below
+ * `minHeadY` inside the transparent `.station-vista` window, clear of both the
+ * floating header and the previous section's paper sheet.
+ */
+export function responsiveCameraPose(station: Station, fw: number, fh: number): CameraPose {
+  const height = Math.max(1, fh)
+  let fx = station.fx
+  let fy = station.fy
+  let zoom = station.zoom
+
+  if (fw < 1024) {
+    const paintAr = PAINTING.width / PAINTING.height
+    const frameAr = fw / height
+    const cropFactor = Math.max(1, paintAr / frameAr)
+    zoom = Math.min(1.9, Math.max(1, station.zoom / Math.max(1, cropFactor / 1.25)))
+    if (station.id !== 'desk' && STATION_POSES[station.id]?.available) {
+      const { box } = STATION_POSES[station.id]
+      const poseCx = box.x + box.w / 2
+      const blend = clamp01((cropFactor - 1.25) / 1.5) * 0.65
+      fx = lerp(station.fx, poseCx, blend)
+    }
+    fy = station.id === 'desk' ? station.fy : Math.min(station.fy, 0.5)
+  }
+
+  if (station.id !== 'desk' && STATION_POSES[station.id]?.available) {
+    const s = Math.max(fw / PAINTING.width, height / PAINTING.height) * Math.max(1, zoom)
+    const h = PAINTING.height * s
+    const minHeadY = fw >= 1024 ? Math.max(96, height * 0.2) : Math.max(88, height * 0.25)
+    const headFrac = STATION_POSES[station.id].box.y
+    const maxFy = headFrac + (height / 2 - minHeadY) / h
+    fy = Math.min(fy, maxFy)
+  }
+
+  return { fx, fy, zoom }
+}
+
 /** The calm ease every camera move and light change uses (sine in-out: long, soft, no overshoot). */
 export function calmEase(t: number): number {
   const x = clamp01(t)
@@ -465,10 +506,11 @@ export function stationLook(
 }
 
 /**
- * Desktop "cinematic" layout query: the stage runs here, the vistas are tall
- * windows onto it. MUST match the media query in globals.css (unit-tested).
+ * "Cinematic" layout query: the live stage runs on all screen sizes when motion
+ * is allowed; static vignette bands remain the fallback for reduced-motion,
+ * save-data, and JS-off visitors. MUST match the media query in globals.css (unit-tested).
  */
-export const CINEMATIC_QUERY = '(min-width: 1024px) and (prefers-reduced-motion: no-preference)'
+export const CINEMATIC_QUERY = '(prefers-reduced-motion: no-preference)'
 
 // ---------------------------------------------------------------------------
 // The hero: "the studio wakes up" — the opening shot of the film
@@ -518,7 +560,7 @@ export const MUG_FOCAL: FocalPoint = { fx: 0.2805, fy: 0.627 }
  */
 export const HERO_FRAMING = {
   desktop: { height: 1.06, floorRow: 0.99, sceneFx: 0.29, anchorLtr: 0.7125 },
-  mobile: { fx: 0.27, fy: 0.64, widthShare: 0.47 },
+  mobile: { fx: 0.28, fy: 0.54, widthShare: 0.54 },
   push: { from: 0.955, fy: 0.9 },
 } as const
 

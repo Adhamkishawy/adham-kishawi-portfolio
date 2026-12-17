@@ -30,6 +30,7 @@ import {
   heroHandoff,
   edgeFeather,
   poseWeights,
+  responsiveCameraPose,
   availablePoses,
   STATION_POSES,
   POSE_FLOOR,
@@ -175,6 +176,63 @@ describe('coverBox (cover-and-focus camera)', () => {
     const a = coverBox(1344, 756, 1440, 900, 0.5, 0.5, 0.5)
     const b = coverBox(1344, 756, 1440, 900, 1, 0.5, 0.5)
     expect(a).toEqual(b)
+  })
+})
+
+describe('responsiveCameraPose', () => {
+  it('keeps exact horizontal focal point and zoom on desktop viewports (>= 1024 px) with safe headroom', () => {
+    for (const [fw, fh] of [
+      [1440, 900],
+      [1280, 720],
+      [1024, 768],
+    ] as const) {
+      expect(responsiveCameraPose(STATIONS.desk, fw, fh)).toEqual({
+        fx: STATIONS.desk.fx,
+        fy: STATIONS.desk.fy,
+        zoom: STATIONS.desk.zoom,
+      })
+      for (const id of STATION_ORDER) {
+        if (id === 'desk') continue
+        const station = STATIONS[id]
+        const pose = responsiveCameraPose(station, fw, fh)
+        expect(pose.fx).toBe(station.fx)
+        expect(pose.zoom).toBe(station.zoom)
+        const box = coverBox(PAINTING.width, PAINTING.height, fw, fh, pose.zoom, pose.fx, pose.fy)
+        const top = box.y + STATION_POSES[id].box.y * box.h
+        expect(top, `${id} desktop headroom on ${fw}x${fh}`).toBeGreaterThanOrEqual(
+          Math.max(96, fh * 0.2) - 1,
+        )
+      }
+    }
+  })
+
+  it('tempers zoom and keeps non-desk painted figures framed inside portrait and medium viewports', () => {
+    for (const [fw, fh] of [
+      [390, 844],
+      [360, 740],
+      [768, 500],
+      [900, 560],
+      [1020, 600],
+    ] as const) {
+      const monitorPose = responsiveCameraPose(STATIONS.monitor, fw, fh)
+      expect(monitorPose.zoom).toBeGreaterThanOrEqual(1)
+      expect(monitorPose.zoom).toBeLessThan(STATIONS.monitor.zoom)
+
+      for (const id of STATION_ORDER) {
+        if (id === 'desk') continue
+        const pose = responsiveCameraPose(STATIONS[id], fw, fh)
+        const box = coverBox(PAINTING.width, PAINTING.height, fw, fh, pose.zoom, pose.fx, pose.fy)
+        const fig = STATION_POSES[id].box
+        const left = box.x + fig.x * box.w
+        const right = box.x + (fig.x + fig.w) * box.w
+        const top = box.y + fig.y * box.h
+        expect(left, `${id} left on ${fw}x${fh}`).toBeGreaterThanOrEqual(-1)
+        expect(right, `${id} right on ${fw}x${fh}`).toBeLessThanOrEqual(fw + 1)
+        expect(top, `${id} headroom on ${fw}x${fh}`).toBeGreaterThanOrEqual(
+          Math.max(88, fh * 0.25) - 1,
+        )
+      }
+    }
   })
 })
 
@@ -489,6 +547,8 @@ describe('hero framing ("the studio wakes up")', () => {
       [390, 380],
       [360, 320],
       [768, 460],
+      [900, 416],
+      [1020, 416],
     ] as const) {
       const box = heroCamera(fw, fh, 'ltr', 'mobile')
       expect(box.x).toBeLessThanOrEqual(0)
@@ -498,6 +558,7 @@ describe('hero framing ("the studio wakes up")', () => {
       const fig = figureOnScreen(box)
       expect(fig.left).toBeGreaterThan(0)
       expect(fig.right).toBeLessThanOrEqual(fw)
+      expect(box.y + HERO_FIGURE.box.y * box.h, `hero figure top on ${fw}x${fh}`).toBeGreaterThanOrEqual(0)
       expect(box.x + MONITOR_SCREEN.x * box.w).toBeGreaterThan(0)
       expect(heroCamera(fw, fh, 'rtl', 'mobile')).toEqual(box)
     }
