@@ -50,7 +50,22 @@
       "learnings": {
         "en": "Shared contracts let the frontend and the backend move without waiting for each other. Directing AI agents works when the spec is precise and the review is strict: the agents write fast, but every merge is still my responsibility.",
         "ar": "العقود المشتركة بتخلّي الواجهة والباك إند يمشوا من غير ما حد فيهم يستنى التاني. وتوجيه وكلاء الذكاء الاصطناعي بينجح لما الـ spec يبقى دقيق والمراجعة صارمة: الوكلاء بيكتبوا بسرعة، بس كل دمج لسه مسؤوليتي أنا."
-      }
+      },
+      "visuals": [
+        {
+          "kind": "image",
+          "layout": "standard",
+          "src": "/work/multi-tenant-saas-control-panel.webp",
+          "alt": {
+            "en": "Painted illustration, not a screenshot: three framed panels with different abstract layouts on a desk, a key ring with three keys and colour-tabbed folders",
+            "ar": "رسمة مش لقطة شاشة: تلات براويز على مكتب كل واحد فيه تخطيط مختلف، وميدالية فيها تلات مفاتيح، وملفات بتابات ملوّنة"
+          },
+          "caption": {
+            "en": "An illustration of the idea: three audiences, one codebase, each tenant behind its own key. The product is under NDA, so no screenshots.",
+            "ar": "رسمة للفكرة: تلات أنواع مستخدمين وكود واحد، وكل عميل ورا مفتاحه. المنتج تحت NDA، فمفيش لقطات شاشة."
+          }
+        }
+      ]
     },
     {
       "slug": "bilingual-studio-portfolio",
@@ -192,7 +207,22 @@
       "learnings": {
         "en": "Put every provider behind an interface from day one: switching the voice or the footage source is a configuration change, not a rewrite. And test the Arabic path first — that is where rendering breaks.",
         "ar": "حط كل مزوّد خدمة ورا interface من أول يوم: تغيير مصدر الصوت أو اللقطات بقى تعديل في الإعدادات، مش إعادة كتابة. واختبر المسار العربي الأول — هو المكان اللي الرندر بيبوظ فيه."
-      }
+      },
+      "visuals": [
+        {
+          "kind": "image",
+          "layout": "standard",
+          "src": "/work/script-to-video-saas.webp",
+          "alt": {
+            "en": "Painted illustration, not a screenshot: script pages on a desk flow into a film strip, a small screen with an empty caption bar and a desk microphone",
+            "ar": "رسمة مش لقطة شاشة: ورق سكريبت على مكتب بيتحوّل لشريط فيلم، وشاشة صغيرة عليها شريط كابشن فاضي، وميكروفون مكتب"
+          },
+          "caption": {
+            "en": "An illustration of the idea: a written script becomes a captioned video. The product is under NDA, so no screenshots.",
+            "ar": "رسمة للفكرة: سكريبت مكتوب بيتحوّل لفيديو عليه كابشن. المنتج تحت NDA، فمفيش لقطات شاشة."
+          }
+        }
+      ]
     }
   ],
   "services": [
