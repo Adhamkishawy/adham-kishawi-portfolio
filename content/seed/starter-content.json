@@ -110,7 +110,35 @@
       "learnings": {
         "en": "Measure the risky part first: the spike caught the dashboard limit before any feature depended on it. And bilingual parity is a check, not a promise — a missing Arabic string fails the gates.",
         "ar": "قيس الجزء الخطر الأول: التجربة كشفت حد الداشبورد قبل ما أي فيتشر تعتمد عليه. والتكافؤ بين اللغتين فحص مش وعد — أي نص عربي ناقص بيوقّع بوابات الجودة."
-      }
+      },
+      "visuals": [
+        {
+          "kind": "image",
+          "layout": "standard",
+          "src": "/work/bilingual-studio-portfolio.webp",
+          "alt": {
+            "en": "Screenshot of this site's English home page at night: the headline beside the painted studio with Adham by his desk",
+            "ar": "لقطة شاشة للصفحة الرئيسية للموقع ده بالإنجليزي بالليل: العنوان جنب الاستوديو المرسوم وأدهم جنب مكتبه"
+          },
+          "caption": {
+            "en": "The home page in the Lamp-on theme: the studio at night.",
+            "ar": "الصفحة الرئيسية في وضع النور الليلي: الاستوديو بالليل."
+          }
+        },
+        {
+          "kind": "image",
+          "layout": "standard",
+          "src": "/work/bilingual-studio-portfolio-ar.webp",
+          "alt": {
+            "en": "Screenshot of the Arabic home page by day: the text runs right to left while the painting stays unmirrored",
+            "ar": "لقطة شاشة للصفحة الرئيسية بالعربي بالنهار: الكلام من اليمين للشمال والرسمة زي ما هي من غير ما تتقلب"
+          },
+          "caption": {
+            "en": "The same page in Arabic: the layout mirrors, the art never does.",
+            "ar": "نفس الصفحة بالعربي: التخطيط بيتقلب، والرسمة لأ."
+          }
+        }
+      ]
     },
     {
       "slug": "script-to-video-saas",
