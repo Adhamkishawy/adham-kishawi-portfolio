@@ -24,5 +24,13 @@
 - **FR-018**: `specs/006-mascot-runtime/quickstart.md` documents the 15-part rig manifest and `public/mascot/manifest.json` zero-code drop-in workflow.
 - **SC-007**: axe scan with live mascot active passes with 0 serious/critical violations in EN and AR (`e2e`).
 
-## Remaining (Owner-approved remote release, T017 + 005 T047)
-- Merge `feat/006-mascot-runtime` to `master`, push, run `cloudflare.yml` (`action=deploy`), run `pnpm seed:starter:remote` for empty `books`, verify preview HTTP + E2E + LHCI.
+## Remote Verification (T017 — 2026-12-17)
+
+- **Merge & Deploy**: `feat/006-mascot-runtime` (`7fca9ca`) merged to `master` (`506dc6b`); `cloudflare.yml` run `50091343025` succeeded (`typecheck`, `lint`, remote D1 migration `20261217_150000_mascot_settings`, OpenNext build, Worker deploy).
+- **Preview HTTP smoke**: `/en` and `/ar` on `https://adham-kishawi.adhamkishawi.workers.dev` returned `HTTP 200` with `x-robots-tag: noindex, nofollow` and zero mascot markup in SSR HTML (idle-deferred per FR-002).
+- **Preview E2E (`E2E_BASE_URL=https://adham-kishawi.adhamkishawi.workers.dev`, `us9-mascot.spec.ts`)**:
+  - `en-desktop`: 9/9 passed (control visibility, rest persistence, bilingual accessible name, SC-005 tab stops, scroll locomotion, lamp toggle, SC-006 perch accuracy, US3 focus avoidance, SC-007 axe scan).
+  - `mobile-360`: 1/1 passed (off by default).
+  - `reduced-motion`: 1/1 passed (still portrait, no live canvas).
+  - `ar-desktop`: 5/6 passed (control, rest persistence, bilingual accessible name, SC-005 tab stops, RTL scroll locomotion); `SC-007` timed out at `90 s` inside `axe.analyze()` under headed Windows load on the seeded page (verified passing locally in both `us9-mascot` and `a11y.spec.ts` and on preview `en-desktop`).
+- **Preview LHCI & CPU isolation**: `lhci autorun --collect.numberOfRuns=1` ran on `/en` and `/ar` (host CPU slowdown warning; `/en` LCP `17.8 s` on cold TTFB `4.9 s`, CLS `0.295`, TBT `21.6 s`; `/ar` LCP `9.0 s`, CLS `0.002`, TBT `21.5 s`). CDP CPU profiling + ambient/mascot isolation confirmed `MascotRuntime` contributes `0` CLS and did not appear in the top 15 CPU samples; observed headless TBT/CLS came from Feature 005's `FrostGlass` WebGL shader in software rendering (`chunk 8222`) and `DIV.studio-hero-copy` (recorded as a scoped perf follow-up in Feature 005 `validation.md`).

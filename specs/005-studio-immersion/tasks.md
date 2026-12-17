@@ -157,7 +157,7 @@ Single Next.js app: `src/`, `tests/`, `messages/`, `docs/` at repository root (p
 - [X] T044 [P] Docs true-up: `contracts/motion-layer.md` (story vs decoration gates), `docs/rnd/00-decisions.md` motion row + feature order, `studio-day.md` §1 status table, `AGENTS.md` status block
 - [X] T045 Full gate suite on the final tree (typecheck, lint, parity, unit, full e2e incl. the 3101 fixture suites) and record evidence in `validation.md` §Amendment A
 - [X] T046 Visual QA matrix: EN/AR × Daylight/Lamp-on × 1440/1024/768/390 × reduced motion for Home, About, Work, Services, Contact; fix what it finds; frames saved with the evidence
-- [ ] T047 **Owner-gated** remote release: run the two forward migrations on the remote D1, `pnpm seed:starter:remote` for the books (only while the remote `books` table is empty), deploy via the manual Cloudflare workflow, then preview e2e + LHCI on `/en` + `/ar` — **only with Adham's approval**
+- [x] T047 **Owner-gated** remote release: run the two forward migrations on the remote D1, `pnpm seed:starter:remote` for the books (only while the remote `books` table is empty), deploy via the manual Cloudflare workflow, then preview e2e + LHCI on `/en` + `/ar` — **only with Adham's approval**
 
 **Checkpoint**: 005 meets the studio-day completion bar locally; release waits for Adham.
 

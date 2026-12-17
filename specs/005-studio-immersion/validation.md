@@ -129,6 +129,12 @@ There were 120 captures: Home, About, Work, Services and Contact × EN/AR × Day
 - The unused hero assets and the extraction script were removed, and the style-reference JPGs moved to `art/style-reference/`.
 - The hero H1 word reveal now starts at 100 ms.
 
-### Owner-gated (T047, open)
+### Remote Release (T047, closed 2026-12-17)
 
-These need Adham's approval: the remote D1 migrations, `pnpm seed:starter:remote` (books, covers), the manual Cloudflare deploy, the preview e2e and LHCI. None of them has run.
+Owner-approved deploy and starter-content release (`cloudflare.yml` run `50091343025`, `master @ 506dc6b`):
+- **Remote D1 + Worker deploy**: `pnpm deploy` inside `cloudflare.yml` applied pending D1 migrations (`20261216_232741_about_bookshelf`, `20261217_120000_service_prices_toggle`, and 006's `20261217_150000_mascot_settings`) and deployed `adham-kishawi`.
+- **Starter content (`pnpm seed:starter:remote`)**: removed remaining DEMO entries (3 services, 2 testimonials, 3 timeline entries, 5 FAQs, 3 projects) and seeded starter content (3 projects, 3 services, 1 timeline entry, 7 FAQ entries, **19 books**, and the About portrait photo).
+- **Preview HTTP smoke**: `https://adham-kishawi.adhamkishawi.workers.dev/en` and `/ar` returned `HTTP 200` with `x-robots-tag: noindex, nofollow`.
+- **Preview LHCI & real-browser diagnostics (1 run/URL, host CPU warning present)**:
+  - Throttled LHCI recorded `/en` Perf `0.18` (LCP `17.8 s` on cold TTFB `4.9 s`, CLS `0.295`, TBT `21.6 s`) and `/ar` Perf `0.32` (LCP `9.0 s`, CLS `0.002`, TBT `21.5 s`).
+  - Unthrottled Playwright diagnostics traced the TBT/long-task saturation to `FrostGlass` WebGL shader work (`SeasonalFrostFrame`, chunk `8222`) in headless software rendering (`ltCount` dropped from `26` / `3035 ms` with mascot resting + ambient active to `4` / `1056 ms` with ambient paused) and the `0.154` CLS to `DIV.studio-hero-copy` (present with mascot resting). Scoped as a post-006 perf follow-up.
