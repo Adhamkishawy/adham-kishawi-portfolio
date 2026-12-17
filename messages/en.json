@@ -266,5 +266,6 @@
   },
   "meta": {
     "notFoundTitle": "Page not found"
-  }
+  },
+  "mascot": { "rest": "Send Adham to rest", "call": "Call Adham" }
 }

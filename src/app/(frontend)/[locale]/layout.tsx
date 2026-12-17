@@ -6,6 +6,7 @@ import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server
 
 import { routing } from '@/i18n/routing'
 import AmbientSeasonLoader from '@/components/AmbientSeasonLoader'
+import MascotLoader from '@/components/mascot/MascotLoader'
 import StudioMotionLoader from '@/components/studio/StudioMotionLoader'
 import StudioRoomStage from '@/components/studio/StudioRoomStage'
 import { appearanceScript } from '@/lib/appearance-script'
@@ -93,6 +94,7 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
   const clientMessages = Object.fromEntries(
     CLIENT_NAMESPACES.map((namespace) => [namespace, messages[namespace]]),
   )
+  const mascotLabels = messages.mascot as { rest: string; call: string }
 
   return (
     <html
@@ -114,6 +116,17 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
         <script data-cfasync="false" dangerouslySetInnerHTML={{ __html: appearanceScript }} />
       </head>
       <body>
+        {/* Feature 006: the mascot's rest/call control + idle-deferred runtime.
+            First in the body so the control is among the first tab stops
+            (SC-005). Renders nothing until `load` + idle, and nothing at all
+            when the dashboard switch is off; the site never depends on it. */}
+        <MascotLoader
+          enabled={settings?.mascotEnabled ?? true}
+          mobileEnabled={settings?.mascotOnMobile ?? false}
+          dir={settings?.dir ?? (locale === 'ar' ? 'rtl' : 'ltr')}
+          restLabel={mascotLabels.rest}
+          callLabel={mascotLabels.call}
+        />
         {/* T009 (US1, contracts/room-dom.md §1, amended 2026-12-12): the
             studio room spans the WHOLE PAGE — a relative wrapper around
             header/main/footer with the stage absolutely filling it, so the
