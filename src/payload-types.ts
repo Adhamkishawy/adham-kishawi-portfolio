@@ -1319,6 +1319,14 @@ export interface SiteSetting {
    */
   ambientEffects: 'off' | 'subtle' | 'normal';
   /**
+   * When off, no mascot code is requested or rendered on any page.
+   */
+  mascotEnabled?: boolean | null;
+  /**
+   * On small screens only a still portrait appears (no animation loop).
+   */
+  mascotOnMobile?: boolean | null;
+  /**
    * When on, each service card shows its "Starting price" (if you filled one in). Services without a price stay as they are.
    */
   showServicePrices?: boolean | null;
@@ -1488,6 +1496,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
       };
   activeSeason?: T;
   ambientEffects?: T;
+  mascotEnabled?: T;
+  mascotOnMobile?: T;
   showServicePrices?: T;
   updatedAt?: T;
   createdAt?: T;

@@ -40,6 +40,9 @@ export interface PublicSiteSettings {
   ambientEffects: AmbientEffectsLevel
   /** Service cards show their optional starting price only while this is on. */
   showServicePrices: boolean
+  /** 006: global mascot switch (default on) and the mobile still-portrait option (default off). */
+  mascotEnabled: boolean
+  mascotOnMobile: boolean
   updatedAt: string
 }
 
@@ -128,6 +131,9 @@ export function mapSiteSettings(
     ambientEffects: normalizeAmbientEffectsLevel(doc?.ambientEffects),
     // Legacy rows (before the column) and unset values keep prices hidden.
     showServicePrices: doc?.showServicePrices === true,
+    // Legacy rows (before the columns) keep the defaults: on, and off for mobile.
+    mascotEnabled: doc?.mascotEnabled !== false,
+    mascotOnMobile: doc?.mascotOnMobile === true,
     updatedAt: readIsoString(doc?.updatedAt),
   }
 }

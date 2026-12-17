@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './tokens.css';
+@import './mascot.css';
 
 /* Layout must use logical properties only (Principle II). Checked by scripts/check-logical-css.ts. */
 
