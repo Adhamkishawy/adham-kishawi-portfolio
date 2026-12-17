@@ -29,6 +29,10 @@ import {
   heroCamera,
   heroHandoff,
   edgeFeather,
+  poseWeights,
+  availablePoses,
+  STATION_POSES,
+  POSE_FLOOR,
   EDGE_FEATHER,
   interpolateStation,
   lampLevel,
@@ -79,7 +83,7 @@ describe('station table (studio-day.md §3)', () => {
       expect(station.bandZoom).toBeGreaterThanOrEqual(1)
     }
     expect(LAMP_FOCAL).toEqual({ fx: 0.29, fy: 0.53 })
-    expect(STATIONS.monitor).toMatchObject({ fx: 0.2, fy: 0.57, zoom: 2.6 })
+    expect(STATIONS.monitor).toMatchObject({ fx: 0.24, fy: 0.54, zoom: 2.6 })
     expect(STATIONS.door).toMatchObject({ fx: 0.84, fy: 0.58, zoom: 1.7 })
   })
 
@@ -257,7 +261,7 @@ describe('scroll → station progress', () => {
   it('walks the camera along the route', () => {
     const route = [STATIONS.desk, STATIONS.monitor, STATIONS.board]
     expect(cameraAt(0, route)).toMatchObject({ fx: 0.2, zoom: 1 })
-    expect(cameraAt(1, route)).toMatchObject({ fx: 0.2, zoom: 2.6 })
+    expect(cameraAt(1, route)).toMatchObject({ fx: 0.24, zoom: 2.6 })
     expect(cameraAt(2, route)).toMatchObject({ fx: 0.57, zoom: 2.1 })
     expect(cameraAt(9, route)).toMatchObject({ fx: 0.57, zoom: 2.1 })
   })
@@ -319,7 +323,10 @@ describe('plate cross-fade', () => {
       overlay: PLATES.night.approxOverlay,
     })
     expect(plateMix(0.25, DAY_SEQUENCE, available)).toEqual({ weights: { morning: 1 }, overlay: 0 })
-    expect(plateMix(1, DAY_SEQUENCE, available)).toEqual({ weights: { golden: 1 }, overlay: PLATES.night.approxOverlay })
+    expect(plateMix(1, DAY_SEQUENCE, available)).toEqual({
+      weights: { golden: 1 },
+      overlay: PLATES.night.approxOverlay,
+    })
     // A real night plate replaces the overlay.
     expect(plateMix(1, DAY_SEQUENCE, [...available, 'night'])).toEqual({
       weights: { night: 1 },
@@ -528,5 +535,77 @@ describe('edgeFeather (T043: no hard painting edge during the hand-off)', () => 
 
   it('is continuous at the border, so the stage take-over never pops', () => {
     expect(edgeFeather({ x: 1, w: 2000 }, 1440).left).toBeLessThan(0.01)
+  })
+})
+
+describe('painted companion poses (006)', () => {
+  const ALL = availablePoses()
+  const ROUTE = ['desk', 'monitor', 'shelf', 'board', 'frames', 'door'] as const
+
+  it('every pose stands on the floor line at the hero body scale', () => {
+    const hero = STATION_POSES.desk
+    const heroScale = hero.box.h / hero.height
+    for (const id of STATION_ORDER) {
+      const pose = STATION_POSES[id]
+      expect(pose.box.y + pose.box.h).toBeCloseTo(POSE_FLOOR, 2)
+      expect(Math.abs(pose.box.h / pose.height / heroScale - 1)).toBeLessThan(0.05)
+      // width follows the image aspect on the 16:9 painting
+      expect(pose.box.w).toBeCloseTo((pose.width / pose.height) * pose.box.h * (1800 / 3200), 3)
+    }
+  })
+
+  it('shows exactly one pose at each settled station', () => {
+    for (let q = 0; q < ROUTE.length; q++) {
+      const w = poseWeights(q, ROUTE, ALL, false)
+      const full = Object.entries(w).filter(([, v]) => (v ?? 0) >= 0.999)
+      expect(full.map(([id]) => id)).toEqual([ROUTE[q]])
+      expect(Object.values(w).reduce((a, v) => a + (v ?? 0), 0)).toBeCloseTo(1, 3)
+    }
+  })
+
+  it('never shows two strong figures mid-move', () => {
+    for (let i = 0; i < ROUTE.length - 1; i++) {
+      for (let t = 0.05; t < 1; t += 0.05) {
+        const w = poseWeights(i + t, ROUTE, ALL, false)
+        const a = w[ROUTE[i]] ?? 0
+        const b = w[ROUTE[i + 1]] ?? 0
+        expect(Math.min(a, b)).toBeLessThan(0.6)
+      }
+      const mid = poseWeights(i + 0.5, ROUTE, ALL, false)
+      expect(mid[ROUTE[i]] ?? 0).toBeLessThan(0.6)
+      expect(mid[ROUTE[i + 1]] ?? 0).toBeLessThan(0.6)
+    }
+  })
+
+  it('is a pure function of q (reverses with the scroll)', () => {
+    expect(poseWeights(2.37, ROUTE, ALL, false)).toEqual(poseWeights(2.37, ROUTE, ALL, false))
+  })
+
+  it('leaves a station empty when its pose is missing', () => {
+    const noShelf = ALL.filter((id) => id !== 'shelf')
+    expect(poseWeights(2, ROUTE, noShelf, false).shelf).toBe(0)
+  })
+
+  it('keeps the 005 desk fade when the next pose is missing', () => {
+    const noMonitor = ALL.filter((id) => id !== 'monitor')
+    expect(poseWeights(0.7, ROUTE, noMonitor, false).desk).toBeCloseTo(figurePresence(0.7), 3)
+  })
+
+  it('rests exactly as feature 005 (desk only)', () => {
+    for (const q of [0, 0.6, 1, 3.4, 5]) {
+      expect(poseWeights(q, ROUTE, ALL, true)).toEqual({
+        desk: Math.round(figurePresence(q) * 1000) / 1000,
+      })
+    }
+    expect(poseWeights(1, ROUTE, ['desk'], false)).toEqual({
+      desk: Math.round(figurePresence(1) * 1000) / 1000,
+    })
+  })
+
+  it('works on short routes (no featured work or skills)', () => {
+    const short = ['desk', 'board', 'frames', 'door'] as const
+    expect(poseWeights(1, short, ALL, false).board).toBe(1)
+    expect(poseWeights(3, short, ALL, false).door).toBe(1)
+    expect(poseWeights(9, short, ALL, false).door).toBe(1)
   })
 })

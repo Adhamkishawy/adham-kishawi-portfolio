@@ -33,6 +33,18 @@ quality 82) for small viewports.
 
 Prompts and tries: `art/005-hero-figure/NOTES.md`.
 
+## Painted companion poses (feature 006)
+
+| File | Source | Tool | Date |
+| --- | --- | --- | --- |
+| `poses/monitor.webp` | `art/006-poses/adham-tablet.png` (832 × 1248) | Generated with Antigravity's image generator (Gemini image model, "Nano Banana") from the approved hero figure, the painted portrait and the owner's own reference photo, with his consent; cut out of the paper background and saved as WebP with alpha | 2026-12-17 |
+| `poses/shelf.webp` | `art/006-poses/adham-reading.png` (832 × 1248) | Same pipeline | 2026-12-17 |
+| `poses/board.webp` | `art/006-poses/adham-pinning.png` (832 × 1248) | Same pipeline | 2026-12-17 |
+| `poses/frames.webp` | `art/006-poses/adham-looking.png` (832 × 1248) | Same pipeline | 2026-12-17 |
+| `poses/door.webp` | `art/006-poses/adham-leaving.png` (832 × 1248) | Same pipeline | 2026-12-17 |
+
+Cut-out steps, placement boxes, prompts and tries: `art/006-poses/NOTES.md`. The reference photos stay private in `references/` and are never published.
+
 ## About page
 
 | File | Source | Tool | Date |

@@ -1764,6 +1764,28 @@
     opacity: 0;
   }
 
+  /* Adham breathes, barely (feature 006 US4): decoration only — the visitor's
+     "Ambient motion" switch and reduced motion stop it; stage only, never
+     in the hero or the static vignettes. The whole layer scales from the
+     feet so the night light masks stay on him. */
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-ambient-paused='true']) .studio-stage .studio-figure {
+      transform-origin: 50% 100%;
+      animation: figure-breathe 6s ease-in-out infinite;
+    }
+  }
+
+  @keyframes figure-breathe {
+    0%,
+    100% {
+      scale: 1 1;
+    }
+
+    50% {
+      scale: 1 1.006;
+    }
+  }
+
   /* The hero's paper scrim, mirrored on the stage during the hand-off. */
   .studio-stage-scrim {
     --hero-paper: var(--bg);
