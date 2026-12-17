@@ -9,11 +9,15 @@
  *   stations, revealed only inside the stations container (clip-path), with a
  *   camera that travels from station to station as their vistas scroll by,
  *   light plates cross-fading with the day, and the lamp flood at the door.
+ *   It also drives the Home hero's hand-off (`createHeroHandoff`): as the
+ *   page leaves the top, the hero's own camera glides from its framing onto
+ *   the stage's camera, so hero → stations reads as one continuous shot.
  *
  * Only transform and opacity change while scrolling; layout is read once per
  * refresh (resize, fonts, content) and never inside a frame.
  */
 import {
+  HERO_FIGURE,
   LAMP_FOCAL,
   PAINTING,
   PLATES,
@@ -26,12 +30,17 @@ import {
   clamp01,
   coverBox,
   dayProgress,
+  figurePresence,
+  heroHandoff,
   lampLevel,
   layerOpacities,
   moveWindowFor,
   plateMix,
+  lerp,
   stationProgress,
+  type CameraBox,
   type MoveWindow,
+  type PlateId,
   type StationId,
 } from '@/lib/studio-day'
 
@@ -130,10 +139,17 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
   })
   const night = el('div', 'studio-stage-night')
   const lamp = el('div', 'studio-stage-lamp')
+  // Adham stands in the same spot as in the hero; he stays behind as the
+  // camera moves on (figurePresence), so the hero and the stage match.
+  const figure = buildFigure()
   // appendChild, not append(): the Workers types merge an HTMLRewriter
   // `Element.append` overload into the DOM one.
-  for (const node of [...images, night, lamp]) camera.appendChild(node)
+  for (const node of [...images, night, lamp, figure]) camera.appendChild(node)
   view.appendChild(camera)
+  // The hero's paper scrim, mirrored here while the hero hands off.
+  const stageScrim = el('div', 'hero-scrim studio-stage-scrim')
+  stageScrim.style.opacity = '0'
+  view.appendChild(stageScrim)
   host.appendChild(view)
 
   // ---- Geometry (read once per refresh) ----------------------------------
@@ -142,6 +158,7 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
   let baseW = 1
   let windows: MoveWindow[] = []
   let fadeEnd = 1
+  const hero = createHeroHandoff(plates)
 
   const measure = () => {
     fw = view.clientWidth || window.innerWidth
@@ -160,8 +177,12 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     })
     // The painting fades in with the first scroll only: at the top of the
     // page it is fully transparent, so it never competes with the hero's
-    // LCP image — and its paint lands after the first input.
-    fadeEnd = Math.max(1, (windows[0]?.end ?? fh) * 0.8)
+    // LCP plate — and its paint lands after the first input. With the hero
+    // handing off, it is opaque by the time the seam can show.
+    hero?.measure()
+    // (with the hero handing off, the stage shows the same shot, so it may
+    // be opaque from the first scrolled pixel).
+    fadeEnd = hero ? 1 : Math.max(1, (windows[0]?.end ?? fh) * 0.8)
   }
 
   // ---- Frame (transform + opacity only) ----------------------------------
@@ -174,14 +195,7 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
 
   const render = (q: number) => {
     const pose = cameraAt(q, poses)
-    const box = coverBox(PAINTING.width, PAINTING.height, fw, fh, pose.zoom, pose.fx, pose.fy)
-    const scale = box.w / baseW
-    write(
-      camera,
-      'camera',
-      'transform',
-      `translate3d(${box.x.toFixed(2)}px,${box.y.toFixed(2)}px,0) scale(${scale.toFixed(5)})`,
-    )
+    let box = coverBox(PAINTING.width, PAINTING.height, fw, fh, pose.zoom, pose.fx, pose.fy)
 
     const lampOn = isLampOn()
     const mix = plateMix(
@@ -189,11 +203,35 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
       lampOn ? NIGHT_SHIFT_SEQUENCE : DAY_SEQUENCE,
       plates,
     )
-    const opacities = layerOpacities(plates, mix.weights)
-    images.forEach((img, i) => write(img, `plate-${i}`, 'opacity', opacities[plates[i]].toFixed(3)))
-    write(night, 'night', 'opacity', mix.overlay.toFixed(3))
+    let weights = mix.weights
+    let level = lampLevel(q, fullRoute, lampOn)
+    let presence = figurePresence(q)
 
-    const level = lampLevel(q, fullRoute, lampOn)
+    // During the hero hand-off both pictures show the SAME blended shot (the
+    // hero's framing gliding onto the stage camera), so the hero's bottom
+    // edge never shows a seam as it scrolls up over the stage.
+    const shot = hero?.render({ box, weights, lamp: level, presence }, lampOn)
+    let scrim = 0
+    if (shot) {
+      box = shot.box
+      weights = shot.weights
+      level = shot.lamp
+      presence = shot.presence
+      scrim = shot.scrim
+    }
+
+    const scale = box.w / baseW
+    write(
+      camera,
+      'camera',
+      'transform',
+      `translate3d(${box.x.toFixed(2)}px,${box.y.toFixed(2)}px,0) scale(${scale.toFixed(5)})`,
+    )
+    const opacities = layerOpacities(plates, weights)
+    images.forEach((img, i) =>
+      write(img, `plate-${i}`, 'opacity', (opacities[plates[i]] ?? 0).toFixed(3)),
+    )
+    write(night, 'night', 'opacity', mix.overlay.toFixed(3))
     write(lamp, 'lamp-o', 'opacity', (level * 0.85).toFixed(3))
     write(
       lamp,
@@ -201,6 +239,8 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
       'transform',
       `translate(-50%,-50%) scale(${(0.18 + 0.82 * level).toFixed(4)})`,
     )
+    write(figure, 'figure', 'opacity', presence.toFixed(3))
+    write(stageScrim, 'scrim', 'opacity', scrim.toFixed(3))
 
     write(view, 'view', 'opacity', clamp01(window.scrollY / fadeEnd).toFixed(3))
   }
@@ -277,6 +317,216 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     themeObserver.disconnect()
     resizeObserver.disconnect()
     window.clearTimeout(refreshTimer)
+    hero?.stop()
     view.remove()
+  }
+}
+
+/** Adham's figure for the stage camera — same markup and classes as StudioFigure (StudioHeroArt.tsx). */
+function buildFigure(): HTMLElement {
+  const figure = el('div', 'studio-figure')
+  figure.dataset.figure = ''
+  const { box } = HERO_FIGURE
+  figure.style.setProperty('--fig-x', String(box.x))
+  figure.style.setProperty('--fig-y', String(box.y))
+  figure.style.setProperty('--fig-w', String(box.w))
+  figure.style.setProperty('--fig-h', String(box.h))
+  const shadow = el('span', 'studio-figure-shadow')
+  const img = el('img', 'studio-figure-img')
+  img.alt = ''
+  img.decoding = 'async'
+  img.loading = 'lazy'
+  img.width = HERO_FIGURE.width
+  img.height = HERO_FIGURE.height
+  img.draggable = false
+  img.src = HERO_FIGURE.src
+  const lights = ['studio-figure-warm', 'studio-figure-shade'].map((name) => {
+    const light = el('span', `studio-figure-light ${name}`)
+    light.style.setProperty('mask-image', `url(${HERO_FIGURE.src})`)
+    light.style.setProperty('-webkit-mask-image', `url(${HERO_FIGURE.src})`)
+    return light
+  })
+  for (const node of [shadow, img, ...lights]) figure.appendChild(node)
+  return figure
+}
+
+/** The hero's plates the hand-off blends, bottom → top (noon is added here). */
+const HERO_ORDER: readonly PlateId[] = ['morning', 'noon', 'dusk', 'night']
+
+type Shot = {
+  /** Camera box in viewport px. */
+  box: CameraBox
+  weights: Partial<Record<PlateId, number>>
+  lamp: number
+  presence: number
+}
+
+type HeroHandoff = {
+  /** Re-reads the hero geometry (once per refresh, never inside a frame). */
+  measure(): void
+  /**
+   * One frame: blends the hero's own framing with the stage's `shot` by the
+   * hand-off weight, writes it onto the hero, and returns it for the stage
+   * to draw too (null at the top of the page: the CSS framing rules).
+   */
+  render(shot: Shot, lampOn: boolean): (Shot & { scrim: number }) | null
+  stop(): void
+}
+
+/**
+ * The hero → stage hand-off (StudioHero, "the studio wakes up"). Over the
+ * first ~45 % of the hero's height of scroll, the camera glides (calm ease)
+ * from the hero's own framing (which scrolls with the page) onto the stage
+ * camera (fixed to the viewport). The hero AND the stage draw that same
+ * blended shot — light, lamp and Adham included — so the hero's bottom edge
+ * passes over the stage without a seam, and from then on the stage simply
+ * continues to the first station. Meanwhile the copy lifts and fades and the
+ * opening-shot details (sun beam, code, steam, paper scrim) fade out. At the
+ * top of the page nothing is touched: the CSS framing rules. Transform and
+ * opacity only.
+ */
+function createHeroHandoff(plates: readonly PlateId[]): HeroHandoff | null {
+  const root = document.querySelector<HTMLElement>('[data-studio-hero]')
+  const frame = root?.querySelector<HTMLElement>('[data-hero-frame]')
+  const rig = root?.querySelector<HTMLElement>('[data-hero-rig]')
+  const camera = root?.querySelector<HTMLElement>('[data-hero-camera]')
+  const room = camera?.querySelector<HTMLElement>('[data-depth="room"]')
+  if (!root || !frame || !rig || !camera || !room) return null
+  const lamp = root.querySelector<HTMLElement>('[data-hero-lamp]')
+  const figure = root.querySelector<HTMLElement>('[data-depth="figure"]')
+  const details = root.querySelector<HTMLElement>('[data-hero-details]')
+  const scrimEl = root.querySelector<HTMLElement>('[data-hero-scrim]')
+  const copy = root.querySelector<HTMLElement>('[data-hero-copy]')
+
+  // The stage's noon plate joins the hero (it is already loading for the stage).
+  const plateEls = new Map<PlateId, HTMLElement>()
+  for (const img of camera.querySelectorAll<HTMLElement>('img.hero-plate')) {
+    plateEls.set(img.dataset.plate as PlateId, img)
+  }
+  let addedNoon: HTMLImageElement | null = null
+  if (!plateEls.has('noon') && plates.includes('noon')) {
+    addedNoon = el('img', 'hero-plate')
+    addedNoon.dataset.plate = 'noon'
+    addedNoon.alt = ''
+    addedNoon.decoding = 'async'
+    addedNoon.width = PAINTING.width
+    addedNoon.height = PAINTING.height
+    addedNoon.draggable = false
+    addedNoon.src = PLATES.noon.src
+    const morning = plateEls.get('morning')
+    // insertBefore, not after(): the Workers types merge HTMLRewriter overloads into the DOM ones.
+    if (morning) morning.parentNode?.insertBefore(addedNoon, morning.nextSibling)
+    else room.insertBefore(addedNoon, room.firstChild)
+    plateEls.set('noon', addedNoon)
+  }
+
+  let frameDocTop = 0
+  let frameLeft = 0
+  let base = { x: 0, y: 0, w: 1, h: 1 }
+  let span = 1
+  let active = false
+  const last = new Map<HTMLElement, string>()
+  const set = (node: HTMLElement | null | undefined, prop: 'opacity' | 'transform', value: string) => {
+    if (!node) return
+    const key = `${prop}:${value}`
+    if (last.get(node) === key && node.style[prop] === value) return
+    last.set(node, key)
+    node.style[prop] = value
+  }
+  const touched = () => [rig, lamp, figure, details, scrimEl, copy, ...plateEls.values()]
+
+  const reset = () => {
+    for (const node of touched()) {
+      if (!node) continue
+      node.style.removeProperty('opacity')
+      node.style.removeProperty('transform')
+    }
+    last.clear()
+    delete root.dataset.heroHandoff
+    active = false
+  }
+
+  return {
+    measure() {
+      const rect = frame.getBoundingClientRect()
+      frameDocTop = rect.top + window.scrollY
+      frameLeft = rect.left
+      const [tx = '0', ty = '0'] = getComputedStyle(camera).translate.split(' ')
+      base = {
+        x: parseFloat(tx) || 0,
+        y: parseFloat(ty) || 0,
+        w: camera.offsetWidth || 1,
+        h: camera.offsetHeight || 1,
+      }
+      span = Math.max(1, root.offsetHeight * 0.45)
+    },
+    render(stage, lampOn) {
+      const scroll = window.scrollY
+      const h = heroHandoff(scroll, span)
+      if (h <= 0) {
+        if (active) reset()
+        return null
+      }
+      if (!active) {
+        active = true
+        root.dataset.heroHandoff = ''
+        // Scrolling ends the intro (StudioHeroLive): the CSS keyframes step
+        // aside so these inline values are what shows.
+        root.dataset.heroIntro = 'done'
+      }
+
+      // Camera: the hero's own box (it scrolls with the page) glides onto the
+      // stage's box (fixed to the viewport); both in viewport px.
+      const frameTop = frameDocTop - scroll
+      const box: CameraBox = {
+        x: lerp(base.x + frameLeft, stage.box.x, h),
+        y: lerp(base.y + frameTop, stage.box.y, h),
+        w: lerp(base.w, stage.box.w, h),
+        h: lerp(base.h, stage.box.h, h),
+      }
+      // The painting never lifts off the bottom of the viewport: from the
+      // first pixels of scroll its lower edge holds (a slower, parallax-like
+      // drift) instead of uncovering the page under the room.
+      box.y = Math.min(0, Math.max(box.y, window.innerHeight - box.h))
+      const k = box.w / base.w
+      set(
+        rig,
+        'transform',
+        `translate3d(${(box.x - frameLeft - base.x * k).toFixed(2)}px,${(box.y - frameTop - base.y * k).toFixed(2)}px,0) scale(${k.toFixed(5)})`,
+      )
+
+      // Light: the hero's settled plate blends into the stage's mix.
+      const settled: Partial<Record<PlateId, number>> = lampOn ? { night: 1 } : { morning: 1 }
+      const weights: Partial<Record<PlateId, number>> = {}
+      for (const [id, weight] of Object.entries(stage.weights) as [PlateId, number][]) {
+        // Golden never shows this early; fold it into noon if it ever does.
+        const into: PlateId = plateEls.has(id) ? id : 'noon'
+        weights[into] = (weights[into] ?? 0) + weight * h
+      }
+      for (const [id, weight] of Object.entries(settled) as [PlateId, number][]) {
+        weights[id] = (weights[id] ?? 0) + weight * (1 - h)
+      }
+      const order = HERO_ORDER.filter((id) => plateEls.has(id))
+      const opacities = layerOpacities(order, weights)
+      for (const id of order) set(plateEls.get(id), 'opacity', opacities[id].toFixed(3))
+
+      const level = lerp(lampOn ? 1 : 0, stage.lamp, h)
+      set(lamp, 'opacity', (level * 0.85).toFixed(3))
+      set(lamp, 'transform', `translate(-50%,-50%) scale(${(0.18 + 0.82 * level).toFixed(4)})`)
+      const presence = lerp(1, stage.presence, h)
+      set(figure, 'opacity', presence.toFixed(3))
+
+      // The opening shot's own layers leave; the copy lifts away.
+      const scrim = 1 - h
+      set(details, 'opacity', (1 - h).toFixed(3))
+      set(scrimEl, 'opacity', scrim.toFixed(3))
+      set(copy, 'opacity', clamp01(1 - h * 1.25).toFixed(3))
+      set(copy, 'transform', `translate3d(0,${(-48 * h).toFixed(1)}px,0)`)
+      return { box, weights, lamp: level, presence, scrim }
+    },
+    stop() {
+      reset()
+      addedNoon?.remove()
+    },
   }
 }

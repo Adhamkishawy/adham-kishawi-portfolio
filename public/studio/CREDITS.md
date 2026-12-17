@@ -17,10 +17,18 @@ Prompts, tries and the alignment checks are recorded in `art/005-spike/NOTES.md`
 are the spike placeholders: the final plates (§4 of the build plan) replace them under the same
 file names.
 
+### Upscaling (2026-12-17)
+
+The five `day/wide-*.webp` plates are 3200 × 1800: each 1344 × 756 source PNG above was upscaled 4×
+locally with Real-ESRGAN (`realesrgan-ncnn-vulkan` 20220424, model `realesrgan-x4plus`, official
+release `xinntao/Real-ESRGAN` v0.2.5.0, BSD-3-Clause), resized to 3200 × 1800 (Lanczos) and saved as
+WebP quality 72. The original-resolution conversions are kept as `day/wide-*-sm.webp` (1344 × 756,
+quality 82) for small viewports.
+
 ## Hero figure
 
 | File | Source | Tool | Date |
 | --- | --- | --- | --- |
-| `adham-hero-figure.webp` | `art/005-hero-figure/adham-standing-mug.png` (832 × 1248) | Generated with Antigravity's image generator (Gemini image model, "Nano Banana") from the owner's own reference photos, with his consent; cut out of the paper background (flood fill + soft contact shadow) and saved as WebP with alpha, quality 88 | 2026-12-17 |
+| `adham-hero-figure.webp` | `art/005-hero-figure/adham-standing-mug.png` (832 × 1248) | Generated with Antigravity's image generator (Gemini image model, "Nano Banana") from the owner's own reference photos, with his consent; cut out of the paper background (flood fill + soft contact shadow) and saved as WebP with alpha, quality 88; 608 stray paper pixels near the feet removed afterwards | 2026-12-17 |
 
 Prompts and tries: `art/005-hero-figure/NOTES.md`.

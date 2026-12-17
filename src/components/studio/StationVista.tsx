@@ -4,7 +4,9 @@ import {
   LAMP_FOCAL,
   PAINTING,
   PLATES,
+  PLATE_SIZES,
   STATIONS,
+  plateSrcSet,
   stationLook,
   type StationId,
   type StationLook,
@@ -91,6 +93,8 @@ function Vignette({
       {/* eslint-disable-next-line @next/next/no-img-element -- decorative art crop, sized by CSS container units */}
       <img
         src={PLATES[look.plate].src}
+        srcSet={plateSrcSet(look.plate)}
+        sizes={PLATE_SIZES}
         alt=""
         width={PAINTING.width}
         height={PAINTING.height}

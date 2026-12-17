@@ -41,7 +41,7 @@ export type Station = FocalPoint & {
   bandZoom: number
 }
 
-/** Measured on the spike painting (art/005-spike, 1344 × 756). */
+/** Measured on the spike painting (art/005-spike, 1344 × 756); fractions, so valid at any plate size. */
 export const STATIONS: Readonly<Record<StationId, Station>> = {
   desk: { id: 'desk', fx: 0.2, fy: 0.58, zoom: 1, bandZoom: 1 },
   monitor: { id: 'monitor', fx: 0.2, fy: 0.57, zoom: 2.6, bandZoom: 1.9 },
@@ -82,8 +82,10 @@ export const PLATE_ORDER: readonly PlateId[] = ['morning', 'noon', 'golden', 'du
 
 export type Plate = {
   id: PlateId
-  /** Served path under public/. */
+  /** Served path under public/ — the full-size plate (PAINTING). */
   src: string
+  /** The small variant (PAINTING_SM) for narrow screens and small crops. */
+  srcSm: string
   /** Whether the file ships today. Flip to true when the final plate lands. */
   available: boolean
   /**
@@ -94,21 +96,45 @@ export type Plate = {
   approxOverlay: number
 }
 
+const plate = (id: PlateId, approxOverlay: number): Plate => ({
+  id,
+  src: `/studio/day/wide-${id}.webp`,
+  srcSm: `/studio/day/wide-${id}-sm.webp`,
+  available: true,
+  approxOverlay,
+})
+
 export const PLATES: Readonly<Record<PlateId, Plate>> = {
-  morning: {
-    id: 'morning',
-    src: '/studio/day/wide-morning.webp',
-    available: true,
-    approxOverlay: 0,
-  },
-  noon: { id: 'noon', src: '/studio/day/wide-noon.webp', available: true, approxOverlay: 0 },
-  golden: { id: 'golden', src: '/studio/day/wide-golden.webp', available: true, approxOverlay: 0 },
-  dusk: { id: 'dusk', src: '/studio/day/wide-dusk.webp', available: true, approxOverlay: 0.5 },
-  night: { id: 'night', src: '/studio/day/wide-night.webp', available: true, approxOverlay: 0.88 },
+  morning: plate('morning', 0),
+  noon: plate('noon', 0),
+  golden: plate('golden', 0),
+  dusk: plate('dusk', 0.5),
+  night: plate('night', 0.88),
 }
 
-/** Pixel size shared by every plate (they are the same composition). */
-export const PAINTING = { width: 1344, height: 756 } as const
+/**
+ * Pixel size shared by every full-size plate (they are the same composition).
+ * Real-ESRGAN x4 upscale of the 1344 × 756 generator output (2026-12-17).
+ * Every coordinate in this file is a fraction, so it is size-independent.
+ */
+export const PAINTING = { width: 3200, height: 1800 } as const
+
+/** Pixel size of the small plate variants (`srcSm`, the original generator output). */
+export const PAINTING_SM = { width: 1344, height: 756 } as const
+
+/**
+ * `sizes` for every plate `<img srcset>` (and the matching hero preload):
+ * below the desktop breakpoint the browser takes the small plate up to DPR 3
+ * (420 × 3 ≤ 1344); from 1024 px up the camera crops into the painting, so it
+ * always takes the full-size plate. Deterministic by design, so the hero's
+ * preload and its `<img>` always pick the same file.
+ */
+export const PLATE_SIZES = '(max-width: 1023px) 420px, 1600px'
+
+/** `srcset` of a plate: small and full-size variants. */
+export function plateSrcSet(id: PlateId, table: Readonly<Record<PlateId, Plate>> = PLATES): string {
+  return `${table[id].srcSm} ${PAINTING_SM.width}w, ${table[id].src} ${PAINTING.width}w`
+}
 
 /** Plates whose files exist, in time order. Never empty in a valid table. */
 export function availablePlates(table: Readonly<Record<PlateId, Plate>> = PLATES): PlateId[] {
@@ -162,9 +188,13 @@ export const DAY_SEQUENCE: readonly PlateStop[] = [
   { plate: 'night', at: 1 },
 ]
 
-/** Lamp-on theme: the night shift, dusk → deep night, lamp always on. */
+/**
+ * Lamp-on theme: the night shift — the room stays at night from the hero to
+ * the door, lamp always on (owner, 2026-12-17: night mode must look like
+ * night everywhere; the earlier dusk → night ramp brightened the first stations).
+ */
 export const NIGHT_SHIFT_SEQUENCE: readonly PlateStop[] = [
-  { plate: 'dusk', at: 0 },
+  { plate: 'night', at: 0 },
   { plate: 'night', at: 1 },
 ]
 
@@ -439,6 +469,116 @@ export function stationLook(
  * windows onto it. MUST match the media query in globals.css (unit-tested).
  */
 export const CINEMATIC_QUERY = '(min-width: 1024px) and (prefers-reduced-motion: no-preference)'
+
+// ---------------------------------------------------------------------------
+// The hero: "the studio wakes up" — the opening shot of the film
+// ---------------------------------------------------------------------------
+
+/** A rectangle in fractions of the wide painting (physical, never mirrored). */
+export type PlateRect = { x: number; y: number; w: number; h: number }
+
+/**
+ * Adham's painted figure (art/005-hero-figure, cut out), standing in the room
+ * beside the desk, in front of the bookshelf. Scale: his head-to-feet height
+ * is 410 px of the 756 px painting (0.54) — a little taller than the door
+ * (430 px tall, at the wall) makes a 1.8 m person who stands nearer the
+ * camera. Feet on the floor at fy 0.926 (just in front of the shelf foot).
+ */
+export const HERO_FIGURE = {
+  src: '/studio/adham-hero-figure.webp',
+  width: 468,
+  height: 1183,
+  box: { x: 0.3415, y: 0.3802, w: 0.12645, h: 0.5683 } satisfies PlateRect,
+} as const
+
+/** The monitor's dark screen (measured on the wide plates): the code overlay sits here. */
+export const MONITOR_SCREEN: PlateRect = { x: 0.1496, y: 0.504, w: 0.1057, h: 0.107 }
+
+/** The rim of the coffee mug on the desk: where the steam starts. */
+export const MUG_FOCAL: FocalPoint = { fx: 0.2805, fy: 0.627 }
+
+/**
+ * The hero framing ("desk wide" pose), as numbers the CSS reads (custom
+ * properties on the hero) and `heroCamera` reproduces for the tests.
+ *
+ * Desktop (≥ 1024 px): the painting is sized from the frame HEIGHT
+ * (`height` × frame, never narrower than the frame) with the row `floorRow`
+ * on the frame's bottom edge, and
+ * the scene (window → shelf, with Adham) is centred on `sceneFx`, placed at
+ * `anchor` × frame width. The anchor flips with the reading direction so the
+ * text column always sits on calm paper on the inline-start side — the ART is
+ * never mirrored, only where the camera stands. In RTL the painting's left
+ * edge never comes inside the frame.
+ *
+ * Mobile (< 1024 px): cover-and-focus (same contract as `coverBox`) on desk +
+ * figure: the painting is `1 / widthShare` frames wide, focal (fx, fy) centred.
+ *
+ * `push`: the intro opens the camera this much wider and settles at 1,
+ * scaling about (sceneFx, pushFy) — a slow push-in towards the desk.
+ */
+export const HERO_FRAMING = {
+  desktop: { height: 1.06, floorRow: 0.99, sceneFx: 0.29, anchorLtr: 0.7125 },
+  mobile: { fx: 0.27, fy: 0.64, widthShare: 0.47 },
+  push: { from: 0.955, fy: 0.9 },
+} as const
+
+export type HeroLayout = 'desktop' | 'mobile'
+
+/**
+ * The hero's camera box inside an `fw × fh` frame (the CSS in globals.css →
+ * "The studio wakes up" computes the same box in container-query units).
+ */
+export function heroCamera(
+  fw: number,
+  fh: number,
+  dir: 'ltr' | 'rtl',
+  layout: HeroLayout,
+): CameraBox {
+  const ar = PAINTING.width / PAINTING.height
+  if (layout === 'mobile') {
+    const { fx, fy, widthShare } = HERO_FRAMING.mobile
+    const w = Math.max(fw / widthShare, fh * ar)
+    const h = w / ar
+    return {
+      x: clamp(fw / 2 - fx * w, fw - w, 0),
+      y: clamp(fh / 2 - fy * h, fh - h, 0),
+      w,
+      h,
+    }
+  }
+  const { height, floorRow, sceneFx, anchorLtr } = HERO_FRAMING.desktop
+  // Never narrower than the frame (very wide screens crop a little more height).
+  const w = Math.max(fh * height * ar, fw)
+  const h = w / ar
+  const anchor = dir === 'rtl' ? 1 - anchorLtr : anchorLtr
+  const xMax = dir === 'rtl' ? 0 : fw
+  return {
+    x: Math.max(fw - w, Math.min(anchor * fw - sceneFx * w, xMax)),
+    y: clamp(fh - floorRow * h, fh - h, 0),
+    w,
+    h,
+  }
+}
+
+/**
+ * How present Adham is at station progress `q`: fully there in the opening
+ * shot, gone once the camera has settled towards the monitor (he stays in the
+ * room, the camera leaves him). He stays solid while he is in the middle of
+ * the frame and only fades as the push-in carries him off its edge, so he
+ * never hangs half-transparent over the shelf. Shared by the hero hand-off
+ * and the stage so the two pictures are identical where they meet.
+ */
+export function figurePresence(q: number): number {
+  return 1 - calmEase(clamp01((q - 0.5) / 0.42))
+}
+
+/**
+ * Hand-off weight 0…1 of the hero camera towards the stage camera after
+ * `scroll` px, over the first `distance` px of scroll (calm ease).
+ */
+export function heroHandoff(scroll: number, distance: number): number {
+  return distance > 0 ? calmEase(clamp01(scroll / distance)) : 1
+}
 
 // ---------------------------------------------------------------------------
 // Helpers

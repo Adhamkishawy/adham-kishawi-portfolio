@@ -6,10 +6,16 @@ import { describe, expect, it } from 'vitest'
 import {
   CINEMATIC_QUERY,
   DAY_SEQUENCE,
+  HERO_FIGURE,
+  HERO_FRAMING,
   LAMP_FOCAL,
+  MONITOR_SCREEN,
+  MUG_FOCAL,
   NIGHT_SHIFT_SEQUENCE,
   PAINTING,
+  PAINTING_SM,
   PLATES,
+  PLATE_SIZES,
   PLATE_ORDER,
   STATIONS,
   STATION_ORDER,
@@ -19,11 +25,15 @@ import {
   cameraAt,
   coverBox,
   dominantPlate,
+  figurePresence,
+  heroCamera,
+  heroHandoff,
   interpolateStation,
   lampLevel,
   layerOpacities,
   moveWindowFor,
   plateMix,
+  plateSrcSet,
   resolvePlate,
   stationLook,
   stationProgress,
@@ -86,13 +96,30 @@ describe('plate files (studio-day.md §4)', () => {
     expect(availablePlates()).toEqual(['morning', 'noon', 'golden', 'dusk', 'night'])
   })
 
-  it('ships every available plate at the painting size', () => {
+  it('ships every available plate at the painting size, with its small variant', () => {
+    expect(PAINTING).toEqual({ width: 3200, height: 1800 })
+    expect(PAINTING.width / PAINTING.height).toBeCloseTo(PAINTING_SM.width / PAINTING_SM.height, 2)
     for (const id of availablePlates()) {
       expect(webpSize(join(ROOT, 'public', PLATES[id].src))).toEqual({
         width: PAINTING.width,
         height: PAINTING.height,
       })
+      expect(webpSize(join(ROOT, 'public', PLATES[id].srcSm))).toEqual({
+        width: PAINTING_SM.width,
+        height: PAINTING_SM.height,
+      })
+      expect(plateSrcSet(id)).toBe(
+        `${PLATES[id].srcSm} ${PAINTING_SM.width}w, ${PLATES[id].src} ${PAINTING.width}w`,
+      )
     }
+  })
+
+  it('picks the small plate below the desktop breakpoint up to DPR 3, the full plate above', () => {
+    const [mobile, desktop] = PLATE_SIZES.split(',').map((part) => part.trim())
+    expect(mobile).toMatch(/^\(max-width: 1023px\) (\d+)px$/)
+    const slot = Number(/(\d+)px$/.exec(mobile)![1])
+    expect(slot * 3).toBeLessThanOrEqual(PAINTING_SM.width)
+    expect(Number(/^(\d+)px$/.exec(desktop)![1])).toBeGreaterThan(PAINTING_SM.width)
   })
 
   it('keeps the cinematic media query identical in CSS and JS', () => {
@@ -299,17 +326,13 @@ describe('plate cross-fade', () => {
     expect(() => resolvePlate('noon', [])).toThrow()
   })
 
-  it('runs the night shift dusk → night under the Lamp-on theme', () => {
-    expect(plateMix(0, NIGHT_SHIFT_SEQUENCE, all)).toEqual({ weights: { dusk: 1 }, overlay: 0 })
-    expect(plateMix(1, NIGHT_SHIFT_SEQUENCE, all)).toEqual({ weights: { night: 1 }, overlay: 0 })
-    const spike = SPIKE
-    const start = plateMix(0, NIGHT_SHIFT_SEQUENCE, spike)
-    const end = plateMix(1, NIGHT_SHIFT_SEQUENCE, spike)
-    expect(start.weights).toEqual({ golden: 1 })
-    expect(end.weights).toEqual({ golden: 1 })
-    expect(start.overlay).toBeCloseTo(PLATES.dusk.approxOverlay)
-    expect(end.overlay).toBeCloseTo(PLATES.night.approxOverlay)
-    expect(plateMix(0.5, NIGHT_SHIFT_SEQUENCE, spike).overlay).toBeGreaterThan(start.overlay)
+  it('keeps the whole night shift at night under the Lamp-on theme', () => {
+    for (const p of [0, 0.25, 0.5, 0.75, 1]) {
+      expect(plateMix(p, NIGHT_SHIFT_SEQUENCE, all)).toEqual({ weights: { night: 1 }, overlay: 0 })
+      const spike = plateMix(p, NIGHT_SHIFT_SEQUENCE, SPIKE)
+      expect(spike.weights).toEqual({ golden: 1 })
+      expect(spike.overlay).toBeCloseTo(PLATES.night.approxOverlay)
+    }
   })
 
   it('stacks layers so the composite equals the weights', () => {
@@ -360,7 +383,7 @@ describe('lamp and static station looks', () => {
   it('renders the night shift with the lamp on everywhere', () => {
     const looks = route.map((_, i) => stationLook(i, route.length, route, true, SPIKE))
     for (const look of looks) expect(look.lamp).toBe(1)
-    expect(looks[0].overlay).toBeLessThan(looks[3].overlay)
+    for (const look of looks) expect(look.overlay).toBeCloseTo(PLATES.night.approxOverlay)
   })
 
   it('uses the real plates with no overlay once every plate ships', () => {
@@ -370,8 +393,116 @@ describe('lamp and static station looks', () => {
     for (const look of day) expect(look.overlay).toBe(0)
     const shift = route.map((_, i) => stationLook(i, route.length, route, true))
     for (const look of shift) {
-      expect(['dusk', 'night']).toContain(look.plate)
+      expect(look.plate).toBe('night')
       expect(look.overlay).toBe(0)
     }
+  })
+})
+
+describe('hero framing ("the studio wakes up")', () => {
+  const FRAMES = [
+    [1440, 900],
+    [1920, 1080],
+    [1280, 720],
+    [1024, 768],
+    [2560, 1080],
+  ] as const
+  const figureOnScreen = (box: { x: number; w: number }) => ({
+    left: box.x + HERO_FIGURE.box.x * box.w,
+    right: box.x + (HERO_FIGURE.box.x + HERO_FIGURE.box.w) * box.w,
+  })
+
+  it('keeps the measured props inside the painting', () => {
+    for (const rect of [HERO_FIGURE.box, MONITOR_SCREEN]) {
+      expect(rect.x).toBeGreaterThan(0)
+      expect(rect.y).toBeGreaterThan(0)
+      expect(rect.x + rect.w).toBeLessThan(1)
+      expect(rect.y + rect.h).toBeLessThan(1)
+    }
+    expect(MUG_FOCAL.fx).toBeGreaterThan(MONITOR_SCREEN.x + MONITOR_SCREEN.w)
+    expect(webpSize(join(ROOT, 'public', HERO_FIGURE.src))).toEqual({
+      width: HERO_FIGURE.width,
+      height: HERO_FIGURE.height,
+    })
+  })
+
+  it('stands Adham at a believable scale, feet on the floor', () => {
+    // Head-to-feet ≈ 0.54 of the painting (door ≈ 0.57 at the wall).
+    const feet = HERO_FIGURE.box.y + (1136 / HERO_FIGURE.height) * HERO_FIGURE.box.h
+    const head = HERO_FIGURE.box.y + (7 / HERO_FIGURE.height) * HERO_FIGURE.box.h
+    expect(feet - head).toBeGreaterThan(0.5)
+    expect(feet - head).toBeLessThan(0.56)
+    expect(feet).toBeGreaterThan(0.88) // below the shelf foot / skirting
+    expect(feet).toBeLessThan(0.96)
+  })
+
+  it('desktop: covers the frame vertically and on the art side, Adham clear of the text column', () => {
+    for (const [fw, fh] of FRAMES) {
+      for (const dir of ['ltr', 'rtl'] as const) {
+        const box = heroCamera(fw, fh, dir, 'desktop')
+        expect(box.y).toBeLessThanOrEqual(0)
+        expect(box.y + box.h).toBeGreaterThanOrEqual(fh - 1e-6)
+        expect(box.x + box.w).toBeGreaterThanOrEqual(fw - 1e-6)
+        if (dir === 'rtl') expect(box.x).toBeLessThanOrEqual(0)
+        const fig = figureOnScreen(box)
+        expect(fig.left).toBeGreaterThanOrEqual(0)
+        expect(fig.right).toBeLessThanOrEqual(fw)
+        // The text column takes ~45 % of the frame on the inline-start side.
+        if (dir === 'ltr') expect(fig.left).toBeGreaterThan(fw * 0.46)
+        else expect(fig.right).toBeLessThan(fw * 0.54)
+      }
+    }
+  })
+
+  it('desktop: the same painting in both directions — only the camera moves, never a flip', () => {
+    const ltr = heroCamera(1440, 900, 'ltr', 'desktop')
+    const rtl = heroCamera(1440, 900, 'rtl', 'desktop')
+    expect(rtl.w).toBeCloseTo(ltr.w)
+    expect(rtl.h).toBeCloseTo(ltr.h)
+    expect(rtl.w).toBeGreaterThan(0)
+    // Mirrored placement: the scene centre sits at anchor and 1 − anchor.
+    const centre = (box: { x: number; w: number }) => box.x + HERO_FRAMING.desktop.sceneFx * box.w
+    expect(centre(ltr) / 1440 + centre(rtl) / 1440).toBeCloseTo(1, 2)
+  })
+
+  it('the push-in never shows an edge of the painting', () => {
+    const { from, fy } = HERO_FRAMING.push
+    for (const [fw, fh] of FRAMES) {
+      const box = heroCamera(fw, fh, 'rtl', 'desktop')
+      const oy = box.y + fy * box.h
+      expect(oy + (box.y - oy) * from).toBeLessThanOrEqual(0)
+      expect(oy + (box.y + box.h - oy) * from).toBeGreaterThanOrEqual(fh)
+    }
+  })
+
+  it('mobile: covers the frame and keeps desk and figure in shot', () => {
+    for (const [fw, fh] of [
+      [390, 380],
+      [360, 320],
+      [768, 460],
+    ] as const) {
+      const box = heroCamera(fw, fh, 'ltr', 'mobile')
+      expect(box.x).toBeLessThanOrEqual(0)
+      expect(box.y).toBeLessThanOrEqual(0)
+      expect(box.x + box.w).toBeGreaterThanOrEqual(fw - 1e-6)
+      expect(box.y + box.h).toBeGreaterThanOrEqual(fh - 1e-6)
+      const fig = figureOnScreen(box)
+      expect(fig.left).toBeGreaterThan(0)
+      expect(fig.right).toBeLessThanOrEqual(fw)
+      expect(box.x + MONITOR_SCREEN.x * box.w).toBeGreaterThan(0)
+      expect(heroCamera(fw, fh, 'rtl', 'mobile')).toEqual(box)
+    }
+  })
+
+  it('hands off calmly and lets Adham leave as the camera reaches the monitor', () => {
+    expect(heroHandoff(0, 400)).toBe(0)
+    expect(heroHandoff(200, 400)).toBeCloseTo(0.5)
+    expect(heroHandoff(400, 400)).toBe(1)
+    expect(heroHandoff(900, 400)).toBe(1)
+    expect(figurePresence(0)).toBe(1)
+    expect(figurePresence(0.5)).toBe(1)
+    expect(figurePresence(0.92)).toBe(0)
+    expect(figurePresence(3)).toBe(0)
+    expect(figurePresence(0.6)).toBeGreaterThan(figurePresence(0.8))
   })
 })

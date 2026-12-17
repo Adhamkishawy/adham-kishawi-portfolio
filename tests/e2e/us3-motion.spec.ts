@@ -125,11 +125,14 @@ test.describe('motion layer (US3)', () => {
       const hero = document.querySelector('#studio-hero-heading')?.closest('section')
       if (!hero) return null
       const animated = Array.from(
-        hero.querySelectorAll('.split-word, .hero-enter, .hero-scene-enter, .hero-role-underline'),
+        hero.querySelectorAll('.split-word, .hero-enter, .hero-role-underline'),
       )
       return {
         count: animated.length,
-        running: animated.reduce((n, el) => n + el.getAnimations().length, 0),
+        // Nothing in the hero runs — copy, plates, lamp, camera push or loops.
+        running: hero.getAnimations({ subtree: true }).length,
+        morning: getComputedStyle(hero.querySelector('img.hero-plate[data-plate="morning"]')!)
+          .opacity,
         allOpaque: animated.every((el) => getComputedStyle(el).opacity === '1'),
         noOffset: animated.every((el) => {
           const t = getComputedStyle(el).translate
@@ -144,6 +147,7 @@ test.describe('motion layer (US3)', () => {
     expect(state!.allOpaque).toBe(true)
     expect(state!.noOffset).toBe(true)
     expect(state!.underlineClip).toBe('none')
+    expect(state!.morning).toBe('1')
     // CTAs are on screen and clickable from the first frame.
     await expect(page.locator('main section').first().locator('a').first()).toBeVisible()
     await context.close()
@@ -155,7 +159,7 @@ test.describe('motion layer (US3)', () => {
     const full = await browser.newContext({ reducedMotion: 'no-preference' })
     const page = await full.newPage()
     await page.goto('/en')
-    const scene = page.locator('.studio-scene:visible').first()
+    const scene = page.locator('[data-hero-art]')
     await expect(scene).toHaveAttribute('data-loops', 'run')
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
     await expect(scene).toHaveAttribute('data-loops', 'rest')
@@ -164,7 +168,7 @@ test.describe('motion layer (US3)', () => {
     const reduced = await browser.newContext({ reducedMotion: 'reduce' })
     const still = await reduced.newPage()
     await still.goto('/en')
-    await expect(still.locator('.studio-scene:visible').first()).toHaveAttribute('data-loops', 'still')
+    await expect(still.locator('[data-hero-art]')).toHaveAttribute('data-loops', 'still')
     await reduced.close()
   })
 
