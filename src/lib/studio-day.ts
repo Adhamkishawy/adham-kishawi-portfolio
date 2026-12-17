@@ -44,7 +44,7 @@ export type Station = FocalPoint & {
 /** Measured on the spike painting (art/005-spike, 1344 × 756); fractions, so valid at any plate size. */
 export const STATIONS: Readonly<Record<StationId, Station>> = {
   desk: { id: 'desk', fx: 0.2, fy: 0.58, zoom: 1, bandZoom: 1 },
-  monitor: { id: 'monitor', fx: 0.2, fy: 0.57, zoom: 2.6, bandZoom: 1.9 },
+  monitor: { id: 'monitor', fx: 0.24, fy: 0.54, zoom: 2.6, bandZoom: 1.9 },
   shelf: { id: 'shelf', fx: 0.43, fy: 0.58, zoom: 1.9, bandZoom: 1.7 },
   board: { id: 'board', fx: 0.57, fy: 0.47, zoom: 2.1, bandZoom: 1.8 },
   frames: { id: 'frames', fx: 0.68, fy: 0.45, zoom: 2.1, bandZoom: 1.8 },
@@ -570,6 +570,137 @@ export function heroCamera(
  */
 export function figurePresence(q: number): number {
   return 1 - calmEase(clamp01((q - 0.5) / 0.42))
+}
+
+// ---------------------------------------------------------------------------
+// The painted companion (feature 006): one pose of Adham per station
+// ---------------------------------------------------------------------------
+
+/** One painted pose of Adham, placed in painting fractions (specs/006 data-model.md). */
+export type StationPose = {
+  station: StationId
+  /** Served path under public/ (WebP with alpha). */
+  src: string
+  width: number
+  height: number
+  /** Where he stands, in painting fractions; feet on the floor line. */
+  box: PlateRect
+  /** Whether the art ships. The desk pose (the hero figure) always does. */
+  available: boolean
+}
+
+/** The floor line the poses stand on (the hero figure's feet). */
+export const POSE_FLOOR = HERO_FIGURE.box.y + HERO_FIGURE.box.h
+
+/**
+ * The day's poses, station by station (art: art/006-poses/, cut-outs in
+ * public/studio/poses/). Boxes were measured on the plates at the hero's body
+ * scale; never mirrored (physical painting coordinates).
+ */
+export const STATION_POSES: Readonly<Record<StationId, StationPose>> = {
+  desk: {
+    station: 'desk',
+    src: HERO_FIGURE.src,
+    width: HERO_FIGURE.width,
+    height: HERO_FIGURE.height,
+    box: HERO_FIGURE.box,
+    available: true,
+  },
+  monitor: {
+    station: 'monitor',
+    src: '/studio/poses/monitor.webp',
+    width: 480,
+    height: 1174,
+    box: { x: 0.2951, y: 0.3845, w: 0.1297, h: 0.564 },
+    available: true,
+  },
+  shelf: {
+    station: 'shelf',
+    src: '/studio/poses/shelf.webp',
+    width: 545,
+    height: 1179,
+    box: { x: 0.3714, y: 0.3821, w: 0.14727, h: 0.5664 },
+    available: true,
+  },
+  board: {
+    station: 'board',
+    src: '/studio/poses/board.webp',
+    width: 537,
+    height: 1174,
+    box: { x: 0.4324, y: 0.3845, w: 0.14511, h: 0.564 },
+    available: true,
+  },
+  frames: {
+    station: 'frames',
+    src: '/studio/poses/frames.webp',
+    width: 452,
+    height: 1174,
+    box: { x: 0.5739, y: 0.3845, w: 0.12214, h: 0.564 },
+    available: true,
+  },
+  door: {
+    station: 'door',
+    src: '/studio/poses/door.webp',
+    width: 518,
+    height: 1178,
+    box: { x: 0.725, y: 0.3826, w: 0.13997, h: 0.5659 },
+    available: true,
+  },
+}
+
+/** Stations whose pose ships (room order). */
+export function availablePoses(
+  table: Readonly<Record<StationId, StationPose>> = STATION_POSES,
+): StationId[] {
+  return STATION_ORDER.filter((id) => table[id].available)
+}
+
+/** Local move progress where the outgoing pose fades out, and the incoming one fades in. */
+const POSE_OUT = { start: 0.25, span: 0.3 } as const
+const POSE_IN = { start: 0.45, span: 0.3 } as const
+
+/**
+ * Opacity 0…1 of each station's pose at station progress `q` on `fullRoute`
+ * (`['desk', ...route]`). Between stations i and i+1 the outgoing pose fades
+ * over t ∈ [0.25, 0.55] and the incoming one over t ∈ [0.45, 0.75] (calm
+ * ease), so two full-strength figures never share the frame. A station
+ * without its pose shows nobody (the camera simply finds the room empty);
+ * the desk keeps feature 005's fade while the camera leaves it when the next
+ * pose is missing. Resting (the visitor's "Ambient motion" switch off) or no
+ * pose beyond the desk → exactly feature 005: the desk pose, fading out.
+ * Pure function of `q`, so it reverses with the scroll.
+ */
+export function poseWeights(
+  q: number,
+  fullRoute: readonly StationId[],
+  available: readonly StationId[],
+  resting: boolean,
+): Partial<Record<StationId, number>> {
+  const has = (id: StationId | undefined): id is StationId =>
+    id !== undefined && (id === 'desk' || available.includes(id))
+  const beyondDesk = fullRoute.slice(1).some((id) => has(id))
+  if (resting || fullRoute.length === 0 || !beyondDesk) {
+    return { desk: round3(figurePresence(q)) }
+  }
+
+  const last = fullRoute.length - 1
+  const clamped = clamp(Number.isFinite(q) ? q : 0, 0, last)
+  const i = Math.min(Math.floor(clamped), Math.max(0, last - 1))
+  const t = last === 0 ? 0 : clamped - i
+  const from = fullRoute[i]
+  const to = last === 0 ? undefined : fullRoute[i + 1]
+
+  const weights: Partial<Record<StationId, number>> = {}
+  for (const id of fullRoute) weights[id] = 0
+  if (has(from)) {
+    weights[from] =
+      from === 'desk' && !has(to)
+        ? figurePresence(clamped)
+        : 1 - calmEase(clamp01((t - POSE_OUT.start) / POSE_OUT.span))
+  }
+  if (has(to)) weights[to] = calmEase(clamp01((t - POSE_IN.start) / POSE_IN.span))
+  for (const id of fullRoute) weights[id] = round3(weights[id] ?? 0)
+  return weights
 }
 
 /**

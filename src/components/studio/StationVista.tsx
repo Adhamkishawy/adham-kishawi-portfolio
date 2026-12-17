@@ -1,15 +1,19 @@
 import type { CSSProperties } from 'react'
 
+import { StudioFigure } from '@/components/studio/StudioHeroArt'
+
 import {
   LAMP_FOCAL,
   PAINTING,
   PLATES,
   PLATE_SIZES,
   STATIONS,
+  STATION_POSES,
   plateSrcSet,
   stationLook,
   type StationId,
   type StationLook,
+  type StationPose,
 } from '@/lib/studio-day'
 
 interface StationVistaProps {
@@ -37,13 +41,20 @@ interface StationVistaProps {
  * units, so it needs no JS. Daylight and Lamp-on looks are both rendered and
  * the visitor's appearance picks one in CSS (one image when they share a plate).
  */
+/** Vertical crop focus for vignettes that show a pose: about his face. */
+const VIGNETTE_FACE_FY = 0.48
+
 export default function StationVista({ station, index, route }: StationVistaProps) {
   const s = STATIONS[station]
   const day = stationLook(index, route.length, route, false)
   const night = stationLook(index, route.length, route, true)
+  // Adham at this station (feature 006), painted into the same crop.
+  const pose = STATION_POSES[station].available ? STATION_POSES[station] : undefined
   const style = {
     '--fx': s.fx,
-    '--fy': s.fy,
+    // With Adham in the vignette, the crop rises to his face (a slim band
+    // would otherwise cut him at the neck).
+    '--fy': pose ? Math.min(s.fy, VIGNETTE_FACE_FY) : s.fy,
     '--z-stage': s.zoom,
     '--z-band': s.bandZoom,
     '--ar': PAINTING.width / PAINTING.height,
@@ -61,11 +72,11 @@ export default function StationVista({ station, index, route }: StationVistaProp
     >
       <div className="station-vista-frame">
         {day.plate === night.plate ? (
-          <Vignette look={day} nightLook={night} />
+          <Vignette look={day} nightLook={night} pose={pose} />
         ) : (
           <>
-            <Vignette look={day} nightLook={day} className="station-look-day" />
-            <Vignette look={night} nightLook={night} className="station-look-night" />
+            <Vignette look={day} nightLook={day} pose={pose} className="station-look-day" />
+            <Vignette look={night} nightLook={night} pose={pose} className="station-look-night" />
           </>
         )}
       </div>
@@ -76,10 +87,12 @@ export default function StationVista({ station, index, route }: StationVistaProp
 function Vignette({
   look,
   nightLook,
+  pose,
   className = '',
 }: {
   look: StationLook
   nightLook: StationLook
+  pose?: StationPose
   className?: string
 }) {
   const style = {
@@ -104,6 +117,7 @@ function Vignette({
         draggable={false}
       />
       <span className="station-vignette-night" />
+      {pose ? <StudioFigure pose={pose} lazy /> : null}
       <span className="station-vignette-lamp" />
     </div>
   )

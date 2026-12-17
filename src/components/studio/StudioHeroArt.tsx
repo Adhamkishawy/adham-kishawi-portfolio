@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react'
 
 import {
-  HERO_FIGURE,
   HERO_FRAMING,
   LAMP_FOCAL,
   MONITOR_SCREEN,
@@ -9,8 +8,10 @@ import {
   PAINTING,
   PLATES,
   PLATE_SIZES,
+  STATION_POSES,
   plateSrcSet,
   type PlateId,
+  type StationPose,
 } from '@/lib/studio-day'
 
 /**
@@ -221,13 +222,22 @@ export default function StudioHeroArt({ ambient }: StudioHeroArtProps) {
  * (`--night`, globals.css). Still: no waving, no bobbing (tone §4b).
  * The stage runtime builds the same markup for the stage camera.
  */
-export function StudioFigure() {
-  const mask = `url(${HERO_FIGURE.src})`
+export function StudioFigure({
+  pose = STATION_POSES.desk,
+  lazy = false,
+}: {
+  /** The station pose to paint (feature 006); the hero's desk pose by default. */
+  pose?: StationPose
+  /** Lazy-load the cut-out (station vignettes); the hero's own figure loads with the page. */
+  lazy?: boolean
+}) {
+  const mask = `url(${pose.src})`
   const lightStyle = { maskImage: mask, WebkitMaskImage: mask } as CSSProperties
-  const { box } = HERO_FIGURE
+  const { box } = pose
   return (
     <div
       data-figure=""
+      data-pose={pose.station}
       className="studio-figure"
       style={
         {
@@ -242,11 +252,12 @@ export function StudioFigure() {
       {/* eslint-disable-next-line @next/next/no-img-element -- painted cut-out placed in painting fractions */}
       <img
         className="studio-figure-img"
-        src={HERO_FIGURE.src}
+        src={pose.src}
         alt=""
-        width={HERO_FIGURE.width}
-        height={HERO_FIGURE.height}
+        width={pose.width}
+        height={pose.height}
         decoding="async"
+        loading={lazy ? 'lazy' : undefined}
         draggable={false}
       />
       <span className="studio-figure-light studio-figure-warm" style={lightStyle} />

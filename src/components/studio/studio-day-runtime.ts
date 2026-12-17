@@ -17,7 +17,6 @@
  * refresh (resize, fonts, content) and never inside a frame.
  */
 import {
-  HERO_FIGURE,
   LAMP_FOCAL,
   PAINTING,
   PLATES,
@@ -30,7 +29,6 @@ import {
   clamp01,
   coverBox,
   dayProgress,
-  figurePresence,
   heroHandoff,
   edgeFeather,
   EDGE_FEATHER,
@@ -40,10 +38,14 @@ import {
   plateMix,
   lerp,
   stationProgress,
+  STATION_POSES,
+  availablePoses,
+  poseWeights,
   type CameraBox,
   type MoveWindow,
   type PlateId,
   type StationId,
+  type StationPose,
 } from '@/lib/studio-day'
 
 type Stop = () => void
@@ -141,12 +143,20 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
   })
   const night = el('div', 'studio-stage-night')
   const lamp = el('div', 'studio-stage-lamp')
-  // Adham stands in the same spot as in the hero; he stays behind as the
-  // camera moves on (figurePresence), so the hero and the stage match.
-  const figure = buildFigure()
+  // Adham through the day (feature 006): one painted pose per station on
+  // this page, in room order. The camera decides which one shows
+  // (poseWeights); the desk pose is the hero's, so the two pictures match.
+  const poseIds = availablePoses().filter((id) => fullRoute.includes(id))
+  let posesLive: StationId[] = [...poseIds]
+  const figures = new Map<StationId, HTMLElement>()
+  for (const id of poseIds) {
+    const layer = buildFigure(STATION_POSES[id])
+    layer.style.opacity = '0'
+    figures.set(id, layer)
+  }
   // appendChild, not append(): the Workers types merge an HTMLRewriter
   // `Element.append` overload into the DOM one.
-  for (const node of [...images, night, lamp, figure]) camera.appendChild(node)
+  for (const node of [...images, night, lamp, ...figures.values()]) camera.appendChild(node)
   view.appendChild(camera)
   // The hero's paper scrim, mirrored here while the hero hands off.
   const stageScrim = el('div', 'hero-scrim studio-stage-scrim')
@@ -165,7 +175,10 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
   let baseW = 1
   let windows: MoveWindow[] = []
   let fadeEnd = 1
-  const hero = createHeroHandoff(plates)
+  // The hero still shows the top of the room while the first station
+  // settles, so it carries that station's pose too (same weight as here).
+  const firstPose = fullRoute[1] && poseIds.includes(fullRoute[1]) ? STATION_POSES[fullRoute[1]] : undefined
+  const hero = createHeroHandoff(plates, firstPose)
 
   const measure = () => {
     fw = view.clientWidth || window.innerWidth
@@ -212,12 +225,18 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     )
     let weights = mix.weights
     let level = lampLevel(q, fullRoute, lampOn)
-    let presence = figurePresence(q)
+    // The visitor's "Ambient motion" switch off = Adham rests (feature 005 behaviour).
+    const resting = document.documentElement.dataset.ambientPaused === 'true'
+    const figureWeights = poseWeights(q, fullRoute, posesLive, resting)
+    let presence = figureWeights.desk ?? 0
 
     // During the hero hand-off both pictures show the SAME blended shot (the
     // hero's framing gliding onto the stage camera), so the hero's bottom
     // edge never shows a seam as it scrolls up over the stage.
-    const shot = hero?.render({ box, weights, lamp: level, presence }, lampOn)
+    const shot = hero?.render(
+      { box, weights, lamp: level, presence, poses: figureWeights },
+      lampOn,
+    )
     let scrim = 0
     if (shot) {
       box = shot.box
@@ -246,7 +265,10 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
       'transform',
       `translate(-50%,-50%) scale(${(0.18 + 0.82 * level).toFixed(4)})`,
     )
-    write(figure, 'figure', 'opacity', presence.toFixed(3))
+    for (const [id, layer] of figures) {
+      const weight = id === 'desk' ? presence : (figureWeights[id] ?? 0)
+      write(layer, `pose-${id}`, 'opacity', weight.toFixed(3))
+    }
     write(stageScrim, 'scrim', 'opacity', scrim.toFixed(3))
     const edges = edgeFeather(box, fw)
     write(edgeLeft, 'edge-l-o', 'opacity', edges.left.toFixed(3))
@@ -303,12 +325,28 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
   })
   view.style.visibility = trigger.isActive ? 'visible' : 'hidden'
 
-  // Theme flips re-light the room at once (night shift ⇄ day).
+  // Theme flips re-light the room at once (night shift ⇄ day); the
+  // "Ambient motion" switch sends Adham to rest or calls him back at once.
   const themeObserver = new MutationObserver(() => render(proxy.q))
   themeObserver.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['data-appearance'],
+    attributeFilter: ['data-appearance', 'data-ambient-paused'],
   })
+
+  // A pose that fails to load leaves its station empty for this visit (FR-012).
+  for (const [id, layer] of figures) {
+    if (id === 'desk') continue
+    layer.querySelector('img')?.addEventListener(
+      'error',
+      () => {
+        posesLive = posesLive.filter((live) => live !== id)
+        layer.remove()
+        figures.delete(id)
+        render(proxy.q)
+      },
+      { once: true },
+    )
+  }
 
   // Late layout (web fonts, images above) moves the vistas: re-measure.
   let refreshTimer: number | undefined
@@ -340,10 +378,11 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
 }
 
 /** Adham's figure for the stage camera — same markup and classes as StudioFigure (StudioHeroArt.tsx). */
-function buildFigure(): HTMLElement {
+function buildFigure(pose: StationPose = STATION_POSES.desk): HTMLElement {
   const figure = el('div', 'studio-figure')
   figure.dataset.figure = ''
-  const { box } = HERO_FIGURE
+  figure.dataset.pose = pose.station
+  const { box } = pose
   figure.style.setProperty('--fig-x', String(box.x))
   figure.style.setProperty('--fig-y', String(box.y))
   figure.style.setProperty('--fig-w', String(box.w))
@@ -353,14 +392,14 @@ function buildFigure(): HTMLElement {
   img.alt = ''
   img.decoding = 'async'
   img.loading = 'lazy'
-  img.width = HERO_FIGURE.width
-  img.height = HERO_FIGURE.height
+  img.width = pose.width
+  img.height = pose.height
   img.draggable = false
-  img.src = HERO_FIGURE.src
+  img.src = pose.src
   const lights = ['studio-figure-warm', 'studio-figure-shade'].map((name) => {
     const light = el('span', `studio-figure-light ${name}`)
-    light.style.setProperty('mask-image', `url(${HERO_FIGURE.src})`)
-    light.style.setProperty('-webkit-mask-image', `url(${HERO_FIGURE.src})`)
+    light.style.setProperty('mask-image', `url(${pose.src})`)
+    light.style.setProperty('-webkit-mask-image', `url(${pose.src})`)
     return light
   })
   for (const node of [shadow, img, ...lights]) figure.appendChild(node)
@@ -376,6 +415,8 @@ type Shot = {
   weights: Partial<Record<PlateId, number>>
   lamp: number
   presence: number
+  /** Pose weights of the stage (feature 006), so the hero shows the same Adham. */
+  poses?: Partial<Record<StationId, number>>
 }
 
 type HeroHandoff = {
@@ -402,7 +443,10 @@ type HeroHandoff = {
  * top of the page nothing is touched: the CSS framing rules. Transform and
  * opacity only.
  */
-function createHeroHandoff(plates: readonly PlateId[]): HeroHandoff | null {
+function createHeroHandoff(
+  plates: readonly PlateId[],
+  nextPose?: StationPose,
+): HeroHandoff | null {
   const root = document.querySelector<HTMLElement>('[data-studio-hero]')
   const frame = root?.querySelector<HTMLElement>('[data-hero-frame]')
   const rig = root?.querySelector<HTMLElement>('[data-hero-rig]')
@@ -452,6 +496,18 @@ function createHeroHandoff(plates: readonly PlateId[]): HeroHandoff | null {
     last.set(node, key)
     node.style[prop] = value
   }
+  // The first station's pose, waiting in the hero's room until the hand-off
+  // shows it (kept out of `touched`: its resting state is hidden, not CSS).
+  let nextWrap: HTMLElement | null = null
+  let nextLayer: HTMLElement | null = null
+  if (nextPose) {
+    nextWrap = el('div', 'hero-depth')
+    nextWrap.dataset.depth = 'pose'
+    nextLayer = buildFigure(nextPose)
+    nextLayer.style.opacity = '0'
+    nextWrap.appendChild(nextLayer)
+    camera.appendChild(nextWrap)
+  }
   const touched = () => [
     rig,
     lamp,
@@ -470,6 +526,7 @@ function createHeroHandoff(plates: readonly PlateId[]): HeroHandoff | null {
       node.style.removeProperty('opacity')
       node.style.removeProperty('transform')
     }
+    if (nextLayer) nextLayer.style.opacity = '0'
     last.clear()
     delete root.dataset.heroHandoff
     active = false
@@ -544,6 +601,9 @@ function createHeroHandoff(plates: readonly PlateId[]): HeroHandoff | null {
       set(lamp, 'transform', `translate(-50%,-50%) scale(${(0.18 + 0.82 * level).toFixed(4)})`)
       const presence = lerp(1, stage.presence, h)
       set(figure, 'opacity', presence.toFixed(3))
+      if (nextLayer && nextPose) {
+        set(nextLayer, 'opacity', (stage.poses?.[nextPose.station] ?? 0).toFixed(3))
+      }
 
       // The opening shot's own layers leave; the copy lifts away.
       const scrim = 1 - h
@@ -569,6 +629,7 @@ function createHeroHandoff(plates: readonly PlateId[]): HeroHandoff | null {
     stop() {
       reset()
       addedNoon?.remove()
+      nextWrap?.remove()
     },
   }
 }
