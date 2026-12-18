@@ -97,6 +97,7 @@ Each source PNG (832 × 1248, flat `#F7F3EC` paper) became a transparent cut-out
 3. **Feet zone clean-up:** in the bottom 14 % of the figure, light warm pixels (the painted contact shadow and paper streaks) go to alpha 0 and the remaining fringe is darkened, so no pale smear shows on the night plates.
 4. **Crop** to the figure's bounding box plus a small margin.
 5. **WebP** with alpha: quality 68, alpha quality 70 → 270,904 bytes for the five poses (each ≤ 60 KB).
+6. **`door.webp` shirt alpha repair (2026-12-18):** Step 2's enclosed-paper pass accidentally removed a 5,626 px interior region inside Adham's white henley shirt. Restored those pixels directly from `adham-leaving.png` (`crop_offset = (153, 70)`, exact `518 × 1178` canvas preserved, `alpha = 255`).
 
 Placement boxes (fractions of the 3200 × 1800 painting, `src/lib/studio-day.ts` `STATION_POSES`). Every box ends on the hero figure's floor line (y + h ≈ 0.9485) and matches its body scale:
 

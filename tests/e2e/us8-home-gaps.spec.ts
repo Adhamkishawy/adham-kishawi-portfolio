@@ -136,16 +136,15 @@ test('Cairo local time: label on the server, time after mount, ticks with the cl
   await page.clock.setFixedTime(new Date('2026-12-17T00:14:30Z'))
   await openHome(page, locale)
 
-  for (const scope of ['#contact', 'footer']) {
-    const clock = page.locator(`${scope} [data-cairo-clock]`)
-    await expect(clock).toHaveCount(1)
-    await expect(clock).toHaveAttribute('aria-live', 'off')
-    await expect(clock).toContainText(t.cairo)
-    const time = clock.locator('time')
-    await expect(time).toHaveText(t.time)
-    await expect(time).toHaveAttribute('datetime', '02:14')
-    await expect(time).toHaveText(locale === 'ar' ? /٢:١٤/ : /^2:14\s?AM$/)
-  }
+  const clock = page.locator('#contact [data-cairo-clock]')
+  await expect(clock).toHaveCount(1)
+  await expect(clock).toHaveAttribute('aria-live', 'off')
+  await expect(clock).toContainText(t.cairo)
+  const time = clock.locator('time')
+  await expect(time).toHaveText(t.time)
+  await expect(time).toHaveAttribute('datetime', '02:14')
+  await expect(time).toHaveText(locale === 'ar' ? /٢:١٤/ : /^2:14\s?AM$/)
+  await expect(page.locator('footer [data-cairo-clock]')).toHaveCount(0)
 
   // A minute later (the tab coming back into view triggers a catch-up tick).
   await page.clock.setFixedTime(new Date('2026-12-17T00:15:05Z'))
@@ -163,7 +162,7 @@ test('the server HTML carries the Cairo label but no time (no hydration mismatch
   const response = await request.get(`/${locale}`, { timeout: 90_000 })
   const html = await response.text()
   const clocks = html.match(/<span[^>]*data-cairo-clock[^>]*>[\s\S]*?<\/time>/g) ?? []
-  expect(clocks.length).toBeGreaterThanOrEqual(2)
+  expect(clocks.length).toBeGreaterThanOrEqual(1)
   for (const clock of clocks) {
     expect(clock).toContain(TEXT[locale].cairo)
     expect(clock).toMatch(/<time[^>]*><\/time>/)
@@ -192,8 +191,8 @@ test('click-to-copy email: copies, says "Copied" politely, keyboard works', asyn
   await expect(contact.getByRole('status')).toHaveText(t.copied)
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(email)
 
-  // The footer carries the same control.
-  await expect(page.locator('footer').getByRole('button', { name: t.copy })).toBeVisible()
+  // Removed duplicate CopyEmailButton from compact footer per Adham's review.
+  await expect(page.locator('footer').getByRole('button', { name: t.copy })).toHaveCount(0)
 })
 
 test('starting prices stay hidden while the Site settings toggle is off (default)', async ({

@@ -144,7 +144,7 @@ export default async function HomePage({ params }: HomePageProps) {
           {/* The stations: the desktop stage lives behind them (StudioDayLoader).
               On the cinematic layout they start flush under the hero, so the
               hero's camera hands off straight into the stage. */}
-          <div className="studio-home-flow px-4 pb-6 sm:px-6 sm:pb-12">
+          <div className="studio-home-flow px-4 pb-6 sm:px-6 sm:pb-8">
           <div data-studio-day className="studio-day">
             <StudioDayLoader route={route} />
 
