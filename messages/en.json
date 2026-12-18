@@ -266,5 +266,27 @@
   },
   "meta": {
     "notFoundTitle": "Page not found"
+  },
+  "companion": {
+    "openTour": "Open Adham’s studio guide",
+    "closeTour": "Close guide",
+    "hideCompanion": "Hide companion",
+    "showCompanion": "Show companion",
+    "toggleLabel": "Studio companion",
+    "dragHint": "Drag to toss, click for tour, right-click for actions",
+    "restoreLabel": "Studio guide",
+    "back": "Back to options",
+    "dialogLabel": "Studio tour guide",
+    "badgeLabel": "Guide",
+    "faqCta": "Go to FAQ",
+    "restingNote": "Calm mode is on — ambient animations are paused.",
+    "menuLabel": "Quick companion actions",
+    "cmdTour": "Open tour guide",
+    "cmdLaptop": "Code on the floor",
+    "cmdCoffee": "Coffee break",
+    "cmdBook": "Read a book",
+    "cmdShades": "Put on shades",
+    "cmdStretch": "Stretch",
+    "cmdHide": "Hide companion"
   }
 }

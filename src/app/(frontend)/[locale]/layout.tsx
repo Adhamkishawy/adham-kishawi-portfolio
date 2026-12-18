@@ -6,9 +6,11 @@ import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server
 
 import { routing } from '@/i18n/routing'
 import AmbientSeasonLoader from '@/components/AmbientSeasonLoader'
+import CompanionDockLoader from '@/components/companion/CompanionDockLoader'
 import StudioMotionLoader from '@/components/studio/StudioMotionLoader'
 import StudioRoomStage from '@/components/studio/StudioRoomStage'
 import { appearanceScript } from '@/lib/appearance-script'
+import { getPublicCompanionTourSafe } from '@/lib/content/companion-tour'
 import { getPublicSettingsSafe } from '@/lib/settings'
 import '@/styles/globals.css'
 
@@ -85,10 +87,11 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
   // LanguageSwitch, LampSwitch and NotFoundContent are server components, so
   // every other namespace stays server-side. Add a namespace here only when a
   // new client component needs it.
-  const CLIENT_NAMESPACES = ['unavailable'] as const
-  const [settings, messages] = await Promise.all([
+  const CLIENT_NAMESPACES = ['unavailable', 'companion'] as const
+  const [settings, messages, companionTour] = await Promise.all([
     getPublicSettingsSafe(locale),
     getMessages({ locale }),
+    getPublicCompanionTourSafe(locale),
   ])
   const clientMessages = Object.fromEntries(
     CLIENT_NAMESPACES.map((namespace) => [namespace, messages[namespace]]),
@@ -125,7 +128,12 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
             down) the season falls back like every other surface on <html>. */}
         <div className="relative pb-2">
           <StudioRoomStage season={settings?.activeSeason ?? 'default'} />
-          <NextIntlClientProvider messages={clientMessages}>{children}</NextIntlClientProvider>
+          <NextIntlClientProvider messages={clientMessages}>
+            {children}
+            {/* Feature 007: small painted corner companion dock + branching tour;
+                idle-deferred and never loaded on the critical path. */}
+            <CompanionDockLoader tour={companionTour} />
+          </NextIntlClientProvider>
         </div>
         {/* T033 (US3): the seasonal particle layer for every public route —
             idle-deferred, suppressed by environment, and 'off' renders nothing.

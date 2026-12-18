@@ -64,6 +64,7 @@
     "react-email": "^6.11.20",
     "rough-notation": "^0.5.1",
     "uqr": "^0.1.3",
+    "xstate": "^5.33.5",
     "zod": "^4.6.7"
   },
   "devDependencies": {

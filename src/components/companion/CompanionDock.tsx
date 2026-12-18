@@ -1,0 +1,1620 @@
+'use client'
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createActor } from 'xstate'
+import {
+  ArrowRight,
+  BookOpen,
+  ChevronLeft,
+  Coffee,
+  Compass,
+  EyeOff,
+  Laptop,
+  Sparkles,
+  Sun,
+  X,
+} from 'lucide-react'
+import { useLocale, useTranslations } from 'next-intl'
+
+import { Link, usePathname } from '@/i18n/navigation'
+import {
+  BIG_FIGURE_SELECTOR,
+  STUDIO_STAGE_SELECTOR,
+  MASCOT_GRAVITY,
+  MASCOT_POSES,
+  MASCOT_WALK_CYCLE,
+  companionDockMachine,
+  isBigFigureInView,
+  pickFloorActivity,
+  pickPageActivity,
+  poseForActivity,
+  readCompanionHidden,
+  rectsOverlap,
+  resolveRouteHint,
+  selectBestPerch,
+  shouldShowCompanionDock,
+  stepMascotPhysics,
+  subscribeCompanionHidden,
+  writeCompanionHidden,
+  type CompanionDockContext,
+  type FloorActivity,
+  type MascotActivity,
+  type MascotBody,
+  type MascotFacing,
+  type MascotPoseId,
+  type PerchSurface,
+} from '@/lib/companion-dock'
+import {
+  computeAliveIdle,
+  computeContactShadow,
+  computeWalkGait,
+  createPendulum,
+  createSquashSpring,
+  impulseSquash,
+  stepCollarPendulum,
+  stepMascotParticle,
+  stepSquashSpring,
+  stepWalkVelocity,
+  type MascotParticle,
+} from '@/lib/companion-motion'
+import {
+  DEFAULT_COMPANION_TOUR,
+  type PublicCompanionTour,
+  type TourBranchId,
+} from '@/lib/companion-tour-defaults'
+import { motionEnvironment, resolveStoryGate } from '@/lib/motion-gating'
+
+type CompanionDockProps = {
+  tour: PublicCompanionTour
+}
+
+type DockActor = ReturnType<typeof createActor<typeof companionDockMachine>>
+
+const INITIAL_CONTEXT: CompanionDockContext = {
+  activity: 'idle',
+  pendingFloorActivity: null,
+  facing: 'right',
+  dialog: 'closed',
+  selectedBranch: null,
+  bubble: null,
+  hasWaved: false,
+  motionGate: 'static',
+  hiddenByVisitor: false,
+  throwCount: 0,
+}
+
+const BRANCH_ORDER: readonly TourBranchId[] = ['hiring', 'client', 'browsing']
+const EXTRA_POSES: readonly Exclude<MascotPoseId, 'idle'>[] = [
+  'idleBlink',
+  'wave',
+  'waveB',
+  'walkA',
+  'walkB',
+  'walkC',
+  'crouchDown',
+  'sitFloorLaptopA',
+  'sitFloorLaptopB',
+  'sitFloorCoffee',
+  'sitFloorBookA',
+  'sitFloorBookB',
+  'sitLaptop',
+  'sitCoffee',
+  'sitBook',
+  'glassesReach',
+  'coolGuide',
+  'grabbed',
+  'jumpFall',
+  'fallOnFloor',
+  'getUpPush',
+  'dustOff',
+  'dustOffB',
+  'angry',
+  'yawnStretch',
+]
+
+const DESKTOP_W = 128
+const DESKTOP_H = 171
+const FIXED_DT = 1 / 60
+const STRIDE_PX = 82
+const MAX_PARTICLES = 16
+const PARTICLE_SLOTS = Array.from({ length: MAX_PARTICLES }, (_, i) => i)
+
+function scanVisiblePerches(): PerchSurface[] {
+  if (typeof document === 'undefined') return []
+  const candidates = document.querySelectorAll<HTMLElement>(
+    '.studio-card, main article, main section[id]',
+  )
+  const out: PerchSurface[] = []
+  let idx = 0
+  for (const el of candidates) {
+    if (!el.dataset.mascotPerchId) {
+      idx += 1
+      el.dataset.mascotPerchId = el.id || `perch-${idx}`
+    }
+    const rect = el.getBoundingClientRect()
+    if (rect.width <= 0 || rect.height <= 0) continue
+    out.push({
+      id: el.dataset.mascotPerchId,
+      left: rect.left,
+      right: rect.right,
+      top: rect.top,
+    })
+  }
+  return out
+}
+
+function findSurfaceBelow(
+  x: number,
+  y: number,
+  floorY: number,
+  perches: readonly PerchSurface[],
+): number {
+  let best = floorY
+  for (const p of perches) {
+    if (x >= p.left + 18 && x <= p.right - 18 && p.top >= y - 6 && p.top < best) {
+      best = p.top
+    }
+  }
+  return best
+}
+
+/**
+ * The fixed studio stage's figure: shown when the runtime says 'on', and also
+ * while a page with a studio (`[data-studio-day]`) has not started its stage
+ * yet — it loads after idle, and until then nothing reports the big figure.
+ */
+function stageFigureShownNow(): boolean {
+  const flag = document.documentElement.dataset.studioFigure
+  if (flag === 'on') return true
+  return flag === undefined && document.querySelector('[data-studio-day]') !== null
+}
+
+/** One-off layout read for the first render, so the dock never flashes in over the hero. */
+function bigFigureVisibleNow(): boolean {
+  if (typeof document === 'undefined') return false
+  if (stageFigureShownNow()) return true
+  return Array.from(document.querySelectorAll<HTMLElement>(BIG_FIGURE_SELECTOR)).some((el) => {
+    if (el.closest(STUDIO_STAGE_SELECTOR)) return false
+    const r = el.getBoundingClientRect()
+    return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight
+  })
+}
+
+/** Horizontal room kept free for the corner show/hide toggle, in px. */
+const CORNER_TOGGLE_CLEARANCE = 56
+/** How long the big figure must stay gone before the small one returns, in ms. */
+const BIG_FIGURE_RETURN_DELAY_MS = 900
+
+export default function CompanionDock({ tour }: CompanionDockProps) {
+  const t = useTranslations('companion')
+  const locale = useLocale()
+  const pathname = usePathname()
+
+  const [actor, setActor] = useState<DockActor | null>(null)
+  const [context, setContext] = useState<CompanionDockContext>(INITIAL_CONTEXT)
+  const [loadedPoses, setLoadedPoses] = useState<Partial<Record<MascotPoseId, boolean>>>({})
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 640,
+  )
+  const [isNight, setIsNight] = useState(
+    () => typeof document !== 'undefined' && document.documentElement.dataset.appearance === 'night',
+  )
+  const [isPrint, setIsPrint] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('print').matches,
+  )
+  const [focusAvoid, setFocusAvoid] = useState(false)
+  const [dialogAnchor, setDialogAnchor] = useState<{ left: number; bottom: number } | null>(null)
+  const [menuPos, setMenuPos] = useState<{ left: number; top: number } | null>(null)
+  /** True while the big painted Adham (005/006) is on screen: the small one steps away. */
+  const [awayForBigFigure, setAwayForBigFigure] = useState(bigFigureVisibleNow)
+
+  const actorElRef = useRef<HTMLDivElement>(null)
+  const spriteBoxRef = useRef<HTMLSpanElement>(null)
+  const shadowElRef = useRef<HTMLDivElement>(null)
+  const cornerDockRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const closeBtnRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const poseImgRefs = useRef<Partial<Record<MascotPoseId, HTMLImageElement | null>>>({})
+  const particleElsRef = useRef<Array<HTMLSpanElement | null>>([])
+
+  const wasOpenRef = useRef(false)
+  const prevPathnameRef = useRef(pathname)
+  const prevAppearanceRef = useRef(isNight)
+  const loadedPosesRef = useRef<Partial<Record<MascotPoseId, boolean>>>({})
+  const perchesRef = useRef<PerchSurface[]>([])
+  const pathnameRef = useRef(pathname)
+  const isNightRef = useRef(isNight)
+  const tourRef = useRef(tour)
+  const localeRef = useRef(locale)
+  const routineStepRef = useRef(0)
+
+  // Physics & sub-frame animation refs (zero React re-renders inside 60fps loop!)
+  const bodyRef = useRef<MascotBody>({
+    x: 120,
+    y: 720,
+    vx: 0,
+    vy: 0,
+    grounded: true,
+    perchId: null,
+  })
+  const squashRef = useRef(createSquashSpring())
+  const pendulumRef = useRef(createPendulum())
+  const walkPhaseRef = useRef(0)
+  const prevWalkSlotRef = useRef(-1)
+  const walkTargetRef = useRef<{ x: number; perchTarget: PerchSurface | null } | null>(null)
+  const crouchTimerRef = useRef<{ remaining: number; cx: number; perchTarget: PerchSurface } | null>(
+    null,
+  )
+  const wasThrownRef = useRef(false)
+  const hoverRef = useRef(false)
+  const cursorRef = useRef<{ x: number; y: number; active: boolean }>({ x: 0, y: 0, active: false })
+  const particlesRef = useRef<MascotParticle[]>([])
+  const particleSeqRef = useRef(0)
+  const steamCdRef = useRef(0)
+  const dustOffCdRef = useRef(0)
+  const blinkRef = useRef<{ nextAt: number; until: number }>({ nextAt: 2.6, until: 0 })
+  const subFrameRef = useRef<{ nextAt: number; alt: boolean }>({ nextAt: 0.25, alt: false })
+  const dragRef = useRef<{
+    pointerId: number
+    startX: number
+    startY: number
+    offsetX: number
+    offsetY: number
+    dragging: boolean
+    prevVx: number
+    samples: Array<{ x: number; y: number; t: number }>
+  } | null>(null)
+
+  const getReaction = useCallback(
+    (key: 'throwAngry' | 'dustOff' | 'yawnNight' | 'shadesOn') => {
+      const loc = localeRef.current === 'ar' ? 'ar' : 'en'
+      return tourRef.current.reactions?.[key] || DEFAULT_COMPANION_TOUR[loc].reactions[key]
+    },
+    [],
+  )
+
+  useEffect(() => {
+    loadedPosesRef.current = loadedPoses
+  }, [loadedPoses])
+
+  useEffect(() => {
+    pathnameRef.current = pathname
+    isNightRef.current = isNight
+    tourRef.current = tour
+    localeRef.current = locale
+  }, [pathname, isNight, tour, locale])
+
+  const markPoseLoaded = useCallback((id: MascotPoseId) => {
+    setLoadedPoses((prev) => (prev[id] ? prev : { ...prev, [id]: true }))
+  }, [])
+
+  const emitParticle = useCallback(
+    (
+      kind: 'dust' | 'steam',
+      x: number,
+      y: number,
+      vx: number,
+      vy: number,
+      size: number,
+      life: number,
+    ) => {
+      if (particlesRef.current.length >= MAX_PARTICLES) {
+        particlesRef.current.shift()
+      }
+      particleSeqRef.current += 1
+      particlesRef.current.push({
+        id: particleSeqRef.current,
+        kind,
+        x,
+        y,
+        vx,
+        vy,
+        size,
+        age: 0,
+        life,
+      })
+    },
+    [],
+  )
+
+  const emitDustBurst = useCallback(
+    (x: number, y: number, count: number, spread = 100) => {
+      for (let i = 0; i < count; i++) {
+        const side = i % 2 === 0 ? -1 : 1
+        const vx = side * (22 + Math.random() * spread)
+        const vy = -(18 + Math.random() * 48)
+        emitParticle(
+          'dust',
+          x + side * (5 + Math.random() * 10),
+          y - 3,
+          vx,
+          vy,
+          8 + Math.random() * 5,
+          0.4 + Math.random() * 0.24,
+        )
+      }
+    },
+    [emitParticle],
+  )
+
+  const renderSpriteDom = useCallback(
+    (
+      poseId: MascotPoseId,
+      facing: MascotFacing,
+      activity: MascotActivity,
+      sx: number,
+      sy: number,
+      ty: number,
+      rotDeg: number,
+    ) => {
+      const box = spriteBoxRef.current
+      if (!box) return
+      const flipX =
+        facing === 'left' && (activity === 'walk' || activity === 'jump' || activity === 'thrown')
+          ? -1
+          : 1
+      box.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0) rotate(${rotDeg.toFixed(2)}deg) scale(${(flipX * sx).toFixed(3)}, ${sy.toFixed(3)})`
+
+      const b = bodyRef.current
+      const meta = MASCOT_POSES[poseId]
+      const anchorPx = DESKTOP_H * meta.anchorRatio
+      const el = actorElRef.current
+      if (el) {
+        const leftPx = b.x - DESKTOP_W / 2
+        const topPx = b.y - anchorPx
+        el.style.transform = `translate3d(${leftPx.toFixed(1)}px, ${topPx.toFixed(1)}px, 0)`
+        const nextEdge = b.x < 145 ? 'left' : b.x > window.innerWidth - 145 ? 'right' : 'center'
+        if (el.dataset.bubbleEdge !== nextEdge) el.dataset.bubbleEdge = nextEdge
+      }
+
+      const shadow = shadowElRef.current
+      if (shadow) {
+        const floorY = window.innerHeight - 10
+        const surfaceY = findSurfaceBelow(b.x, b.y, floorY, perchesRef.current)
+        const sample = computeContactShadow(surfaceY - b.y)
+        const wider =
+          poseId === 'fallOnFloor' ||
+          poseId === 'getUpPush' ||
+          poseId.startsWith('sitFloor')
+            ? 1.18
+            : 1
+        shadow.style.transform = `translate3d(${(b.x - 44).toFixed(1)}px, ${(surfaceY - 8).toFixed(1)}px, 0) scale(${(sample.scaleX * wider).toFixed(3)}, ${sample.scaleY.toFixed(3)})`
+        shadow.style.opacity = `${(activity === 'grabbed' ? sample.opacity * 0.85 : sample.opacity).toFixed(3)}`
+      }
+    },
+    [],
+  )
+
+  const setActivePoseDirect = useCallback((targetId: MascotPoseId) => {
+    const loaded = loadedPosesRef.current
+    const safeId: MascotPoseId = targetId === 'idle' || loaded[targetId] ? targetId : 'idle'
+    const idleImg = poseImgRefs.current.idle
+    if (idleImg) idleImg.style.opacity = safeId === 'idle' ? '1' : '0'
+    for (const id of EXTRA_POSES) {
+      const img = poseImgRefs.current[id]
+      if (img) img.style.opacity = id === safeId ? '1' : '0'
+    }
+  }, [])
+
+  const placeAtDefaultCorner = useCallback(() => {
+    if (typeof window === 'undefined') return
+    perchesRef.current = scanVisiblePerches()
+    const isRtl = document.documentElement.dir === 'rtl'
+    bodyRef.current = {
+      // Clear of the free corner toggle (2.75rem button + 0.5rem gap ≈ 56px).
+      x: isRtl ? 92 + CORNER_TOGGLE_CLEARANCE : Math.max(92, window.innerWidth - 92 - CORNER_TOGGLE_CLEARANCE),
+      y: Math.max(DESKTOP_H + 20, window.innerHeight - 10),
+      vx: 0,
+      vy: 0,
+      grounded: true,
+      perchId: null,
+    }
+    walkTargetRef.current = null
+    crouchTimerRef.current = null
+    walkPhaseRef.current = 0
+    prevWalkSlotRef.current = -1
+    pendulumRef.current = createPendulum()
+    squashRef.current = createSquashSpring()
+    renderSpriteDom('idle', 'right', 'idle', 1, 1, 0, 0)
+  }, [renderSpriteDom])
+
+  // Start fresh XState actor per mount (safe under React 19 Strict Mode)
+  useEffect(() => {
+    const nextActor = createActor(companionDockMachine)
+    const sub = nextActor.subscribe((snapshot) => setContext(snapshot.context))
+    nextActor.start()
+    if (readCompanionHidden()) {
+      nextActor.send({ type: 'HIDE' })
+    }
+    const fid = window.requestAnimationFrame(() => {
+      placeAtDefaultCorner()
+      setActor(nextActor)
+    })
+    return () => {
+      window.cancelAnimationFrame(fid)
+      sub.unsubscribe()
+      nextActor.stop()
+    }
+  }, [placeAtDefaultCorner])
+
+  // Subscribe to motionEnvironment & persisted hide/restore
+  useEffect(() => {
+    if (!actor) return
+    const env = motionEnvironment()
+    return env.subscribe((_gate, input) => {
+      // Story gate (reduced motion / save-data only): the header's snow switch
+      // pauses decoration and must never send Adham to the still corner.
+      actor.send({ type: 'SET_MOTION_GATE', gate: resolveStoryGate(input) })
+    })
+  }, [actor])
+
+  useEffect(() => {
+    if (!actor) return
+    return subscribeCompanionHidden((hidden) => {
+      actor.send({ type: hidden ? 'HIDE' : 'SHOW' })
+      if (!hidden) {
+        window.requestAnimationFrame(() => placeAtDefaultCorner())
+      }
+    })
+  }, [actor, placeAtDefaultCorner])
+
+  // Viewport resize, appearance change reactions, print media & passive pointer tracking
+  useEffect(() => {
+    const onResize = () => {
+      const mobile = window.innerWidth < 640
+      setIsMobile(mobile)
+      perchesRef.current = scanVisiblePerches()
+      if (!mobile) {
+        const b = bodyRef.current
+        b.x = Math.min(Math.max(62, b.x), window.innerWidth - 62)
+        b.y = Math.min(Math.max(DESKTOP_H, b.y), window.innerHeight - 10)
+        if (!b.perchId) b.y = window.innerHeight - 10
+      }
+    }
+    const onAppearance = () => {
+      const night = document.documentElement.dataset.appearance === 'night'
+      setIsNight(night)
+      if (actor && night !== prevAppearanceRef.current) {
+        prevAppearanceRef.current = night
+        const snap = actor.getSnapshot().context
+        if (snap.motionGate === 'full' && !snap.hiddenByVisitor && snap.dialog === 'closed' && bodyRef.current.grounded && !bodyRef.current.perchId) {
+          if (night) {
+            actor.send({ type: 'STRETCH', line: getReaction('yawnNight') })
+          } else {
+            actor.send({ type: 'PUT_ON_SHADES', line: getReaction('shadesOn') })
+          }
+        }
+      }
+    }
+    const onGlobalPointerMove = (event: PointerEvent) => {
+      cursorRef.current.x = event.clientX
+      cursorRef.current.y = event.clientY
+      cursorRef.current.active = true
+    }
+    const onGlobalPointerLeave = () => {
+      cursorRef.current.active = false
+    }
+
+    document.addEventListener('appearancechange', onAppearance)
+    window.addEventListener('resize', onResize, { passive: true })
+    window.addEventListener('pointermove', onGlobalPointerMove, { passive: true })
+    document.addEventListener('pointerleave', onGlobalPointerLeave)
+
+    const mql = typeof window.matchMedia === 'function' ? window.matchMedia('print') : null
+    const onPrint = () => setIsPrint(Boolean(mql?.matches))
+    mql?.addEventListener('change', onPrint)
+
+    return () => {
+      document.removeEventListener('appearancechange', onAppearance)
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('pointermove', onGlobalPointerMove)
+      document.removeEventListener('pointerleave', onGlobalPointerLeave)
+      mql?.removeEventListener('change', onPrint)
+    }
+  }, [actor, getReaction])
+
+  // Return politely to floor & close menus only when navigating between routes
+  useEffect(() => {
+    if (!actor || prevPathnameRef.current === pathname) return
+    prevPathnameRef.current = pathname
+    setMenuPos(null)
+    // The tour is NOT closed here: with view transitions this effect can run
+    // after the visitor already opened the tour on the new page. Navigation
+    // closes it at its start instead (see the link/popstate effect below).
+    actor.send({ type: 'CALM_DOWN' })
+    const fid = window.requestAnimationFrame(() => placeAtDefaultCorner())
+    return () => window.cancelAnimationFrame(fid)
+  }, [pathname, actor, placeAtDefaultCorner])
+
+  const { activity, dialog, selectedBranch, bubble, motionGate, hiddenByVisitor } = context
+  const activePose = poseForActivity(activity, false)
+  const livingDesktop = !isMobile && motionGate === 'full' && !hiddenByVisitor && !isPrint
+
+  // Decisions §3: never on screen together with the big painted figure. Watch
+  // every `[data-figure]` on the current page; the header toggle stays usable.
+  // Two sources: in-flow figures (hero, still vignettes) via IntersectionObserver,
+  // and the fixed studio stage, which publishes `data-studio-figure` on <html>.
+  useEffect(() => {
+    const root = document.documentElement
+    const visibility = new Map<Element, boolean>()
+    // Leave at once; come back only after the big figure has stayed gone a
+    // moment, so a brief gap between stations never flashes him in and out.
+    let returnTimer: number | undefined
+    const sync = () => {
+      const away = isBigFigureInView(visibility, stageFigureShownNow())
+      window.clearTimeout(returnTimer)
+      if (away) setAwayForBigFigure(true)
+      else returnTimer = window.setTimeout(() => setAwayForBigFigure(false), BIG_FIGURE_RETURN_DELAY_MS)
+    }
+    const flowFigures = Array.from(
+      document.querySelectorAll<HTMLElement>(BIG_FIGURE_SELECTOR),
+    ).filter((el) => !el.closest(STUDIO_STAGE_SELECTOR))
+    const io =
+      typeof IntersectionObserver === 'undefined'
+        ? null
+        : new IntersectionObserver((entries) => {
+            for (const entry of entries) visibility.set(entry.target, entry.isIntersecting)
+            sync()
+          })
+    // Seed from layout once, so he never flashes in before the first IO callback.
+    for (const el of flowFigures) {
+      const r = el.getBoundingClientRect()
+      visibility.set(el, r.width > 0 && r.bottom > 0 && r.top < window.innerHeight)
+    }
+    flowFigures.forEach((el) => io?.observe(el))
+    const stageWatch = new MutationObserver(sync)
+    stageWatch.observe(root, { attributes: true, attributeFilter: ['data-studio-figure'] })
+    sync()
+    return () => {
+      window.clearTimeout(returnTimer)
+      io?.disconnect()
+      stageWatch.disconnect()
+    }
+  }, [pathname])
+
+  // Stepping away closes the tour (the quick menu is simply not rendered while away).
+  useEffect(() => {
+    if (awayForBigFigure && dialog !== 'closed') actor?.send({ type: 'CLOSE' })
+  }, [awayForBigFigure, dialog, actor])
+
+  // Close quick command menu on outside click or Escape
+  useEffect(() => {
+    if (!menuPos) return
+    const onOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuPos(null)
+      }
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuPos(null)
+        triggerRef.current?.focus()
+      }
+    }
+    window.addEventListener('mousedown', onOutside)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('mousedown', onOutside)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [menuPos])
+
+  // Timed story sequence transitions (wave, crouch, throw crash recovery, shades, stretch, floor beats)
+  useEffect(() => {
+    if (!actor || hiddenByVisitor || motionGate !== 'full') return
+    let id = 0
+    if (activity === 'wave') {
+      id = window.setTimeout(() => actor.send({ type: 'WAVE_DONE' }), 2_000)
+    } else if (activity === 'fallOnFloor') {
+      id = window.setTimeout(() => actor.send({ type: 'GET_UP' }), 1_150)
+    } else if (activity === 'getUpPush') {
+      id = window.setTimeout(() => actor.send({ type: 'DUST_OFF', line: getReaction('dustOff') }), 680)
+    } else if (activity === 'dustOff') {
+      id = window.setTimeout(() => actor.send({ type: 'SHOW_ANGRY', line: getReaction('throwAngry') }), 1_550)
+    } else if (activity === 'angry') {
+      id = window.setTimeout(() => actor.send({ type: 'CALM_DOWN' }), 1_350)
+    } else if (activity === 'crouchToSit') {
+      id = window.setTimeout(() => actor.send({ type: 'FINISH_CROUCH' }), 240)
+    } else if (activity === 'crouchToStand') {
+      id = window.setTimeout(() => actor.send({ type: 'CALM_DOWN' }), 240)
+    } else if (activity === 'glassesOnTransition') {
+      id = window.setTimeout(() => actor.send({ type: 'SHADES_SETTLED' }), 520)
+    } else if (activity === 'coolGuide' && !bodyRef.current.perchId) {
+      id = window.setTimeout(() => actor.send({ type: 'TAKE_OFF_SHADES' }), 5_400)
+    } else if (activity === 'glassesOffTransition') {
+      id = window.setTimeout(() => actor.send({ type: 'CALM_DOWN' }), 480)
+    } else if (activity === 'yawnStretch') {
+      id = window.setTimeout(() => actor.send({ type: 'CALM_DOWN' }), 2_500)
+    }
+    return () => {
+      if (id) window.clearTimeout(id)
+    }
+  }, [actor, activity, hiddenByVisitor, motionGate, getReaction])
+
+  // Single continuous 60fps fixed-timestep physics + living sub-frame animation loop
+  useEffect(() => {
+    if (!actor || !livingDesktop) return
+    perchesRef.current = scanVisiblePerches()
+
+    let raf = 0
+    let last = performance.now()
+    let acc = 0
+    let elapsed = 0
+
+    const stepPhysicsAndGait = (dt: number) => {
+      const snap = actor.getSnapshot().context
+      const act = snap.activity
+      const curFacing = snap.facing
+      const b = bodyRef.current
+      const sq = squashRef.current
+      const pend = pendulumRef.current
+      const floorY = window.innerHeight - 10
+      const perches = perchesRef.current
+
+      // 1. Anticipation crouch right before launching onto a card perch
+      if (crouchTimerRef.current && act === 'idle') {
+        const c = crouchTimerRef.current
+        c.remaining -= dt
+        sq.sx = 1.1
+        sq.sy = 0.88
+        setActivePoseDirect('crouchDown')
+        renderSpriteDom('crouchDown', curFacing, act, sq.sx, sq.sy, 2, 0)
+        if (c.remaining <= 0) {
+          crouchTimerRef.current = null
+          b.grounded = false
+          b.perchId = null
+          const dy = Math.max(40, b.y - c.perchTarget.top)
+          const neededVy = -Math.sqrt(2 * MASCOT_GRAVITY * (dy + 58))
+          b.vy = Math.max(-1580, Math.min(-600, neededVy))
+          const flightSec = Math.max(0.45, Math.abs(b.vy) / MASCOT_GRAVITY + 0.16)
+          b.vx = Math.max(-400, Math.min(400, (c.cx - b.x) / flightSec))
+          walkTargetRef.current = { x: c.cx, perchTarget: c.perchTarget }
+          impulseSquash(sq, 0.88, 1.14)
+          emitDustBurst(b.x, b.y, 4, 90)
+          actor.send({ type: 'START_JUMP', facing: b.vx < 0 ? 'left' : 'right' })
+        }
+        return
+      }
+
+      // 2. Grabbed by collar -> damped pendulum swing
+      if (act === 'grabbed') {
+        stepCollarPendulum(pend, 0, dt)
+        stepSquashSpring(sq, dt)
+        setActivePoseDirect('grabbed')
+        renderSpriteDom('grabbed', curFacing, act, sq.sx, sq.sy, 0, pend.angle)
+        return
+      }
+
+      // 3. Autonomous smooth-eased walk with crisp 4-beat stride cycle
+      if (act === 'walk' && walkTargetRef.current && b.grounded) {
+        const target = walkTargetRef.current
+        const dx = target.x - b.x
+        b.vx = stepWalkVelocity(b.vx, dx, 165, dt)
+        b.x = Math.max(62, Math.min(window.innerWidth - 62, b.x + b.vx * dt))
+        walkPhaseRef.current += (Math.abs(b.vx) * dt * Math.PI * 2) / STRIDE_PX
+
+        const gait = computeWalkGait(walkPhaseRef.current, MASCOT_WALK_CYCLE.length)
+        if (gait.frameIdx !== prevWalkSlotRef.current) {
+          prevWalkSlotRef.current = gait.frameIdx
+          if ((gait.frameIdx === 0 || gait.frameIdx === 2) && Math.abs(b.vx) > 55) {
+            emitParticle(
+              'dust',
+              b.x - Math.sign(b.vx || 1) * 12,
+              b.y - 2,
+              -b.vx * 0.16,
+              -18,
+              7,
+              0.36,
+            )
+          }
+        }
+
+        const currId = MASCOT_WALK_CYCLE[gait.frameIdx]
+        setActivePoseDirect(currId)
+        const leanDeg = Math.max(-6, Math.min(6, b.vx * 0.032)) + gait.tiltDeg
+        renderSpriteDom(currId, curFacing, 'walk', gait.sx, gait.sy, gait.bobY, leanDeg)
+
+        if (Math.abs(dx) <= 6) {
+          b.x = target.x
+          b.vx = 0
+          prevWalkSlotRef.current = -1
+          if (target.perchTarget) {
+            const cx = (target.perchTarget.left + target.perchTarget.right) / 2
+            crouchTimerRef.current = { remaining: 0.14, cx, perchTarget: target.perchTarget }
+            actor.send({ type: 'CALM_DOWN' })
+          } else {
+            walkTargetRef.current = null
+            impulseSquash(sq, 1.05, 0.95)
+            actor.send({ type: 'CALM_DOWN' })
+          }
+        }
+        return
+      }
+
+      // 4. Airborne jump / throw parabolic physics -> crashes into `fallOnFloor` when thrown!
+      if (!b.grounded || act === 'jump' || act === 'thrown') {
+        const preVy = b.vy
+        const preVx = b.vx
+        const stepped = stepMascotPhysics(
+          b,
+          dt,
+          {
+            width: window.innerWidth,
+            height: window.innerHeight,
+            spriteWidth: DESKTOP_W,
+            spriteHeight: DESKTOP_H,
+            floorY,
+          },
+          perches,
+          b.vy < 0,
+        )
+        const bouncedWall =
+          Math.sign(preVx) !== 0 &&
+          Math.sign(stepped.vx) !== 0 &&
+          Math.sign(preVx) !== Math.sign(stepped.vx)
+        if (bouncedWall) {
+          impulseSquash(sq, 0.82, 1.16)
+          emitDustBurst(stepped.x, stepped.y - 48, 4, 80)
+        }
+        bodyRef.current = stepped
+        stepSquashSpring(sq, dt)
+
+        const airTilt = Math.max(-18, Math.min(18, stepped.vx * 0.022))
+        setActivePoseDirect('jumpFall')
+        renderSpriteDom('jumpFall', curFacing, act, sq.sx, sq.sy, 0, airTilt)
+
+        if (stepped.grounded) {
+          const impact = Math.max(0.1, Math.min(0.25, Math.abs(preVy) / 1450))
+          impulseSquash(sq, 1 + impact, 1 - impact * 0.88)
+          const thrown = wasThrownRef.current
+          wasThrownRef.current = false
+          emitDustBurst(stepped.x, stepped.y, thrown ? 8 : 5, thrown ? 140 : 105)
+
+          const pTarget = walkTargetRef.current?.perchTarget
+          walkTargetRef.current = null
+          if (!thrown && stepped.perchId) {
+            actor.send({
+              type: 'PERCH_SIT',
+              activity: pickPageActivity(pathnameRef.current, isNightRef.current),
+              facing: pTarget ? curFacing : undefined,
+            })
+          } else {
+            actor.send({
+              type: 'LAND',
+              wasThrown: thrown,
+              angryLine: getReaction('throwAngry'),
+            })
+          }
+        }
+        return
+      }
+
+      // 5. Grounded / floor-living / action sub-frame beats (typing, blinking, waving, dusting, reading)
+      stepSquashSpring(sq, dt)
+      const isSittingPerch = act === 'sitCoffee' || act === 'sitLaptop' || act === 'sitBook'
+      const isFloorPose =
+        act === 'floorLaptop' ||
+        act === 'floorCoffee' ||
+        act === 'floorBook' ||
+        act === 'fallOnFloor' ||
+        act === 'getUpPush'
+
+      let altFrame = false
+      if (act === 'idle') {
+        if (elapsed >= blinkRef.current.nextAt) {
+          blinkRef.current.until = elapsed + 0.135
+          blinkRef.current.nextAt = elapsed + 3.0 + Math.random() * 2.5
+        }
+        altFrame = elapsed < blinkRef.current.until
+      } else if (act === 'floorLaptop') {
+        if (elapsed >= subFrameRef.current.nextAt) {
+          subFrameRef.current.alt = !subFrameRef.current.alt
+          subFrameRef.current.nextAt = elapsed + 0.24 + Math.random() * 0.16
+        }
+        altFrame = subFrameRef.current.alt
+      } else if (act === 'floorBook') {
+        if (elapsed >= subFrameRef.current.nextAt) {
+          subFrameRef.current.alt = !subFrameRef.current.alt
+          subFrameRef.current.nextAt = elapsed + (subFrameRef.current.alt ? 0.55 : 2.1)
+        }
+        altFrame = subFrameRef.current.alt
+      } else if (act === 'wave' || act === 'dustOff') {
+        if (elapsed >= subFrameRef.current.nextAt) {
+          subFrameRef.current.alt = !subFrameRef.current.alt
+          subFrameRef.current.nextAt = elapsed + 0.25
+        }
+        altFrame = subFrameRef.current.alt
+      }
+
+      const curPose = poseForActivity(act, altFrame)
+      setActivePoseDirect(curPose)
+
+      const cursorDx = cursorRef.current.active ? cursorRef.current.x - b.x : 0
+      const cursorDy = cursorRef.current.active ? cursorRef.current.y - (b.y - 84) : 0
+      const alive = computeAliveIdle(
+        elapsed,
+        cursorDx,
+        cursorDy,
+        hoverRef.current,
+        isSittingPerch || isFloorPose,
+      )
+
+      // Ambient coffee steam wisps & dust-off specks
+      if (act === 'floorCoffee' || act === 'sitCoffee') {
+        steamCdRef.current -= dt
+        if (steamCdRef.current <= 0) {
+          steamCdRef.current = 0.5 + Math.random() * 0.35
+          const mugY = act === 'floorCoffee' ? b.y - 68 : b.y - 82
+          emitParticle(
+            'steam',
+            b.x + 12 + (Math.random() - 0.5) * 6,
+            mugY,
+            (Math.random() - 0.5) * 9,
+            -26,
+            6.5,
+            1.6,
+          )
+        }
+      } else if (act === 'dustOff') {
+        dustOffCdRef.current -= dt
+        if (dustOffCdRef.current <= 0) {
+          dustOffCdRef.current = 0.2
+          const side = altFrame ? -1 : 1
+          emitParticle(
+            'dust',
+            b.x + side * 14,
+            b.y - 88,
+            side * (28 + Math.random() * 34),
+            -12 - Math.random() * 16,
+            6.5,
+            0.52,
+          )
+        }
+      }
+
+      renderSpriteDom(
+        curPose,
+        curFacing,
+        act,
+        sq.sx * alive.sx,
+        sq.sy * alive.sy,
+        alive.ty,
+        alive.rotDeg,
+      )
+    }
+
+    const renderParticles = (dt: number) => {
+      const alive: MascotParticle[] = []
+      for (const p of particlesRef.current) {
+        if (stepMascotParticle(p, dt)) alive.push(p)
+      }
+      particlesRef.current = alive
+      for (let i = 0; i < MAX_PARTICLES; i++) {
+        const el = particleElsRef.current[i]
+        if (!el) continue
+        const p = alive[i]
+        if (!p) {
+          el.style.opacity = '0'
+          continue
+        }
+        const t = p.age / p.life
+        const alpha = (p.kind === 'dust' ? 0.62 : 0.5) * (1 - t) * Math.min(1, t * 5)
+        el.className = `mascot-particle mascot-particle--${p.kind}`
+        el.style.width = `${p.size.toFixed(1)}px`
+        el.style.height = `${p.size.toFixed(1)}px`
+        el.style.transform = `translate3d(${(p.x - p.size / 2).toFixed(1)}px, ${(p.y - p.size / 2).toFixed(1)}px, 0)`
+        el.style.opacity = alpha.toFixed(3)
+      }
+    }
+
+    const tick = (now: number) => {
+      if (!document.hidden) {
+        let dt = (now - last) / 1000
+        if (dt > 0.05) dt = 0.05
+        elapsed += dt
+        acc += dt
+        let sub = 0
+        while (acc >= FIXED_DT && sub < 4) {
+          stepPhysicsAndGait(FIXED_DT)
+          acc -= FIXED_DT
+          sub += 1
+        }
+        renderParticles(dt)
+      }
+      last = now
+      raf = window.requestAnimationFrame(tick)
+    }
+
+    raf = window.requestAnimationFrame(tick)
+    return () => window.cancelAnimationFrame(raf)
+  }, [actor, livingDesktop, emitDustBurst, emitParticle, getReaction, renderSpriteDom, setActivePoseDirect])
+
+  // Refresh cached perches on scroll & gracefully hop down if perched card scrolls out of view
+  useEffect(() => {
+    if (!actor || !livingDesktop) return
+    const onScroll = () => {
+      const perches = scanVisiblePerches()
+      perchesRef.current = perches
+      const b = bodyRef.current
+      if (!b.perchId) return
+      const current = perches.find((p) => p.id === b.perchId)
+      if (!current || current.top < 175 || current.top > window.innerHeight - 60) {
+        b.perchId = null
+        b.grounded = false
+        b.vy = 40
+        walkTargetRef.current = null
+        actor.send({ type: 'START_JUMP', facing: actor.getSnapshot().context.facing })
+      } else {
+        b.y = current.top
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [actor, livingDesktop])
+
+  // Autonomous rich floor-life routine (sits on floor quickly at 2.6s; cycles laptop, coffee, book, shades, walk, card perch!)
+  useEffect(() => {
+    if (!actor || !livingDesktop || dialog !== 'closed' || menuPos) return
+    const isCalmResting =
+      activity === 'idle' ||
+      activity === 'floorLaptop' ||
+      activity === 'floorCoffee' ||
+      activity === 'floorBook' ||
+      activity === 'sitLaptop' ||
+      activity === 'sitCoffee' ||
+      activity === 'sitBook'
+    if (!isCalmResting) return
+
+    const delay =
+      activity === 'idle' && !bodyRef.current.perchId
+        ? 2_600
+        : activity.startsWith('floor')
+          ? 7_800
+          : 6_800
+
+    const timer = window.setTimeout(() => {
+      if (document.hidden || dragRef.current || crouchTimerRef.current) return
+      const b = bodyRef.current
+
+      // If sitting on floor, smoothly crouch back up to standing before next beat.
+      if (activity === 'floorLaptop' || activity === 'floorCoffee' || activity === 'floorBook') {
+        actor.send({ type: 'STAND_UP' })
+        return
+      }
+
+      // If perched on a card, gracefully hop down back to the floor.
+      if (b.perchId) {
+        b.perchId = null
+        b.grounded = false
+        b.vy = -290
+        b.vx = b.x < window.innerWidth / 2 ? 200 : -200
+        impulseSquash(squashRef.current, 0.9, 1.12)
+        emitDustBurst(b.x, b.y, 4, 85)
+        actor.send({ type: 'START_JUMP', facing: b.vx < 0 ? 'left' : 'right' })
+        return
+      }
+
+      // Rotate natural living story beats on the floor (default page activity first!)
+      const step = routineStepRef.current % 5
+      routineStepRef.current += 1
+      if (step === 0) {
+        actor.send({ type: 'CROUCH_DOWN', next: pickFloorActivity(pathnameRef.current, isNightRef.current) })
+      } else if (step === 1) {
+        if (!isNightRef.current) {
+          actor.send({ type: 'PUT_ON_SHADES', line: getReaction('shadesOn') })
+        } else {
+          actor.send({ type: 'STRETCH', line: getReaction('yawnNight') })
+        }
+      } else if (step === 2) {
+        const margin = 96
+        const dirRight = b.x < window.innerWidth * 0.52
+        const targetX = dirRight
+          ? Math.min(window.innerWidth - margin, b.x + 280)
+          : Math.max(margin, b.x - 280)
+        walkTargetRef.current = { x: targetX, perchTarget: null }
+        actor.send({ type: 'START_WALK', facing: targetX < b.x ? 'left' : 'right' })
+      } else if (step === 3) {
+        const altFloor: FloorActivity =
+          pickFloorActivity(pathnameRef.current, isNightRef.current) === 'floorCoffee'
+            ? 'floorLaptop'
+            : 'floorCoffee'
+        actor.send({ type: 'CROUCH_DOWN', next: altFloor })
+      } else {
+        const perches = scanVisiblePerches()
+        perchesRef.current = perches
+        const best = selectBestPerch(perches, b.x, window.innerWidth, window.innerHeight)
+        if (best) {
+          const standX = Math.max(84, Math.min(window.innerWidth - 84, (best.left + best.right) / 2))
+          walkTargetRef.current = { x: standX, perchTarget: best }
+          actor.send({ type: 'START_WALK', facing: standX < b.x ? 'left' : 'right' })
+        } else {
+          actor.send({ type: 'CROUCH_DOWN', next: 'floorBook' })
+        }
+      }
+    }, delay)
+    return () => window.clearTimeout(timer)
+  }, [actor, livingDesktop, dialog, menuPos, activity, emitDustBurst, getReaction])
+
+  // Pointer drag + collar pendulum + velocity throw handlers
+  const onPointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (!livingDesktop || !actor || event.button !== 0) return
+    setMenuPos(null)
+    event.currentTarget.setPointerCapture(event.pointerId)
+    const now = performance.now()
+    const b = bodyRef.current
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      offsetX: event.clientX - b.x,
+      offsetY: event.clientY - b.y,
+      dragging: false,
+      prevVx: 0,
+      samples: [{ x: event.clientX, y: event.clientY, t: now }],
+    }
+  }
+
+  const onPointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
+    const d = dragRef.current
+    if (!d || d.pointerId !== event.pointerId || !actor) return
+    const dist = Math.hypot(event.clientX - d.startX, event.clientY - d.startY)
+    if (!d.dragging && dist > 6) {
+      d.dragging = true
+      walkTargetRef.current = null
+      crouchTimerRef.current = null
+      wasThrownRef.current = false
+      pendulumRef.current = createPendulum()
+      impulseSquash(squashRef.current, 0.94, 1.07)
+      actor.send({ type: 'GRAB' })
+    }
+    if (!d.dragging) return
+
+    const now = performance.now()
+    const prev = d.samples[d.samples.length - 1]
+    const segDt = Math.max(0.008, (now - (prev?.t ?? now)) / 1000)
+    const curVx = prev ? (event.clientX - prev.x) / segDt : 0
+    const horizAccel = (curVx - d.prevVx) / segDt
+    d.prevVx = curVx
+    d.samples.push({ x: event.clientX, y: event.clientY, t: now })
+    if (d.samples.length > 6) d.samples.shift()
+
+    stepCollarPendulum(pendulumRef.current, horizAccel, Math.min(segDt, 0.04))
+
+    const nx = Math.max(58, Math.min(window.innerWidth - 58, event.clientX - d.offsetX))
+    const ny = Math.max(DESKTOP_H, Math.min(window.innerHeight - 10, event.clientY - d.offsetY))
+    bodyRef.current = { ...bodyRef.current, x: nx, y: ny, vx: 0, vy: 0, grounded: false, perchId: null }
+  }
+
+  const onPointerUp = (event: React.PointerEvent<HTMLButtonElement>) => {
+    const d = dragRef.current
+    if (!d || d.pointerId !== event.pointerId || !actor) return
+    dragRef.current = null
+
+    if (!d.dragging) {
+      if (dialog === 'closed') {
+        setDialogAnchor({
+          left: Math.max(16, Math.min(window.innerWidth - 352, Math.round(bodyRef.current.x - 168))),
+          bottom: Math.max(
+            96,
+            Math.min(window.innerHeight - 360, Math.round(window.innerHeight - bodyRef.current.y + 158)),
+          ),
+        })
+        actor.send({ type: 'OPEN' })
+      } else {
+        actor.send({ type: 'CLOSE' })
+      }
+      return
+    }
+
+    const now = performance.now()
+    const first = d.samples[0]
+    const dt = Math.max(0.016, (now - (first?.t ?? now)) / 1000)
+    const rawVx = first ? (event.clientX - first.x) / dt : 0
+    const rawVy = first ? (event.clientY - first.y) / dt : 0
+    const vx = Math.max(-960, Math.min(960, rawVx))
+    const vy = Math.max(-960, Math.min(460, rawVy))
+
+    bodyRef.current.vx = vx
+    bodyRef.current.vy = vy
+    bodyRef.current.grounded = false
+    wasThrownRef.current = true
+    pendulumRef.current = createPendulum()
+    impulseSquash(squashRef.current, 0.9, 1.12)
+    perchesRef.current = scanVisiblePerches()
+
+    actor.send({
+      type: 'THROW',
+      facing: vx < -40 ? 'left' : 'right',
+      angryLine: getReaction('throwAngry'),
+    })
+  }
+
+  const openQuickMenu = () => {
+    if (!livingDesktop) return
+    const menuW = 228
+    const menuH = 316
+    const b = bodyRef.current
+    const placeLeft = b.x > window.innerWidth * 0.5
+    const rawLeft = placeLeft ? b.x - menuW - 76 : b.x + 76
+    const clampedLeft = Math.max(16, Math.min(window.innerWidth - menuW - 16, Math.round(rawLeft)))
+    const rawTop = b.y - 170
+    const clampedTop = Math.max(88, Math.min(window.innerHeight - menuH - 16, Math.round(rawTop)))
+    setMenuPos({ left: clampedLeft, top: clampedTop })
+  }
+
+  const runMenuAction = (cmd: 'tour' | 'laptop' | 'coffee' | 'book' | 'shades' | 'stretch' | 'hide') => {
+    setMenuPos(null)
+    setFocusAvoid(false)
+    if (!actor) return
+    if (cmd === 'tour') {
+      setDialogAnchor({
+        left: Math.max(16, Math.min(window.innerWidth - 352, Math.round(bodyRef.current.x - 168))),
+        bottom: Math.max(
+          96,
+          Math.min(window.innerHeight - 360, Math.round(window.innerHeight - bodyRef.current.y + 158)),
+        ),
+      })
+      actor.send({ type: 'OPEN' })
+    } else if (cmd === 'hide') {
+      writeCompanionHidden(true)
+      actor.send({ type: 'HIDE' })
+    } else if (cmd === 'laptop' || cmd === 'coffee' || cmd === 'book') {
+      bodyRef.current.perchId = null
+      bodyRef.current.y = Math.max(DESKTOP_H + 20, window.innerHeight - 10)
+      bodyRef.current.grounded = true
+      const next: FloorActivity =
+        cmd === 'laptop' ? 'floorLaptop' : cmd === 'coffee' ? 'floorCoffee' : 'floorBook'
+      actor.send({ type: 'CROUCH_DOWN', next })
+    } else if (cmd === 'shades') {
+      actor.send({ type: 'PUT_ON_SHADES', line: getReaction('shadesOn') })
+    } else if (cmd === 'stretch') {
+      actor.send({ type: 'STRETCH', line: getReaction('yawnNight') })
+    }
+  }
+
+  // Focus-avoidance (ignore focus inside mascot trigger, quick menu, or unmounted body fallback)
+  useEffect(() => {
+    const onFocus = () => {
+      const active = document.activeElement
+      const host = livingDesktop ? actorElRef.current : cornerDockRef.current
+      if (
+        !active ||
+        !(active instanceof HTMLElement) ||
+        active === document.body ||
+        !host ||
+        host.contains(active) ||
+        menuRef.current?.contains(active)
+      ) {
+        setFocusAvoid(false)
+        return
+      }
+      const focusRect = active.getBoundingClientRect()
+      const hostRect = host.getBoundingClientRect()
+      if (hostRect.width === 0 || hostRect.height === 0) {
+        setFocusAvoid(false)
+        return
+      }
+      setFocusAvoid(rectsOverlap(focusRect, hostRect, 14))
+    }
+    document.addEventListener('focusin', onFocus)
+    document.addEventListener('focusout', onFocus)
+    return () => {
+      document.removeEventListener('focusin', onFocus)
+      document.removeEventListener('focusout', onFocus)
+    }
+  }, [livingDesktop, dialog, menuPos])
+
+  // Close the tour when navigation STARTS (a page link outside the tour, or
+  // back/forward), not when the new route commits: that commit can land after
+  // the visitor has already reopened the tour on the new page.
+  const dialogOpenRef = useRef(false)
+  useEffect(() => {
+    dialogOpenRef.current = dialog !== 'closed'
+  }, [dialog])
+  useEffect(() => {
+    if (!actor) return
+    const onLinkClick = (event: MouseEvent) => {
+      if (!dialogOpenRef.current) return
+      const link = (event.target as Element | null)?.closest?.('a[href]')
+      if (!(link instanceof HTMLAnchorElement)) return
+      if (link.closest('[data-companion-dialog]') || link.origin !== window.location.origin) return
+      actor.send({ type: 'CLOSE' })
+    }
+    const onPopState = () => {
+      if (dialogOpenRef.current) actor.send({ type: 'CLOSE' })
+    }
+    document.addEventListener('click', onLinkClick, true)
+    window.addEventListener('popstate', onPopState)
+    return () => {
+      document.removeEventListener('click', onLinkClick, true)
+      window.removeEventListener('popstate', onPopState)
+    }
+  }, [actor])
+
+  // Escape dismissal & focus restoration
+  useEffect(() => {
+    if (dialog === 'closed') {
+      if (wasOpenRef.current) {
+        wasOpenRef.current = false
+        window.requestAnimationFrame(() => triggerRef.current?.focus())
+      }
+      return
+    }
+    wasOpenRef.current = true
+    window.requestAnimationFrame(() => closeBtnRef.current?.focus())
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        actor?.send({ type: 'CLOSE' })
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [actor, dialog])
+
+  const dockVisible = shouldShowCompanionDock({ hiddenByVisitor, isPrint })
+  if (!dockVisible) return null
+
+  const routeHint = resolveRouteHint(pathname, tour.routeHints)
+  const branch = selectedBranch ? tour.branches[selectedBranch] : null
+  const isDialogOpen = dialog !== 'closed'
+  const dialogDir = locale === 'ar' ? 'rtl' : 'ltr'
+  const showLaptopGlow =
+    livingDesktop &&
+    ((activity === 'floorLaptop' && Boolean(loadedPoses.sitFloorLaptopA)) ||
+      (activity === 'sitLaptop' && Boolean(loadedPoses.sitLaptop)))
+
+  const renderDialog = (inlineStyle?: React.CSSProperties) => (
+    <div
+      id="companion-tour-dialog"
+      role="dialog"
+      aria-modal="false"
+      aria-label={t('dialogLabel')}
+      data-companion-dialog=""
+      dir={dialogDir}
+      style={inlineStyle}
+      className="companion-dialog pointer-events-auto"
+    >
+      <div className="flex items-center justify-between gap-2 border-b border-ink-line/15 pb-2.5">
+        <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-muted uppercase">
+          <span aria-hidden="true" className="size-2 rounded-full bg-accent" />
+          <span>{t('restoreLabel')}</span>
+        </span>
+
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            data-companion-hide
+            onClick={() => {
+              writeCompanionHidden(true)
+              actor?.send({ type: 'HIDE' })
+            }}
+            aria-label={t('hideCompanion')}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-bg hover:text-ink"
+          >
+            <EyeOff aria-hidden="true" className="size-4" />
+          </button>
+          <button
+            ref={closeBtnRef}
+            type="button"
+            data-companion-close
+            onClick={() => actor?.send({ type: 'CLOSE' })}
+            aria-label={t('closeTour')}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-bg hover:text-ink"
+          >
+            <X aria-hidden="true" className="size-4" />
+          </button>
+        </div>
+      </div>
+
+      <div aria-live="polite" data-companion-speech="" className="mt-3 space-y-1.5">
+        {dialog === 'prompt' ? (
+          <>
+            <p className="text-sm font-medium leading-relaxed text-ink">{tour.greeting}</p>
+            {routeHint ? (
+              <p className="text-xs leading-relaxed text-muted">{routeHint}</p>
+            ) : isNight ? (
+              <p className="text-xs leading-relaxed text-muted">{tour.reactions.nightHint}</p>
+            ) : null}
+          </>
+        ) : branch ? (
+          <p className="text-sm font-medium leading-relaxed text-ink">{branch.reply}</p>
+        ) : null}
+      </div>
+
+      {dialog === 'prompt' ? (
+        <div className="mt-3.5 flex flex-col gap-2">
+          {BRANCH_ORDER.map((id) => (
+            <button
+              key={id}
+              type="button"
+              data-tour-branch={id}
+              onClick={() => actor?.send({ type: 'SELECT_BRANCH', branch: id })}
+              className="companion-branch-btn inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-start text-sm font-medium"
+            >
+              <span>{tour.branches[id].chipLabel}</span>
+              <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-accent rtl:rotate-180" />
+            </button>
+          ))}
+
+          <Link
+            href="/faq"
+            onClick={() => actor?.send({ type: 'CLOSE' })}
+            className="mt-1 inline-flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 text-xs font-medium text-muted underline-offset-4 hover:text-accent hover:underline"
+          >
+            <span>{tour.reactions.askTeaser}</span>
+            <span className="shrink-0 font-semibold text-accent">{t('faqCta')}</span>
+          </Link>
+        </div>
+      ) : branch ? (
+        <div className="mt-3.5 flex flex-col gap-2">
+          <Link
+            href={branch.primaryHref}
+            onClick={() => actor?.send({ type: 'CLOSE' })}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-4 text-sm font-medium text-on-accent shadow-sm transition-transform duration-150 hover:-translate-y-0.5 hover:opacity-95"
+          >
+            <span>{branch.primaryLabel}</span>
+            <ArrowRight aria-hidden="true" className="size-4 shrink-0 rtl:rotate-180" />
+          </Link>
+          <Link
+            href={branch.secondaryHref}
+            onClick={() => actor?.send({ type: 'CLOSE' })}
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-ink-line/30 bg-bg px-4 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent"
+          >
+            {branch.secondaryLabel}
+          </Link>
+          <button
+            type="button"
+            data-tour-back
+            onClick={() => actor?.send({ type: 'BACK' })}
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-medium text-muted transition-colors hover:text-ink"
+          >
+            <ChevronLeft aria-hidden="true" className="size-3.5 rtl:rotate-180" />
+            <span>{t('back')}</span>
+          </button>
+        </div>
+      ) : null}
+
+      {motionGate === 'static' ? (
+        <p className="mt-2 border-t border-ink-line/10 pt-2 text-[11px] text-muted">
+          {t('restingNote')}
+        </p>
+      ) : null}
+    </div>
+  )
+
+  const renderSpriteImages = () => (
+    <span ref={spriteBoxRef} dir="ltr" aria-hidden="true" className="mascot-sprite-box">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        ref={(el) => {
+          poseImgRefs.current.idle = el
+        }}
+        src={MASCOT_POSES.idle.src}
+        alt=""
+        width={MASCOT_POSES.idle.width}
+        height={MASCOT_POSES.idle.height}
+        decoding="async"
+        draggable={false}
+        data-companion-img="idle"
+        className="mascot-pose-img"
+        style={{ opacity: 1 }}
+      />
+      {livingDesktop
+        ? EXTRA_POSES.map((id) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={id}
+              ref={(el) => {
+                poseImgRefs.current[id] = el
+                if (el && el.complete && el.naturalWidth > 0 && !loadedPosesRef.current[id]) {
+                  loadedPosesRef.current = { ...loadedPosesRef.current, [id]: true }
+                  window.requestAnimationFrame(() => markPoseLoaded(id))
+                }
+              }}
+              src={MASCOT_POSES[id].src}
+              alt=""
+              width={MASCOT_POSES[id].width}
+              height={MASCOT_POSES[id].height}
+              decoding="async"
+              loading="eager"
+              draggable={false}
+              data-companion-img={id}
+              onLoad={() => markPoseLoaded(id)}
+              className="mascot-pose-img"
+              style={{ opacity: 0 }}
+            />
+          ))
+        : null}
+      {showLaptopGlow ? <span className="mascot-laptop-glow" /> : null}
+    </span>
+  )
+
+  // Living desktop mode: free 60fps physical viewport stage (`128×171px`)
+  if (livingDesktop) {
+    return (
+      <div
+        dir="ltr"
+        data-companion-dock=""
+        data-companion-mode="living"
+        data-companion-pose={activePose}
+        data-companion-activity={activity}
+        data-focus-avoid={focusAvoid ? 'true' : 'false'}
+        data-companion-away={awayForBigFigure ? 'true' : 'false'}
+        inert={awayForBigFigure}
+        className="mascot-stage print-hidden"
+      >
+        <div aria-hidden="true" className="mascot-particles">
+          {PARTICLE_SLOTS.map((slot) => (
+            <span
+              key={slot}
+              ref={(el) => {
+                particleElsRef.current[slot] = el
+              }}
+              className="mascot-particle mascot-particle--dust"
+              style={{ opacity: 0 }}
+            />
+          ))}
+        </div>
+
+        <div ref={shadowElRef} aria-hidden="true" className="mascot-shadow" />
+
+        <div ref={actorElRef} className="mascot-actor">
+          {bubble && !isDialogOpen && !menuPos ? (
+            <div role="status" dir={dialogDir} data-mascot-bubble="" className="mascot-bubble">
+              {bubble}
+            </div>
+          ) : null}
+
+          <button
+            ref={triggerRef}
+            type="button"
+            data-companion-trigger
+            aria-expanded={isDialogOpen}
+            aria-controls={isDialogOpen ? 'companion-tour-dialog' : undefined}
+            aria-label={t('openTour')}
+            title={t('dragHint')}
+            onPointerEnter={() => {
+              hoverRef.current = true
+            }}
+            onPointerLeave={() => {
+              hoverRef.current = false
+            }}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={() => {
+              dragRef.current = null
+            }}
+            onContextMenu={(event) => {
+              event.preventDefault()
+              openQuickMenu()
+            }}
+            onDoubleClick={(event) => {
+              event.preventDefault()
+              openQuickMenu()
+            }}
+            onClick={(event) => {
+              if (event.detail === 0) {
+                if (dialog === 'closed') {
+                  setDialogAnchor({
+                    left: Math.max(
+                      16,
+                      Math.min(window.innerWidth - 352, Math.round(bodyRef.current.x - 168)),
+                    ),
+                    bottom: Math.max(
+                      96,
+                      Math.min(
+                        window.innerHeight - 360,
+                        Math.round(window.innerHeight - bodyRef.current.y + 158),
+                      ),
+                    ),
+                  })
+                  actor?.send({ type: 'OPEN' })
+                } else {
+                  actor?.send({ type: 'CLOSE' })
+                }
+              }
+            }}
+            className="mascot-trigger"
+          >
+            {renderSpriteImages()}
+          </button>
+        </div>
+
+        {menuPos && !isDialogOpen && !awayForBigFigure ? (
+          <div
+            ref={menuRef}
+            role="menu"
+            aria-label={t('menuLabel')}
+            dir={dialogDir}
+            data-mascot-menu=""
+            style={{
+              left: `${menuPos.left}px`, // logical-css-ignore: physical viewport context menu beside mascot X
+              top: `${menuPos.top}px`,
+            }}
+            className="mascot-menu"
+          >
+            <button type="button" role="menuitem" data-mascot-cmd="tour" onClick={() => runMenuAction('tour')} className="mascot-menu-item">
+              <Compass aria-hidden="true" className="size-4 text-accent" />
+              <span>{t('cmdTour')}</span>
+            </button>
+            <button type="button" role="menuitem" data-mascot-cmd="laptop" onClick={() => runMenuAction('laptop')} className="mascot-menu-item">
+              <Laptop aria-hidden="true" className="size-4 text-accent" />
+              <span>{t('cmdLaptop')}</span>
+            </button>
+            <button type="button" role="menuitem" data-mascot-cmd="coffee" onClick={() => runMenuAction('coffee')} className="mascot-menu-item">
+              <Coffee aria-hidden="true" className="size-4 text-accent" />
+              <span>{t('cmdCoffee')}</span>
+            </button>
+            <button type="button" role="menuitem" data-mascot-cmd="book" onClick={() => runMenuAction('book')} className="mascot-menu-item">
+              <BookOpen aria-hidden="true" className="size-4 text-accent" />
+              <span>{t('cmdBook')}</span>
+            </button>
+            <button type="button" role="menuitem" data-mascot-cmd="shades" onClick={() => runMenuAction('shades')} className="mascot-menu-item">
+              <Sun aria-hidden="true" className="size-4 text-accent" />
+              <span>{t('cmdShades')}</span>
+            </button>
+            <button type="button" role="menuitem" data-mascot-cmd="stretch" onClick={() => runMenuAction('stretch')} className="mascot-menu-item">
+              <Sparkles aria-hidden="true" className="size-4 text-accent" />
+              <span>{t('cmdStretch')}</span>
+            </button>
+            <button type="button" role="menuitem" data-mascot-cmd="hide" onClick={() => runMenuAction('hide')} className="mascot-menu-item border-t border-ink-line/15 mt-1 pt-2">
+              <EyeOff aria-hidden="true" className="size-4 text-muted" />
+              <span>{t('cmdHide')}</span>
+            </button>
+          </div>
+        ) : null}
+
+        {isDialogOpen
+          ? renderDialog(
+              dialogAnchor
+                ? {
+                    position: 'fixed',
+                    left: `${dialogAnchor.left}px`, // logical-css-ignore: viewport clamped popover around physical mascot x
+                    bottom: `${dialogAnchor.bottom}px`,
+                    zIndex: 50,
+                  }
+                : undefined,
+            )
+          : null}
+      </div>
+    )
+  }
+
+  // Mobile (< 640px) or Reduced-Motion / Save-Data: calm stationary corner figure
+  return (
+    <aside
+      ref={cornerDockRef}
+      aria-label={t('dialogLabel')}
+      data-companion-dock=""
+      data-companion-mode="corner"
+      data-companion-pose={activePose}
+      data-companion-activity={activity}
+      data-focus-avoid={focusAvoid ? 'true' : 'false'}
+      data-companion-away={awayForBigFigure ? 'true' : 'false'}
+      inert={awayForBigFigure}
+      className="companion-dock print-hidden"
+    >
+      {isDialogOpen ? renderDialog() : null}
+
+      <button
+        ref={triggerRef}
+        type="button"
+        data-companion-trigger
+        aria-expanded={isDialogOpen}
+        aria-controls={isDialogOpen ? 'companion-tour-dialog' : undefined}
+        aria-label={t('openTour')}
+        onClick={() => actor?.send({ type: isDialogOpen ? 'CLOSE' : 'OPEN' })}
+        className="mascot-corner-trigger"
+      >
+        {renderSpriteImages()}
+      </button>
+    </aside>
+  )
+}

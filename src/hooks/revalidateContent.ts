@@ -38,6 +38,7 @@ export const ALLOWED_REVALIDATE_TAGS = [
   'about-profile',
   'privacy-policy',
   'books',
+  'companion-tour',
 ] as const satisfies readonly string[]
 
 export type RevalidateTag = (typeof ALLOWED_REVALIDATE_TAGS)[number]

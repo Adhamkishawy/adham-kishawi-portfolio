@@ -2227,6 +2227,456 @@
         0 0 0 2px var(--accent);
     }
   }
+
+  /*
+   * Feature 007 — Painted Corner Companion Dock & Branching Tour:
+   * anchored at logical bottom-end, uses CSS logical properties throughout,
+   * never mirrors the portrait (`dir="ltr"`), responds softly to Lamp-on,
+   * steps aside when keyboard focus overlaps, and freezes cleanly under
+   * reduced-motion / Ambient pause.
+   */
+  /* Free corner show/hide button (2026-12-18: moved out of the header nav). */
+  .companion-corner-toggle {
+    position: fixed;
+    inset-block-end: 1rem;
+    inset-inline-end: 1rem;
+    z-index: 45;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--ink-line) 22%, transparent);
+    background: color-mix(in srgb, var(--surface) 90%, transparent);
+    color: var(--muted);
+    box-shadow: 2px 3px 0 color-mix(in srgb, var(--ink-line) 16%, transparent);
+    transition:
+      color 150ms ease,
+      border-color 150ms ease,
+      transform 150ms ease;
+  }
+
+  .companion-corner-toggle[aria-pressed='true'] {
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+
+  .companion-corner-toggle:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .companion-corner-toggle:active {
+    transform: scale(0.95);
+  }
+
+  .companion-dock {
+    position: fixed;
+    inset-block-end: 1rem;
+    /* Sits beside the corner toggle (2.75rem + gap), never on top of it. */
+    inset-inline-end: calc(1rem + 2.75rem + 0.5rem);
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.625rem;
+    pointer-events: none;
+    transition:
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms ease;
+  }
+
+  .companion-dock > * {
+    pointer-events: auto;
+  }
+
+  .companion-dock[data-focus-avoid='true'],
+  .mascot-stage[data-focus-avoid='true'] .mascot-actor {
+    opacity: 0.3;
+  }
+
+  /* Decisions §3: steps away while the big painted figure is on screen. */
+  .companion-dock[data-companion-away='true'],
+  .mascot-stage[data-companion-away='true'] {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 320ms ease,
+      visibility 0s linear 320ms;
+  }
+
+  .mascot-stage {
+    transition: opacity 320ms ease;
+  }
+
+  /* Full-viewport desktop living mascot stage */
+  .mascot-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+  }
+
+  .mascot-actor {
+    position: fixed;
+    top: 0;
+    left: 0; /* logical-css-ignore: physical 2D viewport physics stage (container is dir="ltr") */
+    inline-size: 128px;
+    block-size: 171px;
+    pointer-events: auto;
+    will-change: transform;
+    transition: opacity 200ms ease;
+  }
+
+  .mascot-shadow {
+    position: fixed;
+    top: 0;
+    left: 0; /* logical-css-ignore: physical 2D viewport shadow synced to mascot X/surfaceY */
+    inline-size: 88px;
+    block-size: 16px;
+    border-radius: 9999px;
+    background: radial-gradient(
+      ellipse at center,
+      color-mix(in srgb, #141824 54%, transparent) 0%,
+      color-mix(in srgb, #141824 20%, transparent) 52%,
+      transparent 76%
+    );
+    pointer-events: none;
+    will-change: transform, opacity;
+    transform-origin: center center;
+  }
+
+  /* Soft pulsing laptop screen light illuminating Adham's face & chest when coding */
+  .mascot-laptop-glow {
+    position: absolute;
+    inset-inline-start: 40%;
+    inset-block-start: 44%;
+    inline-size: 40%;
+    block-size: 28%;
+    border-radius: 9999px;
+    background: radial-gradient(
+      ellipse at center,
+      color-mix(in srgb, #9ec5ff 36%, transparent) 0%,
+      color-mix(in srgb, #9ec5ff 10%, transparent) 52%,
+      transparent 78%
+    );
+    pointer-events: none;
+    mix-blend-mode: screen;
+    animation: mascot-screen-glow 2.2s ease-in-out infinite;
+  }
+
+  [data-appearance='night'] .mascot-laptop-glow {
+    background: radial-gradient(
+      ellipse at center,
+      color-mix(in srgb, #9ec5ff 68%, #f2b65a 12%) 0%,
+      color-mix(in srgb, #8fa8ff 24%, transparent) 52%,
+      transparent 80%
+    );
+  }
+
+  @keyframes mascot-screen-glow {
+    0%,
+    100% {
+      opacity: 0.45;
+      transform: scale(0.95);
+    }
+    50% {
+      opacity: 0.9;
+      transform: scale(1.06);
+    }
+  }
+
+  .mascot-menu {
+    position: fixed;
+    z-index: 55;
+    min-inline-size: 13.5rem;
+    max-inline-size: 16rem;
+    border-radius: 1rem;
+    border: 1.5px solid color-mix(in srgb, var(--ink-line) 28%, transparent);
+    background-color: var(--surface);
+    color: var(--ink);
+    padding: 0.375rem;
+    box-shadow:
+      0 18px 36px -12px color-mix(in srgb, var(--ink) 28%, transparent),
+      0 2px 0 color-mix(in srgb, var(--ink-line) 12%, transparent);
+    pointer-events: auto;
+  }
+
+  [data-appearance='night'] .mascot-menu {
+    border-color: color-mix(in srgb, var(--ink) 24%, transparent);
+    box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.65);
+  }
+
+  .mascot-menu-item {
+    display: flex;
+    min-block-size: 2.5rem;
+    inline-size: 100%;
+    align-items: center;
+    gap: 0.625rem;
+    border-radius: 0.65rem;
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--ink);
+    text-align: start;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .mascot-menu-item:hover,
+  .mascot-menu-item:focus-visible {
+    background-color: color-mix(in srgb, var(--accent) 10%, var(--bg));
+    color: var(--accent);
+    outline: none;
+  }
+
+  [data-appearance='night'] .mascot-shadow {
+    background: radial-gradient(
+      ellipse at center,
+      rgba(0, 0, 0, 0.72) 0%,
+      rgba(0, 0, 0, 0.3) 54%,
+      transparent 76%
+    );
+  }
+
+  .mascot-particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .mascot-particle {
+    position: fixed;
+    top: 0;
+    left: 0; /* logical-css-ignore: physical viewport particle coordinates */
+    border-radius: 9999px;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .mascot-particle--dust {
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, #d8c5a2 80%, #fffdf9 20%) 0%,
+      color-mix(in srgb, #d8c5a2 30%, transparent) 68%,
+      transparent 100%
+    );
+  }
+
+  [data-appearance='night'] .mascot-particle--dust {
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, #c2cad8 55%, transparent) 0%,
+      color-mix(in srgb, #8fa8ff 18%, transparent) 68%,
+      transparent 100%
+    );
+  }
+
+  .mascot-particle--steam {
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, #fffdf9 72%, transparent) 0%,
+      color-mix(in srgb, #f3efe6 22%, transparent) 70%,
+      transparent 100%
+    );
+  }
+
+  .mascot-trigger {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    border-radius: 1rem;
+  }
+
+  .mascot-trigger:active {
+    cursor: grabbing;
+  }
+
+  .mascot-corner-trigger {
+    display: block;
+    inline-size: 80px;
+    block-size: 107px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 1rem;
+  }
+
+  .mascot-sprite-box {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    filter: drop-shadow(0 6px 12px color-mix(in srgb, #141824 22%, transparent));
+    transition: filter 320ms ease;
+    transform-origin: 50% 96%;
+    will-change: transform;
+  }
+
+  [data-companion-activity='grabbed'] .mascot-sprite-box {
+    transform-origin: 50% 14%;
+  }
+
+  [data-companion-activity='sitCoffee'] .mascot-sprite-box,
+  [data-companion-activity='sitLaptop'] .mascot-sprite-box,
+  [data-companion-activity='sitBook'] .mascot-sprite-box {
+    transform-origin: 50% 67.5%;
+  }
+
+  [data-appearance='night'] .mascot-sprite-box {
+    filter:
+      drop-shadow(-3px -1px 8px color-mix(in srgb, #f2b65a 32%, transparent))
+      drop-shadow(0 10px 16px rgba(0, 0, 0, 0.52));
+  }
+
+  .mascot-pose-img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+    pointer-events: none;
+    user-select: none;
+    transition: opacity 140ms cubic-bezier(0.23, 1, 0.32, 1);
+    will-change: opacity;
+  }
+
+  [data-companion-activity='walk'] .mascot-pose-img,
+  [data-companion-activity='wave'] .mascot-pose-img,
+  [data-companion-activity='idle'] .mascot-pose-img,
+  [data-companion-activity='floorLaptop'] .mascot-pose-img,
+  [data-companion-activity='floorBook'] .mascot-pose-img,
+  [data-companion-activity='dustOff'] .mascot-pose-img {
+    transition: none;
+  }
+
+  .mascot-bubble {
+    position: absolute;
+    inset-block-end: calc(100% + 0.35rem);
+    left: 50%; /* logical-css-ignore: centers speech bubble above physical mascot box across EN & AR */
+    transform: translateX(-50%);
+    inline-size: max-content;
+    max-inline-size: 13.5rem;
+    padding-inline: 0.75rem;
+    padding-block: 0.45rem;
+    border-radius: 0.9rem;
+    border: 1.5px solid color-mix(in srgb, var(--ink-line) 32%, transparent);
+    background-color: var(--surface);
+    color: var(--ink);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+    box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--ink) 22%, transparent);
+    pointer-events: none;
+  }
+
+  .mascot-actor[data-bubble-edge='left'] .mascot-bubble {
+    left: 0; /* logical-css-ignore: clamp bubble inward from physical left viewport edge */
+    transform: none;
+  }
+
+  .mascot-actor[data-bubble-edge='right'] .mascot-bubble {
+    left: auto; /* logical-css-ignore: clamp bubble inward from physical right viewport edge */
+    right: 0; /* logical-css-ignore: clamp bubble inward from physical right viewport edge */
+    transform: none;
+  }
+
+  [data-appearance='night'] .mascot-bubble {
+    border-color: color-mix(in srgb, var(--ink) 26%, transparent);
+    box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.58);
+  }
+
+  @media (min-width: 640px) {
+    .mascot-corner-trigger {
+      inline-size: 100px;
+      block-size: 134px;
+    }
+  }
+
+  .companion-dialog {
+    inline-size: min(21rem, calc(100vw - 2rem));
+    max-block-size: min(76dvh, 32rem);
+    overflow-y: auto;
+    border-radius: 1.25rem;
+    border: 1.5px solid color-mix(in srgb, var(--ink-line) 24%, transparent);
+    background-color: var(--surface);
+    color: var(--ink);
+    padding-inline: 1rem;
+    padding-block: 0.875rem;
+    box-shadow:
+      0 18px 40px -12px color-mix(in srgb, var(--ink) 26%, transparent),
+      0 2px 0 color-mix(in srgb, var(--ink-line) 10%, transparent);
+  }
+
+  [data-appearance='night'] .companion-dialog {
+    border-color: color-mix(in srgb, var(--ink) 24%, transparent);
+    box-shadow: 0 20px 44px -10px rgba(0, 0, 0, 0.62);
+  }
+
+  .companion-branch-btn {
+    border: 1.5px solid color-mix(in srgb, var(--ink-line) 24%, transparent);
+    background-color: var(--bg);
+    color: var(--ink);
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease,
+      transform 160ms ease;
+  }
+
+  .companion-branch-btn:hover,
+  .companion-branch-btn:focus-visible {
+    border-color: var(--accent);
+    background-color: color-mix(in srgb, var(--accent) 8%, var(--bg));
+  }
+
+  .companion-restore-btn {
+    border: 1.5px solid color-mix(in srgb, var(--ink-line) 32%, transparent);
+    background-color: var(--surface);
+    color: var(--ink);
+    box-shadow: 2px 3px 0 color-mix(in srgb, var(--ink-line) 16%, transparent);
+  }
+
+  .companion-restore-btn:hover,
+  .companion-restore-btn:focus-visible {
+    border-color: var(--accent);
+  }
+
+  @media (min-width: 640px) {
+    .companion-corner-toggle {
+      inset-block-end: 1.25rem;
+      inset-inline-end: 1.25rem;
+    }
+
+    .companion-dock {
+      inset-block-end: 1.25rem;
+      inset-inline-end: calc(1.25rem + 2.75rem + 0.5rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .companion-dock,
+    .companion-corner-toggle,
+    .companion-dock[data-companion-away='true'],
+    .mascot-stage,
+    .mascot-stage[data-companion-away='true'],
+    .mascot-sprite-box,
+    .mascot-actor,
+    .companion-branch-btn {
+      transition: none;
+      animation: none !important;
+    }
+  }
 }
 
 /*
@@ -2249,7 +2699,11 @@
   [data-station-vista],
   [data-ambient-canvas],
   [data-hero-art],
-  [data-figure] {
+  [data-figure],
+  [data-companion-dock],
+  .companion-dock,
+  .companion-corner-toggle,
+  .mascot-stage {
     display: none !important;
   }
 
