@@ -55,4 +55,6 @@ Inspected captures across `1440×900`, `1280×720`, `900×560` (Day & Night), an
 ## Remote Verification (Cloudflare Preview)
 
 - **First deploy (`4534be1` / `e3648eb`):** `cloudflare.yml` run `50158683480` succeeded.
-- **Final all-screen deploy:** *Pending push & `cloudflare.yml` deploy completion below.*
+- **Final all-screen deploy (`ebcb63c`):** `cloudflare.yml` run `50187450983` succeeded (`2m44s`).
+  - **Preview HTTP smoke:** `https://adham-kishawi.adhamkishawi.workers.dev/en` (`200`, `x-robots-tag: noindex, nofollow`), `/ar` (`200`), and `/studio/poses/monitor.webp` (`200`).
+  - **Live Companion E2E (`E2E_BASE_URL=https://adham-kishawi.adhamkishawi.workers.dev`):** `pnpm exec playwright test tests/e2e/us9-companion.spec.ts --project=en-desktop --workers=1` — **8/8 passed** (EN day & AR night desktop stages, 6s breathing, ambient rest, live `390×844` mobile stage, reduced-motion / no-JS static vignettes, hidden in print).
