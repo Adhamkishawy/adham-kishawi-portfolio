@@ -215,6 +215,15 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
 
   // ---- Frame (transform + opacity only) ----------------------------------
   const last: Record<string, string> = {}
+  // Feature 007: publish whether the big painted Adham is visible, so the small
+  // companion steps away (decisions §3). Written only when it flips.
+  let stageActive = true
+  let figureShown = false
+  const publishFigure = (shown: boolean) => {
+    if (shown === figureShown) return
+    figureShown = shown
+    document.documentElement.dataset.studioFigure = shown ? 'on' : 'off'
+  }
   const write = (node: HTMLElement, key: string, prop: 'opacity' | 'transform', value: string) => {
     if (last[key] === value) return
     last[key] = value
@@ -309,7 +318,12 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
       `translate3d(${(box.x + box.w - EDGE_FEATHER).toFixed(2)}px,0,0)`,
     )
 
-    write(view, 'view', 'opacity', clamp01(window.scrollY / fadeEnd).toFixed(3))
+    const viewOpacity = clamp01(window.scrollY / fadeEnd)
+    write(view, 'view', 'opacity', viewOpacity.toFixed(3))
+
+    let strongest = presence
+    for (const [id] of figures) if (id !== 'desk') strongest = Math.max(strongest, figureWeights[id] ?? 0)
+    publishFigure(stageActive && viewOpacity * strongest > FIGURE_SHOWN_THRESHOLD)
   }
 
   // ---- Scroll wiring -------------------------------------------------------
@@ -349,9 +363,13 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     // Off-screen: the stage leaves the compositor entirely.
     onToggle: (self) => {
       view.style.visibility = self.isActive ? 'visible' : 'hidden'
+      stageActive = self.isActive
+      if (!self.isActive) publishFigure(false)
     },
   })
   view.style.visibility = trigger.isActive ? 'visible' : 'hidden'
+  stageActive = trigger.isActive
+  if (!stageActive) publishFigure(false)
 
   // Theme flips re-light the room at once (night shift ⇄ day); the
   // "Ambient motion" switch sends Adham to rest or calls him back at once.
@@ -387,8 +405,12 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     window.clearTimeout(refreshTimer)
     hero?.stop()
     view.remove()
+    delete document.documentElement.dataset.studioFigure
   }
 }
+
+/** Below this (view opacity × strongest pose weight) the big figure counts as gone. */
+const FIGURE_SHOWN_THRESHOLD = 0.08
 
 /** Adham's figure for the stage camera — same markup and classes as StudioFigure (StudioHeroArt.tsx). */
 function buildFigure(pose: StationPose = STATION_POSES.desk, defer = false): HTMLElement {

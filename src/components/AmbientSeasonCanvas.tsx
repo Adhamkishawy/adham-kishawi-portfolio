@@ -236,6 +236,8 @@ export default function AmbientSeasonCanvas({ season, ambientEffects }: AmbientS
     }
   }, [season, ambientEffects])
 
+  // z-30 (2026-12-18, Adham): in front of the studio painting and the cards (the
+  // Home stage sits in a z-10 context that hid the snow), behind the header (z-40).
   return (
     <canvas
       ref={canvasRef}
@@ -243,7 +245,7 @@ export default function AmbientSeasonCanvas({ season, ambientEffects }: AmbientS
       data-season={season}
       data-density={ambientEffects}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 h-full w-full print-hidden"
+      className="pointer-events-none fixed inset-0 z-30 h-full w-full print-hidden"
     />
   )
 }

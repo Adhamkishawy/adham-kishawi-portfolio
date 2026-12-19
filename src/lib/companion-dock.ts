@@ -1,0 +1,674 @@
+import { assign, setup } from 'xstate'
+
+import type { PublicCompanionTour, TourBranchId } from '@/lib/companion-tour-defaults'
+import type { MotionGate } from '@/lib/motion-gating'
+
+export type MascotPoseId =
+  | 'idle'
+  | 'idleBlink'
+  | 'wave'
+  | 'waveB'
+  | 'walkA'
+  | 'walkB'
+  | 'walkC'
+  | 'crouchDown'
+  | 'sitFloorLaptopA'
+  | 'sitFloorLaptopB'
+  | 'sitFloorCoffee'
+  | 'sitFloorBookA'
+  | 'sitFloorBookB'
+  | 'sitLaptop'
+  | 'sitCoffee'
+  | 'sitBook'
+  | 'glassesReach'
+  | 'coolGuide'
+  | 'grabbed'
+  | 'jumpFall'
+  | 'fallOnFloor'
+  | 'getUpPush'
+  | 'dustOff'
+  | 'dustOffB'
+  | 'angry'
+  | 'yawnStretch'
+
+export type CompanionDialogState = 'closed' | 'prompt' | 'branch'
+
+export interface MascotPoseMeta {
+  src: string
+  width: number
+  height: number
+  sitting: boolean
+  /** Fraction of box height where feet/floor base or seated thigh rests (`0..1`). */
+  anchorRatio: number
+}
+
+export const MASCOT_BASE_DIR = '/studio/mascot'
+
+export const MASCOT_POSES: Record<MascotPoseId, MascotPoseMeta> = {
+  idle: { src: `${MASCOT_BASE_DIR}/idle.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+  idleBlink: { src: `${MASCOT_BASE_DIR}/idleBlink.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+  wave: { src: `${MASCOT_BASE_DIR}/wave.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+  waveB: { src: `${MASCOT_BASE_DIR}/waveB.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+  walkA: { src: `${MASCOT_BASE_DIR}/walkA.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+  walkB: { src: `${MASCOT_BASE_DIR}/walkB.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+  walkC: { src: `${MASCOT_BASE_DIR}/walkC.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+  crouchDown: { src: `${MASCOT_BASE_DIR}/crouchDown.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+  sitFloorLaptopA: { src: `${MASCOT_BASE_DIR}/sitFloorLaptopA.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+  sitFloorLaptopB: { src: `${MASCOT_BASE_DIR}/sitFloorLaptopB.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+  sitFloorCoffee: { src: `${MASCOT_BASE_DIR}/sitFloorCoffee.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+  sitFloorBookA: { src: `${MASCOT_BASE_DIR}/sitFloorBookA.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+  sitFloorBookB: { src: `${MASCOT_BASE_DIR}/sitFloorBookB.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+  sitLaptop: { src: `${MASCOT_BASE_DIR}/sitLaptop.webp`, width: 240, height: 320, sitting: true, anchorRatio: 0.705 },
+  sitCoffee: { src: `${MASCOT_BASE_DIR}/sitCoffee.webp`, width: 240, height: 320, sitting: true, anchorRatio: 0.705 },
+  sitBook: { src: `${MASCOT_BASE_DIR}/sitBook.webp`, width: 240, height: 320, sitting: true, anchorRatio: 0.705 },
+  glassesReach: { src: `${MASCOT_BASE_DIR}/glassesReach.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+  coolGuide: { src: `${MASCOT_BASE_DIR}/coolGuide.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+  grabbed: { src: `${MASCOT_BASE_DIR}/grabbed.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+  jumpFall: { src: `${MASCOT_BASE_DIR}/jumpFall.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+  fallOnFloor: { src: `${MASCOT_BASE_DIR}/fallOnFloor.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+  getUpPush: { src: `${MASCOT_BASE_DIR}/getUpPush.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+  dustOff: { src: `${MASCOT_BASE_DIR}/dustOff.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+  dustOffB: { src: `${MASCOT_BASE_DIR}/dustOffB.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+  angry: { src: `${MASCOT_BASE_DIR}/angry.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+  yawnStretch: { src: `${MASCOT_BASE_DIR}/yawnStretch.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+}
+
+/** 4-beat continuous walk cycle (`Contact → Passing → Heel-lift → Passing`). */
+export const MASCOT_WALK_CYCLE: readonly MascotPoseId[] = ['walkA', 'walkB', 'walkC', 'walkB']
+
+export type MascotFacing = 'right' | 'left'
+export type FloorActivity = 'floorLaptop' | 'floorCoffee' | 'floorBook'
+
+export type MascotActivity =
+  | 'idle'
+  | 'wave'
+  | 'walk'
+  | 'jump'
+  | 'grabbed'
+  | 'thrown'
+  | 'fallOnFloor'
+  | 'getUpPush'
+  | 'dustOff'
+  | 'angry'
+  | 'crouchToSit'
+  | 'crouchToStand'
+  | 'floorLaptop'
+  | 'floorCoffee'
+  | 'floorBook'
+  | 'glassesOnTransition'
+  | 'glassesOffTransition'
+  | 'coolGuide'
+  | 'yawnStretch'
+  | 'sitLaptop'
+  | 'sitCoffee'
+  | 'sitBook'
+
+export interface CompanionDockContext {
+  activity: MascotActivity
+  pendingFloorActivity: FloorActivity | null
+  facing: MascotFacing
+  dialog: CompanionDialogState
+  selectedBranch: TourBranchId | null
+  bubble: string | null
+  hasWaved: boolean
+  motionGate: MotionGate
+  hiddenByVisitor: boolean
+  throwCount: number
+}
+
+export type CompanionDockEvent =
+  | { type: 'SET_MOTION_GATE'; gate: MotionGate }
+  | { type: 'WAVE_DONE' }
+  | { type: 'START_WALK'; facing: MascotFacing }
+  | { type: 'START_JUMP'; facing: MascotFacing }
+  | { type: 'PERCH_SIT'; activity: 'sitLaptop' | 'sitCoffee' | 'sitBook' | 'coolGuide'; facing?: MascotFacing }
+  | { type: 'CROUCH_DOWN'; next: FloorActivity }
+  | { type: 'FINISH_CROUCH' }
+  | { type: 'STAND_UP' }
+  | { type: 'PUT_ON_SHADES'; line: string | null }
+  | { type: 'SHADES_SETTLED' }
+  | { type: 'TAKE_OFF_SHADES' }
+  | { type: 'STRETCH'; line: string | null }
+  | { type: 'GRAB' }
+  | { type: 'THROW'; facing: MascotFacing; angryLine: string }
+  | { type: 'LAND'; wasThrown: boolean; angryLine: string }
+  | { type: 'GET_UP' }
+  | { type: 'DUST_OFF'; line: string }
+  | { type: 'SHOW_ANGRY'; line: string }
+  | { type: 'CALM_DOWN' }
+  | { type: 'SET_BUBBLE'; line: string | null }
+  | { type: 'OPEN' }
+  | { type: 'SELECT_BRANCH'; branch: TourBranchId }
+  | { type: 'BACK' }
+  | { type: 'CLOSE' }
+  | { type: 'HIDE' }
+  | { type: 'SHOW' }
+
+/**
+ * XState v5 brain governing Feature 007 v2's living painted companion:
+ * - Waves politely once on initial reveal (`wave <-> waveB`).
+ * - Floor living story arcs: `idle -> crouchToSit -> floorLaptop/Coffee/Book -> crouchToStand -> idle`.
+ * - Daylight sunglasses arc: `idle -> glassesOnTransition -> coolGuide -> glassesOffTransition -> idle`.
+ * - Night stretch arc: `idle -> yawnStretch -> idle`.
+ * - Throw physics crash arc: `grabbed -> thrown -> fallOnFloor -> getUpPush -> dustOff -> angry -> idle`.
+ * - Freezes cleanly at calm `'idle'` when `motionGate === 'static'` or hidden.
+ */
+export const companionDockMachine = setup({
+  types: {
+    context: {} as CompanionDockContext,
+    events: {} as CompanionDockEvent,
+  },
+}).createMachine({
+  id: 'companionDock',
+  initial: 'active',
+  context: {
+    activity: 'idle',
+    pendingFloorActivity: null,
+    facing: 'right',
+    dialog: 'closed',
+    selectedBranch: null,
+    bubble: null,
+    hasWaved: false,
+    motionGate: 'static',
+    hiddenByVisitor: false,
+    throwCount: 0,
+  },
+  states: {
+    active: {
+      on: {
+        SET_MOTION_GATE: {
+          actions: assign(({ context, event }) => {
+            const shouldWave =
+              event.gate === 'full' &&
+              !context.hiddenByVisitor &&
+              !context.hasWaved &&
+              context.dialog === 'closed'
+            return {
+              motionGate: event.gate,
+              hasWaved: shouldWave ? true : context.hasWaved,
+              activity:
+                event.gate === 'static'
+                  ? ('idle' as const)
+                  : shouldWave
+                    ? ('wave' as const)
+                    : context.activity,
+              pendingFloorActivity: event.gate === 'static' ? null : context.pendingFloorActivity,
+              bubble: event.gate === 'static' ? null : context.bubble,
+            }
+          }),
+        },
+        WAVE_DONE: {
+          actions: assign(({ context }) =>
+            context.activity === 'wave' ? { activity: 'idle' as const } : {},
+          ),
+        },
+        START_WALK: {
+          actions: assign(({ context, event }) =>
+            context.motionGate === 'full' && !context.hiddenByVisitor && context.dialog === 'closed'
+              ? { activity: 'walk' as const, pendingFloorActivity: null, facing: event.facing, bubble: null }
+              : {},
+          ),
+        },
+        START_JUMP: {
+          actions: assign(({ context, event }) =>
+            context.motionGate === 'full' && !context.hiddenByVisitor && context.dialog === 'closed'
+              ? { activity: 'jump' as const, pendingFloorActivity: null, facing: event.facing, bubble: null }
+              : {},
+          ),
+        },
+        PERCH_SIT: {
+          actions: assign(({ context, event }) =>
+            context.motionGate === 'full' && !context.hiddenByVisitor && context.dialog === 'closed'
+              ? {
+                  activity: event.activity,
+                  pendingFloorActivity: null,
+                  facing: event.facing ?? context.facing,
+                  bubble: null,
+                }
+              : {},
+          ),
+        },
+        CROUCH_DOWN: {
+          actions: assign(({ context, event }) =>
+            context.motionGate === 'full' && !context.hiddenByVisitor && context.dialog === 'closed'
+              ? {
+                  activity: 'crouchToSit' as const,
+                  pendingFloorActivity: event.next,
+                  bubble: null,
+                }
+              : {},
+          ),
+        },
+        FINISH_CROUCH: {
+          actions: assign(({ context }) => {
+            if (context.activity === 'crouchToSit' && context.pendingFloorActivity) {
+              return { activity: context.pendingFloorActivity, pendingFloorActivity: null }
+            }
+            return { activity: 'idle' as const, pendingFloorActivity: null }
+          }),
+        },
+        STAND_UP: {
+          actions: assign(({ context }) =>
+            context.motionGate === 'full' && !context.hiddenByVisitor
+              ? { activity: 'crouchToStand' as const, pendingFloorActivity: null, bubble: null }
+              : { activity: 'idle' as const, pendingFloorActivity: null, bubble: null },
+          ),
+        },
+        PUT_ON_SHADES: {
+          actions: assign(({ context, event }) =>
+            context.motionGate === 'full' && !context.hiddenByVisitor && context.dialog === 'closed'
+              ? {
+                  activity: 'glassesOnTransition' as const,
+                  pendingFloorActivity: null,
+                  bubble: event.line,
+                }
+              : {},
+          ),
+        },
+        SHADES_SETTLED: {
+          actions: assign(({ context }) =>
+            context.activity === 'glassesOnTransition' ? { activity: 'coolGuide' as const } : {},
+          ),
+        },
+        TAKE_OFF_SHADES: {
+          actions: assign(({ context }) =>
+            context.motionGate === 'full' && !context.hiddenByVisitor
+              ? { activity: 'glassesOffTransition' as const, bubble: null }
+              : { activity: 'idle' as const, bubble: null },
+          ),
+        },
+        STRETCH: {
+          actions: assign(({ context, event }) =>
+            context.motionGate === 'full' && !context.hiddenByVisitor && context.dialog === 'closed'
+              ? {
+                  activity: 'yawnStretch' as const,
+                  pendingFloorActivity: null,
+                  bubble: event.line,
+                }
+              : {},
+          ),
+        },
+        GRAB: {
+          actions: assign(({ context }) =>
+            context.hiddenByVisitor
+              ? {}
+              : {
+                  activity: 'grabbed' as const,
+                  pendingFloorActivity: null,
+                  dialog: 'closed' as const,
+                  selectedBranch: null,
+                  bubble: null,
+                },
+          ),
+        },
+        THROW: {
+          actions: assign(({ context, event }) => ({
+            activity: 'thrown' as const,
+            pendingFloorActivity: null,
+            facing: event.facing,
+            throwCount: context.throwCount + 1,
+            bubble: event.angryLine,
+          })),
+        },
+        LAND: {
+          actions: assign(({ event }) =>
+            event.wasThrown
+              ? { activity: 'fallOnFloor' as const, bubble: event.angryLine }
+              : { activity: 'idle' as const, bubble: null },
+          ),
+        },
+        GET_UP: {
+          actions: assign({
+            activity: 'getUpPush',
+          }),
+        },
+        DUST_OFF: {
+          actions: assign(({ event }) => ({
+            activity: 'dustOff' as const,
+            bubble: event.line,
+          })),
+        },
+        SHOW_ANGRY: {
+          actions: assign(({ event }) => ({
+            activity: 'angry' as const,
+            bubble: event.line,
+          })),
+        },
+        CALM_DOWN: {
+          actions: assign({
+            activity: 'idle',
+            pendingFloorActivity: null,
+            bubble: null,
+          }),
+        },
+        SET_BUBBLE: {
+          actions: assign(({ event }) => ({ bubble: event.line })),
+        },
+        OPEN: {
+          actions: assign({
+            dialog: 'prompt',
+            selectedBranch: null,
+            activity: 'idle',
+            pendingFloorActivity: null,
+            bubble: null,
+            hiddenByVisitor: false,
+          }),
+        },
+        SELECT_BRANCH: {
+          actions: assign(({ event }) => ({
+            dialog: 'branch' as const,
+            selectedBranch: event.branch,
+          })),
+        },
+        BACK: {
+          actions: assign({
+            dialog: 'prompt',
+            selectedBranch: null,
+          }),
+        },
+        CLOSE: {
+          actions: assign({
+            dialog: 'closed',
+            selectedBranch: null,
+          }),
+        },
+        HIDE: {
+          actions: assign({
+            hiddenByVisitor: true,
+            dialog: 'closed',
+            selectedBranch: null,
+            activity: 'idle',
+            pendingFloorActivity: null,
+            bubble: null,
+          }),
+        },
+        SHOW: {
+          actions: assign(({ context }) => ({
+            hiddenByVisitor: false,
+            activity:
+              context.motionGate === 'full' && !context.hasWaved ? ('wave' as const) : ('idle' as const),
+            hasWaved: context.motionGate === 'full' ? true : context.hasWaved,
+          })),
+        },
+      },
+    },
+  },
+})
+
+/* ----------------------------------------------------- sprite pose mapping */
+
+export function poseForActivity(activity: MascotActivity, altFrame = false): MascotPoseId {
+  switch (activity) {
+    case 'walk':
+      return altFrame ? 'walkB' : 'walkA'
+    case 'wave':
+      return altFrame ? 'waveB' : 'wave'
+    case 'jump':
+    case 'thrown':
+      return 'jumpFall'
+    case 'crouchToSit':
+    case 'crouchToStand':
+      return 'crouchDown'
+    case 'floorLaptop':
+      return altFrame ? 'sitFloorLaptopB' : 'sitFloorLaptopA'
+    case 'floorCoffee':
+      return 'sitFloorCoffee'
+    case 'floorBook':
+      return altFrame ? 'sitFloorBookB' : 'sitFloorBookA'
+    case 'glassesOnTransition':
+    case 'glassesOffTransition':
+      return 'glassesReach'
+    case 'dustOff':
+      return altFrame ? 'dustOffB' : 'dustOff'
+    case 'idle':
+      return altFrame ? 'idleBlink' : 'idle'
+    default:
+      return activity
+  }
+}
+
+/* ----------------------------------------------------- pure physics helpers */
+
+export interface MascotBody {
+  /** Center X in viewport px */
+  x: number
+  /** Feet/floor baseline Y in viewport px */
+  y: number
+  vx: number
+  vy: number
+  grounded: boolean
+  perchId: string | null
+}
+
+export interface ViewportBounds {
+  width: number
+  height: number
+  spriteWidth: number
+  spriteHeight: number
+  floorY: number
+}
+
+export interface PerchSurface {
+  id: string
+  left: number
+  right: number
+  top: number
+}
+
+export const MASCOT_GRAVITY = 1950
+const WALL_BOUNCE = 0.42
+const FLOOR_FRICTION = 0.82
+
+export function stepMascotPhysics(
+  body: MascotBody,
+  dtSeconds: number,
+  bounds: ViewportBounds,
+  perches: readonly PerchSurface[],
+  ignorePerches = false,
+): MascotBody {
+  const dt = Math.min(Math.max(dtSeconds, 0), 0.05)
+  const halfW = bounds.spriteWidth * 0.42
+  const minX = halfW + 8
+  const maxX = Math.max(minX, bounds.width - halfW - 8)
+  const minY = bounds.spriteHeight + 8
+  const floorY = Math.min(bounds.floorY, bounds.height - 8)
+
+  let { x, y, vx, vy, grounded, perchId } = body
+  const prevY = y
+
+  if (!grounded) {
+    vy += MASCOT_GRAVITY * dt
+  }
+
+  x += vx * dt
+  y += vy * dt
+
+  if (x < minX) {
+    x = minX
+    vx = Math.abs(vx) * WALL_BOUNCE
+  } else if (x > maxX) {
+    x = maxX
+    vx = -Math.abs(vx) * WALL_BOUNCE
+  }
+
+  if (y < minY) {
+    y = minY
+    vy = Math.abs(vy) * 0.3
+  }
+
+  if (!ignorePerches && vy >= 0) {
+    for (const p of perches) {
+      if (x >= p.left + 26 && x <= p.right - 26 && prevY <= p.top + 10 && y >= p.top) {
+        y = p.top
+        vy = 0
+        vx *= FLOOR_FRICTION
+        grounded = true
+        perchId = p.id
+        return { x, y, vx, vy, grounded, perchId }
+      }
+    }
+  }
+
+  if (y >= floorY) {
+    y = floorY
+    vy = 0
+    vx *= FLOOR_FRICTION
+    grounded = true
+    perchId = null
+  }
+
+  return { x, y, vx, vy, grounded, perchId }
+}
+
+export function pickPageActivity(
+  pathname: string,
+  isNight: boolean,
+): 'sitLaptop' | 'sitBook' | 'sitCoffee' | 'coolGuide' {
+  const clean = pathname.replace(/^\/(en|ar)(?=\/|$)/, '') || '/'
+  if (clean.startsWith('/work') || clean.startsWith('/resume')) return 'sitLaptop'
+  if (clean.startsWith('/about')) return 'sitBook'
+  if (clean.startsWith('/services')) return isNight ? 'sitCoffee' : 'coolGuide'
+  return 'sitCoffee'
+}
+
+export function pickFloorActivity(pathname: string, isNight: boolean): FloorActivity {
+  const clean = pathname.replace(/^\/(en|ar)(?=\/|$)/, '') || '/'
+  if (clean.startsWith('/work') || clean.startsWith('/resume')) return 'floorLaptop'
+  if (clean.startsWith('/about')) return 'floorBook'
+  if (clean.startsWith('/services')) return isNight ? 'floorCoffee' : 'floorLaptop'
+  return 'floorCoffee'
+}
+
+export function selectBestPerch(
+  candidates: readonly PerchSurface[],
+  currentX: number,
+  viewportW: number,
+  viewportH: number,
+): PerchSurface | null {
+  const valid = candidates.filter((p) => {
+    const width = p.right - p.left
+    return (
+      width >= 170 &&
+      p.left >= 16 &&
+      p.right <= viewportW - 16 &&
+      p.top >= 190 &&
+      p.top <= viewportH - 110
+    )
+  })
+  if (valid.length === 0) return null
+  return valid.reduce((best, item) => {
+    const bestCx = (best.left + best.right) / 2
+    const itemCx = (item.left + item.right) / 2
+    return Math.abs(itemCx - currentX) < Math.abs(bestCx - currentX) ? item : best
+  })
+}
+
+/* ----------------------------------------------------- visibility & layout helpers */
+
+export interface DockVisibilityInput {
+  hiddenByVisitor: boolean
+  isPrint: boolean
+}
+
+export function shouldShowCompanionDock(input: DockVisibilityInput): boolean {
+  return !input.isPrint && !input.hiddenByVisitor
+}
+
+/**
+ * Selector for the big painted Adham of features 005/006 (hero and station
+ * vignettes). Decisions §3: the small companion is never on screen together
+ * with the big figure, so it steps away while any of these is in view.
+ */
+export const BIG_FIGURE_SELECTOR = '[data-figure]'
+
+/**
+ * The fixed studio stage (feature 005/006 runtime). Its figures sit behind the
+ * whole page and cross-dissolve by opacity, so they are not observed for
+ * intersection: the runtime publishes `data-studio-figure="on|off"` instead.
+ */
+export const STUDIO_STAGE_SELECTOR = '.studio-stage-view'
+
+/**
+ * True while the big figure is visible: either the stage says so, or any
+ * in-flow figure (hero, still vignettes) intersects the viewport. Takes the
+ * latest intersection flag per observed element (an IntersectionObserver
+ * callback only reports the elements whose state changed).
+ */
+export function isBigFigureInView(
+  visibility: ReadonlyMap<unknown, boolean>,
+  stageFigureShown = false,
+): boolean {
+  if (stageFigureShown) return true
+  for (const visible of visibility.values()) {
+    if (visible) return true
+  }
+  return false
+}
+
+export interface RectLike {
+  left: number
+  top: number
+  right: number
+  bottom: number
+}
+
+export function rectsOverlap(a: RectLike, b: RectLike, margin = 12): boolean {
+  return !(
+    a.right + margin <= b.left ||
+    a.left - margin >= b.right ||
+    a.bottom + margin <= b.top ||
+    a.top - margin >= b.bottom
+  )
+}
+
+export function resolveRouteHint(
+  pathname: string,
+  hints: PublicCompanionTour['routeHints'],
+): string | null {
+  const clean = pathname.replace(/^\/(en|ar)(?=\/|$)/, '') || '/'
+  if (clean.startsWith('/work')) return hints.work
+  if (clean.startsWith('/about') || clean.startsWith('/resume')) return hints.about
+  if (clean.startsWith('/services')) return hints.services
+  if (clean.startsWith('/contact')) return hints.contact
+  return null
+}
+
+/* ------------------------------------------- persisted visitor hide/restore store */
+
+export const COMPANION_HIDDEN_KEY = 'companion-dock-hidden'
+const COMPANION_HIDDEN_EVENT = 'companionhiddenchange'
+
+export function readCompanionHidden(): boolean {
+  try {
+    return typeof window !== 'undefined' && window.localStorage.getItem(COMPANION_HIDDEN_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
+export function writeCompanionHidden(hidden: boolean): void {
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(COMPANION_HIDDEN_KEY, hidden ? 'true' : 'false')
+      window.dispatchEvent(new CustomEvent(COMPANION_HIDDEN_EVENT, { detail: hidden }))
+    }
+  } catch {
+    // Storage unavailable: keep preference in memory for current session.
+  }
+}
+
+export function subscribeCompanionHidden(listener: (hidden: boolean) => void): () => void {
+  if (typeof window === 'undefined') return () => {}
+  const onLocal = () => listener(readCompanionHidden())
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === COMPANION_HIDDEN_KEY) {
+      listener(event.newValue === 'true')
+    }
+  }
+  window.addEventListener(COMPANION_HIDDEN_EVENT, onLocal)
+  window.addEventListener('storage', onStorage)
+  return () => {
+    window.removeEventListener(COMPANION_HIDDEN_EVENT, onLocal)
+    window.removeEventListener('storage', onStorage)
+  }
+}

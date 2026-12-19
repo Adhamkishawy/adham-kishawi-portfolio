@@ -24,6 +24,7 @@ import { Testimonials } from './collections/Testimonials'
 import { TimelineEntries } from './collections/TimelineEntries'
 import { Users } from './collections/Users'
 import { AboutProfile } from './globals/AboutProfile'
+import { CompanionTour } from './globals/CompanionTour'
 import { PrivacyPolicy } from './globals/PrivacyPolicy'
 import { SiteSettings } from './globals/SiteSettings'
 import { withBilingualSendFailure } from './email/reset-password'
@@ -153,7 +154,7 @@ export default buildConfig({
     // created exclusively by the server action via the local API.
     ContactMessages,
   ],
-  globals: [SiteSettings, AboutProfile, PrivacyPolicy],
+  globals: [SiteSettings, AboutProfile, PrivacyPolicy, CompanionTour],
   // GraphQL is off: smaller Worker bundle and avoids workerd#5175 (research.md §1).
   graphQL: { disable: true },
   editor: lexicalEditor(),

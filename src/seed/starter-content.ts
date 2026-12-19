@@ -28,6 +28,7 @@ import { getPayload, type Payload } from 'payload'
 import config from '@payload-config'
 
 import { revalidateContentTags } from '@/hooks/revalidateContent'
+import { STARTER_COMPANION_TOUR_DATA } from '@/lib/content/companion-tour'
 
 import { createContentEntries, removeDemoEntries, type ContentEntriesJson } from './content-entries'
 
@@ -59,6 +60,24 @@ async function setStarterAboutPhoto(payload: Payload): Promise<void> {
   console.log('about-profile photo: set')
 }
 
+async function setStarterCompanionTour(payload: Payload): Promise<void> {
+  const existing = (await payload.findGlobal({
+    slug: 'companion-tour' as never,
+    overrideAccess: true,
+  })) as { greeting?: { en?: string | null } } | null
+  if (typeof existing?.greeting?.en === 'string' && existing.greeting.en.trim() !== '') {
+    console.log('companion-tour: kept (already set)')
+    return
+  }
+  await payload.updateGlobal({
+    slug: 'companion-tour' as never,
+    overrideAccess: true,
+    data: STARTER_COMPANION_TOUR_DATA as never,
+    context: { skipRevalidate: true },
+  })
+  console.log('companion-tour: set')
+}
+
 try {
   const file = path.resolve(process.cwd(), 'content/seed/starter-content.json')
   const content = JSON.parse(await readFile(file, 'utf8')) as ContentEntriesJson
@@ -67,9 +86,19 @@ try {
   await removeDemoEntries(payload)
   await createContentEntries(payload, content)
   await setStarterAboutPhoto(payload)
+  await setStarterCompanionTour(payload)
 
   // One signed drop for the whole run (testimonials included: the DEMO ones are gone).
-  await revalidateContentTags(['projects', 'services', 'testimonials', 'timeline', 'faq', 'about-profile', 'books'])
+  await revalidateContentTags([
+    'projects',
+    'services',
+    'testimonials',
+    'timeline',
+    'faq',
+    'about-profile',
+    'books',
+    'companion-tour',
+  ])
 
   await payload.destroy()
   process.exit(0)

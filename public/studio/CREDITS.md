@@ -45,6 +45,20 @@ Prompts and tries: `art/005-hero-figure/NOTES.md`.
 
 Cut-out steps, placement boxes, prompts and tries: `art/006-poses/NOTES.md`. The reference photos stay private in `references/` and are never published.
 
+## Living painted companion sprites (feature 007 v2)
+
+| File | Source | Tool | Date |
+| --- | --- | --- | --- |
+| `mascot/idle.webp`, `mascot/idleBlink.webp`, `mascot/wave.webp` | `art/007-mascot-sheet/sheet-1-core.png` (1344 × 756) | Generated with Antigravity's image generator (Gemini image model, "Nano Banana") with owner consent; border-cut & normalized to `240 × 320` RGBA WebPs (`idleBlink` pixel-aligned closed eyelids) | 2026-12-18 |
+| `mascot/walkA.webp`, `mascot/walkB.webp`, `mascot/walkC.webp` | `art/007-mascot-sheet/sheet-4-walk.png` (1344 × 756) | Same pipeline (matched 3-frame stride: contact, passing, heel-lift) | 2026-12-18 |
+| `mascot/grabbed.webp`, `mascot/jumpFall.webp`, `mascot/angry.webp`, `mascot/dustOff.webp` | `art/007-mascot-sheet/sheet-2-physics.png` (1344 × 756) | Same pipeline | 2026-12-18 |
+| `mascot/sitLaptop.webp`, `mascot/sitCoffee.webp`, `mascot/sitBook.webp`, `mascot/coolGuide.webp` | `art/007-mascot-sheet/sheet-3-living.png` (1344 × 756) | Same pipeline (perch thigh anchor `anchorRatio = 0.705`) | 2026-12-18 |
+| `mascot/crouchDown.webp`, `mascot/sitFloorLaptopA.webp`, `mascot/sitFloorLaptopB.webp`, `mascot/sitFloorCoffee.webp` | `art/007-mascot-sheet/sheet-5-floor-life.png` (1344 × 756) | Same pipeline (floor living transition, typing A/B, coffee sip) | 2026-12-18 |
+| `mascot/fallOnFloor.webp`, `mascot/getUpPush.webp`, `mascot/dustOffB.webp`, `mascot/yawnStretch.webp` | `art/007-mascot-sheet/sheet-6-actions.png` (1344 × 756) | Same pipeline (throw tumble, push-up recovery, dustOff B, evening stretch) | 2026-12-18 |
+| `mascot/glassesReach.webp`, `mascot/sitFloorBookA.webp`, `mascot/sitFloorBookB.webp`, `mascot/waveB.webp` | `art/007-mascot-sheet/sheet-7-sunglasses.png` (1344 × 756) | Same pipeline (2D component-extracted; shades transition, page-flip A/B, wave B; `168.1 KB` total across 26 sprites) | 2026-12-18 |
+
+Cut-out normalization, anchor geometry, and byte budgets: `art/007-mascot-sheet/NOTES.md`.
+
 ## About page
 
 | File | Source | Tool | Date |

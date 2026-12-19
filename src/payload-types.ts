@@ -111,11 +111,13 @@ export interface Config {
     'site-settings': SiteSetting;
     'about-profile': AboutProfile;
     'privacy-policy': PrivacyPolicy;
+    'companion-tour': CompanionTour;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'about-profile': AboutProfileSelect<false> | AboutProfileSelect<true>;
     'privacy-policy': PrivacyPolicySelect<false> | PrivacyPolicySelect<true>;
+    'companion-tour': CompanionTourSelect<false> | CompanionTourSelect<true>;
   };
   locale: 'en' | 'ar';
   widgets: {
@@ -1428,6 +1430,123 @@ export interface PrivacyPolicy {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "companion-tour".
+ */
+export interface CompanionTour {
+  id: number;
+  greeting?: {
+    en?: string | null;
+    ar?: string | null;
+  };
+  routeHints?: {
+    work?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    about?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    services?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    contact?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+  };
+  hiring: {
+    chipLabel?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    reply?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    primaryLabel?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    primaryHref: '/work' | '/resume' | '/services' | '/contact' | '/about' | '/faq';
+    secondaryLabel?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    secondaryHref: '/work' | '/resume' | '/services' | '/contact' | '/about' | '/faq';
+  };
+  client: {
+    chipLabel?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    reply?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    primaryLabel?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    primaryHref: '/work' | '/resume' | '/services' | '/contact' | '/about' | '/faq';
+    secondaryLabel?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    secondaryHref: '/work' | '/resume' | '/services' | '/contact' | '/about' | '/faq';
+  };
+  browsing: {
+    chipLabel?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    reply?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    primaryLabel?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    primaryHref: '/work' | '/resume' | '/services' | '/contact' | '/about' | '/faq';
+    secondaryLabel?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    secondaryHref: '/work' | '/resume' | '/services' | '/contact' | '/about' | '/faq';
+  };
+  reactions?: {
+    nightHint?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    askTeaser?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    throwAngry?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    dustOff?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    yawnNight?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    shadesOn?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
@@ -1603,6 +1722,179 @@ export interface PrivacyPolicySelect<T extends boolean = true> {
               ar?: T;
             };
         id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "companion-tour_select".
+ */
+export interface CompanionTourSelect<T extends boolean = true> {
+  greeting?:
+    | T
+    | {
+        en?: T;
+        ar?: T;
+      };
+  routeHints?:
+    | T
+    | {
+        work?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        about?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        services?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        contact?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+      };
+  hiring?:
+    | T
+    | {
+        chipLabel?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        reply?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        primaryLabel?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        primaryHref?: T;
+        secondaryLabel?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        secondaryHref?: T;
+      };
+  client?:
+    | T
+    | {
+        chipLabel?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        reply?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        primaryLabel?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        primaryHref?: T;
+        secondaryLabel?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        secondaryHref?: T;
+      };
+  browsing?:
+    | T
+    | {
+        chipLabel?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        reply?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        primaryLabel?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        primaryHref?: T;
+        secondaryLabel?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        secondaryHref?: T;
+      };
+  reactions?:
+    | T
+    | {
+        nightHint?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        askTeaser?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        throwAngry?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        dustOff?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        yawnNight?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        shadesOn?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
       };
   updatedAt?: T;
   createdAt?: T;
