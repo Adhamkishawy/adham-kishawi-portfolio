@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation'
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
 import EmptyCollectionNotice from '@/components/portfolio/EmptyCollectionNotice'
-import FaqList from '@/components/portfolio/FaqList'
+import FaqSearch, { type FaqSearchGroup, type FaqSearchLabels } from '@/components/portfolio/FaqSearch'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import StudioPropFrame from '@/components/studio/StudioPropFrame'
 import { routing } from '@/i18n/routing'
@@ -34,7 +34,9 @@ export async function generateMetadata({ params }: FaqPageProps): Promise<Metada
 // T052 (US2, FR-013): published FAQs grouped by topic in the canonical order
 // (hiring → freelance → pricing → technical → general). Empty topics omit
 // themselves (FR-021); zero published entries gets the honest bilingual
-// notice. Zero client JS.
+// notice. FaqSearch is progressive enhancement over the SSR
+// `<details>/<summary>` disclosures: all content ships in the HTML, and the
+// instant filtering only runs client-side.
 export default async function FaqPage({ params }: FaqPageProps) {
   const { locale } = await params
 
@@ -67,6 +69,23 @@ export default async function FaqPage({ params }: FaqPageProps) {
     getPublishedFaqGroupsSafe(locale),
   ])
 
+  // Batch 7: search labels resolve on the server and travel as props, so the
+  // client island loads no extra i18n namespaces. `t.raw` keeps `{count}` a
+  // plain placeholder for the client-side replace instead of an ICU argument.
+  const searchLabels: FaqSearchLabels = {
+    searchLabel: t('searchLabel'),
+    placeholder: t('searchPlaceholder'),
+    clearLabel: t('clearSearch'),
+    resultsCount: t.raw('resultsCount') as string,
+    noMatches: t('noMatches'),
+  }
+
+  const searchGroups: FaqSearchGroup[] = groups.map((group) => ({
+    topicKey: group.topic,
+    heading: t(`topics.${group.topic}`),
+    entries: group.entries,
+  }))
+
   return (
     <>
       <SiteHeader
@@ -91,23 +110,11 @@ export default async function FaqPage({ params }: FaqPageProps) {
               email={s.contact.email}
             />
           ) : (
-            /* T025 (US2): the spiral-notebook prop frames the WHOLE populated
-               groups container (keeps the parent's vertical rhythm) — exactly
-               one `faq-notebook` perch per page. */
+            /* T025 (US2): the spiral-notebook prop frames the search bar and
+               the WHOLE populated groups container (keeps the parent's
+               vertical rhythm) — exactly one `faq-notebook` perch per page. */
             <StudioPropFrame as="div" slot="prop-faq-notebook" className="flex flex-col gap-10">
-              {groups.map((group) => (
-                <section key={group.topic} aria-labelledby={`faq-topic-${group.topic}`}>
-                  <h2
-                    id={`faq-topic-${group.topic}`}
-                    className="font-[family-name:var(--font-display)] text-2xl font-medium"
-                  >
-                    {t(`topics.${group.topic}`)}
-                  </h2>
-                  <div className="mt-6">
-                    <FaqList entries={group.entries} />
-                  </div>
-                </section>
-              ))}
+              <FaqSearch groups={searchGroups} labels={searchLabels} />
             </StudioPropFrame>
           )}
         </div>

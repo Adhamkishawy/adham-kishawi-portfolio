@@ -213,6 +213,11 @@
   "faq": {
     "title": "FAQ",
     "description": "Answers about hiring Adham, freelance work, pricing and the technical side.",
+    "searchLabel": "Search questions",
+    "searchPlaceholder": "Search pricing, timeline, tech stack...",
+    "clearSearch": "Clear search",
+    "resultsCount": "{count} matching answers",
+    "noMatches": "No questions matched your search. Try a shorter keyword or clear the search.",
     "topics": {
       "hiring": "Hiring",
       "freelance": "Freelance",
