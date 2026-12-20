@@ -35,13 +35,25 @@ export interface ActionSequenceDef {
 }
 
 export const ACTION_SEQUENCES: Record<ActionSequenceId, ActionSequenceDef> = {
+  // walk01..08.webp: Adham-approved 8-frame hand-painted walk cycle (240x320
+  // RGBA, ~50.8 KB total), promoted to `public/studio/mascot/` in 007b. The
+  // other actions below keep `frameUrls: []` until their frames are approved.
   walk: {
     id: 'walk',
     fps: ON_TWOS_FPS,
     loop: true,
     reversible: false,
     fallbackPoses: ['walkA', 'walkB', 'walkC', 'walkB'],
-    frameUrls: [],
+    frameUrls: [
+      '/studio/mascot/walk01.webp',
+      '/studio/mascot/walk02.webp',
+      '/studio/mascot/walk03.webp',
+      '/studio/mascot/walk04.webp',
+      '/studio/mascot/walk05.webp',
+      '/studio/mascot/walk06.webp',
+      '/studio/mascot/walk07.webp',
+      '/studio/mascot/walk08.webp',
+    ],
   },
   sitCard: {
     id: 'sitCard',

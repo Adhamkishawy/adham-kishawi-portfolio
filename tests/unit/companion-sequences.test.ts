@@ -1,3 +1,6 @@
+import { existsSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+
 import { describe, expect, it } from 'vitest'
 
 import { MASCOT_POSES, type MascotPoseId } from '@/lib/companion-dock'
@@ -9,6 +12,8 @@ import {
   type ActionSequenceDef,
   type ActionSequenceId,
 } from '@/lib/companion-sequences'
+
+const ROOT = join(import.meta.dirname, '..', '..')
 
 const SEQ_IDS = Object.keys(ACTION_SEQUENCES) as ActionSequenceId[]
 
@@ -89,13 +94,43 @@ describe('On-twos action sequence engine (companion-sequences, 007b)', () => {
     expect(sampleOnTwosFrame(16 / 24, 16, 24)).toBe(0) // wrap
   })
 
-  it('falls back to pose sprites while frameUrls is empty or not loaded', () => {
-    // Shipped state: every sequence still has empty frameUrls.
+  it('promotes the approved 8-frame walk cycle yet falls back while frames are not loaded', () => {
+    // 007b promotion: walk01..08.webp are approved and shipped from
+    // `public/studio/mascot/`; every other action stays un-promoted.
     const walk = ACTION_SEQUENCES.walk
-    const out = resolveSequenceFrameSrc(walk, 2, new Set())
-    expect(out.isSequenceFrame).toBe(false)
-    expect(out.fallbackPose).toBe<MascotPoseId>('walkC')
-    expect(out.src).toBe(MASCOT_POSES.walkC.src)
+    expect(walk.frameUrls).toHaveLength(8)
+    expect(walk.frameUrls).toEqual([
+      '/studio/mascot/walk01.webp',
+      '/studio/mascot/walk02.webp',
+      '/studio/mascot/walk03.webp',
+      '/studio/mascot/walk04.webp',
+      '/studio/mascot/walk05.webp',
+      '/studio/mascot/walk06.webp',
+      '/studio/mascot/walk07.webp',
+      '/studio/mascot/walk08.webp',
+    ])
+    for (const url of walk.frameUrls) {
+      const fullPath = join(ROOT, 'public', url)
+      expect(existsSync(fullPath), `${url} exists`).toBe(true)
+      const size = statSync(fullPath).size
+      expect(size, `${url} > 1 KB`).toBeGreaterThan(1_000)
+      expect(size, `${url} < 20 KB`).toBeLessThan(20_000)
+    }
+    // In-flight safety: an unloaded painted frame still resolves to the pose
+    // sprite, so a decoding cycle never flashes or stalls.
+    const fallback = resolveSequenceFrameSrc(walk, 2, new Set())
+    expect(fallback.isSequenceFrame).toBe(false)
+    expect(fallback.fallbackPose).toBe<MascotPoseId>('walkC')
+    expect(fallback.src).toBe(MASCOT_POSES.walkC.src)
+    // The same moment draws the painted frame once it is in loadedUrls.
+    const painted = resolveSequenceFrameSrc(walk, 2, new Set(walk.frameUrls))
+    expect(painted.isSequenceFrame).toBe(true)
+    expect(painted.src).toBe('/studio/mascot/walk03.webp')
+    // Not yet approved: the other four actions keep pose-sprite fallbacks.
+    expect(ACTION_SEQUENCES.sitCard.frameUrls).toEqual([])
+    expect(ACTION_SEQUENCES.sitFloor.frameUrls).toEqual([])
+    expect(ACTION_SEQUENCES.jump.frameUrls).toEqual([])
+    expect(ACTION_SEQUENCES.fallRecover.frameUrls).toEqual([])
   })
 
   it('falls back when the painted frame exists but is not in loadedUrls', () => {

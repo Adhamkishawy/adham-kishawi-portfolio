@@ -67,7 +67,11 @@ import {
   createClothSway,
   stepClothSway,
 } from '@/lib/companion-warp'
-import type { ActionSequenceId } from '@/lib/companion-sequences'
+import {
+  ACTION_SEQUENCES,
+  sampleOnTwosFrame,
+  type ActionSequenceId,
+} from '@/lib/companion-sequences'
 import { motionEnvironment, resolveStoryGate } from '@/lib/motion-gating'
 import MascotWarpCanvas, { type MascotWarpCanvasHandle } from './MascotWarpCanvas'
 
@@ -392,6 +396,9 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       sy: number,
       ty: number,
       rotDeg: number,
+      /** 007b on-twos painted action frame; the canvas falls back to `poseId`
+       *  until this frame is fully decoded. */
+      overrideSrc?: string,
     ) => {
       const box = spriteBoxRef.current
       if (!box) return
@@ -453,7 +460,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
           isAirborne: !b.grounded,
           enableBreathing: true,
         })
-        warpCanvasRef.current?.draw(poseId, warpInputs, facing, activity)
+        warpCanvasRef.current?.draw(poseId, warpInputs, facing, activity, overrideSrc)
       }
     },
     [],
@@ -809,16 +816,40 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         const currId = MASCOT_WALK_CYCLE[gait.frameIdx]
         setActivePoseDirect(currId)
         const leanDeg = Math.max(-6, Math.min(6, b.vx * 0.032)) + gait.tiltDeg
-        // 007b: with the warp canvas live, the vx lean bends inside the warp
-        // (feet stay pinned at contactY); a CSS rotation would slide the feet.
+
+        // 007b walk promotion: step the approved 8-frame cycle through
+        // sampleOnTwosFrame with the phase mapped to "time" (one 2π phase ==
+        // one full painted cycle), so frames advance with distance travelled
+        // and the painted feet never slide on the floor. Gated to living warp
+        // mode only — mobile / reduced-motion / save-data keep the pose gait,
+        // and `undefined` also keeps it while the frames are still decoding.
+        const walkSeq = ACTION_SEQUENCES.walk
+        const hasWalkFrames = useWarpRef.current && walkSeq.frameUrls.length > 0
+        const walkCyclePhase = (((walkPhaseRef.current / (Math.PI * 2)) % 1) + 1) % 1
+        const walkFrameIdx = hasWalkFrames
+          ? sampleOnTwosFrame(
+              walkCyclePhase * (walkSeq.frameUrls.length / walkSeq.fps),
+              walkSeq.frameUrls.length,
+              walkSeq.fps,
+              true,
+            )
+          : -1
+        const walkOverrideSrc = walkFrameIdx >= 0 ? walkSeq.frameUrls[walkFrameIdx] : undefined
+
+        // The painted frames already carry the natural head bob and squash,
+        // so an active override draws flat (bobY 0, sx/sy 1; the lean lives
+        // inside the warp) to avoid double-bobbing. The canvas falls back to
+        // `currId` itself until the frame is decoded; a CSS rotation would
+        // slide the pinned feet.
         renderSpriteDom(
           currId,
           curFacing,
           'walk',
-          gait.sx,
-          gait.sy,
-          gait.bobY,
+          walkOverrideSrc ? 1 : gait.sx,
+          walkOverrideSrc ? 1 : gait.sy,
+          walkOverrideSrc ? 0 : gait.bobY,
           useWarpRef.current ? 0 : leanDeg,
+          walkOverrideSrc,
         )
 
         if (Math.abs(dx) <= 6) {
