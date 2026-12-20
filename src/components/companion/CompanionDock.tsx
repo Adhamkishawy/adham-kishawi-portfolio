@@ -67,6 +67,7 @@ import {
   createClothSway,
   stepClothSway,
 } from '@/lib/companion-warp'
+import type { ActionSequenceId } from '@/lib/companion-sequences'
 import { motionEnvironment, resolveStoryGate } from '@/lib/motion-gating'
 import MascotWarpCanvas, { type MascotWarpCanvasHandle } from './MascotWarpCanvas'
 
@@ -124,6 +125,30 @@ const FIXED_DT = 1 / 60
 const STRIDE_PX = 82
 const MAX_PARTICLES = 16
 const PARTICLE_SLOTS = Array.from({ length: MAX_PARTICLES }, (_, i) => i)
+
+/**
+ * 007b on-twos: which painted action sequence each activity belongs to. The
+ * dock asks the warp canvas to lazily fetch that sequence's frames the first
+ * time the activity actually plays in living mode — no upfront fetches for
+ * actions that never run, and nothing at all on mobile / reduced-motion /
+ * save-data (`!livingDesktop` keeps this map untouched).
+ */
+const ACTIVITY_SEQUENCE: Partial<Record<MascotActivity, ActionSequenceId>> = {
+  walk: 'walk',
+  jump: 'jump',
+  thrown: 'jump',
+  fallOnFloor: 'fallRecover',
+  getUpPush: 'fallRecover',
+  dustOff: 'fallRecover',
+  crouchToSit: 'sitFloor',
+  crouchToStand: 'sitFloor',
+  floorLaptop: 'sitFloor',
+  floorCoffee: 'sitFloor',
+  floorBook: 'sitFloor',
+  sitLaptop: 'sitCard',
+  sitCoffee: 'sitCard',
+  sitBook: 'sitCard',
+}
 
 function scanVisiblePerches(): PerchSurface[] {
   if (typeof document === 'undefined') return []
@@ -585,6 +610,15 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   useEffect(() => {
     useWarpRef.current = useWarpCanvas
   }, [useWarpCanvas])
+
+  // 007b on-twos: prefetch an action's painted frames the first time that
+  // action plays in living warp mode. Runs on activity changes only — zero
+  // work inside the rAF loop, and a no-op until sequences gain frame URLs.
+  useEffect(() => {
+    if (!useWarpCanvas) return
+    const seqId = ACTIVITY_SEQUENCE[activity]
+    if (seqId) warpCanvasRef.current?.ensureActionLoaded(seqId)
+  }, [useWarpCanvas, activity])
 
   // Decisions §3: never on screen together with the big painted figure. Watch
   // every `[data-figure]` on the current page; the header toggle stays usable.
