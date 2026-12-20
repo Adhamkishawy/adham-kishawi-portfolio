@@ -2551,6 +2551,16 @@
     will-change: opacity;
   }
 
+  .mascot-warp-canvas {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    display: block;
+    pointer-events: none;
+    user-select: none;
+  }
+
   [data-companion-activity='walk'] .mascot-pose-img,
   [data-companion-activity='wave'] .mascot-pose-img,
   [data-companion-activity='idle'] .mascot-pose-img,

@@ -62,7 +62,13 @@ import {
   type PublicCompanionTour,
   type TourBranchId,
 } from '@/lib/companion-tour-defaults'
+import {
+  computeWarpInputsFromMotion,
+  createClothSway,
+  stepClothSway,
+} from '@/lib/companion-warp'
 import { motionEnvironment, resolveStoryGate } from '@/lib/motion-gating'
+import MascotWarpCanvas, { type MascotWarpCanvasHandle } from './MascotWarpCanvas'
 
 type CompanionDockProps = {
   tour: PublicCompanionTour
@@ -193,6 +199,8 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   const [actor, setActor] = useState<DockActor | null>(null)
   const [context, setContext] = useState<CompanionDockContext>(INITIAL_CONTEXT)
   const [loadedPoses, setLoadedPoses] = useState<Partial<Record<MascotPoseId, boolean>>>({})
+  /** 007b: Canvas2D unavailable -> seamless `<img>` stack fallback. */
+  const [warpFallback, setWarpFallback] = useState(false)
   const [isMobile, setIsMobile] = useState(
     () => typeof window !== 'undefined' && window.innerWidth < 640,
   )
@@ -269,6 +277,13 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     samples: Array<{ x: number; y: number; t: number }>
   } | null>(null)
 
+  // 007b Canvas-2D strip warp state (refs only — zero re-renders in the rAF loop)
+  const warpCanvasRef = useRef<MascotWarpCanvasHandle | null>(null)
+  const useWarpRef = useRef(false)
+  const clothSwayRef = useRef(createClothSway())
+  const laggedOmegaRef = useRef(0)
+  const warpTimeRef = useRef(0)
+
   const getReaction = useCallback(
     (key: 'throwAngry' | 'dustOff' | 'yawnNight' | 'shadesOn') => {
       const loc = localeRef.current === 'ar' ? 'ar' : 'en'
@@ -291,6 +306,8 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   const markPoseLoaded = useCallback((id: MascotPoseId) => {
     setLoadedPoses((prev) => (prev[id] ? prev : { ...prev, [id]: true }))
   }, [])
+
+  const handleWarpContextUnavailable = useCallback(() => setWarpFallback(true), [])
 
   const emitParticle = useCallback(
     (
@@ -384,6 +401,34 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
             : 1
         shadow.style.transform = `translate3d(${(b.x - 44).toFixed(1)}px, ${(surfaceY - 8).toFixed(1)}px, 0) scale(${(sample.scaleX * wider).toFixed(3)}, ${sample.scaleY.toFixed(3)})`
         shadow.style.opacity = `${(activity === 'grabbed' ? sample.opacity * 0.85 : sample.opacity).toFixed(3)}`
+      }
+
+      // 007b living warp: breathing, cursor head tilt, walk lean, cloth sway and
+      // the collar-pendulum trail are drawn inside the canvas. flipX stays in
+      // the CSS transform above (identical to the `<img>` fallback) — the
+      // canvas never mirrors on its own, so there is exactly one flip.
+      if (useWarpRef.current) {
+        const cur = cursorRef.current
+        // Horizontal inputs are converted to sprite space: the
+        // `.mascot-sprite-box` CSS above mirrors the canvas when flipX === -1.
+        const warpInputs = computeWarpInputsFromMotion({
+          timeSec: warpTimeRef.current,
+          vx: b.vx * flipX,
+          cursorDx: cur.active ? cur.x - b.x : 0,
+          cursorDy: cur.active ? cur.y - (b.y - 84) : 0,
+          laggedOmegaDegSec: laggedOmegaRef.current * flipX,
+          clothSwayPx: clothSwayRef.current.x * flipX,
+          isSitting:
+            meta.sitting ||
+            activity === 'floorLaptop' ||
+            activity === 'floorCoffee' ||
+            activity === 'floorBook' ||
+            activity === 'fallOnFloor' ||
+            activity === 'getUpPush',
+          isAirborne: !b.grounded,
+          enableBreathing: true,
+        })
+        warpCanvasRef.current?.draw(poseId, warpInputs, facing, activity)
       }
     },
     [],
@@ -533,6 +578,13 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   const { activity, dialog, selectedBranch, bubble, motionGate, hiddenByVisitor } = context
   const activePose = poseForActivity(activity, false)
   const livingDesktop = !isMobile && motionGate === 'full' && !hiddenByVisitor && !isPrint
+  /** Living desktop + healthy Canvas2D -> render the warp canvas instead of `<img>`s. */
+  const useWarpCanvas = livingDesktop && !warpFallback
+
+  // Keep the gate readable inside the 60fps loop without any per-frame re-render.
+  useEffect(() => {
+    useWarpRef.current = useWarpCanvas
+  }, [useWarpCanvas])
 
   // Decisions §3: never on screen together with the big painted figure. Watch
   // every `[data-figure]` on the current page; the header toggle stays usable.
@@ -655,6 +707,13 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       const floorY = window.innerHeight - 10
       const perches = perchesRef.current
 
+      // 007b warp input filters: jacket-hem cloth spring, lagged collar
+      // angular velocity (~80 ms time constant) and the shared warp clock —
+      // phase-locked with computeAliveIdle so CSS and canvas never drift.
+      stepClothSway(clothSwayRef.current, b.vx, dt)
+      laggedOmegaRef.current += (pend.omega - laggedOmegaRef.current) * Math.min(1, dt / 0.08)
+      warpTimeRef.current = elapsed
+
       // 1. Anticipation crouch right before launching onto a card perch
       if (crouchTimerRef.current && act === 'idle') {
         const c = crouchTimerRef.current
@@ -716,7 +775,17 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         const currId = MASCOT_WALK_CYCLE[gait.frameIdx]
         setActivePoseDirect(currId)
         const leanDeg = Math.max(-6, Math.min(6, b.vx * 0.032)) + gait.tiltDeg
-        renderSpriteDom(currId, curFacing, 'walk', gait.sx, gait.sy, gait.bobY, leanDeg)
+        // 007b: with the warp canvas live, the vx lean bends inside the warp
+        // (feet stay pinned at contactY); a CSS rotation would slide the feet.
+        renderSpriteDom(
+          currId,
+          curFacing,
+          'walk',
+          gait.sx,
+          gait.sy,
+          gait.bobY,
+          useWarpRef.current ? 0 : leanDeg,
+        )
 
         if (Math.abs(dx) <= 6) {
           b.x = target.x
@@ -876,15 +945,33 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         }
       }
 
-      renderSpriteDom(
-        curPose,
-        curFacing,
-        act,
-        sq.sx * alive.sx,
-        sq.sy * alive.sy,
-        alive.ty,
-        alive.rotDeg,
-      )
+      if (useWarpRef.current) {
+        // 007b §9.4 no double breathing: the chest band breathes inside the
+        // warp, so the CSS box keeps only squash + hover scale + glance and
+        // hover lifts (alive.sx/alive.sy and the breath share of alive.ty are
+        // intentionally dropped here).
+        const hoverScale = hoverRef.current ? 1.035 : 1
+        const breathTy = Math.sin(elapsed * 1.75) * -1.1
+        renderSpriteDom(
+          curPose,
+          curFacing,
+          act,
+          sq.sx * hoverScale,
+          sq.sy * hoverScale,
+          alive.ty - breathTy,
+          alive.rotDeg,
+        )
+      } else {
+        renderSpriteDom(
+          curPose,
+          curFacing,
+          act,
+          sq.sx * alive.sx,
+          sq.sy * alive.sy,
+          alive.ty,
+          alive.rotDeg,
+        )
+      }
     }
 
     const renderParticles = (dt: number) => {
@@ -1435,6 +1522,20 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     </span>
   )
 
+  // 007b living warp sprite: the Canvas-2D strip renderer replaces the `<img>`
+  // stack on living desktop only; mobile / reduced-motion / save-data and the
+  // context-unavailable fallback keep the plain `<img>` stack above.
+  const renderSpriteWarp = () => (
+    <span ref={spriteBoxRef} dir="ltr" aria-hidden="true" className="mascot-sprite-box">
+      <MascotWarpCanvas
+        ref={warpCanvasRef}
+        onPoseLoaded={markPoseLoaded}
+        onContextUnavailable={handleWarpContextUnavailable}
+      />
+      {showLaptopGlow ? <span className="mascot-laptop-glow" /> : null}
+    </span>
+  )
+
   // Living desktop mode: free 60fps physical viewport stage (`128×171px`)
   if (livingDesktop) {
     return (
@@ -1523,7 +1624,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
             }}
             className="mascot-trigger"
           >
-            {renderSpriteImages()}
+            {useWarpCanvas ? renderSpriteWarp() : renderSpriteImages()}
           </button>
         </div>
 
