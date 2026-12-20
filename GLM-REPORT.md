@@ -149,3 +149,14 @@ Lesson: GLM spends whole runs reading `node_modules` unless the brief caps resea
 |---|---|---|---|---|---|---|---|
 | 1 | 003-era hero/prop SVG HTML codegen (`TBT` fix) + `/design-hillclimb` Rounds 0–3 (`glm-5.3` + `codex-cli 0.167.0` vision judges) | done | Orchestrator | 1 (Round 2 clipped mobile pill reverted) | `typecheck` ✓ · `lint` 0 err (`logical-css: ok`) ✓ · `parity` ✓ · `unit` 368/368 ✓ · 13-view capture `0px` overflow | `30340c5` + `f851940` + `6e04239` | Stringified hero/prop SVGs, aligned card grid baselines, added Day/Night winter window views, asymmetric `#featured-work` spotlight grid, lifted Night contrast, tightened mobile nav & `/contact` rhythm |
 | 2 | Generated DEMO project visuals (`public/demo/*.jpg`) + `LampSwitch` drag fix + Night badge AA/AAA contrast + Feature 005 `speckit-converge` | done | Orchestrator | 0 | `typecheck` ✓ · `lint` 0 err ✓ · `parity` ✓ · `unit` 369/369 ✓ · `int` 64/64 ✓ · targeted `--workers=1` E2E (`a11y` Night 12/12 ✓, `us1-work-case-study` 64/64 ✓, `us3-motion`+`us1-studio-hero`+`us1-room` 44/44 ✓, `layout` 320/768 72/72 ✓) | `b82e3f9` + `03f7ab1` + `0b6d7fe` + closeout docs | Wired generated UI mockups into `dummy-preview.json`/`ProjectCard.tsx`; fixed pull-cord drag double-toggle; raised Night pill contrast; closed Feature 005 locally with `speckit-converge` and merged `feat/005-design-hillclimb` into local `master` |
+
+---
+
+# Feature 007b · Alive in Motion (`007b-alive-motion`, 2026-12-20)
+
+**Job:** Zero-quota coding queue delegated to GLM (`glm-5.3`) while image-generator quota resets; orchestrator reviews every diff, re-runs real gates, and commits 1 reviewed batch at a time locally (no push).
+
+## Tasks (007b)
+| Batch | Tasks | Result | Implementer | Rework | Gates | Notes |
+|---|---|---|---|---|---|---|
+| 1 | Pure Canvas-2D strip soft-warp math & 26-pose landmarks (`src/lib/companion-warp.ts`, `tests/unit/companion-warp.test.ts`) | done | GLM (`glm-5.3`, 16 turns, `OUTCOME=ok`) | 0 | `typecheck` ✓ · `lint` (`logical-css: ok`) ✓ · `parity` ✓ · `unit` 33/33 (493/493) ✓ | All 26 poses ordered `0 <= headTopY < neckY < chestY < hipY <= contactY <= 320`; feet/seat/collar pinning; breathing `±1.2%`; zero cloth sway on `hasProp` poses; bounded damped spring `stepClothSway` |
