@@ -77,6 +77,32 @@ test.describe('Feature 007 v2 — Living painted companion & branching tour', ()
     const spriteBox = trigger.locator('.mascot-sprite-box')
     await expect(spriteBox).toHaveAttribute('dir', 'ltr')
     await expect(spriteBox).toHaveAttribute('aria-hidden', 'true')
+
+    // 007b: living desktop renders the Canvas-2D strip warp (backing store
+    // 240×320 CSS px × DPR cap 2); still modes keep the plain `<img>` stack.
+    if (!isStillProject(project)) {
+      await expect(page.locator('[data-companion-dock]')).toHaveAttribute(
+        'data-companion-mode',
+        'living',
+      )
+      const warpCanvas = spriteBox.locator('canvas[data-companion-canvas="warp"]')
+      await expect(warpCanvas).toHaveCount(1)
+      await expect(warpCanvas).toHaveAttribute('aria-hidden', 'true')
+      const { width, height } = await warpCanvas.evaluate((el) => {
+        const canvas = el as HTMLCanvasElement
+        return { width: canvas.width, height: canvas.height }
+      })
+      expect(width).toBeGreaterThan(0)
+      expect(height).toBeGreaterThan(0)
+      // 240 × DPR cap 2 and 320 × DPR cap 2
+      expect(width).toBeLessThanOrEqual(480)
+      expect(height).toBeLessThanOrEqual(640)
+      await expect(spriteBox.locator('.mascot-pose-img')).toHaveCount(0)
+    } else {
+      await expect(spriteBox.locator('canvas[data-companion-canvas="warp"]')).toHaveCount(0)
+      await expect(spriteBox.locator('img[data-companion-img="idle"]')).toHaveCount(1)
+    }
+
     await expect(trigger).toHaveAttribute('aria-expanded', 'true')
 
     for (const branch of ['hiring', 'client', 'browsing'] as const) {
@@ -241,6 +267,9 @@ test.describe('Feature 007 v2 — Living painted companion & branching tour', ()
       'data-companion-pose',
       'idle',
     )
+    // Still mode: the 007b warp canvas never mounts — ONLY the idle <img>.
+    await expect(page.locator('canvas[data-companion-canvas="warp"]')).toHaveCount(0)
+    await expect(page.locator('img[data-companion-img="idle"]')).toBeVisible()
   })
 
   test('print media hides mascot dock completely', async ({ page }) => {
