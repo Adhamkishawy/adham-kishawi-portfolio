@@ -11,6 +11,7 @@ import StudioMotionLoader from '@/components/studio/StudioMotionLoader'
 import StudioRoomStage from '@/components/studio/StudioRoomStage'
 import { appearanceScript } from '@/lib/appearance-script'
 import { getPublicCompanionTourSafe } from '@/lib/content/companion-tour'
+import { buildPageMetadata } from '@/lib/metadata'
 import { getPublicSettingsSafe } from '@/lib/settings'
 import '@/styles/globals.css'
 
@@ -44,33 +45,19 @@ export async function generateMetadata({ params }: RootLayoutProps): Promise<Met
     getPublicSettingsSafe(locale),
     getTranslations({ locale, namespace: 'unavailable' }),
   ])
-  const siteUrl = process.env.PUBLIC_SITE_URL?.trim()
-
-  // NOTE: SITE_INDEXABLE must be set to 'true' **for the build** at launch (and left
-  // unset or 'false' before it) — it is baked into the prerendered HTML.
-  // Never read the request host here: cached HTML is shared by every host on the
-  // Worker, so a host check would cache the wrong tag. The per-host protection is
-  // the X-Robots-Tag header set in src/proxy.ts (FR-025).
-  // The wrangler-generated env types narrow SITE_INDEXABLE to the current literal
-  // ("false"); it becomes "true" at launch, so read it as a plain string.
-  const indexable = String(process.env.SITE_INDEXABLE) === 'true'
-
-  return {
+  // NOTE: SITE_INDEXABLE and PUBLIC_SITE_URL are read inside buildPageMetadata.
+  // SITE_INDEXABLE must be set to 'true' **for the build** at launch (and left
+  // unset or 'false' before it) — it is baked into the prerendered HTML, and
+  // never read per-request host. The per-host protection is the X-Robots-Tag
+  // header set in src/proxy.ts (FR-025).
+  return buildPageMetadata({
+    locale,
+    path: '/',
     // T045 (FR-022): with the data store down there is no owner data for the title,
     // so it falls back to the localized message files (which are code, not D1).
     title: s ? `${s.owner.name} — ${s.owner.role}` : tUnavailable('title'),
     description: s?.owner.intro,
-    metadataBase: siteUrl ? new URL(siteUrl) : undefined,
-    alternates: {
-      canonical: `/${locale}`,
-      languages: {
-        en: '/en',
-        ar: '/ar',
-        'x-default': '/en',
-      },
-    },
-    robots: { index: indexable, follow: indexable },
-  }
+  })
 }
 
 export default async function RootLayout({ children, params }: RootLayoutProps) {
