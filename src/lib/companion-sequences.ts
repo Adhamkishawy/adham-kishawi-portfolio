@@ -8,10 +8,10 @@
  * when that action first plays in living mode: mobile, reduced-motion and
  * save-data visitors keep the static pose sprites and fetch nothing extra.
  *
- * `frameUrls` stays empty until each action's painted WebPs are approved and
- * promoted to `public/studio/mascot/`; until then every helper falls back to
- * the existing pose sprites, so nothing changes visually. Zero DOM or React
- * dependencies: unit-testable pure math.
+ * `frameUrls` holds the approved painted WebPs promoted to
+ * `public/studio/mascot/`; helpers still fall back to the existing pose
+ * sprites whenever a frame is not loaded, so nothing changes visually.
+ * Zero DOM or React dependencies: unit-testable pure math.
  */
 
 import { MASCOT_POSES, type MascotPoseId } from '@/lib/companion-dock'
@@ -36,8 +36,7 @@ export interface ActionSequenceDef {
 
 export const ACTION_SEQUENCES: Record<ActionSequenceId, ActionSequenceDef> = {
   // walk01..08.webp: Adham-approved 8-frame hand-painted walk cycle (240x320
-  // RGBA, ~50.8 KB total), promoted to `public/studio/mascot/` in 007b. The
-  // other actions below keep `frameUrls: []` until their frames are approved.
+  // RGBA, ~50.8 KB total), promoted to `public/studio/mascot/` in 007b.
   walk: {
     id: 'walk',
     fps: ON_TWOS_FPS,
@@ -55,13 +54,20 @@ export const ACTION_SEQUENCES: Record<ActionSequenceId, ActionSequenceDef> = {
       '/studio/mascot/walk08.webp',
     ],
   },
+  // sitCard01..03 / sitFloor01..03 / jump01..05 / fall01..08.webp: the 19
+  // verified 007b action WebPs (~191.4 KB total, zero shirt holes, zero
+  // dark-mode halo), promoted to `public/studio/mascot/` in 007b batch 11.
   sitCard: {
     id: 'sitCard',
     fps: ON_TWOS_FPS,
     loop: false,
     reversible: true,
     fallbackPoses: ['crouchDown', 'sitLaptop'],
-    frameUrls: [],
+    frameUrls: [
+      '/studio/mascot/sitCard01.webp',
+      '/studio/mascot/sitCard02.webp',
+      '/studio/mascot/sitCard03.webp',
+    ],
   },
   sitFloor: {
     id: 'sitFloor',
@@ -69,7 +75,11 @@ export const ACTION_SEQUENCES: Record<ActionSequenceId, ActionSequenceDef> = {
     loop: false,
     reversible: true,
     fallbackPoses: ['crouchDown', 'sitFloorLaptopA'],
-    frameUrls: [],
+    frameUrls: [
+      '/studio/mascot/sitFloor01.webp',
+      '/studio/mascot/sitFloor02.webp',
+      '/studio/mascot/sitFloor03.webp',
+    ],
   },
   jump: {
     id: 'jump',
@@ -77,7 +87,13 @@ export const ACTION_SEQUENCES: Record<ActionSequenceId, ActionSequenceDef> = {
     loop: false,
     reversible: false,
     fallbackPoses: ['crouchDown', 'jumpFall'],
-    frameUrls: [],
+    frameUrls: [
+      '/studio/mascot/jump01.webp',
+      '/studio/mascot/jump02.webp',
+      '/studio/mascot/jump03.webp',
+      '/studio/mascot/jump04.webp',
+      '/studio/mascot/jump05.webp',
+    ],
   },
   fallRecover: {
     id: 'fallRecover',
@@ -85,7 +101,16 @@ export const ACTION_SEQUENCES: Record<ActionSequenceId, ActionSequenceDef> = {
     loop: false,
     reversible: false,
     fallbackPoses: ['fallOnFloor', 'getUpPush', 'dustOff', 'dustOffB'],
-    frameUrls: [],
+    frameUrls: [
+      '/studio/mascot/fall01.webp',
+      '/studio/mascot/fall02.webp',
+      '/studio/mascot/fall03.webp',
+      '/studio/mascot/fall04.webp',
+      '/studio/mascot/fall05.webp',
+      '/studio/mascot/fall06.webp',
+      '/studio/mascot/fall07.webp',
+      '/studio/mascot/fall08.webp',
+    ],
   },
 }
 
@@ -108,6 +133,42 @@ export function sampleOnTwosFrame(
   let idx = loop ? stepped % frameCount : Math.min(stepped, frameCount - 1)
   if (reverse) idx = frameCount - 1 - idx
   return idx
+}
+
+export type JumpPhase = 'anticipation' | 'airborne' | 'landing'
+
+/**
+ * Maps jump physics state to the 5-frame hand-painted jump sequence:
+ * 0 anticipation crouch -> 1 takeoff -> 2 apex tuck -> 3 falling -> 4 land squash.
+ */
+export function selectJumpFrameIndex(vy: number, phase: JumpPhase): number {
+  if (phase === 'anticipation') return 0
+  if (phase === 'landing') return 4
+  if (!Number.isFinite(vy) || Math.abs(vy) <= 220) return 2
+  return vy < -220 ? 1 : 3
+}
+
+export type FallRecoverActivity = 'fallOnFloor' | 'getUpPush' | 'dustOff' | 'angry'
+
+/**
+ * Maps the post-throw recovery activities to the 8-frame upset acting sequence:
+ * fallOnFloor (1.15s): 0 shock! -> 1 propped "really?!"
+ * getUpPush   (0.68s): 2 stern kneel -> 3 grumpy rise
+ * dustOff     (1.55s): 4 exasperated stand -> 5 brush sleeve -> 6 brush trousers
+ * angry       (1.35s): 7 dry unimpressed side-eye glance
+ */
+export function selectFallRecoverFrameIndex(
+  activity: FallRecoverActivity,
+  elapsedInActivitySec: number,
+): number {
+  const t = Number.isFinite(elapsedInActivitySec) ? Math.max(0, elapsedInActivitySec) : 0
+  if (activity === 'fallOnFloor') return t < 0.45 ? 0 : 1
+  if (activity === 'getUpPush') return t < 0.34 ? 2 : 3
+  if (activity === 'dustOff') {
+    if (t < 0.32) return 4
+    return t < 0.92 ? 5 : 6
+  }
+  return 7
 }
 
 /** Frame source resolution: painted sequence frame when ready, pose otherwise. */

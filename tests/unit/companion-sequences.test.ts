@@ -9,6 +9,8 @@ import {
   ON_TWOS_FPS,
   resolveSequenceFrameSrc,
   sampleOnTwosFrame,
+  selectFallRecoverFrameIndex,
+  selectJumpFrameIndex,
   type ActionSequenceDef,
   type ActionSequenceId,
 } from '@/lib/companion-sequences'
@@ -94,43 +96,78 @@ describe('On-twos action sequence engine (companion-sequences, 007b)', () => {
     expect(sampleOnTwosFrame(16 / 24, 16, 24)).toBe(0) // wrap
   })
 
-  it('promotes the approved 8-frame walk cycle yet falls back while frames are not loaded', () => {
-    // 007b promotion: walk01..08.webp are approved and shipped from
-    // `public/studio/mascot/`; every other action stays un-promoted.
-    const walk = ACTION_SEQUENCES.walk
-    expect(walk.frameUrls).toHaveLength(8)
-    expect(walk.frameUrls).toEqual([
-      '/studio/mascot/walk01.webp',
-      '/studio/mascot/walk02.webp',
-      '/studio/mascot/walk03.webp',
-      '/studio/mascot/walk04.webp',
-      '/studio/mascot/walk05.webp',
-      '/studio/mascot/walk06.webp',
-      '/studio/mascot/walk07.webp',
-      '/studio/mascot/walk08.webp',
-    ])
-    for (const url of walk.frameUrls) {
-      const fullPath = join(ROOT, 'public', url)
-      expect(existsSync(fullPath), `${url} exists`).toBe(true)
-      const size = statSync(fullPath).size
-      expect(size, `${url} > 1 KB`).toBeGreaterThan(1_000)
-      expect(size, `${url} < 20 KB`).toBeLessThan(20_000)
+  it('promotes all 27 approved action frames with exact paths and on-disk files', () => {
+    // 007b batch 11 promotion: walk01..08, sitCard01..03, sitFloor01..03,
+    // jump01..05 and fall01..08.webp (27 painted WebPs) are approved and
+    // shipped from `public/studio/mascot/`.
+    const expected: Record<ActionSequenceId, readonly string[]> = {
+      walk: [
+        '/studio/mascot/walk01.webp',
+        '/studio/mascot/walk02.webp',
+        '/studio/mascot/walk03.webp',
+        '/studio/mascot/walk04.webp',
+        '/studio/mascot/walk05.webp',
+        '/studio/mascot/walk06.webp',
+        '/studio/mascot/walk07.webp',
+        '/studio/mascot/walk08.webp',
+      ],
+      sitCard: [
+        '/studio/mascot/sitCard01.webp',
+        '/studio/mascot/sitCard02.webp',
+        '/studio/mascot/sitCard03.webp',
+      ],
+      sitFloor: [
+        '/studio/mascot/sitFloor01.webp',
+        '/studio/mascot/sitFloor02.webp',
+        '/studio/mascot/sitFloor03.webp',
+      ],
+      jump: [
+        '/studio/mascot/jump01.webp',
+        '/studio/mascot/jump02.webp',
+        '/studio/mascot/jump03.webp',
+        '/studio/mascot/jump04.webp',
+        '/studio/mascot/jump05.webp',
+      ],
+      fallRecover: [
+        '/studio/mascot/fall01.webp',
+        '/studio/mascot/fall02.webp',
+        '/studio/mascot/fall03.webp',
+        '/studio/mascot/fall04.webp',
+        '/studio/mascot/fall05.webp',
+        '/studio/mascot/fall06.webp',
+        '/studio/mascot/fall07.webp',
+        '/studio/mascot/fall08.webp',
+      ],
     }
+    let promotedTotal = 0
+    for (const id of Object.keys(expected) as ActionSequenceId[]) {
+      const seq = ACTION_SEQUENCES[id]
+      expect(seq.frameUrls, `${id} promoted frames`).toEqual(expected[id])
+      promotedTotal += seq.frameUrls.length
+      for (const url of seq.frameUrls) {
+        const fullPath = join(ROOT, 'public', url)
+        expect(existsSync(fullPath), `${url} exists`).toBe(true)
+        const size = statSync(fullPath).size
+        expect(size, `${url} > 1 KB`).toBeGreaterThan(1_000)
+        expect(size, `${url} < 18 KB`).toBeLessThan(18_000)
+      }
+    }
+    // 8 + 3 + 3 + 5 + 8: every painted 007b WebP is live in the dock.
+    expect(promotedTotal).toBe(27)
     // In-flight safety: an unloaded painted frame still resolves to the pose
     // sprite, so a decoding cycle never flashes or stalls.
-    const fallback = resolveSequenceFrameSrc(walk, 2, new Set())
+    const fallback = resolveSequenceFrameSrc(ACTION_SEQUENCES.walk, 2, new Set())
     expect(fallback.isSequenceFrame).toBe(false)
     expect(fallback.fallbackPose).toBe<MascotPoseId>('walkC')
     expect(fallback.src).toBe(MASCOT_POSES.walkC.src)
     // The same moment draws the painted frame once it is in loadedUrls.
-    const painted = resolveSequenceFrameSrc(walk, 2, new Set(walk.frameUrls))
+    const painted = resolveSequenceFrameSrc(
+      ACTION_SEQUENCES.walk,
+      2,
+      new Set(ACTION_SEQUENCES.walk.frameUrls),
+    )
     expect(painted.isSequenceFrame).toBe(true)
     expect(painted.src).toBe('/studio/mascot/walk03.webp')
-    // Not yet approved: the other four actions keep pose-sprite fallbacks.
-    expect(ACTION_SEQUENCES.sitCard.frameUrls).toEqual([])
-    expect(ACTION_SEQUENCES.sitFloor.frameUrls).toEqual([])
-    expect(ACTION_SEQUENCES.jump.frameUrls).toEqual([])
-    expect(ACTION_SEQUENCES.fallRecover.frameUrls).toEqual([])
   })
 
   it('falls back when the painted frame exists but is not in loadedUrls', () => {
@@ -167,5 +204,71 @@ describe('On-twos action sequence engine (companion-sequences, 007b)', () => {
     expect(neg.isSequenceFrame).toBe(false)
     expect(neg.fallbackPose).toBe<MascotPoseId>('fallOnFloor')
     expect(neg.src).toBe(MASCOT_POSES.fallOnFloor.src)
+  })
+})
+
+describe('Jump frame selection (selectJumpFrameIndex, 007b batch 11)', () => {
+  it('pins the anticipation crouch and land squash frames by phase', () => {
+    expect(selectJumpFrameIndex(0, 'anticipation')).toBe(0) // jump01 crouch
+    expect(selectJumpFrameIndex(-900, 'anticipation')).toBe(0) // vy ignored
+    expect(selectJumpFrameIndex(0, 'landing')).toBe(4) // jump05 squash
+    expect(selectJumpFrameIndex(600, 'landing')).toBe(4) // vy ignored
+  })
+
+  it('tracks the physics while airborne: takeoff, apex tuck, falling', () => {
+    expect(selectJumpFrameIndex(-600, 'airborne')).toBe(1) // rising fast -> takeoff
+    expect(selectJumpFrameIndex(-221, 'airborne')).toBe(1) // still rising
+    expect(selectJumpFrameIndex(-220, 'airborne')).toBe(2) // apex boundary
+    expect(selectJumpFrameIndex(0, 'airborne')).toBe(2) // apex tuck
+    expect(selectJumpFrameIndex(220, 'airborne')).toBe(2) // apex boundary
+    expect(selectJumpFrameIndex(221, 'airborne')).toBe(3) // falling fast
+    expect(selectJumpFrameIndex(900, 'airborne')).toBe(3) // terminal descent
+  })
+
+  it('treats dead vy inputs as the apex tuck, never a wrong frame', () => {
+    expect(selectJumpFrameIndex(Number.NaN, 'airborne')).toBe(2)
+    expect(selectJumpFrameIndex(Number.POSITIVE_INFINITY, 'airborne')).toBe(2)
+    expect(selectJumpFrameIndex(Number.NEGATIVE_INFINITY, 'airborne')).toBe(2)
+  })
+})
+
+describe('Fall-recover acting arc (selectFallRecoverFrameIndex, 007b batch 11)', () => {
+  it('plays the 2-beat fallOnFloor shock -> propped "really?!" arc', () => {
+    expect(selectFallRecoverFrameIndex('fallOnFloor', 0)).toBe(0) // shock!
+    expect(selectFallRecoverFrameIndex('fallOnFloor', 0.44)).toBe(0) // still frame 0
+    expect(selectFallRecoverFrameIndex('fallOnFloor', 0.45)).toBe(1) // propped up
+    expect(selectFallRecoverFrameIndex('fallOnFloor', 1.15)).toBe(1) // activity ends
+  })
+
+  it('plays the 2-beat getUpPush kneel -> grumpy rise arc', () => {
+    expect(selectFallRecoverFrameIndex('getUpPush', 0)).toBe(2) // stern kneel
+    expect(selectFallRecoverFrameIndex('getUpPush', 0.33)).toBe(2)
+    expect(selectFallRecoverFrameIndex('getUpPush', 0.34)).toBe(3) // grumpy rise
+    expect(selectFallRecoverFrameIndex('getUpPush', 0.68)).toBe(3)
+  })
+
+  it('plays the 3-beat dustOff stand -> sleeve -> trousers arc', () => {
+    expect(selectFallRecoverFrameIndex('dustOff', 0)).toBe(4) // exasperated stand
+    expect(selectFallRecoverFrameIndex('dustOff', 0.31)).toBe(4)
+    expect(selectFallRecoverFrameIndex('dustOff', 0.32)).toBe(5) // brush sleeve
+    expect(selectFallRecoverFrameIndex('dustOff', 0.91)).toBe(5)
+    expect(selectFallRecoverFrameIndex('dustOff', 0.92)).toBe(6) // brush trousers
+    expect(selectFallRecoverFrameIndex('dustOff', 1.55)).toBe(6)
+  })
+
+  it('holds the dry unimpressed side-eye for the whole angry beat', () => {
+    expect(selectFallRecoverFrameIndex('angry', 0)).toBe(7)
+    expect(selectFallRecoverFrameIndex('angry', 0.5)).toBe(7)
+    expect(selectFallRecoverFrameIndex('angry', 1.35)).toBe(7)
+  })
+
+  it('clamps negative and non-finite time to the start of each arc', () => {
+    expect(selectFallRecoverFrameIndex('fallOnFloor', -3)).toBe(0)
+    expect(selectFallRecoverFrameIndex('getUpPush', -0.5)).toBe(2)
+    expect(selectFallRecoverFrameIndex('dustOff', -0.01)).toBe(4)
+    expect(selectFallRecoverFrameIndex('angry', Number.NaN)).toBe(7) // time is irrelevant
+    expect(selectFallRecoverFrameIndex('dustOff', Number.NaN)).toBe(4)
+    expect(selectFallRecoverFrameIndex('fallOnFloor', Number.NaN)).toBe(0)
+    expect(selectFallRecoverFrameIndex('fallOnFloor', Number.POSITIVE_INFINITY)).toBe(0)
   })
 })
