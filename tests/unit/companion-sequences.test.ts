@@ -96,6 +96,25 @@ describe('On-twos action sequence engine (companion-sequences, 007b)', () => {
     expect(sampleOnTwosFrame(16 / 24, 16, 24)).toBe(0) // wrap
   })
 
+  it('hits all 3 sit frames in order across one 360ms beat at 8.5 fps (batch 12)', () => {
+    const SIT_FPS = 8.5
+    const beatSec = 0.36
+    const forward: number[] = []
+    const reversed: number[] = []
+    // Sample every animation frame across [0, 0.36): each painted sit frame
+    // must own at least one full ~117.6ms slot, played in order.
+    for (let t = 0; t < beatSec; t += 1 / 60) {
+      forward.push(sampleOnTwosFrame(t, 3, SIT_FPS, false, false))
+      reversed.push(sampleOnTwosFrame(t, 3, SIT_FPS, false, true))
+    }
+    expect([...new Set(forward)], 'crouchToSit order').toEqual([0, 1, 2])
+    expect([...new Set(reversed)], 'crouchToStand order').toEqual([2, 1, 0])
+    // The whole run fits inside the 360ms state-machine timeout
+    // (3 / 8.5 ≈ 353ms), so frame 3 is never cut off mid-read.
+    expect(sampleOnTwosFrame(0.355, 3, SIT_FPS, false, false)).toBe(2)
+    expect(sampleOnTwosFrame(0.355, 3, SIT_FPS, false, true)).toBe(0)
+  })
+
   it('promotes all 27 approved action frames with exact paths and on-disk files', () => {
     // 007b batch 11 promotion: walk01..08, sitCard01..03, sitFloor01..03,
     // jump01..05 and fall01..08.webp (27 painted WebPs) are approved and

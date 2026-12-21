@@ -69,7 +69,6 @@ import {
 } from '@/lib/companion-warp'
 import {
   ACTION_SEQUENCES,
-  ON_TWOS_FPS,
   sampleOnTwosFrame,
   selectFallRecoverFrameIndex,
   selectJumpFrameIndex,
@@ -133,6 +132,18 @@ const STRIDE_PX = 82
 const MAX_PARTICLES = 16
 const PARTICLE_SLOTS = Array.from({ length: MAX_PARTICLES }, (_, i) => i)
 
+// 007b batch 12 acting beats: every painted hold/transition gets at least one
+// full 12 fps frame beat (three 8.5 fps sit frames fit in 360 ms with room to
+// spare), so no frame is cut off mid-read.
+/** Painted land-squat hold (jump05) after a floor jump touchdown. */
+const LAND_HOLD_SEC = 0.24
+/** Painted perch-settle run (sitCard01..03) after landing on a card. */
+const PERCH_SETTLE_SEC = 0.36
+/** State-machine timeout for crouchToSit / crouchToStand. */
+const SIT_TRANSITION_MS = 360
+/** Sit frame rate: 3 frames × 1/8.5 s ≈ 0.353 s < 360 ms. */
+const SIT_TRANSITION_FPS = 8.5
+
 /**
  * 007b on-twos: which painted action sequence each activity belongs to. The
  * dock asks the warp canvas to lazily fetch that sequence's frames the first
@@ -143,7 +154,9 @@ const PARTICLE_SLOTS = Array.from({ length: MAX_PARTICLES }, (_, i) => i)
 const ACTIVITY_SEQUENCE: Partial<Record<MascotActivity, ActionSequenceId>> = {
   walk: 'walk',
   jump: 'jump',
-  thrown: 'jump',
+  // Batch 12: a throw is a startled flight, not a happy jump — preload the
+  // fall01..08 recovery so the crash arc is painted the instant it starts.
+  thrown: 'fallRecover',
   fallOnFloor: 'fallRecover',
   getUpPush: 'fallRecover',
   dustOff: 'fallRecover',
@@ -413,6 +426,10 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       /** 007b on-twos painted action frame; the canvas falls back to `poseId`
        *  until this frame is fully decoded. */
       overrideSrc?: string,
+      /** Batch 12: draw the painted frame whole (no strip warp) — painted
+       *  acting frames carry their own anatomy, so slicing them with the
+       *  fallback pose's landmarks glitches a line across the drawing. */
+      fullFrame = false,
     ) => {
       const box = spriteBoxRef.current
       if (!box) return
@@ -474,7 +491,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
           isAirborne: !b.grounded,
           enableBreathing: true,
         })
-        warpCanvasRef.current?.draw(poseId, warpInputs, facing, activity, overrideSrc)
+        warpCanvasRef.current?.draw(poseId, warpInputs, facing, activity, overrideSrc, fullFrame)
       }
     },
     [],
@@ -506,6 +523,11 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     }
     walkTargetRef.current = null
     crouchTimerRef.current = null
+    // Batch 12: a teleport to the corner invalidates any painted land/perch
+    // hold still on the clock — otherwise a stale jump05/sitCard frame keeps
+    // playing over the new idle position.
+    landHoldUntilRef.current = 0
+    perchSettleUntilRef.current = 0
     walkPhaseRef.current = 0
     prevWalkSlotRef.current = -1
     pendulumRef.current = createPendulum()
@@ -725,9 +747,9 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     } else if (activity === 'angry') {
       id = window.setTimeout(() => actor.send({ type: 'CALM_DOWN' }), 1_350)
     } else if (activity === 'crouchToSit') {
-      id = window.setTimeout(() => actor.send({ type: 'FINISH_CROUCH' }), 240)
+      id = window.setTimeout(() => actor.send({ type: 'FINISH_CROUCH' }), SIT_TRANSITION_MS)
     } else if (activity === 'crouchToStand') {
-      id = window.setTimeout(() => actor.send({ type: 'CALM_DOWN' }), 240)
+      id = window.setTimeout(() => actor.send({ type: 'CALM_DOWN' }), SIT_TRANSITION_MS)
     } else if (activity === 'glassesOnTransition') {
       id = window.setTimeout(() => actor.send({ type: 'SHADES_SETTLED' }), 520)
     } else if (activity === 'coolGuide' && !bodyRef.current.perchId) {
@@ -793,7 +815,14 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
           crouchOverrideSrc =
             ACTION_SEQUENCES.jump.frameUrls[selectJumpFrameIndex(0, 'anticipation')]
         }
-        renderSpriteDom('crouchDown', curFacing, act, sq.sx, sq.sy, 2, 0, crouchOverrideSrc)
+        // Batch 12: the painted crouch (jump01) already carries its own squash
+        // and lean, so warp mode draws it flat and un-sliced; only the pose
+        // fallback keeps the CSS squash + 2° tilt.
+        if (crouchOverrideSrc) {
+          renderSpriteDom('crouchDown', curFacing, act, 1, 1, 0, 0, crouchOverrideSrc, true)
+        } else {
+          renderSpriteDom('crouchDown', curFacing, act, sq.sx, sq.sy, 2, 0)
+        }
         if (c.remaining <= 0) {
           crouchTimerRef.current = null
           b.grounded = false
@@ -928,15 +957,22 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         bodyRef.current = stepped
         stepSquashSpring(sq, dt)
 
-        const airTilt = Math.max(-18, Math.min(18, stepped.vx * 0.022))
         setActivePoseDirect('jumpFall')
-        // 007b batch 11: painted airborne frames track the real physics —
-        // takeoff while rising fast, apex tuck near the top, falling after —
-        // in living warp mode only; thrown and jumped share the same mapping.
-        const airOverrideSrc = useWarpRef.current
-          ? ACTION_SEQUENCES.jump.frameUrls[selectJumpFrameIndex(stepped.vy, 'airborne')]
-          : undefined
-        renderSpriteDom('jumpFall', curFacing, act, sq.sx, sq.sy, 0, airTilt, airOverrideSrc)
+        // 007b batch 12: only a real jump plays the painted happy jump arc —
+        // a throw shows the startled `jumpFall` pose (fallRecover preloads for
+        // the landing instead), never smiling jump02..04 mid-flight. Painted
+        // frames draw flat and un-sliced; the pose keeps squash + tilt.
+        const airOverrideSrc =
+          useWarpRef.current && act === 'jump'
+            ? ACTION_SEQUENCES.jump.frameUrls[selectJumpFrameIndex(stepped.vy, 'airborne')]
+            : undefined
+        if (airOverrideSrc) {
+          const airTilt = Math.max(-6, Math.min(6, stepped.vx * 0.012))
+          renderSpriteDom('jumpFall', curFacing, act, 1, 1, 0, airTilt, airOverrideSrc, true)
+        } else {
+          const airTilt = Math.max(-10, Math.min(10, stepped.vx * 0.015))
+          renderSpriteDom('jumpFall', curFacing, act, sq.sx, sq.sy, 0, airTilt)
+        }
 
         if (stepped.grounded) {
           const impact = Math.max(0.1, Math.min(0.25, Math.abs(preVy) / 1450))
@@ -946,8 +982,8 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
           // 007b batch 11: bridge holds so the painted land squash (jump05)
           // on the floor, or the painted perch settle (sitCard run), reads
           // clearly right after touchdown before the next activity pose.
-          if (!thrown && !stepped.perchId) landHoldUntilRef.current = elapsed + 0.16
-          if (!thrown && stepped.perchId) perchSettleUntilRef.current = elapsed + 0.25
+          if (!thrown && !stepped.perchId) landHoldUntilRef.current = elapsed + LAND_HOLD_SEC
+          if (!thrown && stepped.perchId) perchSettleUntilRef.current = elapsed + PERCH_SETTLE_SEC
           emitDustBurst(stepped.x, stepped.y, thrown ? 8 : 5, thrown ? 140 : 105)
 
           const pTarget = walkTargetRef.current?.perchTarget
@@ -1073,9 +1109,9 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
           overrideSrc =
             ACTION_SEQUENCES.sitCard.frameUrls[
               sampleOnTwosFrame(
-                elapsed - (perchSettleUntilRef.current - 0.25),
+                elapsed - (perchSettleUntilRef.current - PERCH_SETTLE_SEC),
                 3,
-                ON_TWOS_FPS,
+                SIT_TRANSITION_FPS,
                 false,
                 false,
               )
@@ -1083,7 +1119,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         } else if (act === 'crouchToSit' || act === 'crouchToStand') {
           overrideSrc =
             ACTION_SEQUENCES.sitFloor.frameUrls[
-              sampleOnTwosFrame(elapsedInAct, 3, ON_TWOS_FPS, false, act === 'crouchToStand')
+              sampleOnTwosFrame(elapsedInAct, 3, SIT_TRANSITION_FPS, false, act === 'crouchToStand')
             ]
         } else if (
           act === 'fallOnFloor' ||
@@ -1096,16 +1132,23 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
               selectFallRecoverFrameIndex(act, elapsedInAct)
             ]
         }
-        renderSpriteDom(
-          curPose,
-          curFacing,
-          act,
-          sq.sx * hoverScale,
-          sq.sy * hoverScale,
-          alive.ty - breathTy,
-          alive.rotDeg,
-          overrideSrc,
-        )
+        // Batch 12: painted acting frames already carry their own squash, tilt
+        // and anatomy, so an active override draws flat and un-sliced (zero
+        // double warp, zero breath offset) — only the living pose keeps the
+        // squash + hover + glance + breath warp.
+        if (overrideSrc) {
+          renderSpriteDom(curPose, curFacing, act, 1, 1, 0, 0, overrideSrc, true)
+        } else {
+          renderSpriteDom(
+            curPose,
+            curFacing,
+            act,
+            sq.sx * hoverScale,
+            sq.sy * hoverScale,
+            alive.ty - breathTy,
+            alive.rotDeg,
+          )
+        }
       } else {
         renderSpriteDom(
           curPose,
@@ -1298,6 +1341,9 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       d.dragging = true
       walkTargetRef.current = null
       crouchTimerRef.current = null
+      // Batch 12: grabbing him cancels any painted hold mid-read.
+      landHoldUntilRef.current = 0
+      perchSettleUntilRef.current = 0
       wasThrownRef.current = false
       pendulumRef.current = createPendulum()
       impulseSquash(squashRef.current, 0.94, 1.07)
@@ -1354,6 +1400,9 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     bodyRef.current.vy = vy
     bodyRef.current.grounded = false
     wasThrownRef.current = true
+    // Batch 12: the throw invalidates any painted hold still on the clock.
+    landHoldUntilRef.current = 0
+    perchSettleUntilRef.current = 0
     pendulumRef.current = createPendulum()
     impulseSquash(squashRef.current, 0.9, 1.12)
     perchesRef.current = scanVisiblePerches()

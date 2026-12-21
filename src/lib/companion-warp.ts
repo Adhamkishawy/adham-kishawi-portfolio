@@ -217,6 +217,64 @@ export function computeWarpStrips(
   return strips
 }
 
+/** One stitched destination rect in integer backing-store device pixels. */
+export interface StitchedStripRect {
+  /** Index into the source `strips` array. */
+  srcSy: number
+  srcSh: number
+  scaleX: number
+  dx: number
+  /** Integer backing-store pixel top edge (inclusive). */
+  y0: number
+  /** Integer backing-store pixel bottom edge (exclusive). */
+  y1: number
+  /** Exact height `y1 - y0` in device pixels (> 0). */
+  dh: number
+}
+
+/**
+ * Converts float warp strips into edge-stitched integer backing-store device
+ * pixel rows spanning `0..canvasH` (`Math.round(WARP_SPRITE_H * dpr)`), so
+ * neighboring strips share zero transparent gaps and zero double-alpha overlaps
+ * across any DPR (including fractional Windows 1.25 / 1.5 scaling).
+ *
+ * Row `i` owns `edge[i]..edge[i+1]` where `edge[i]` is the warped top of strip
+ * `i` rounded to whole device pixels (clamped into the canvas). A monotonic
+ * cursor guarantees `rects[0].y0 === 0`, `rects.at(-1).y1 === canvasH`,
+ * `rects[k].y1 === rects[k + 1].y0`, and `dh > 0` for every emitted rect.
+ */
+export function computeStitchedStripRects(
+  strips: readonly StripRowSample[],
+  dpr: number,
+  canvasH: number = Math.round(WARP_SPRITE_H * dpr),
+): StitchedStripRect[] {
+  if (strips.length === 0) return []
+  const safeDpr = !Number.isFinite(dpr) || dpr <= 0 ? 1 : dpr
+  const targetH = !Number.isFinite(canvasH) || canvasH <= 0
+    ? Math.round(WARP_SPRITE_H * safeDpr)
+    : canvasH
+  // Warped top edge of every strip, rounded to a whole device-pixel row.
+  const edges = new Array<number>(strips.length + 1)
+  edges[0] = 0
+  for (let i = 1; i < strips.length; i++) {
+    edges[i] = clamp(Math.round((strips[i].sy + strips[i].dy) * safeDpr), 0, targetH)
+  }
+  edges[strips.length] = targetH
+  const rects: StitchedStripRect[] = []
+  let cursor = 0
+  for (let i = 0; i < strips.length; i++) {
+    const s = strips[i]
+    const y0 = cursor
+    // Math.max keeps the cursor monotonic even under extreme negative shifts;
+    // the final edge is `targetH` so the last emitted row always reaches it.
+    const y1 = Math.max(y0, edges[i + 1])
+    if (y1 <= y0) continue
+    cursor = y1
+    rects.push({ srcSy: s.sy, srcSh: s.sh, scaleX: s.scaleX, dx: s.dx, y0, y1, dh: y1 - y0 })
+  }
+  return rects
+}
+
 /** Runtime physics values ready to be converted into clamped `WarpInputs`. */
 export interface WarpMotionParams {
   timeSec: number

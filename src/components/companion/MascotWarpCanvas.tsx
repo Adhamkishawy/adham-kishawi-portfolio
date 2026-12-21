@@ -12,6 +12,7 @@ import { ACTION_SEQUENCES, type ActionSequenceId } from '@/lib/companion-sequenc
 import {
   WARP_SPRITE_H,
   WARP_SPRITE_W,
+  computeStitchedStripRects,
   computeWarpStrips,
   type WarpInputs,
 } from '@/lib/companion-warp'
@@ -24,6 +25,8 @@ export interface MascotWarpCanvasHandle {
     activity: MascotActivity,
     /** 007b on-twos painted action frame; drawn only once fully loaded. */
     overrideSrc?: string,
+    /** Draw the decoded painted frame in one un-sliced pass (no strip warp). */
+    fullFrame?: boolean,
   ) => boolean
   /** Lazily fetch one action's painted frames the first time it plays. */
   ensureActionLoaded: (action: ActionSequenceId) => void
@@ -118,8 +121,8 @@ const MascotWarpCanvas = forwardRef<MascotWarpCanvasHandle, MascotWarpCanvasProp
       if (!canvas) return
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       dprRef.current = dpr
-      canvas.width = WARP_SPRITE_W * dpr
-      canvas.height = WARP_SPRITE_H * dpr
+      canvas.width = Math.round(WARP_SPRITE_W * dpr)
+      canvas.height = Math.round(WARP_SPRITE_H * dpr)
       const ctx = canvas.getContext('2d')
       ctxRef.current = ctx
       if (!ctx) {
@@ -159,18 +162,20 @@ const MascotWarpCanvas = forwardRef<MascotWarpCanvasHandle, MascotWarpCanvasProp
         // `_facing`/`_activity` are part of the handle contract but flipping
         // is owned by the outer `.mascot-sprite-box` CSS (see docblock), so
         // they are intentionally unused here — exactly one flip, never two.
-        draw: (poseId, inputs, _facing, _activity, overrideSrc) => {
+        draw: (poseId, inputs, _facing, _activity, overrideSrc, fullFrame) => {
           const ctx = ctxRef.current
-          if (!ctx) return false
+          const canvas = canvasRef.current
+          if (!ctx || !canvas) return false
           const images = imagesRef.current
           const idleImg = images.get('idle')
           const isReady = (im: HTMLImageElement | undefined): im is HTMLImageElement =>
             Boolean(im && im.complete && im.naturalWidth > 0)
           // 007b on-twos: draw the painted action frame instead of the pose
           // sprite only when it is fully decoded — an in-flight frame never
-          // flashes; the warp below still uses the pose's landmarks.
+          // flashes; the fallback keeps the normal stitched warp.
           const seqImg = overrideSrc ? seqImagesRef.current.get(overrideSrc) : undefined
-          let img = isReady(seqImg) ? seqImg : (images.get(poseId) ?? idleImg)
+          const seqReady = isReady(seqImg)
+          let img = seqReady ? seqImg : (images.get(poseId) ?? idleImg)
           if (!img) {
             // Lazy safety net — mount already preloads every pose.
             startPoseLoad(poseId)
@@ -180,18 +185,31 @@ const MascotWarpCanvas = forwardRef<MascotWarpCanvasHandle, MascotWarpCanvasProp
             img = idleImg
             if (!isReady(img)) return false
           }
-          const strips = computeWarpStrips(poseId, inputs)
+          // Work in exact backing-store device pixels: the transform stays the
+          // identity so `computeStitchedStripRects` integer rows land on whole
+          // device pixels — zero fractional-DPR alpha seams between strips.
           const dpr = dprRef.current
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-          ctx.clearRect(0, 0, WARP_SPRITE_W, WARP_SPRITE_H)
+          ctx.setTransform(1, 0, 0, 1, 0, 0)
+          ctx.clearRect(0, 0, canvas.width, canvas.height)
+          ctx.imageSmoothingEnabled = true
+          ctx.imageSmoothingQuality = 'high'
           const imgW = img.naturalWidth
-          const syRatio = img.naturalHeight / WARP_SPRITE_H
-          for (const s of strips) {
-            const dw = WARP_SPRITE_W * s.scaleX
-            const destX = s.dx + (WARP_SPRITE_W - dw) * 0.5
-            const destY = s.sy + s.dy
-            const dh = s.sh * s.scaleY
-            ctx.drawImage(img, 0, s.sy * syRatio, imgW, s.sh * syRatio, destX, destY, dw, dh)
+          const imgH = img.naturalHeight
+          // Painted acting frames (sit / jump / fall) carry their own anatomy,
+          // so `fullFrame` draws them in one crisp un-sliced pass; only while
+          // still decoding does it fall back to the stitched pose warp below.
+          if (fullFrame && seqReady) {
+            ctx.drawImage(img, 0, 0, imgW, imgH, 0, 0, canvas.width, canvas.height)
+            return true
+          }
+          const strips = computeWarpStrips(poseId, inputs)
+          const rects = computeStitchedStripRects(strips, dpr, canvas.height)
+          const syRatio = imgH / WARP_SPRITE_H
+          const scaleXToW = canvas.width / WARP_SPRITE_W
+          for (const r of rects) {
+            const dw = WARP_SPRITE_W * r.scaleX * scaleXToW
+            const destX = r.dx * scaleXToW + (canvas.width - dw) * 0.5
+            ctx.drawImage(img, 0, r.srcSy * syRatio, imgW, r.srcSh * syRatio, destX, r.y0, dw, r.dh)
           }
           return true
         },

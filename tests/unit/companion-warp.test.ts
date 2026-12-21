@@ -5,6 +5,7 @@ import {
   POSE_LANDMARKS,
   WARP_SPRITE_H,
   WARP_STRIP_H,
+  computeStitchedStripRects,
   computeWarpInputsFromMotion,
   computeWarpStrips,
   createClothSway,
@@ -25,6 +26,14 @@ const MAX_INPUTS = {
   leanDeg: 12,
   collarTrailDeg: 14,
   clothSwayPx: 8,
+}
+
+const NEG_MAX_INPUTS = {
+  breathPhase: -1,
+  headTiltDeg: -6,
+  leanDeg: -12,
+  collarTrailDeg: -14,
+  clothSwayPx: -8,
 }
 
 const ZERO_INPUTS = {
@@ -275,5 +284,57 @@ describe('Canvas-2D strip soft-warp math (companion-warp, 007b)', () => {
     expect(smoothstep(0, 1, 0.5)).toBe(0.5)
     expect(smoothstep(0, 1, -3)).toBe(0)
     expect(smoothstep(0, 1, 7)).toBe(1)
+  })
+})
+
+describe('Edge-stitched device-pixel rows (computeStitchedStripRects, 007b batch 12)', () => {
+  it('returns [] for empty strips at any DPR', () => {
+    expect(computeStitchedStripRects([], 1)).toEqual([])
+    expect(computeStitchedStripRects([], 1.5)).toEqual([])
+  })
+
+  it('stitches gap-free integer rows for all 26 poses at every fractional DPR', () => {
+    for (const dpr of [1, 1.25, 1.5, 1.75, 2]) {
+      const targetH = Math.round(WARP_SPRITE_H * dpr)
+      for (const pose of ALL_IDS) {
+        for (const inputs of [MAX_INPUTS, NEG_MAX_INPUTS]) {
+          const rects = computeStitchedStripRects(computeWarpStrips(pose, inputs), dpr)
+          const label = `${pose} @dpr ${dpr}`
+          expect(rects.length, `${label} emitted rows`).toBeGreaterThan(0)
+          // Every coordinate is an exact finite integer device pixel.
+          for (const r of rects) {
+            expect(Number.isInteger(r.y0), `${label} y0 integer`).toBe(true)
+            expect(Number.isInteger(r.y1), `${label} y1 integer`).toBe(true)
+            expect(Number.isInteger(r.dh), `${label} dh integer`).toBe(true)
+            expect(r.dh, `${label} dh > 0`).toBeGreaterThan(0)
+            expect(r.dh, `${label} dh === y1 - y0`).toBe(r.y1 - r.y0)
+          }
+          // Full coverage: starts at 0, ends at the canvas height, and every
+          // neighbouring pair shares one exact edge — zero transparent gaps
+          // and zero double-alpha overlaps between strips.
+          expect(rects[0].y0, `${label} first y0`).toBe(0)
+          expect(rects.at(-1)!.y1, `${label} last y1`).toBe(targetH)
+          for (let k = 0; k + 1 < rects.length; k++) {
+            expect(rects[k].y1, `${label} seam ${k}`).toBe(rects[k + 1].y0)
+          }
+        }
+      }
+    }
+  })
+
+  it('falls back to a safe DPR of 1 for 0, negative and NaN device ratios', () => {
+    const strips = computeWarpStrips('idle', MAX_INPUTS)
+    for (const badDpr of [0, -1.25, Number.NaN]) {
+      const rects = computeStitchedStripRects(strips, badDpr)
+      expect(rects.length, `dpr ${badDpr} emitted rows`).toBeGreaterThan(0)
+      expect(rects[0].y0, `dpr ${badDpr} first y0`).toBe(0)
+      expect(rects.at(-1)!.y1, `dpr ${badDpr} last y1`).toBe(WARP_SPRITE_H)
+      for (let k = 0; k + 1 < rects.length; k++) {
+        expect(rects[k].y1, `dpr ${badDpr} seam ${k}`).toBe(rects[k + 1].y0)
+      }
+      for (const r of rects) {
+        expect(r.dh, `dpr ${badDpr} dh > 0`).toBeGreaterThan(0)
+      }
+    }
   })
 })
