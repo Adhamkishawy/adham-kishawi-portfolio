@@ -115,10 +115,11 @@ describe('On-twos action sequence engine (companion-sequences, 007b)', () => {
     expect(sampleOnTwosFrame(0.518, 3, SIT_FPS, false, true)).toBe(0)
   })
 
-  it('promotes all 27 approved action frames with exact paths and on-disk files', () => {
+  it('promotes all 33 approved action frames with exact paths and on-disk files', () => {
     // 007b batch 11 promotion: walk01..08, sitCard01..03, sitFloor01..03,
-    // jump01..05 and fall01..08.webp (27 painted WebPs) are approved and
-    // shipped from `public/studio/mascot/`.
+    // jump01..05 and fall01..08.webp (27 painted WebPs); batch 14 adds the 6
+    // painted fall in-betweens fall01b/02b/03b/04b/06b/07b.webp — 33 total,
+    // all approved and shipped from `public/studio/mascot/`.
     const expected: Record<ActionSequenceId, readonly string[]> = {
       walk: [
         '/studio/mascot/walk01.webp',
@@ -149,12 +150,18 @@ describe('On-twos action sequence engine (companion-sequences, 007b)', () => {
       ],
       fallRecover: [
         '/studio/mascot/fall01.webp',
+        '/studio/mascot/fall01b.webp',
         '/studio/mascot/fall02.webp',
+        '/studio/mascot/fall02b.webp',
         '/studio/mascot/fall03.webp',
+        '/studio/mascot/fall03b.webp',
         '/studio/mascot/fall04.webp',
+        '/studio/mascot/fall04b.webp',
         '/studio/mascot/fall05.webp',
         '/studio/mascot/fall06.webp',
+        '/studio/mascot/fall06b.webp',
         '/studio/mascot/fall07.webp',
+        '/studio/mascot/fall07b.webp',
         '/studio/mascot/fall08.webp',
       ],
     }
@@ -171,8 +178,8 @@ describe('On-twos action sequence engine (companion-sequences, 007b)', () => {
         expect(size, `${url} < 18 KB`).toBeLessThan(18_000)
       }
     }
-    // 8 + 3 + 3 + 5 + 8: every painted 007b WebP is live in the dock.
-    expect(promotedTotal).toBe(27)
+    // 8 + 3 + 3 + 5 + 14: every painted 007b WebP is live in the dock.
+    expect(promotedTotal).toBe(33)
     // In-flight safety: an unloaded painted frame still resolves to the pose
     // sprite, so a decoding cycle never flashes or stalls.
     const fallback = resolveSequenceFrameSrc(ACTION_SEQUENCES.walk, 2, new Set())
@@ -251,42 +258,71 @@ describe('Jump frame selection (selectJumpFrameIndex, 007b batch 11)', () => {
   })
 })
 
-describe('Fall-recover acting arc (selectFallRecoverFrameIndex, 007b batch 13)', () => {
-  it('plays the 2-beat fallOnFloor shock -> propped "really?!" arc', () => {
-    expect(selectFallRecoverFrameIndex('fallOnFloor', 0)).toBe(0) // shock!
-    expect(selectFallRecoverFrameIndex('fallOnFloor', 0.47)).toBe(0) // still frame 0
-    expect(selectFallRecoverFrameIndex('fallOnFloor', 0.48)).toBe(1) // propped up
-    expect(selectFallRecoverFrameIndex('fallOnFloor', 1.25)).toBe(1) // activity ends
+describe('Fall-recover acting arc (selectFallRecoverFrameIndex, 007b batches 13-14)', () => {
+  it('plays the 4-beat fallOnFloor impact -> wince -> "really?!" -> fold arc', () => {
+    expect(selectFallRecoverFrameIndex('fallOnFloor', 0)).toBe(0) // impact shudder
+    expect(selectFallRecoverFrameIndex('fallOnFloor', 0.27)).toBe(0) // still frame 0
+    expect(selectFallRecoverFrameIndex('fallOnFloor', 0.28)).toBe(1) // rolling-up wince
+    expect(selectFallRecoverFrameIndex('fallOnFloor', 0.47)).toBe(1)
+    expect(selectFallRecoverFrameIndex('fallOnFloor', 0.48)).toBe(2) // propped "really?!"
+    expect(selectFallRecoverFrameIndex('fallOnFloor', 0.91)).toBe(2)
+    expect(selectFallRecoverFrameIndex('fallOnFloor', 0.92)).toBe(3) // folding legs sideways
+    expect(selectFallRecoverFrameIndex('fallOnFloor', 1.25)).toBe(3) // activity ends
   })
 
-  it('plays the 2-beat getUpPush kneel -> grumpy rise arc', () => {
-    expect(selectFallRecoverFrameIndex('getUpPush', 0)).toBe(2) // stern kneel
-    expect(selectFallRecoverFrameIndex('getUpPush', 0.45)).toBe(2)
-    expect(selectFallRecoverFrameIndex('getUpPush', 0.46)).toBe(3) // grumpy rise
-    expect(selectFallRecoverFrameIndex('getUpPush', 0.92)).toBe(3)
+  it('plays the 4-beat getUpPush kneel -> lunge -> push -> rise arc', () => {
+    expect(selectFallRecoverFrameIndex('getUpPush', 0)).toBe(4) // stern kneel
+    expect(selectFallRecoverFrameIndex('getUpPush', 0.22)).toBe(4)
+    expect(selectFallRecoverFrameIndex('getUpPush', 0.23)).toBe(5) // mid-push lunge
+    expect(selectFallRecoverFrameIndex('getUpPush', 0.45)).toBe(5)
+    expect(selectFallRecoverFrameIndex('getUpPush', 0.46)).toBe(6) // crouched push
+    expect(selectFallRecoverFrameIndex('getUpPush', 0.68)).toBe(6)
+    expect(selectFallRecoverFrameIndex('getUpPush', 0.69)).toBe(7) // rising upright
+    expect(selectFallRecoverFrameIndex('getUpPush', 0.92)).toBe(7)
   })
 
-  it('plays the 3-beat dustOff stand -> sleeve -> trousers arc', () => {
-    expect(selectFallRecoverFrameIndex('dustOff', 0)).toBe(4) // exasperated stand
-    expect(selectFallRecoverFrameIndex('dustOff', 0.34)).toBe(4)
-    expect(selectFallRecoverFrameIndex('dustOff', 0.35)).toBe(5) // brush sleeve
-    expect(selectFallRecoverFrameIndex('dustOff', 0.99)).toBe(5)
-    expect(selectFallRecoverFrameIndex('dustOff', 1.0)).toBe(6) // brush trousers
-    expect(selectFallRecoverFrameIndex('dustOff', 1.65)).toBe(6)
+  it('alternates crisp sleeve 9<->10 and trouser 11<->12 brush beats on the dustOff arc', () => {
+    expect(selectFallRecoverFrameIndex('dustOff', 0)).toBe(8) // exasperated stand
+    expect(selectFallRecoverFrameIndex('dustOff', 0.34)).toBe(8)
+    // Sleeve window [0.35, 1.0): 3 crisp strokes, 9 <-> 10 at 0.11s beat steps.
+    expect(selectFallRecoverFrameIndex('dustOff', 0.35)).toBe(9)
+    expect(selectFallRecoverFrameIndex('dustOff', 0.405)).toBe(9) // beat A
+    expect(selectFallRecoverFrameIndex('dustOff', 0.515)).toBe(10) // beat B
+    expect(selectFallRecoverFrameIndex('dustOff', 0.625)).toBe(9) // beat A
+    expect(selectFallRecoverFrameIndex('dustOff', 0.99)).toBe(10)
+    // Trouser window [1.0, 1.65): 3 crisp strokes, 11 <-> 12.
+    expect(selectFallRecoverFrameIndex('dustOff', 1.0)).toBe(11)
+    expect(selectFallRecoverFrameIndex('dustOff', 1.055)).toBe(11) // beat A
+    expect(selectFallRecoverFrameIndex('dustOff', 1.165)).toBe(12) // beat B
+    expect(selectFallRecoverFrameIndex('dustOff', 1.275)).toBe(11) // beat A
+    expect(selectFallRecoverFrameIndex('dustOff', 1.65)).toBe(12) // activity ends
   })
 
   it('holds the dry unimpressed side-eye for the whole angry beat', () => {
-    expect(selectFallRecoverFrameIndex('angry', 0)).toBe(7)
-    expect(selectFallRecoverFrameIndex('angry', 0.5)).toBe(7)
-    expect(selectFallRecoverFrameIndex('angry', 1.45)).toBe(7)
+    expect(selectFallRecoverFrameIndex('angry', 0)).toBe(13)
+    expect(selectFallRecoverFrameIndex('angry', 0.5)).toBe(13)
+    expect(selectFallRecoverFrameIndex('angry', 1.45)).toBe(13)
+  })
+
+  it('covers every one of the 14 painted frames across the full recovery arc', () => {
+    // Sampled at animation-frame rate across all four activities: every index
+    // 0..13 must own at least one slot of the physical acting curve.
+    const seen = new Set<number>()
+    for (let t = 0; t <= 1.25; t += 1 / 60) seen.add(selectFallRecoverFrameIndex('fallOnFloor', t))
+    for (let t = 0; t <= 0.92; t += 1 / 60) seen.add(selectFallRecoverFrameIndex('getUpPush', t))
+    for (let t = 0; t <= 1.65; t += 1 / 60) seen.add(selectFallRecoverFrameIndex('dustOff', t))
+    for (let t = 0; t <= 1.45; t += 1 / 60) seen.add(selectFallRecoverFrameIndex('angry', t))
+    expect([...seen].sort((a, b) => a - b)).toEqual([
+      0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,
+    ])
   })
 
   it('clamps negative and non-finite time to the start of each arc', () => {
     expect(selectFallRecoverFrameIndex('fallOnFloor', -3)).toBe(0)
-    expect(selectFallRecoverFrameIndex('getUpPush', -0.5)).toBe(2)
-    expect(selectFallRecoverFrameIndex('dustOff', -0.01)).toBe(4)
-    expect(selectFallRecoverFrameIndex('angry', Number.NaN)).toBe(7) // time is irrelevant
-    expect(selectFallRecoverFrameIndex('dustOff', Number.NaN)).toBe(4)
+    expect(selectFallRecoverFrameIndex('getUpPush', -0.5)).toBe(4)
+    expect(selectFallRecoverFrameIndex('dustOff', -0.01)).toBe(8)
+    expect(selectFallRecoverFrameIndex('angry', Number.NaN)).toBe(13) // time is irrelevant
+    expect(selectFallRecoverFrameIndex('dustOff', Number.NaN)).toBe(8)
     expect(selectFallRecoverFrameIndex('fallOnFloor', Number.NaN)).toBe(0)
     expect(selectFallRecoverFrameIndex('fallOnFloor', Number.POSITIVE_INFINITY)).toBe(0)
   })

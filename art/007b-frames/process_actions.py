@@ -1,18 +1,19 @@
-"""Cut, normalize, and QA the 19 hand-painted 007b action frames (Pillow + NumPy only).
+"""Cut, normalize, and QA the 25 hand-painted 007b action frames (Pillow + NumPy only).
 
 Matting & halo-decontamination helpers are imported from the proven process_walk.py
 pipeline (sample_paper_color / border_flood_bg / remove_small_islands /
 decontaminate_and_feather) — do NOT fork that logic here.
 
 Inputs:
-  - art/007b-frames/sources/actions/*.jpg  (19 hand-painted frames:
-    sitCard01..03, sitFloor01..03, jump01..05, fall01..08)
+  - art/007b-frames/sources/actions/*.jpg  (25 hand-painted frames:
+    sitCard01..03, sitFloor01..03, jump01..05, fall01..08 + 6 in-betweens
+    fall01b, fall02b, fall03b, fall04b, fall06b, fall07b)
   - public/studio/mascot/*.webp            (reference sprites for the contact sheet)
 
 Outputs:
   - art/007b-frames/out/<id>.webp (240x320 RGBA WebP, lossless=False quality=88 method=6)
   - art/007b-frames/out/actions_qa_report.json
-  - art/007b-frames/out/actions-contact-sheet.png (light + dark QA sheet, 3 tiers)
+  - art/007b-frames/out/actions-contact-sheet.png (light + dark QA sheet, 4 tiers)
 """
 
 from __future__ import annotations
@@ -59,14 +60,20 @@ FRAMES: list[tuple[str, int, int]] = [
     ('jump03', 204, 266),  # airborne apex tuck
     ('jump04', 248, 284),  # matches jumpFall.webp y=36..282
     ('jump05', 246, 308),
-    ('fall01', 186, 308),  # matches fallOnFloor.webp h=183
+    ('fall01', 186, 308),   # matches fallOnFloor.webp h=183
+    ('fall01b', 188, 308),  # rolling up recovery beat
     ('fall02', 190, 308),
-    ('fall03', 202, 308),  # matches getUpPush.webp h=195
+    ('fall02b', 198, 308),  # folding legs sideways toward kneel
+    ('fall03', 202, 308),   # matches getUpPush.webp h=195
+    ('fall03b', 224, 308),  # mid-push lunge, back knee lifted
     ('fall04', 244, 308),
+    ('fall04b', 260, 308),  # rising nearly upright
     ('fall05', 274, 308),
-    ('fall06', 283, 308),  # matches dustOff.webp h=283
+    ('fall06', 283, 308),   # matches dustOff.webp h=283
+    ('fall06b', 283, 308),  # brush sleeve beat B
     ('fall07', 264, 308),
-    ('fall08', 283, 308),  # matches angry.webp / idle.webp h=284
+    ('fall07b', 264, 308),  # brush trousers beat B
+    ('fall08', 283, 308),   # matches angry.webp / idle.webp h=284
 ]
 
 LIGHT_BG = (247, 243, 234)  # cream paper
@@ -286,7 +293,7 @@ def process_frame(frame_id: str, target_h: int, bottom_y: int) -> tuple[Image.Im
 
 
 def build_contact_sheet(tiers: list[list[tuple[str, Image.Image]]], out_path: Path) -> None:
-    """Render 3 tiers x 2 rows (Light #F7F3EA + Dark #181C24) with a red baseline at y=308."""
+    """Render 4 tiers x 2 rows (Light #F7F3EA + Dark #181C24) with a red baseline at y=308."""
     cw, ch = 180, 240
     scale = cw / CANVAS_W
     pad = 12
@@ -322,7 +329,7 @@ def build_contact_sheet(tiers: list[list[tuple[str, Image.Image]]], out_path: Pa
             ty += ch + label_h + pad
         ty += tier_gap
     # Layout sanity: content (minus trailing tier gap) fits the canvas, every row is
-    # inside [0, sheet_h], and no two of the 6 rows overlap (Light+Dark x 3 tiers).
+    # inside [0, sheet_h], and no two of the 8 rows overlap (Light+Dark x 4 tiers).
     assert ty - tier_gap <= sheet_h, f'contact-sheet rows overflow height: {ty - tier_gap} > {sheet_h}'
     for y0, y1 in row_rects:
         assert 0 <= y0 and y1 <= sheet_h, f'row {y0}..{y1} outside canvas 0..{sheet_h}'
@@ -390,12 +397,20 @@ def main() -> None:
         [
             ('fallOnFloor (ref)', ref('fallOnFloor')),
             ('fall01', by_id['fall01']),
+            ('fall01b', by_id['fall01b']),
             ('fall02', by_id['fall02']),
+            ('fall02b', by_id['fall02b']),
             ('fall03', by_id['fall03']),
+            ('fall03b', by_id['fall03b']),
             ('fall04', by_id['fall04']),
+            ('fall04b', by_id['fall04b']),
+        ],
+        [
             ('fall05', by_id['fall05']),
             ('fall06', by_id['fall06']),
+            ('fall06b', by_id['fall06b']),
             ('fall07', by_id['fall07']),
+            ('fall07b', by_id['fall07b']),
             ('fall08', by_id['fall08']),
         ],
     ]
@@ -420,7 +435,7 @@ def main() -> None:
     if failures:
         print(f'QA GATE FAILED: {failures}', file=sys.stderr)
         sys.exit(1)
-    print('QA GATE PASSED: all 19 frames clean.')
+    print('QA GATE PASSED: all 25 frames clean.')
 
 
 if __name__ == '__main__':

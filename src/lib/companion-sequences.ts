@@ -54,9 +54,10 @@ export const ACTION_SEQUENCES: Record<ActionSequenceId, ActionSequenceDef> = {
       '/studio/mascot/walk08.webp',
     ],
   },
-  // sitCard01..03 / sitFloor01..03 / jump01..05 / fall01..08.webp: the 19
-  // verified 007b action WebPs (~191.4 KB total, zero shirt holes, zero
-  // dark-mode halo), promoted to `public/studio/mascot/` in 007b batch 11.
+  // sitCard01..03 / sitFloor01..03 / jump01..05 / fall01..08 + the 6 painted
+  // in-betweens fall01b/02b/03b/04b/06b/07b.webp: the 25 verified 007b action
+  // WebPs (~254.8 KB total, zero shirt holes, zero dark-mode halo), promoted to
+  // `public/studio/mascot/` in 007b batches 11 (19) and 14 (in-betweens).
   sitCard: {
     id: 'sitCard',
     fps: ON_TWOS_FPS,
@@ -103,12 +104,18 @@ export const ACTION_SEQUENCES: Record<ActionSequenceId, ActionSequenceDef> = {
     fallbackPoses: ['fallOnFloor', 'getUpPush', 'dustOff', 'dustOffB'],
     frameUrls: [
       '/studio/mascot/fall01.webp',
+      '/studio/mascot/fall01b.webp',
       '/studio/mascot/fall02.webp',
+      '/studio/mascot/fall02b.webp',
       '/studio/mascot/fall03.webp',
+      '/studio/mascot/fall03b.webp',
       '/studio/mascot/fall04.webp',
+      '/studio/mascot/fall04b.webp',
       '/studio/mascot/fall05.webp',
       '/studio/mascot/fall06.webp',
+      '/studio/mascot/fall06b.webp',
       '/studio/mascot/fall07.webp',
+      '/studio/mascot/fall07b.webp',
       '/studio/mascot/fall08.webp',
     ],
   },
@@ -151,27 +158,45 @@ export function selectJumpFrameIndex(vy: number, phase: JumpPhase): number {
 export type FallRecoverActivity = 'fallOnFloor' | 'getUpPush' | 'dustOff' | 'angry'
 
 /**
- * Maps the post-throw recovery activities to the 8-frame upset acting sequence.
- * Batch 13 split points match the physical acting curves in
- * `computePaintedActionTransform` so each painted frame owns the beat its
- * motion curve is driving:
- * fallOnFloor (1.25s): 0 shock impact+shudder -> 1 propped "really?!" exhale
- * getUpPush   (0.92s): 2 stern kneel coil -> 3 effortful rise
- * dustOff     (1.65s): 4 exhale settle -> 5 brush sleeve x3 -> 6 brush trousers x3
- * angry       (1.45s): 7 dry unimpressed side-eye glare
+ * Maps the post-throw recovery activities to the 14-frame upset acting arc
+ * (8 key poses + 6 painted in-betweens, 007b batch 14). Batch 13 split points
+ * match the physical acting curves in `computePaintedActionTransform` so each
+ * painted frame owns the beat its motion curve is driving:
+ * fallOnFloor (1.25s): 0 shock impact+shudder -> 1 rolling-up wince ->
+ *   2 propped "really?!" -> 3 folding legs sideways toward kneel
+ * getUpPush   (0.92s): 4 stern kneel coil -> 5 mid-push lunge ->
+ *   6 crouched push -> 7 rising nearly upright
+ * dustOff     (1.65s): 8 exhale settle -> 9/10 brush sleeve x3 ->
+ *   11/12 brush trousers x3
+ * angry       (1.45s): 13 dry unimpressed side-eye glare
  */
 export function selectFallRecoverFrameIndex(
   activity: FallRecoverActivity,
   elapsedInActivitySec: number,
 ): number {
   const t = Number.isFinite(elapsedInActivitySec) ? Math.max(0, elapsedInActivitySec) : 0
-  if (activity === 'fallOnFloor') return t < 0.48 ? 0 : 1
-  if (activity === 'getUpPush') return t < 0.46 ? 2 : 3
-  if (activity === 'dustOff') {
-    if (t < 0.35) return 4
-    return t < 1.0 ? 5 : 6
+  if (activity === 'fallOnFloor') {
+    if (t < 0.28) return 0 // fall01: impact bounce + shudder
+    if (t < 0.48) return 1 // fall01b: rolling up wince
+    if (t < 0.92) return 2 // fall02: propped "really?!"
+    return 3 // fall02b: folding legs sideways toward kneel
   }
-  return 7
+  if (activity === 'getUpPush') {
+    if (t < 0.23) return 4 // fall03: stern kneel
+    if (t < 0.46) return 5 // fall03b: mid-push lunge, back knee lifted
+    if (t < 0.69) return 6 // fall04: crouched push
+    return 7 // fall04b: rising nearly upright
+  }
+  if (activity === 'dustOff') {
+    if (t < 0.35) return 8 // fall05: exasperated stand exhale
+    if (t < 1.0) {
+      // 3 crisp sleeve-brush strokes synced to sin(bt * pi * 6)
+      return Math.floor((t - 0.35) / 0.11) % 2 === 0 ? 9 : 10
+    }
+    // 3 crisp trouser-brush strokes synced to sin(bt * pi * 6)
+    return Math.floor((t - 1.0) / 0.11) % 2 === 0 ? 11 : 12
+  }
+  return 13 // fall08: dry unimpressed side-eye glare
 }
 
 /** Frame source resolution: painted sequence frame when ready, pose otherwise. */
