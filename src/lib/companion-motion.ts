@@ -226,6 +226,235 @@ export function stepMascotParticle(p: MascotParticle, dt: number): boolean {
   return true
 }
 
+export interface ActionTransformSample {
+  tx: number
+  ty: number
+  sx: number
+  sy: number
+  rotDeg: number
+}
+
+export type PaintedActionKind =
+  | 'anticipation'
+  | 'airborneJump'
+  | 'landHold'
+  | 'perchSettle'
+  | 'crouchToSit'
+  | 'crouchToStand'
+  | 'fallOnFloor'
+  | 'getUpPush'
+  | 'dustOff'
+  | 'angry'
+
+/** Bounded output guard: clamp to the acting envelope and normalize `-0` to `0`. */
+function finalizePaintedSample(
+  tx: number,
+  ty: number,
+  sx: number,
+  sy: number,
+  rotDeg: number,
+): ActionTransformSample {
+  const zero = (v: number, lo: number, hi: number): number => {
+    const c = Math.max(lo, Math.min(hi, v))
+    return c === 0 ? 0 : c
+  }
+  return {
+    tx: zero(tx, -5, 5),
+    ty: zero(ty, -16, 16),
+    sx: zero(sx, 0.84, 1.18),
+    sy: zero(sy, 0.84, 1.18),
+    rotDeg: zero(rotDeg, -6, 6),
+  }
+}
+
+/**
+ * 60fps physical follow-through curves for hand-painted `fullFrame` acting
+ * sequences (007b batch 13). Keeps frames crisp (no strip slicing) while
+ * adding real weight, anticipation, impact bounce, push-up drive and rhythmic
+ * brushing oscillations so keyframes read as continuous motion instead of
+ * frozen image swaps.
+ */
+export function computePaintedActionTransform(
+  kind: PaintedActionKind,
+  elapsedSec: number,
+  durationSec: number,
+  vy: number = 0,
+  vx: number = 0,
+): ActionTransformSample {
+  const t = Number.isFinite(elapsedSec) ? Math.max(0, elapsedSec) : 0
+  const dur = Number.isFinite(durationSec) && durationSec > 0 ? durationSec : 1
+  const u = clamp(t / dur, 0, 1)
+  const easeOut = (v: number): number => 1 - (1 - v) * (1 - v)
+
+  switch (kind) {
+    // Pre-launch coil: sinks, widens and leans into the takeoff (jump01).
+    case 'anticipation': {
+      const e = easeOut(u)
+      return finalizePaintedSample(0, 4 * e, 1 + 0.05 * e, 1 - 0.05 * e, 2 * e)
+    }
+    // Volume-preserving flight stretch from vertical speed + athletic lean.
+    case 'airborneJump': {
+      const safeVy = Number.isFinite(vy) ? vy : 0
+      const safeVx = Number.isFinite(vx) ? vx : 0
+      const stretch = clamp(Math.abs(safeVy) / 900, 0, 1) * 0.85
+      return finalizePaintedSample(
+        0,
+        0,
+        1 - stretch * 0.06,
+        1 + stretch * 0.07,
+        clamp(safeVx * 0.01, -5, 5),
+      )
+    }
+    // Damped elastic cushion right on floor touchdown (jump05).
+    case 'landHold': {
+      const decay = Math.exp(-t * 10)
+      const wave = Math.cos(t * 20)
+      return finalizePaintedSample(
+        0,
+        3 * decay * Math.max(0, wave),
+        1 + 0.08 * decay * wave,
+        1 - 0.075 * decay * wave,
+        0,
+      )
+    }
+    // Vertical drop onto the card edge (0..0.32s) then a soft cushion squash.
+    case 'perchSettle': {
+      if (t < 0.32) {
+        const p = clamp(t / 0.32, 0, 1)
+        const e = 1 - (1 - p) * (1 - p)
+        return finalizePaintedSample(0, -14 * (1 - e), 0.98 + 0.02 * e, 1.03 - 0.03 * e, -1.5 * (1 - e))
+      }
+      const lt = t - 0.32
+      const decay = Math.exp(-lt * 14)
+      const wave = Math.cos(lt * 22)
+      return finalizePaintedSample(
+        0,
+        2.5 * decay * Math.max(0, wave),
+        1 + 0.06 * decay * wave,
+        1 - 0.055 * decay * wave,
+        0,
+      )
+    }
+    // 3-beat weighted drop into the seated hold (sitCard/sitFloor forward).
+    case 'crouchToSit': {
+      if (u < 1 / 3) {
+        const p = u * 3
+        return finalizePaintedSample(0, -1.5 + 4.5 * p, 1 + 0.03 * p, 1 - 0.03 * p, 1.2 * p)
+      }
+      if (u < 2 / 3) {
+        const p = (u - 1 / 3) * 3
+        return finalizePaintedSample(0, 3 + 1.5 * p, 1.03 - 0.02 * p, 0.97 + 0.02 * p, 1.2 - 3.2 * p)
+      }
+      const lt = t - dur * (2 / 3)
+      const decay = Math.exp(-lt * 14)
+      const wave = Math.cos(lt * 20)
+      return finalizePaintedSample(
+        0,
+        2 * decay * Math.max(0, wave),
+        1 + 0.05 * decay * wave,
+        1 - 0.05 * decay * wave,
+        -1.2 * (1 - clamp(lt / (dur / 3), 0, 1)),
+      )
+    }
+    // 3-beat reverse rise pushing upward off the floor (sit run reversed).
+    case 'crouchToStand': {
+      if (u < 1 / 3) {
+        const p = u * 3
+        return finalizePaintedSample(0, 2 * p, 1 + 0.03 * p, 1 - 0.03 * p, 2.2 * p)
+      }
+      if (u < 2 / 3) {
+        const p = (u - 1 / 3) * 3
+        return finalizePaintedSample(0, 2 - 5 * p, 1.03 - 0.07 * p, 0.97 + 0.07 * p, 2.2 - 1.2 * p)
+      }
+      const p = (u - 2 / 3) * 3
+      const e = 1 - (1 - p) * (1 - p)
+      return finalizePaintedSample(0, -3 * (1 - e), 0.96 + 0.04 * e, 1.04 - 0.04 * e, 1.0 * (1 - e))
+    }
+    // fall01 impact bounce + horizontal shudder, then fall02 heavy exhale.
+    case 'fallOnFloor': {
+      if (t < 0.48) {
+        const decay = Math.exp(-t * 11)
+        const wave = Math.cos(t * 22)
+        const shudder = Math.exp(-t * 15) * Math.sin(t * 58)
+        return finalizePaintedSample(
+          3.5 * shudder,
+          2 * decay * Math.max(0, wave),
+          1 + 0.12 * decay * wave,
+          1 - 0.1 * decay * wave,
+          -3.8 * Math.exp(-t * 8),
+        )
+      }
+      const bt = t - 0.48
+      const breath = Math.sin(bt * 3.8)
+      return finalizePaintedSample(0, -breath * 1.2, 1 - breath * 0.008, 1 + breath * 0.016, -1.2 + breath * 1.0)
+    }
+    // fall03 stern kneel coil, then fall04 effortful upward drive.
+    case 'getUpPush': {
+      if (t < 0.46) {
+        const p = clamp(t / 0.46, 0, 1)
+        const s = Math.sin(p * Math.PI)
+        return finalizePaintedSample(0, 3.5 * s, 1 + 0.04 * s, 1 - 0.04 * s, 2.0 * p)
+      }
+      const p = clamp((t - 0.46) / 0.46, 0, 1)
+      const e = 1 - (1 - p) * (1 - p)
+      return finalizePaintedSample(
+        0,
+        5 * (1 - e) - 2.5 * Math.sin(p * Math.PI),
+        0.96 + 0.04 * e,
+        1.04 - 0.04 * e,
+        2.0 * (1 - e),
+      )
+    }
+    // fall05 exhale settle, fall06 sleeve brush x3, fall07 trouser brush x3.
+    case 'dustOff': {
+      if (t < 0.35) {
+        const p = clamp(t / 0.35, 0, 1)
+        return finalizePaintedSample(
+          0,
+          -2.5 * (1 - p) + 1.2 * Math.sin(p * Math.PI),
+          1 - 0.012 * (1 - p),
+          1 + 0.02 * (1 - p) - 0.015 * Math.sin(p * Math.PI),
+          0,
+        )
+      }
+      if (t < 1.0) {
+        const bt = t - 0.35
+        const sw = Math.sin(bt * Math.PI * 6)
+        const env = Math.min(1, bt / 0.08)
+        return finalizePaintedSample(
+          sw * 2.6 * env,
+          -Math.abs(sw) * 1.4 * env,
+          1 + sw * 0.014 * env,
+          1 - Math.abs(sw) * 0.012 * env,
+          sw * 1.8 * env,
+        )
+      }
+      const bt = t - 1.0
+      const sw = Math.sin(bt * Math.PI * 6)
+      const env = Math.min(1, bt / 0.08)
+      return finalizePaintedSample(
+        sw * 2.2 * env,
+        Math.abs(sw) * 1.8 * env,
+        1 + Math.abs(sw) * 0.014 * env,
+        1 - Math.abs(sw) * 0.018 * env,
+        (-1.4 + sw * 2.0) * env,
+      )
+    }
+    // fall08 annoyed glare: slow breath and a subtle micro lean, fading out.
+    case 'angry': {
+      const fade = clamp(1 - Math.max(0, u - 0.8) / 0.2, 0, 1)
+      const breath = Math.sin(t * 2.6)
+      return finalizePaintedSample(
+        0,
+        -breath * 1.2 * fade,
+        1 - breath * 0.008 * fade,
+        1 + breath * 0.014 * fade,
+        Math.sin(t * 1.7) * 0.9 * fade,
+      )
+    }
+  }
+}
+
 function clamp(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v))
 }

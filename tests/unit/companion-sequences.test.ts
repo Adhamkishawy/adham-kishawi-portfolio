@@ -96,23 +96,23 @@ describe('On-twos action sequence engine (companion-sequences, 007b)', () => {
     expect(sampleOnTwosFrame(16 / 24, 16, 24)).toBe(0) // wrap
   })
 
-  it('hits all 3 sit frames in order across one 360ms beat at 8.5 fps (batch 12)', () => {
-    const SIT_FPS = 8.5
-    const beatSec = 0.36
+  it('hits all 3 sit frames in order across one 520ms beat at 5.8 fps (batch 13)', () => {
+    const SIT_FPS = 5.8
+    const beatSec = 0.52
     const forward: number[] = []
     const reversed: number[] = []
-    // Sample every animation frame across [0, 0.36): each painted sit frame
-    // must own at least one full ~117.6ms slot, played in order.
+    // Sample every animation frame across [0, 0.52): each painted sit frame
+    // must own at least one full ~172.4ms slot, played in order.
     for (let t = 0; t < beatSec; t += 1 / 60) {
       forward.push(sampleOnTwosFrame(t, 3, SIT_FPS, false, false))
       reversed.push(sampleOnTwosFrame(t, 3, SIT_FPS, false, true))
     }
     expect([...new Set(forward)], 'crouchToSit order').toEqual([0, 1, 2])
     expect([...new Set(reversed)], 'crouchToStand order').toEqual([2, 1, 0])
-    // The whole run fits inside the 360ms state-machine timeout
-    // (3 / 8.5 ≈ 353ms), so frame 3 is never cut off mid-read.
-    expect(sampleOnTwosFrame(0.355, 3, SIT_FPS, false, false)).toBe(2)
-    expect(sampleOnTwosFrame(0.355, 3, SIT_FPS, false, true)).toBe(0)
+    // The whole run fits inside the 520ms state-machine timeout
+    // (3 / 5.8 ≈ 517ms), so frame 3 is never cut off mid-read.
+    expect(sampleOnTwosFrame(0.518, 3, SIT_FPS, false, false)).toBe(2)
+    expect(sampleOnTwosFrame(0.518, 3, SIT_FPS, false, true)).toBe(0)
   })
 
   it('promotes all 27 approved action frames with exact paths and on-disk files', () => {
@@ -236,11 +236,11 @@ describe('Jump frame selection (selectJumpFrameIndex, 007b batch 11)', () => {
 
   it('tracks the physics while airborne: takeoff, apex tuck, falling', () => {
     expect(selectJumpFrameIndex(-600, 'airborne')).toBe(1) // rising fast -> takeoff
-    expect(selectJumpFrameIndex(-221, 'airborne')).toBe(1) // still rising
-    expect(selectJumpFrameIndex(-220, 'airborne')).toBe(2) // apex boundary
+    expect(selectJumpFrameIndex(-181, 'airborne')).toBe(1) // still rising
+    expect(selectJumpFrameIndex(-180, 'airborne')).toBe(2) // apex boundary
     expect(selectJumpFrameIndex(0, 'airborne')).toBe(2) // apex tuck
-    expect(selectJumpFrameIndex(220, 'airborne')).toBe(2) // apex boundary
-    expect(selectJumpFrameIndex(221, 'airborne')).toBe(3) // falling fast
+    expect(selectJumpFrameIndex(180, 'airborne')).toBe(2) // apex boundary
+    expect(selectJumpFrameIndex(181, 'airborne')).toBe(3) // falling fast
     expect(selectJumpFrameIndex(900, 'airborne')).toBe(3) // terminal descent
   })
 
@@ -251,34 +251,34 @@ describe('Jump frame selection (selectJumpFrameIndex, 007b batch 11)', () => {
   })
 })
 
-describe('Fall-recover acting arc (selectFallRecoverFrameIndex, 007b batch 11)', () => {
+describe('Fall-recover acting arc (selectFallRecoverFrameIndex, 007b batch 13)', () => {
   it('plays the 2-beat fallOnFloor shock -> propped "really?!" arc', () => {
     expect(selectFallRecoverFrameIndex('fallOnFloor', 0)).toBe(0) // shock!
-    expect(selectFallRecoverFrameIndex('fallOnFloor', 0.44)).toBe(0) // still frame 0
-    expect(selectFallRecoverFrameIndex('fallOnFloor', 0.45)).toBe(1) // propped up
-    expect(selectFallRecoverFrameIndex('fallOnFloor', 1.15)).toBe(1) // activity ends
+    expect(selectFallRecoverFrameIndex('fallOnFloor', 0.47)).toBe(0) // still frame 0
+    expect(selectFallRecoverFrameIndex('fallOnFloor', 0.48)).toBe(1) // propped up
+    expect(selectFallRecoverFrameIndex('fallOnFloor', 1.25)).toBe(1) // activity ends
   })
 
   it('plays the 2-beat getUpPush kneel -> grumpy rise arc', () => {
     expect(selectFallRecoverFrameIndex('getUpPush', 0)).toBe(2) // stern kneel
-    expect(selectFallRecoverFrameIndex('getUpPush', 0.33)).toBe(2)
-    expect(selectFallRecoverFrameIndex('getUpPush', 0.34)).toBe(3) // grumpy rise
-    expect(selectFallRecoverFrameIndex('getUpPush', 0.68)).toBe(3)
+    expect(selectFallRecoverFrameIndex('getUpPush', 0.45)).toBe(2)
+    expect(selectFallRecoverFrameIndex('getUpPush', 0.46)).toBe(3) // grumpy rise
+    expect(selectFallRecoverFrameIndex('getUpPush', 0.92)).toBe(3)
   })
 
   it('plays the 3-beat dustOff stand -> sleeve -> trousers arc', () => {
     expect(selectFallRecoverFrameIndex('dustOff', 0)).toBe(4) // exasperated stand
-    expect(selectFallRecoverFrameIndex('dustOff', 0.31)).toBe(4)
-    expect(selectFallRecoverFrameIndex('dustOff', 0.32)).toBe(5) // brush sleeve
-    expect(selectFallRecoverFrameIndex('dustOff', 0.91)).toBe(5)
-    expect(selectFallRecoverFrameIndex('dustOff', 0.92)).toBe(6) // brush trousers
-    expect(selectFallRecoverFrameIndex('dustOff', 1.55)).toBe(6)
+    expect(selectFallRecoverFrameIndex('dustOff', 0.34)).toBe(4)
+    expect(selectFallRecoverFrameIndex('dustOff', 0.35)).toBe(5) // brush sleeve
+    expect(selectFallRecoverFrameIndex('dustOff', 0.99)).toBe(5)
+    expect(selectFallRecoverFrameIndex('dustOff', 1.0)).toBe(6) // brush trousers
+    expect(selectFallRecoverFrameIndex('dustOff', 1.65)).toBe(6)
   })
 
   it('holds the dry unimpressed side-eye for the whole angry beat', () => {
     expect(selectFallRecoverFrameIndex('angry', 0)).toBe(7)
     expect(selectFallRecoverFrameIndex('angry', 0.5)).toBe(7)
-    expect(selectFallRecoverFrameIndex('angry', 1.35)).toBe(7)
+    expect(selectFallRecoverFrameIndex('angry', 1.45)).toBe(7)
   })
 
   it('clamps negative and non-finite time to the start of each arc', () => {

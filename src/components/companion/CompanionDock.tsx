@@ -47,6 +47,7 @@ import {
 import {
   computeAliveIdle,
   computeContactShadow,
+  computePaintedActionTransform,
   computeWalkGait,
   createPendulum,
   createSquashSpring,
@@ -56,6 +57,7 @@ import {
   stepSquashSpring,
   stepWalkVelocity,
   type MascotParticle,
+  type PaintedActionKind,
 } from '@/lib/companion-motion'
 import {
   DEFAULT_COMPANION_TOUR,
@@ -132,17 +134,29 @@ const STRIDE_PX = 82
 const MAX_PARTICLES = 16
 const PARTICLE_SLOTS = Array.from({ length: MAX_PARTICLES }, (_, i) => i)
 
-// 007b batch 12 acting beats: every painted hold/transition gets at least one
-// full 12 fps frame beat (three 8.5 fps sit frames fit in 360 ms with room to
-// spare), so no frame is cut off mid-read.
+// 007b batch 13 acting beats: every painted hold/transition gets at least one
+// full frame beat (three 5.8 fps sit frames fit in 520 ms with room to spare)
+// and every duration below is shared 1:1 with the physical acting curves in
+// `computePaintedActionTransform`, so the 60fps motion and the 12fps painted
+// frames land on the same beats.
+/** Pre-launch anticipation coil (jump01) before jumping onto a perch. */
+const ANTICIPATION_SEC = 0.22
 /** Painted land-squat hold (jump05) after a floor jump touchdown. */
-const LAND_HOLD_SEC = 0.24
+const LAND_HOLD_SEC = 0.28
 /** Painted perch-settle run (sitCard01..03) after landing on a card. */
-const PERCH_SETTLE_SEC = 0.36
+const PERCH_SETTLE_SEC = 0.48
 /** State-machine timeout for crouchToSit / crouchToStand. */
-const SIT_TRANSITION_MS = 360
-/** Sit frame rate: 3 frames × 1/8.5 s ≈ 0.353 s < 360 ms. */
-const SIT_TRANSITION_FPS = 8.5
+const SIT_TRANSITION_MS = 520
+/** Sit frame rate: 3 frames × 1/5.8 s ≈ 0.517 s < 520 ms. */
+const SIT_TRANSITION_FPS = 5.8
+/** fall01..02 impact bounce + heavy exhale (aligns with fallOnFloor curve). */
+const FALL_ON_FLOOR_MS = 1_250
+/** fall03..04 kneel coil + effortful rise (aligns with getUpPush curve). */
+const GET_UP_PUSH_MS = 920
+/** fall05..07 exhale + sleeve/trouser brushes (aligns with dustOff curve). */
+const DUST_OFF_MS = 1_650
+/** fall08 annoyed side-eye glare (aligns with angry curve). */
+const ANGRY_MS = 1_450
 
 /**
  * 007b on-twos: which painted action sequence each activity belongs to. The
@@ -430,6 +444,9 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
        *  acting frames carry their own anatomy, so slicing them with the
        *  fallback pose's landmarks glitches a line across the drawing. */
       fullFrame = false,
+      /** Batch 13: horizontal follow-through/shudder offset from
+       *  `computePaintedActionTransform` (impact shudder, brush strokes). */
+      tx = 0,
     ) => {
       const box = spriteBoxRef.current
       if (!box) return
@@ -437,7 +454,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         facing === 'left' && (activity === 'walk' || activity === 'jump' || activity === 'thrown')
           ? -1
           : 1
-      box.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0) rotate(${rotDeg.toFixed(2)}deg) scale(${(flipX * sx).toFixed(3)}, ${sy.toFixed(3)})`
+      box.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${rotDeg.toFixed(2)}deg) scale(${(flipX * sx).toFixed(3)}, ${sy.toFixed(3)})`
 
       const b = bodyRef.current
       const meta = MASCOT_POSES[poseId]
@@ -739,13 +756,19 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     if (activity === 'wave') {
       id = window.setTimeout(() => actor.send({ type: 'WAVE_DONE' }), 2_000)
     } else if (activity === 'fallOnFloor') {
-      id = window.setTimeout(() => actor.send({ type: 'GET_UP' }), 1_150)
+      id = window.setTimeout(() => actor.send({ type: 'GET_UP' }), FALL_ON_FLOOR_MS)
     } else if (activity === 'getUpPush') {
-      id = window.setTimeout(() => actor.send({ type: 'DUST_OFF', line: getReaction('dustOff') }), 680)
+      id = window.setTimeout(
+        () => actor.send({ type: 'DUST_OFF', line: getReaction('dustOff') }),
+        GET_UP_PUSH_MS,
+      )
     } else if (activity === 'dustOff') {
-      id = window.setTimeout(() => actor.send({ type: 'SHOW_ANGRY', line: getReaction('throwAngry') }), 1_550)
+      id = window.setTimeout(
+        () => actor.send({ type: 'SHOW_ANGRY', line: getReaction('throwAngry') }),
+        DUST_OFF_MS,
+      )
     } else if (activity === 'angry') {
-      id = window.setTimeout(() => actor.send({ type: 'CALM_DOWN' }), 1_350)
+      id = window.setTimeout(() => actor.send({ type: 'CALM_DOWN' }), ANGRY_MS)
     } else if (activity === 'crouchToSit') {
       id = window.setTimeout(() => actor.send({ type: 'FINISH_CROUCH' }), SIT_TRANSITION_MS)
     } else if (activity === 'crouchToStand') {
@@ -815,11 +838,28 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
           crouchOverrideSrc =
             ACTION_SEQUENCES.jump.frameUrls[selectJumpFrameIndex(0, 'anticipation')]
         }
-        // Batch 12: the painted crouch (jump01) already carries its own squash
-        // and lean, so warp mode draws it flat and un-sliced; only the pose
-        // fallback keeps the CSS squash + 2° tilt.
+        // Batch 13: the painted crouch (jump01) still draws whole and
+        // un-sliced, but now rides the physical anticipation coil (sink,
+        // widen, lean into the launch) instead of a frozen flat frame; only
+        // the pose fallback keeps the CSS squash + 2° tilt.
         if (crouchOverrideSrc) {
-          renderSpriteDom('crouchDown', curFacing, act, 1, 1, 0, 0, crouchOverrideSrc, true)
+          const m = computePaintedActionTransform(
+            'anticipation',
+            ANTICIPATION_SEC - c.remaining,
+            ANTICIPATION_SEC,
+          )
+          renderSpriteDom(
+            'crouchDown',
+            curFacing,
+            act,
+            m.sx,
+            m.sy,
+            m.ty,
+            m.rotDeg,
+            crouchOverrideSrc,
+            true,
+            m.tx,
+          )
         } else {
           renderSpriteDom('crouchDown', curFacing, act, sq.sx, sq.sy, 2, 0)
         }
@@ -918,7 +958,11 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
           prevWalkSlotRef.current = -1
           if (target.perchTarget) {
             const cx = (target.perchTarget.left + target.perchTarget.right) / 2
-            crouchTimerRef.current = { remaining: 0.14, cx, perchTarget: target.perchTarget }
+            crouchTimerRef.current = {
+              remaining: ANTICIPATION_SEC,
+              cx,
+              perchTarget: target.perchTarget,
+            }
             actor.send({ type: 'CALM_DOWN' })
           } else {
             walkTargetRef.current = null
@@ -967,8 +1011,27 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
             ? ACTION_SEQUENCES.jump.frameUrls[selectJumpFrameIndex(stepped.vy, 'airborne')]
             : undefined
         if (airOverrideSrc) {
-          const airTilt = Math.max(-6, Math.min(6, stepped.vx * 0.012))
-          renderSpriteDom('jumpFall', curFacing, act, 1, 1, 0, airTilt, airOverrideSrc, true)
+          // Batch 13: velocity-driven flight stretch + athletic lean on top of
+          // the whole painted frames — still zero strip slicing.
+          const m = computePaintedActionTransform(
+            'airborneJump',
+            elapsedInAct,
+            1,
+            stepped.vy,
+            stepped.vx,
+          )
+          renderSpriteDom(
+            'jumpFall',
+            curFacing,
+            act,
+            m.sx,
+            m.sy,
+            m.ty,
+            m.rotDeg,
+            airOverrideSrc,
+            true,
+            m.tx,
+          )
         } else {
           const airTilt = Math.max(-10, Math.min(10, stepped.vx * 0.015))
           renderSpriteDom('jumpFall', curFacing, act, sq.sx, sq.sy, 0, airTilt)
@@ -976,9 +1039,17 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
 
         if (stepped.grounded) {
           const impact = Math.max(0.1, Math.min(0.25, Math.abs(preVy) / 1450))
-          impulseSquash(sq, 1 + impact, 1 - impact * 0.88)
           const thrown = wasThrownRef.current
           wasThrownRef.current = false
+          // Batch 13: a perch touchdown hands off softly into the painted
+          // perchSettle cushion (1.04/0.96) so sitCard01..03 flow into the
+          // seated prop pose without snapping; floor and thrown landings keep
+          // the full velocity-based impact squash.
+          if (!thrown && stepped.perchId) {
+            impulseSquash(sq, 1.04, 0.96)
+          } else {
+            impulseSquash(sq, 1 + impact, 1 - impact * 0.88)
+          }
           // 007b batch 11: bridge holds so the painted land squash (jump05)
           // on the floor, or the painted perch settle (sitCard run), reads
           // clearly right after touchdown before the next activity pose.
@@ -1099,9 +1170,19 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         // land squash after a floor jump, perch settle onto sitCard, sit/stand
         // through sitFloor, and the post-throw upset run (fallRecover). An
         // in-flight frame simply never shows — draw() falls back to curPose.
+        // Batch 13: each override also records which physical acting curve
+        // drives it, so `computePaintedActionTransform` adds the 60fps weight
+        // (anticipation, cushions, impact shudder, push-up drive, brush
+        // oscillations) on top of the whole, un-sliced painted frame.
         let overrideSrc: string | undefined
+        let painted: { kind: PaintedActionKind; elapsed: number; dur: number } | null = null
         if (act === 'idle' && elapsed < landHoldUntilRef.current) {
           overrideSrc = ACTION_SEQUENCES.jump.frameUrls[selectJumpFrameIndex(0, 'landing')]
+          painted = {
+            kind: 'landHold',
+            elapsed: LAND_HOLD_SEC - (landHoldUntilRef.current - elapsed),
+            dur: LAND_HOLD_SEC,
+          }
         } else if (
           (act === 'sitLaptop' || act === 'sitCoffee' || act === 'sitBook') &&
           elapsed < perchSettleUntilRef.current
@@ -1116,11 +1197,17 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
                 false,
               )
             ]
+          painted = {
+            kind: 'perchSettle',
+            elapsed: elapsed - (perchSettleUntilRef.current - PERCH_SETTLE_SEC),
+            dur: PERCH_SETTLE_SEC,
+          }
         } else if (act === 'crouchToSit' || act === 'crouchToStand') {
           overrideSrc =
             ACTION_SEQUENCES.sitFloor.frameUrls[
               sampleOnTwosFrame(elapsedInAct, 3, SIT_TRANSITION_FPS, false, act === 'crouchToStand')
             ]
+          painted = { kind: act, elapsed: elapsedInAct, dur: SIT_TRANSITION_MS / 1000 }
         } else if (
           act === 'fallOnFloor' ||
           act === 'getUpPush' ||
@@ -1131,12 +1218,38 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
             ACTION_SEQUENCES.fallRecover.frameUrls[
               selectFallRecoverFrameIndex(act, elapsedInAct)
             ]
+          painted = {
+            kind: act,
+            elapsed: elapsedInAct,
+            dur:
+              act === 'fallOnFloor'
+                ? FALL_ON_FLOOR_MS / 1000
+                : act === 'getUpPush'
+                  ? GET_UP_PUSH_MS / 1000
+                  : act === 'dustOff'
+                    ? DUST_OFF_MS / 1000
+                    : ANGRY_MS / 1000,
+          }
         }
-        // Batch 12: painted acting frames already carry their own squash, tilt
-        // and anatomy, so an active override draws flat and un-sliced (zero
-        // double warp, zero breath offset) — only the living pose keeps the
-        // squash + hover + glance + breath warp.
-        if (overrideSrc) {
+        // Batch 13: painted acting frames ride their physical curve — GPU-
+        // composited translate/rotate/scale on the whole, un-sliced sprite
+        // (zero double warp, zero breath offset) — while the living pose keeps
+        // the squash + hover + glance + breath warp as before.
+        if (overrideSrc && painted) {
+          const m = computePaintedActionTransform(painted.kind, painted.elapsed, painted.dur)
+          renderSpriteDom(
+            curPose,
+            curFacing,
+            act,
+            m.sx,
+            m.sy,
+            m.ty,
+            m.rotDeg,
+            overrideSrc,
+            true,
+            m.tx,
+          )
+        } else if (overrideSrc) {
           renderSpriteDom(curPose, curFacing, act, 1, 1, 0, 0, overrideSrc, true)
         } else {
           renderSpriteDom(

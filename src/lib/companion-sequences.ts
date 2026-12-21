@@ -144,29 +144,32 @@ export type JumpPhase = 'anticipation' | 'airborne' | 'landing'
 export function selectJumpFrameIndex(vy: number, phase: JumpPhase): number {
   if (phase === 'anticipation') return 0
   if (phase === 'landing') return 4
-  if (!Number.isFinite(vy) || Math.abs(vy) <= 220) return 2
-  return vy < -220 ? 1 : 3
+  if (!Number.isFinite(vy) || Math.abs(vy) <= 180) return 2
+  return vy < -180 ? 1 : 3
 }
 
 export type FallRecoverActivity = 'fallOnFloor' | 'getUpPush' | 'dustOff' | 'angry'
 
 /**
- * Maps the post-throw recovery activities to the 8-frame upset acting sequence:
- * fallOnFloor (1.15s): 0 shock! -> 1 propped "really?!"
- * getUpPush   (0.68s): 2 stern kneel -> 3 grumpy rise
- * dustOff     (1.55s): 4 exasperated stand -> 5 brush sleeve -> 6 brush trousers
- * angry       (1.35s): 7 dry unimpressed side-eye glance
+ * Maps the post-throw recovery activities to the 8-frame upset acting sequence.
+ * Batch 13 split points match the physical acting curves in
+ * `computePaintedActionTransform` so each painted frame owns the beat its
+ * motion curve is driving:
+ * fallOnFloor (1.25s): 0 shock impact+shudder -> 1 propped "really?!" exhale
+ * getUpPush   (0.92s): 2 stern kneel coil -> 3 effortful rise
+ * dustOff     (1.65s): 4 exhale settle -> 5 brush sleeve x3 -> 6 brush trousers x3
+ * angry       (1.45s): 7 dry unimpressed side-eye glare
  */
 export function selectFallRecoverFrameIndex(
   activity: FallRecoverActivity,
   elapsedInActivitySec: number,
 ): number {
   const t = Number.isFinite(elapsedInActivitySec) ? Math.max(0, elapsedInActivitySec) : 0
-  if (activity === 'fallOnFloor') return t < 0.45 ? 0 : 1
-  if (activity === 'getUpPush') return t < 0.34 ? 2 : 3
+  if (activity === 'fallOnFloor') return t < 0.48 ? 0 : 1
+  if (activity === 'getUpPush') return t < 0.46 ? 2 : 3
   if (activity === 'dustOff') {
-    if (t < 0.32) return 4
-    return t < 0.92 ? 5 : 6
+    if (t < 0.35) return 4
+    return t < 1.0 ? 5 : 6
   }
   return 7
 }
