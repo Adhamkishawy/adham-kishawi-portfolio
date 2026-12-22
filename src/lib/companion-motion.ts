@@ -268,6 +268,12 @@ function finalizePaintedSample(
   }
 }
 
+/** Hermite smoothstep: C1-continuous ease-in/out for natural weight-transfer arcs. */
+const smooth = (p: number): number => {
+  const x = clamp(p, 0, 1)
+  return x * x * (3 - 2 * x)
+}
+
 /**
  * 60fps physical follow-through curves for hand-painted `fullFrame` acting
  * sequences (007b batch 13). Keeps frames crisp (no strip slicing) while
@@ -318,58 +324,71 @@ export function computePaintedActionTransform(
         0,
       )
     }
-    // Vertical drop onto the card edge (0..0.19s) then a soft cushion squash.
+    // Vertical drop onto the card edge (0..0.24s) then a soft cushion wave.
     case 'perchSettle': {
-      if (t < 0.19) {
-        const p = clamp(t / 0.19, 0, 1)
-        const e = 1 - (1 - p) * (1 - p)
-        return finalizePaintedSample(0, -14 * (1 - e), 0.98 + 0.02 * e, 1.03 - 0.03 * e, -1.5 * (1 - e))
+      if (t < 0.24) {
+        const p = smooth(t / 0.24)
+        return finalizePaintedSample(0, -14 * (1 - p), 0.98 + 0.02 * p, 1.03 - 0.03 * p, -1.5 * (1 - p))
       }
-      const lt = t - 0.19
-      const decay = Math.exp(-lt * 18)
-      const wave = Math.cos(lt * 26)
-      return finalizePaintedSample(
-        0,
-        2.5 * decay * Math.max(0, wave),
-        1 + 0.06 * decay * wave,
-        1 - 0.055 * decay * wave,
-        0,
-      )
-    }
-    // 3-beat weighted drop into the seated hold (sitCard/sitFloor forward).
-    case 'crouchToSit': {
-      if (u < 1 / 3) {
-        const p = u * 3
-        return finalizePaintedSample(0, -1.5 + 4.5 * p, 1 + 0.03 * p, 1 - 0.03 * p, 1.2 * p)
-      }
-      if (u < 2 / 3) {
-        const p = (u - 1 / 3) * 3
-        return finalizePaintedSample(0, 3 + 1.5 * p, 1.03 - 0.02 * p, 0.97 + 0.02 * p, 1.2 - 3.2 * p)
-      }
-      const lt = t - dur * (2 / 3)
+      const lt = t - 0.24
       const decay = Math.exp(-lt * 14)
-      const wave = Math.cos(lt * 20)
+      const wave = Math.sin(lt * 16)
       return finalizePaintedSample(
         0,
-        2 * decay * Math.max(0, wave),
-        1 + 0.05 * decay * wave,
-        1 - 0.05 * decay * wave,
-        -1.2 * (1 - clamp(lt / (dur / 3), 0, 1)),
+        2.2 * decay * wave,
+        1 + 0.045 * decay * wave,
+        1 - 0.042 * decay * wave,
+        0,
       )
     }
-    // 3-beat reverse rise pushing upward off the floor (sit run reversed).
+    // Weighted smoothstep drop into the seated hold, then a soft settle tail.
+    case 'crouchToSit': {
+      if (u < 0.68) {
+        const p = smooth(u / 0.68)
+        const squash = Math.sin(p * Math.PI)
+        return finalizePaintedSample(
+          0,
+          4.2 * p,
+          1 + 0.035 * squash,
+          1 - 0.035 * squash,
+          1.6 * Math.sin(p * Math.PI * 1.25),
+        )
+      }
+      const p = smooth((u - 0.68) / 0.32)
+      const bounce = Math.sin(p * Math.PI) * (1 - 0.3 * p)
+      const tailRot = 1.6 * Math.sin(Math.PI * 1.25)
+      return finalizePaintedSample(
+        0,
+        4.2 * (1 - p),
+        1 + 0.032 * bounce,
+        1 - 0.032 * bounce,
+        tailRot * (1 - p),
+      )
+    }
+    // Smooth reverse rise: coil, effortful push, settling exhale to stand.
     case 'crouchToStand': {
-      if (u < 1 / 3) {
-        const p = u * 3
-        return finalizePaintedSample(0, 2 * p, 1 + 0.03 * p, 1 - 0.03 * p, 2.2 * p)
+      if (u < 0.28) {
+        const p = smooth(u / 0.28)
+        return finalizePaintedSample(0, 2.4 * p, 1 + 0.032 * p, 1 - 0.032 * p, 2.0 * p)
       }
-      if (u < 2 / 3) {
-        const p = (u - 1 / 3) * 3
-        return finalizePaintedSample(0, 2 - 5 * p, 1.03 - 0.07 * p, 0.97 + 0.07 * p, 2.2 - 1.2 * p)
+      if (u < 0.72) {
+        const p = smooth((u - 0.28) / 0.44)
+        return finalizePaintedSample(
+          0,
+          2.4 - 5.6 * p,
+          1.032 - 0.072 * p,
+          0.968 + 0.072 * p,
+          2.0 - 1.2 * p,
+        )
       }
-      const p = (u - 2 / 3) * 3
-      const e = 1 - (1 - p) * (1 - p)
-      return finalizePaintedSample(0, -3 * (1 - e), 0.96 + 0.04 * e, 1.04 - 0.04 * e, 1.0 * (1 - e))
+      const p = smooth((u - 0.72) / 0.28)
+      return finalizePaintedSample(
+        0,
+        -3.2 * (1 - p),
+        0.96 + 0.04 * p,
+        1.04 - 0.04 * p,
+        0.8 * (1 - p),
+      )
     }
     // fall01 impact bounce + horizontal shudder, then fall02 heavy exhale.
     case 'fallOnFloor': {
@@ -391,19 +410,18 @@ export function computePaintedActionTransform(
     }
     // fall03 stern kneel coil, then fall04 effortful upward drive.
     case 'getUpPush': {
-      if (t < 0.23) {
-        const p = clamp(t / 0.23, 0, 1)
+      if (t < 0.32) {
+        const p = smooth(t / 0.32)
         const s = Math.sin(p * Math.PI)
         return finalizePaintedSample(0, 3.5 * s, 1 + 0.04 * s, 1 - 0.04 * s, 2.0 * p)
       }
-      const p = clamp((t - 0.23) / 0.23, 0, 1)
-      const e = 1 - (1 - p) * (1 - p)
+      const p = smooth((t - 0.32) / 0.32)
       return finalizePaintedSample(
         0,
-        5 * (1 - e) - 2.5 * Math.sin(p * Math.PI),
-        0.96 + 0.04 * e,
-        1.04 - 0.04 * e,
-        2.0 * (1 - e),
+        -3.5 * Math.sin(p * Math.PI),
+        1 - 0.04 * Math.sin(p * Math.PI),
+        1 + 0.04 * Math.sin(p * Math.PI),
+        2.0 * (1 - p),
       )
     }
     // fall05 exhale settle, fall06 sleeve brush x3, fall07 trouser brush x3.

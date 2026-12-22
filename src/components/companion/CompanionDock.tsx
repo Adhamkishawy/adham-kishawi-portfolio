@@ -138,25 +138,29 @@ const STRIDE_PX = 82
 const MAX_PARTICLES = 16
 const PARTICLE_SLOTS = Array.from({ length: MAX_PARTICLES }, (_, i) => i)
 
-// 007b batch 17 acting beats: true snappy on-twos film pacing (~8.7–10.5 fps,
-// matching `walk`) across every painted arc, holding only on intentional
-// acting beats, and every duration below is shared 1:1 with the physical
-// acting curves in `computePaintedActionTransform`, so the 60fps motion and
-// the painted frames land on the same beats.
+// 007b batch 17 acting beats: true snappy on-twos film pacing across every
+// painted arc, holding only on intentional acting beats, and every duration
+// below is shared 1:1 with the physical acting curves in
+// `computePaintedActionTransform`, so the 60fps motion and the painted frames
+// land on the same beats. Batch 22 retimes the sit / stand / perch / get-up
+// arcs to natural human weight-transfer pacing with fully continuous
+// smoothstep easing — zero pops, zero snaps.
 /** Pre-launch anticipation coil (jump01) before jumping onto a perch. */
 const ANTICIPATION_SEC = 0.15
 /** Painted land-squat hold (jump05) after a floor jump touchdown. */
 const LAND_HOLD_SEC = 0.18
 /** Painted perch-settle run (sitCard01..03) after landing on a card. */
-const PERCH_SETTLE_SEC = 0.30
+const PERCH_SETTLE_SEC = 0.44
+/** Perch-settle frame rate: 3 / 6.82 ≈ 0.44 s so all 3 sitCard frames span the drop+cushion evenly. */
+const PERCH_SETTLE_FPS = 6.82
 /** State-machine timeout for crouchToSit / crouchToStand. */
-const SIT_TRANSITION_MS = 300
-/** Sit frame rate: 3 frames × 1/10 s = 0.3 s = the 300 ms timeout exactly. */
-const SIT_TRANSITION_FPS = 10
+const SIT_TRANSITION_MS = 480
+/** Sit frame rate: 3 / 6.25 = 0.48 s exact — 160 ms per beat so all 3 sitFloor frames glide smoothly. */
+const SIT_TRANSITION_FPS = 6.25
 /** fall01..02 impact bounce + heavy exhale (aligns with fallOnFloor curve). */
 const FALL_ON_FLOOR_MS = 760
-/** fall03..04 kneel coil + effortful rise (aligns with getUpPush curve). */
-const GET_UP_PUSH_MS = 460
+/** fall03→03b→04→04b kneel coil + effortful rise (aligns with getUpPush curve, 160 ms per frame). */
+const GET_UP_PUSH_MS = 640
 /** fall05..07 exhale + sleeve/trouser brushes (aligns with dustOff curve). */
 const DUST_OFF_MS = 1_360
 /** fall08 annoyed side-eye glare (aligns with angry curve). */
@@ -1230,7 +1234,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
               sampleOnTwosFrame(
                 elapsed - (perchSettleUntilRef.current - PERCH_SETTLE_SEC),
                 3,
-                SIT_TRANSITION_FPS,
+                PERCH_SETTLE_FPS,
                 false,
                 false,
               )

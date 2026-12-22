@@ -97,23 +97,23 @@ describe('On-twos action sequence engine (companion-sequences, 007b)', () => {
     expect(sampleOnTwosFrame(16 / 24, 16, 24)).toBe(0) // wrap
   })
 
-  it('hits all 3 sit frames in order across one 300ms beat at 10 fps (batch 17)', () => {
-    const SIT_FPS = 10
-    const beatSec = 0.3
+  it('hits all 3 sit frames in order across one 480ms beat at 6.25 fps (batch 22)', () => {
+    const SIT_FPS = 6.25
+    const beatSec = 0.48
     const forward: number[] = []
     const reversed: number[] = []
-    // Sample every animation frame across [0, 0.30): each painted sit frame
-    // must own at least one full 100ms slot, played in order.
+    // Sample every animation frame across [0, 0.48): each painted sit frame
+    // must own at least one full 160ms slot, played in order.
     for (let t = 0; t < beatSec; t += 1 / 60) {
       forward.push(sampleOnTwosFrame(t, 3, SIT_FPS, false, false))
       reversed.push(sampleOnTwosFrame(t, 3, SIT_FPS, false, true))
     }
     expect([...new Set(forward)], 'crouchToSit order').toEqual([0, 1, 2])
     expect([...new Set(reversed)], 'crouchToStand order').toEqual([2, 1, 0])
-    // The whole run fits exactly inside the 300ms state-machine timeout
-    // (3 / 10 = 300ms), so the final frame reads fully at 0.295s.
-    expect(sampleOnTwosFrame(0.295, 3, SIT_FPS, false, false)).toBe(2)
-    expect(sampleOnTwosFrame(0.295, 3, SIT_FPS, false, true)).toBe(0)
+    // The whole run fits exactly inside the 480ms state-machine timeout
+    // (3 / 6.25 = 480ms), so the final frame reads fully at 0.475s.
+    expect(sampleOnTwosFrame(0.475, 3, SIT_FPS, false, false)).toBe(2)
+    expect(sampleOnTwosFrame(0.475, 3, SIT_FPS, false, true)).toBe(0)
   })
 
   it('promotes all 36 approved action frames with exact paths and on-disk files', () => {
@@ -277,15 +277,15 @@ describe('Fall-recover acting arc (selectFallRecoverFrameIndex, 007b batches 13-
     expect(selectFallRecoverFrameIndex('fallOnFloor', 0.76)).toBe(3) // activity ends
   })
 
-  it('plays the 4-beat getUpPush kneel -> lunge -> push -> rise arc at 8.7 fps', () => {
+  it('plays the 4-beat getUpPush kneel -> lunge -> push -> rise arc at 6.25 fps', () => {
     expect(selectFallRecoverFrameIndex('getUpPush', 0)).toBe(4) // stern kneel
-    expect(selectFallRecoverFrameIndex('getUpPush', 0.11)).toBe(4)
-    expect(selectFallRecoverFrameIndex('getUpPush', 0.115)).toBe(5) // mid-push lunge
-    expect(selectFallRecoverFrameIndex('getUpPush', 0.225)).toBe(5)
-    expect(selectFallRecoverFrameIndex('getUpPush', 0.23)).toBe(6) // crouched push
-    expect(selectFallRecoverFrameIndex('getUpPush', 0.34)).toBe(6)
-    expect(selectFallRecoverFrameIndex('getUpPush', 0.345)).toBe(7) // rising upright
-    expect(selectFallRecoverFrameIndex('getUpPush', 0.46)).toBe(7)
+    expect(selectFallRecoverFrameIndex('getUpPush', 0.155)).toBe(4)
+    expect(selectFallRecoverFrameIndex('getUpPush', 0.16)).toBe(5) // mid-push lunge
+    expect(selectFallRecoverFrameIndex('getUpPush', 0.315)).toBe(5)
+    expect(selectFallRecoverFrameIndex('getUpPush', 0.32)).toBe(6) // crouched push
+    expect(selectFallRecoverFrameIndex('getUpPush', 0.475)).toBe(6)
+    expect(selectFallRecoverFrameIndex('getUpPush', 0.48)).toBe(7) // rising upright
+    expect(selectFallRecoverFrameIndex('getUpPush', 0.64)).toBe(7)
   })
 
   it('alternates crisp sleeve 9<->10 and trouser 11<->12 brush beats on the dustOff arc', () => {
@@ -316,7 +316,7 @@ describe('Fall-recover acting arc (selectFallRecoverFrameIndex, 007b batches 13-
     // 0..13 must own at least one slot of the physical acting curve.
     const seen = new Set<number>()
     for (let t = 0; t <= 0.76; t += 1 / 60) seen.add(selectFallRecoverFrameIndex('fallOnFloor', t))
-    for (let t = 0; t <= 0.46; t += 1 / 60) seen.add(selectFallRecoverFrameIndex('getUpPush', t))
+    for (let t = 0; t <= 0.64; t += 1 / 60) seen.add(selectFallRecoverFrameIndex('getUpPush', t))
     for (let t = 0; t <= 1.36; t += 1 / 60) seen.add(selectFallRecoverFrameIndex('dustOff', t))
     for (let t = 0; t <= 1.15; t += 1 / 60) seen.add(selectFallRecoverFrameIndex('angry', t))
     expect([...seen].sort((a, b) => a - b)).toEqual([

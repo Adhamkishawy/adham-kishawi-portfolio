@@ -11,11 +11,11 @@ const DURATIONS: Record<PaintedActionKind, number> = {
   anticipation: 0.15,
   airborneJump: 1,
   landHold: 0.18,
-  perchSettle: 0.3,
-  crouchToSit: 0.3,
-  crouchToStand: 0.3,
+  perchSettle: 0.44,
+  crouchToSit: 0.48,
+  crouchToStand: 0.48,
   fallOnFloor: 0.76,
-  getUpPush: 0.46,
+  getUpPush: 0.64,
   dustOff: 1.36,
   angry: 1.15,
   wave: 1.55,
@@ -107,34 +107,70 @@ describe('Physical acting transforms (computePaintedActionTransform, 007b batch 
   })
 
   it('perchSettle starts elevated and lands cleanly near ty = 0 on the card edge', () => {
-    const start = computePaintedActionTransform('perchSettle', 0, 0.3)
+    const start = computePaintedActionTransform('perchSettle', 0, 0.44)
     expect(start.ty).toBeLessThan(-10) // still dropping in from above
-    const midDrop = computePaintedActionTransform('perchSettle', 0.095, 0.3)
+    const midDrop = computePaintedActionTransform('perchSettle', 0.12, 0.44)
     expect(midDrop.ty).toBeLessThan(0) // halfway through the drop
-    const touchdown = computePaintedActionTransform('perchSettle', 0.3, 0.3)
+    const touchdown = computePaintedActionTransform('perchSettle', 0.44, 0.44)
     expect(Math.abs(touchdown.ty)).toBeLessThan(0.5) // cushion fully absorbed
   })
 
   it('crouchToSit drops with weight while crouchToStand lifts mid-push', () => {
-    const sitStart = computePaintedActionTransform('crouchToSit', 0, 0.3)
-    const sitMid = computePaintedActionTransform('crouchToSit', 0.15, 0.3) // beat 2
-    expect(sitStart.ty).toBeLessThan(0) // slight lift before the drop
-    expect(sitMid.ty).toBeGreaterThan(sitStart.ty + 3) // weighted downward drop
-    const standMid = computePaintedActionTransform('crouchToStand', 0.23, 0.3) // beat 3
-    expect(standMid.ty).toBeLessThan(-1) // pushed up past neutral
-    let minTy = Number.POSITIVE_INFINITY
-    for (let t = 0.3 * (2 / 3); t < 0.3; t += 1 / 60) {
-      minTy = Math.min(minTy, computePaintedActionTransform('crouchToStand', t, 0.3).ty)
-    }
-    expect(minTy).toBeLessThan(-2.5) // the rise beat visibly lifts
-    // Both transitions end settled on identity.
-    expect(computePaintedActionTransform('crouchToStand', 0.3, 0.3)).toEqual({
+    // crouchToSit starts on exact identity, reaches the full weighted drop at
+    // the u = 0.68 split, and settles back to identity at t = 0.48.
+    const sitStart = computePaintedActionTransform('crouchToSit', 0, 0.48)
+    expect(sitStart.ty).toBe(0) // exact identity before the drop
+    const sitDeep = computePaintedActionTransform('crouchToSit', 0.33, 0.48) // u ≈ 0.6875
+    expect(sitDeep.ty).toBeGreaterThan(3) // full weighted drop at the split
+    expect(computePaintedActionTransform('crouchToSit', 0.48, 0.48)).toEqual({
       tx: 0,
       ty: 0,
       sx: 1,
       sy: 1,
       rotDeg: 0,
     })
+    // crouchToStand coils down around u = 0.28, then pushes past neutral into
+    // the rise around u = 0.72, and settles to identity at t = 0.48.
+    const standCoil = computePaintedActionTransform('crouchToStand', 0.134, 0.48) // u ≈ 0.28
+    expect(standCoil.ty).toBeGreaterThan(1.5) // weight settles before the push
+    const standRise = computePaintedActionTransform('crouchToStand', 0.346, 0.48) // u ≈ 0.72
+    expect(standRise.ty).toBeLessThan(-2.5) // the rise beat visibly lifts
+    expect(computePaintedActionTransform('crouchToStand', 0.48, 0.48)).toEqual({
+      tx: 0,
+      ty: 0,
+      sx: 1,
+      sy: 1,
+      rotDeg: 0,
+    })
+  })
+
+  it('crouchToSit / crouchToStand stay smooth at 60fps: zero velocity snaps (batch 22)', () => {
+    for (const kind of ['crouchToSit', 'crouchToStand'] as const) {
+      // Exact identity at both ends of the transition.
+      expect(computePaintedActionTransform(kind, 0, 0.48)).toEqual({
+        tx: 0,
+        ty: 0,
+        sx: 1,
+        sy: 1,
+        rotDeg: 0,
+      })
+      let prev = computePaintedActionTransform(kind, 0, 0.48)
+      for (let t = 1 / 60; t < 0.48; t += 1 / 60) {
+        const m = computePaintedActionTransform(kind, t, 0.48)
+        expect(Math.abs(m.ty - prev.ty), `${kind} t=${t.toFixed(3)} |Δty| <= 0.8`).toBeLessThanOrEqual(0.8)
+        expect(Math.abs(m.rotDeg - prev.rotDeg), `${kind} t=${t.toFixed(3)} |ΔrotDeg| <= 0.5`).toBeLessThanOrEqual(0.5)
+        expect(Math.abs(m.sx - prev.sx), `${kind} t=${t.toFixed(3)} |Δsx| <= 0.015`).toBeLessThanOrEqual(0.015)
+        expect(Math.abs(m.sy - prev.sy), `${kind} t=${t.toFixed(3)} |Δsy| <= 0.015`).toBeLessThanOrEqual(0.015)
+        prev = m
+      }
+      expect(computePaintedActionTransform(kind, 0.48, 0.48)).toEqual({
+        tx: 0,
+        ty: 0,
+        sx: 1,
+        sy: 1,
+        rotDeg: 0,
+      })
+    }
   })
 
   it('fallOnFloor exhibits a measurable horizontal impact shudder near touchdown', () => {

@@ -183,13 +183,14 @@ export type FallRecoverActivity = 'fallOnFloor' | 'getUpPush' | 'dustOff' | 'ang
  * Maps the post-throw recovery activities to the 14-frame upset acting arc
  * (8 key poses + 6 painted in-betweens, 007b batch 14). Batch 17 retimed every
  * beat to true snappy on-twos film pacing (~8.7–10.5 fps, matching `walk`),
- * holding only on intentional acting beats; split points still match the
+ * holding only on intentional acting beats; batch 22 slows getUpPush to
+ * natural human weight-transfer pacing; split points still match the
  * physical acting curves in `computePaintedActionTransform` so each painted
  * frame owns the beat its motion curve is driving:
  * fallOnFloor (0.76s): 0 shock impact+shudder -> 1 rolling-up wince ->
  *   2 propped "really?!" acting hold -> 3 rolling legs sideways into kneel
- * getUpPush   (0.46s): 4 stern kneel coil -> 5 mid-push lunge ->
- *   6 crouched push -> 7 rising nearly upright (115ms/frame = 8.7 fps)
+ * getUpPush   (0.64s): 4 stern kneel coil -> 5 mid-push lunge ->
+ *   6 crouched push -> 7 rising nearly upright (160ms/frame = 6.25 fps)
  * dustOff     (1.36s): 8 exhale settle -> 9/10 brush sleeve x3 ->
  *   11/12 brush trousers x3 (95ms/stroke = 10.5 fps)
  * angry       (1.15s): 13 dry unimpressed side-eye glare
@@ -206,9 +207,9 @@ export function selectFallRecoverFrameIndex(
     return 3 // fall02b: rolling legs sideways into kneel
   }
   if (activity === 'getUpPush') {
-    if (t < 0.115) return 4 // fall03: stern kneel
-    if (t < 0.23) return 5 // fall03b: mid-push lunge, back knee lifted
-    if (t < 0.345) return 6 // fall04: crouched push
+    if (t < 0.16) return 4 // fall03: stern kneel
+    if (t < 0.32) return 5 // fall03b: mid-push lunge, back knee lifted
+    if (t < 0.48) return 6 // fall04: crouched push
     return 7 // fall04b: rising nearly upright
   }
   if (activity === 'dustOff') {
