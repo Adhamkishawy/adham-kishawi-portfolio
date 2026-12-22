@@ -1,5 +1,4 @@
 import { getTranslations } from 'next-intl/server'
-import { Sparkles } from 'lucide-react'
 
 import type { Locale } from '@/i18n/routing'
 import { visibleStartingPrice, type PublicServiceOffer } from '@/lib/content/content-mappers'
@@ -24,6 +23,11 @@ type ServiceCardProps = {
    * renders only while this is on AND the offer has one.
    */
   showPrice?: boolean
+  /**
+   * Zero-based position in the list: renders an editorial two-digit index
+   * badge (01, 02, …) in the header row. Omitted cleanly when undefined.
+   */
+  index?: number
 }
 
 /**
@@ -35,6 +39,7 @@ export default async function ServiceCard({
   locale,
   headingLevel = 3,
   showPrice = false,
+  index,
 }: ServiceCardProps) {
   const t = await getTranslations({ locale, namespace: 'services' })
   const startingPrice = visibleStartingPrice(service, showPrice)
@@ -46,12 +51,14 @@ export default async function ServiceCard({
         <Heading className="font-[family-name:var(--font-display)] text-pretty text-xl font-semibold text-ink">
           {service.title}
         </Heading>
-        <span
-          aria-hidden="true"
-          className="inline-flex size-8 shrink-0 items-center justify-center rounded-xl border border-ink-line/15 bg-bg text-accent"
-        >
-          <Sparkles className="size-4" />
-        </span>
+        {typeof index === 'number' ? (
+          <span
+            aria-hidden="true"
+            className="inline-flex h-8 min-w-8 shrink-0 items-center justify-center rounded-xl border border-ink-line/15 bg-bg px-2 font-[family-name:var(--font-display)] text-xs font-semibold tabular-nums text-accent"
+          >
+            <BidiText text={String(index + 1).padStart(2, '0')} />
+          </span>
+        ) : null}
       </div>
 
       <p className="text-[0.9375rem] leading-relaxed text-ink/90">{service.summary}</p>

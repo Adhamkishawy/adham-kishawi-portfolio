@@ -79,10 +79,7 @@ export default async function CaseStudyView({
       </header>
 
       {/* 1. Above-the-fold TL;DR card */}
-      <aside
-        aria-labelledby="case-tldr-heading"
-        className="rounded-lg border border-muted/30 bg-surface p-5"
-      >
+      <aside aria-labelledby="case-tldr-heading" className="studio-card p-6 sm:p-7">
         <h2 id="case-tldr-heading" className={SECTION_HEADING}>
           {t('tldrHeading')}
         </h2>
@@ -95,7 +92,7 @@ export default async function CaseStudyView({
         </dl>
 
         {study.skills.length > 0 ? (
-          <div className="mt-4">
+          <div className="mt-5 border-t border-ink-line/12 pt-4">
             <h3 className="text-sm text-muted">{t('stackLabel')}</h3>
             <ul className="mt-2 flex list-none flex-wrap gap-2 p-0">
               {study.skills.map((skill) => (
@@ -108,7 +105,7 @@ export default async function CaseStudyView({
         ) : null}
 
         {study.liveUrl || study.repoUrl ? (
-          <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
+          <p className="mt-5 flex flex-wrap gap-x-5 gap-y-1 border-t border-ink-line/12 pt-4">
             {study.liveUrl ? (
               <a
                 href={study.liveUrl}
@@ -133,12 +130,15 @@ export default async function CaseStudyView({
         ) : null}
 
         {study.metrics.length > 0 ? (
-          <div className="mt-4">
+          <div className="mt-5 border-t border-ink-line/12 pt-4">
             <h3 className="text-sm text-muted">{t('metricsHeading')}</h3>
             <ul className="mt-2 flex list-none flex-wrap gap-x-8 gap-y-3 p-0">
               {study.metrics.map((metric, index) => (
                 <li key={index} className="flex flex-col">
-                  <BidiText text={metric.value} className="text-lg font-semibold text-accent" />
+                  <BidiText
+                    text={metric.value}
+                    className="text-lg font-semibold tabular-nums text-accent"
+                  />
                   <span>{metric.label}</span>
                   {metric.source ? (
                     <span className="text-sm text-muted">{metric.source}</span>
@@ -196,7 +196,7 @@ export default async function CaseStudyView({
               {/* Diagrams never mirror in RTL (Principle II). */}
               <div
                 dir="ltr"
-                className="overflow-x-auto rounded-lg border border-muted/30 bg-surface p-3"
+                className="overflow-x-auto rounded-xl border border-ink-line/20 bg-surface p-3"
               >
                 {/* next/image optimisation is unavailable on Workers Free (no image service); static files are served as is. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -225,7 +225,7 @@ export default async function CaseStudyView({
               {/* Code stays left-to-right and untranslated (FR-023). */}
               <pre
                 dir="ltr"
-                className="overflow-x-auto rounded-lg border border-muted/30 bg-surface p-4 text-sm leading-relaxed"
+                className="overflow-x-auto rounded-xl border border-ink-line/20 bg-surface p-4 text-sm leading-relaxed"
               >
                 <code>{study.hardPartSnippet}</code>
               </pre>
@@ -283,13 +283,13 @@ export default async function CaseStudyView({
                       playsInline
                       preload="metadata"
                       src={visual.src}
-                      className="w-full rounded-lg border border-muted/30"
+                      className="w-full rounded-xl border border-ink-line/20"
                     />
                   ) : (
                     /* Screenshots never mirror in RTL (Principle II). */
                     <div
                       dir="ltr"
-                      className="overflow-x-auto rounded-lg border border-muted/30 bg-surface"
+                      className="overflow-x-auto rounded-xl border border-ink-line/20 bg-surface"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -319,31 +319,31 @@ export default async function CaseStudyView({
         {study.prev ? (
           <Link
             href={`/work/${study.prev.slug}`}
-            className="flex min-h-11 flex-col underline-offset-4 hover:underline"
+            className="studio-card flex min-h-11 flex-1 flex-col gap-0.5 px-4 py-3 no-underline transition-colors hover:border-accent/45"
           >
             <span className="text-sm text-muted">{t('previousProject')}</span>
             <span className="font-medium">{study.prev.title}</span>
           </Link>
         ) : (
-          <span aria-hidden="true" />
+          <span aria-hidden="true" className="hidden flex-1 sm:block" />
         )}
         {study.next ? (
           <Link
             href={`/work/${study.next.slug}`}
-            className="flex min-h-11 flex-col underline-offset-4 hover:underline sm:text-end"
+            className="studio-card flex min-h-11 flex-1 flex-col gap-0.5 px-4 py-3 no-underline transition-colors hover:border-accent/45 sm:text-end"
           >
             <span className="text-sm text-muted">{t('nextProject')}</span>
             <span className="font-medium">{study.next.title}</span>
           </Link>
         ) : (
-          <span aria-hidden="true" />
+          <span aria-hidden="true" className="hidden flex-1 sm:block" />
         )}
       </nav>
 
       <section
         id="contact"
         aria-labelledby="case-cta-heading"
-        className="rounded-lg border border-accent/40 bg-surface p-6"
+        className="studio-card border-accent/35 p-6 sm:p-7"
       >
         <h2 id="case-cta-heading" className={SECTION_HEADING}>
           {t('ctaHeading')}

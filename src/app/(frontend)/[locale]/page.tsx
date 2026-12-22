@@ -252,7 +252,7 @@ export default async function HomePage({ params }: HomePageProps) {
                   </div>
 
                   <ul className="mt-6 grid list-none items-stretch gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
-                    {homeServices.map((service) => (
+                    {homeServices.map((service, index) => (
                       <li key={service.id} data-reveal-item className="h-full">
                         <ServiceCard
                           service={service}
@@ -260,6 +260,7 @@ export default async function HomePage({ params }: HomePageProps) {
                           season={s.activeSeason}
                           ambientEffects={s.ambientEffects}
                           showPrice={s.showServicePrices}
+                          index={index}
                         />
                       </li>
                     ))}

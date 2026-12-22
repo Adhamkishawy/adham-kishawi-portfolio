@@ -113,6 +113,7 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
                       ambientEffects={s.ambientEffects}
                       enableWebglFrost={index < 6}
                       showPrice={s.showServicePrices}
+                      index={index}
                     />
                   </li>
                 ))}
@@ -135,10 +136,7 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
             </StudioPropFrame>
           ) : null}
 
-          <section
-            aria-labelledby="contact-heading"
-            className="rounded-lg border border-muted/30 bg-surface p-6"
-          >
+          <section aria-labelledby="contact-heading" className="studio-card p-6 sm:p-7">
             <h2
               id="contact-heading"
               className="font-[family-name:var(--font-display)] text-2xl font-medium"

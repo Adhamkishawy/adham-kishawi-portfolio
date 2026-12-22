@@ -17,19 +17,25 @@ export default function TimelineList({ entries }: TimelineListProps) {
   if (entries.length === 0) return null
 
   return (
-    <ol className="flex list-none flex-col gap-6 p-0">
+    <ol className="relative flex list-none flex-col gap-6 border-s-2 border-ink-line/20 p-0 ps-6 print:border-ink/25">
       {entries.map((entry) => (
-        <li key={entry.id} className="print-avoid-break">
+        <li key={entry.id} className="relative print-avoid-break">
+          <span
+            aria-hidden="true"
+            className="absolute -start-[1.875rem] top-1.5 size-2.5 rounded-full bg-accent ring-4 ring-bg print:ring-0"
+          />
           <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="font-medium">{entry.organization}</span>
-            <span className="text-sm text-muted">
+            <span className="font-[family-name:var(--font-display)] text-lg font-semibold text-ink">
+              {entry.organization}
+            </span>
+            <span className="inline-flex items-center rounded-full border border-ink-line/15 bg-bg px-2.5 py-0.5 text-xs font-medium tabular-nums text-muted">
               <BidiText text={entry.timeframe} />
             </span>
           </p>
-          <p className="mt-1">{entry.title}</p>
-          {entry.location ? <p className="mt-1 text-sm text-muted">{entry.location}</p> : null}
+          <p className="mt-1 text-[0.9375rem] font-medium text-ink/90">{entry.title}</p>
+          {entry.location ? <p className="mt-0.5 text-sm text-muted">{entry.location}</p> : null}
           {entry.highlights.length > 0 ? (
-            <ul className="mt-2 list-disc space-y-1 ps-5">
+            <ul className="mt-2.5 list-disc space-y-1.5 ps-5 text-sm leading-relaxed text-ink/90">
               {entry.highlights.map((highlight, index) => (
                 <li key={index}>{highlight}</li>
               ))}

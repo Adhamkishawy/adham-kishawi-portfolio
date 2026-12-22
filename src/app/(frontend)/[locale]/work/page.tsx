@@ -108,10 +108,7 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
               {projects.length === 0 ? (
                 /* FR-006: a filter combination with zero matches gets a clear
                    bilingual empty state and ONE reset action. */
-                <section
-                  aria-labelledby="empty-filter-heading"
-                  className="rounded-lg border border-muted/30 bg-surface p-6"
-                >
+                <section aria-labelledby="empty-filter-heading" className="studio-card p-6">
                   <h2 id="empty-filter-heading" className="font-medium">
                     {t('emptyFilterTitle')}
                   </h2>

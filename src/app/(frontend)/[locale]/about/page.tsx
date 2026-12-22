@@ -160,12 +160,13 @@ export default async function AboutPage({ params }: AboutPageProps) {
                   </h2>
                   <ul className="mt-4 grid list-none gap-5 p-0 sm:grid-cols-2">
                     {profile.values.map((value) => (
-                      <li
-                        key={value.title}
-                        className="rounded-lg border border-muted/30 bg-surface p-5"
-                      >
-                        <h3 className="font-medium">{value.title}</h3>
-                        <p className="mt-2 leading-relaxed">{value.description}</p>
+                      <li key={value.title} className="studio-card p-5 sm:p-6">
+                        <h3 className="font-[family-name:var(--font-display)] text-lg font-semibold text-ink">
+                          {value.title}
+                        </h3>
+                        <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink/90">
+                          {value.description}
+                        </p>
                       </li>
                     ))}
                   </ul>
@@ -184,7 +185,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
                     {profile.spokenLanguages.map((spoken) => (
                       <li
                         key={spoken.language}
-                        className="rounded-full border border-muted/50 bg-surface px-3 py-1 text-sm"
+                        className="rounded-full border border-ink-line/20 bg-surface px-3.5 py-1.5 text-sm font-medium text-ink"
                       >
                         {spoken.language} — {spoken.level}
                       </li>

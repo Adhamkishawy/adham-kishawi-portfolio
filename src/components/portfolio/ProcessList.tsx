@@ -16,18 +16,25 @@ export default function ProcessList({ steps }: ProcessListProps) {
   if (steps.length === 0) return null
 
   return (
-    <ol className="flex list-none flex-col gap-5 p-0">
+    <ol className="flex list-none flex-col gap-4 p-0">
       {steps.map((step) => (
-        <li key={step.stepNumber} className="flex flex-row items-start gap-4 print-avoid-break">
+        <li
+          key={step.stepNumber}
+          className="studio-card flex flex-row items-start gap-4 p-5 print-avoid-break"
+        >
           <span
             aria-hidden="true"
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-accent/40 bg-bg font-semibold text-accent"
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-accent/35 bg-bg font-[family-name:var(--font-display)] text-sm font-semibold tabular-nums text-accent"
           >
             <BidiText text={String(step.stepNumber)} />
           </span>
           <div>
-            <h3 className="font-medium">{step.title}</h3>
-            <p className="mt-1 leading-relaxed">{step.description}</p>
+            <h3 className="font-[family-name:var(--font-display)] text-lg font-semibold text-ink">
+              {step.title}
+            </h3>
+            <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-ink/90">
+              {step.description}
+            </p>
           </div>
         </li>
       ))}
