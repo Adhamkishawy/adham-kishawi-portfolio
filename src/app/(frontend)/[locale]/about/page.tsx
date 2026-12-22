@@ -160,7 +160,10 @@ export default async function AboutPage({ params }: AboutPageProps) {
                   </h2>
                   <ul className="mt-4 grid list-none gap-5 p-0 sm:grid-cols-2">
                     {profile.values.map((value) => (
-                      <li key={value.title} className="studio-card p-5 sm:p-6">
+                      <li
+                        key={value.title}
+                        className="studio-card p-5 sm:p-6 sm:[&:nth-child(odd):last-child]:col-span-2"
+                      >
                         <h3 className="font-[family-name:var(--font-display)] text-lg font-semibold text-ink">
                           {value.title}
                         </h3>

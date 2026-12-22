@@ -42,9 +42,11 @@ export default async function EmptyCollectionNotice({
   return (
     <section
       data-empty-collection={collection}
-      className={`rounded-lg border border-muted/30 bg-surface p-6 ${className}`.trim()}
+      className={`studio-card p-6 sm:p-7 ${className}`.trim()}
     >
-      <h2 className="font-medium">{t(keys.title)}</h2>
+      <h2 className="font-[family-name:var(--font-display)] text-lg font-semibold text-ink">
+        {t(keys.title)}
+      </h2>
       <p className="mt-2 text-muted">{t(keys.body)}</p>
       <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
         {github ? (

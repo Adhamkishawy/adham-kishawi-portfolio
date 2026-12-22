@@ -21,12 +21,28 @@ export default function FaqList({ entries }: FaqListProps) {
       {entries.map((entry) => (
         <details
           key={entry.id}
-          className="rounded-lg border border-muted/30 bg-surface p-5 print-avoid-break"
+          className="studio-card group/faq overflow-hidden print-avoid-break"
         >
-          <summary className="min-h-11 cursor-pointer font-medium underline-offset-4">
-            {entry.question}
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 p-5 font-[family-name:var(--font-display)] text-[1.0625rem] font-semibold text-ink transition-colors hover:text-accent [&::-webkit-details-marker]:hidden">
+            <span>{entry.question}</span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 16 16"
+              width="16"
+              height="16"
+              className="size-4 shrink-0 text-muted transition-transform duration-200 group-open/faq:rotate-180 motion-reduce:transition-none"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M4 6l4 4 4-4" />
+            </svg>
           </summary>
-          <Paragraphs text={entry.answer} className="mt-3" />
+          <div className="border-t border-ink-line/12 px-5 pt-4 pb-5 text-[0.9375rem] leading-relaxed text-ink/90">
+            <Paragraphs text={entry.answer} />
+          </div>
         </details>
       ))}
     </div>

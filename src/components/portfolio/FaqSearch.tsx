@@ -70,7 +70,7 @@ export default function FaqSearch({ groups, labels }: FaqSearchProps) {
             onChange={(event) => setQuery(event.target.value)}
             placeholder={labels.placeholder}
             autoComplete="off"
-            className="min-h-11 w-full rounded-lg border border-muted/40 bg-surface ps-11 pe-12 [&::-webkit-search-cancel-button]:hidden"
+            className="min-h-11 w-full rounded-xl border border-ink-line/25 bg-surface ps-11 pe-12 text-ink placeholder:text-muted transition-colors focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-search-cancel-button]:hidden"
           />
           {query !== '' && (
             <button
@@ -108,9 +108,7 @@ export default function FaqSearch({ groups, labels }: FaqSearchProps) {
       ))}
 
       {isFiltering && totalMatches === 0 && (
-        <p className="rounded-lg border border-muted/30 bg-surface p-6 text-muted">
-          {labels.noMatches}
-        </p>
+        <p className="studio-card p-6 text-muted">{labels.noMatches}</p>
       )}
     </div>
   )

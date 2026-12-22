@@ -44,7 +44,7 @@ export default function HomeProcessRow({ steps, heading, locale }: HomeProcessRo
             <div className="flex items-center gap-3">
               <span
                 aria-hidden="true"
-                className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-accent/45 bg-bg text-sm font-semibold text-accent tabular-nums"
+                className="inline-flex size-8 shrink-0 items-center justify-center rounded-xl border border-accent/35 bg-bg font-[family-name:var(--font-display)] text-sm font-semibold text-accent tabular-nums"
               >
                 {formatLocaleCount(step.stepNumber, locale)}
               </span>
