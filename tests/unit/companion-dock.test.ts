@@ -8,6 +8,7 @@ import {
   MASCOT_GRAVITY,
   MASCOT_POSES,
   MASCOT_WALK_CYCLE,
+  chooseClearPerchX,
   companionDockMachine,
   isBigFigureInView,
   pickFloorActivity,
@@ -339,6 +340,54 @@ describe('physics, perch selection, and layout helpers', () => {
     expect(arFallback.reactions.yawnNight).toBe(STARTER_COMPANION_TOUR_DATA.reactions.yawnNight.ar)
     expect(arFallback.reactions.shadesOn).toBe(STARTER_COMPANION_TOUR_DATA.reactions.shadesOn.ar)
     expect(arFallback.branches.browsing.primaryHref).toBe('/about')
+  })
+})
+
+describe('headroom-aware autonomous perching (batch 18)', () => {
+  it('rejects a /work-style card ledge directly beneath a full-width filter bar', () => {
+    const cardLedge = { id: 'work-card', left: 480, right: 860, top: 428 }
+    const filterBar = { left: 140, right: 1300, top: 220, bottom: 380 }
+    // Every candidate X keeps the head zone (428-116 .. 428-4) inside the bar.
+    expect(chooseClearPerchX(cardLedge, 670, [filterBar])).toBeNull()
+  })
+
+  it('slides along a wide filter-bar ledge to clear an h1 on the left and picks a clear X', () => {
+    const ledge = { id: 'filter-ledge', left: 140, right: 1300, top: 225 }
+    const h1 = { left: 140, right: 260, top: 130, bottom: 185 }
+    const x = chooseClearPerchX(ledge, 220, [h1])
+    expect(x).not.toBeNull()
+    const clearX = x ?? Number.NaN
+    // Head (clearX ± 44, overlap margin 4) must sit fully right of the h1.
+    expect(clearX).toBeGreaterThanOrEqual(308)
+    const headRect = { left: clearX - 44, right: clearX + 44, top: 225 - 116, bottom: 225 - 4 }
+    expect(rectsOverlap(headRect, h1, 4)).toBe(false)
+  })
+
+  it('returns null from selectBestPerch when every perch has obstructed headroom', () => {
+    const wideBar = { left: 140, right: 1300, top: 220, bottom: 380 }
+    const picked = selectBestPerch(
+      [
+        { id: 'card-a', left: 480, right: 860, top: 428 },
+        { id: 'card-b', left: 60, right: 400, top: 430 },
+      ],
+      500,
+      1440,
+      900,
+      [wideBar],
+    )
+    expect(picked).toBeNull()
+  })
+
+  it('preserves legacy center-distance perch choice when obstacles are omitted or empty', () => {
+    const perches = [
+      { id: 'valid-far', left: 800, right: 1120, top: 320 },
+      { id: 'valid-near', left: 220, right: 540, top: 320 },
+    ]
+    expect(selectBestPerch(perches, 350, 1280, 800)?.id).toBe('valid-near')
+    expect(selectBestPerch(perches, 350, 1280, 800, [])?.id).toBe('valid-near')
+    expect(selectBestPerch(perches, 950, 1280, 800, [])?.id).toBe('valid-far')
+    // No obstacles: clamps to the ledge and returns the (clamped) preferred X.
+    expect(chooseClearPerchX(perches[0], 2_000, [])).toBe(1_120 - 54)
   })
 })
 

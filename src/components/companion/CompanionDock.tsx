@@ -23,6 +23,7 @@ import {
   MASCOT_GRAVITY,
   MASCOT_POSES,
   MASCOT_WALK_CYCLE,
+  chooseClearPerchX,
   companionDockMachine,
   isBigFigureInView,
   pickFloorActivity,
@@ -43,6 +44,7 @@ import {
   type MascotFacing,
   type MascotPoseId,
   type PerchSurface,
+  type RectLike,
 } from '@/lib/companion-dock'
 import {
   computeAliveIdle,
@@ -206,6 +208,27 @@ function scanVisiblePerches(): PerchSurface[] {
       right: rect.right,
       top: rect.top,
     })
+  }
+  return out
+}
+
+/**
+ * Batch 18: headings, nav, filter pills, links, buttons and form fields the
+ * perched mascot must keep his head clear of. Runs ONLY inside the autonomous
+ * perch timer tick (every few seconds) — never inside the 60fps rAF loop,
+ * because `getBoundingClientRect` forces a synchronous layout.
+ */
+function scanPerchObstacles(): RectLike[] {
+  if (typeof document === 'undefined') return []
+  const candidates = document.querySelectorAll<HTMLElement>(
+    'header, main nav, main h1, main h2, main a, main button, main input, main textarea, main select',
+  )
+  const out: RectLike[] = []
+  for (const el of candidates) {
+    if (el.closest('[data-companion-dock]')) continue
+    const rect = el.getBoundingClientRect()
+    if (rect.width <= 0 || rect.height <= 0) continue
+    out.push({ left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom })
   }
   return out
 }
@@ -958,7 +981,9 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
           b.vx = 0
           prevWalkSlotRef.current = -1
           if (target.perchTarget) {
-            const cx = (target.perchTarget.left + target.perchTarget.right) / 2
+            // Batch 18: jump to the exact unobstructed X he walked to, not the
+            // ledge center — the center may be the spot his head covers UI.
+            const cx = target.x
             crouchTimerRef.current = {
               remaining: ANTICIPATION_SEC,
               cx,
@@ -1426,9 +1451,14 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       } else {
         const perches = scanVisiblePerches()
         perchesRef.current = perches
-        const best = selectBestPerch(perches, b.x, window.innerWidth, window.innerHeight)
-        if (best) {
-          const standX = Math.max(84, Math.min(window.innerWidth - 84, (best.left + best.right) / 2))
+        // Batch 18: pick a perch (and a standing X on it) whose headroom stays
+        // clear of headings, nav, filter pills, links and inputs — never sit
+        // right on top of interactive page UI.
+        const obstacles = scanPerchObstacles()
+        const best = selectBestPerch(perches, b.x, window.innerWidth, window.innerHeight, obstacles)
+        const clearX = best ? chooseClearPerchX(best, b.x, obstacles) : null
+        if (best && clearX !== null) {
+          const standX = Math.max(84, Math.min(window.innerWidth - 84, clearX))
           walkTargetRef.current = { x: standX, perchTarget: best }
           actor.send({ type: 'START_WALK', facing: standX < b.x ? 'left' : 'right' })
         } else {

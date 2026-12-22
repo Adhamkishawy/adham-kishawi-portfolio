@@ -544,6 +544,7 @@ export function selectBestPerch(
   currentX: number,
   viewportW: number,
   viewportH: number,
+  obstacles: readonly RectLike[] = [],
 ): PerchSurface | null {
   const valid = candidates.filter((p) => {
     const width = p.right - p.left
@@ -556,11 +557,30 @@ export function selectBestPerch(
     )
   })
   if (valid.length === 0) return null
-  return valid.reduce((best, item) => {
-    const bestCx = (best.left + best.right) / 2
-    const itemCx = (item.left + item.right) / 2
-    return Math.abs(itemCx - currentX) < Math.abs(bestCx - currentX) ? item : best
-  })
+  // Batch 18: with no obstacles this stays the exact legacy center-distance
+  // choice (backwards compatible for every existing caller and test).
+  if (obstacles.length === 0) {
+    return valid.reduce((best, item) => {
+      const bestCx = (best.left + best.right) / 2
+      const itemCx = (item.left + item.right) / 2
+      return Math.abs(itemCx - currentX) < Math.abs(bestCx - currentX) ? item : best
+    })
+  }
+  // Headroom-aware: only perches offering at least one X whose head zone is
+  // clear of every obstacle qualify; the one whose clear X sits closest to the
+  // mascot wins. None clear -> null (caller falls back to a floor activity).
+  let bestPerch: PerchSurface | null = null
+  let bestDist = Infinity
+  for (const perch of valid) {
+    const clearX = chooseClearPerchX(perch, currentX, obstacles)
+    if (clearX === null) continue
+    const dist = Math.abs(clearX - currentX)
+    if (dist < bestDist) {
+      bestDist = dist
+      bestPerch = perch
+    }
+  }
+  return bestPerch
 }
 
 /* ----------------------------------------------------- visibility & layout helpers */
@@ -619,6 +639,56 @@ export function rectsOverlap(a: RectLike, b: RectLike, margin = 12): boolean {
     a.bottom + margin <= b.top ||
     a.top - margin >= b.bottom
   )
+}
+
+/**
+ * Batch 18 headroom-aware perching: pick the standing X on `perch` closest to
+ * `preferredX` where the mascot's head-and-shoulders zone (a `halfWidth ×
+ * `headClearance` rect hovering just above the ledge) stays clear of every
+ * obstacle rect. Candidates are tried nearest-first, so a wide ledge lets him
+ * slide aside instead of covering a heading, filter pill or link. Returns
+ * `null` when no candidate on the ledge is clear.
+ */
+export function chooseClearPerchX(
+  perch: PerchSurface,
+  preferredX: number,
+  obstacles: readonly RectLike[],
+  options?: { headClearance?: number; halfWidth?: number; edgeMargin?: number },
+): number | null {
+  const edgeMargin = options?.edgeMargin ?? 54
+  const halfWidth = options?.halfWidth ?? 44
+  const headClearance = options?.headClearance ?? 116
+
+  const minX = perch.left + edgeMargin
+  const maxX = perch.right - edgeMargin
+  if (minX > maxX) return null
+
+  const clampedPreferred = Math.max(minX, Math.min(maxX, preferredX))
+  const candidates = [
+    clampedPreferred,
+    (minX + maxX) / 2,
+    minX + (maxX - minX) * 0.25,
+    minX + (maxX - minX) * 0.75,
+    minX,
+    maxX,
+  ]
+  const unique: number[] = []
+  for (const candidate of candidates) {
+    if (!unique.some((seen) => Math.abs(seen - candidate) < 1)) unique.push(candidate)
+  }
+  unique.sort((a, b) => Math.abs(a - preferredX) - Math.abs(b - preferredX))
+  if (obstacles.length === 0) return unique[0]
+
+  for (const x of unique) {
+    const headRect: RectLike = {
+      left: x - halfWidth,
+      right: x + halfWidth,
+      top: perch.top - headClearance,
+      bottom: perch.top - 4,
+    }
+    if (!obstacles.some((obs) => rectsOverlap(headRect, obs, 4))) return x
+  }
+  return null
 }
 
 export function resolveRouteHint(

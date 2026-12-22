@@ -138,6 +138,14 @@ test.describe('Feature 007 v2 — Living painted companion & branching tour', ()
   }) => {
     test.skip(isStillProject(test.info().project.name), 'Quick menu is desktop living mode')
     const locale = localeOf(test.info().project.name)
+    // 007b batch 18: every mascot WebP the living dock touches must load clean.
+    const failedWebps: string[] = []
+    page.on('response', (res) => {
+      const url = res.url()
+      if (/\/studio\/mascot\/[^/]+\.webp/.test(url) && res.status() >= 400) {
+        failedWebps.push(`${res.status()} ${url}`)
+      }
+    })
     await page.goto(`/${locale}/work`, { waitUntil: 'load' })
     const trigger = await waitForMascotTrigger(page)
     // The dock mounts in the still corner and switches to living a moment later.
@@ -162,6 +170,21 @@ test.describe('Feature 007 v2 — Living painted companion & branching tour', ()
     await expect(menu).toBeVisible()
     await menu.locator('[data-mascot-cmd="shades"]').click()
     await expect(page.locator('[data-mascot-bubble]')).toBeVisible()
+
+    await trigger.dispatchEvent('contextmenu')
+    await expect(menu).toBeVisible()
+    await menu.locator('[data-mascot-cmd="coffee"]').click()
+    await expect(page.locator('[data-companion-dock]')).toHaveAttribute(
+      'data-companion-activity',
+      /crouchToSit|floorCoffee/,
+    )
+    await expect(page.locator('[data-companion-dock]')).toHaveAttribute(
+      'data-companion-activity',
+      'floorCoffee',
+      { timeout: 5_000 },
+    )
+
+    expect(failedWebps).toEqual([])
   })
 
   test('desktop pointer drag & throw triggers grabbed -> fallOnFloor/getUpPush/dustOff/angry reaction bubble', async ({
@@ -173,6 +196,14 @@ test.describe('Feature 007 v2 — Living painted companion & branching tour', ()
     )
 
     const locale = localeOf(test.info().project.name)
+    // 007b batch 18: every mascot WebP the throw arc requests must load clean.
+    const failedWebps: string[] = []
+    page.on('response', (res) => {
+      const url = res.url()
+      if (/\/studio\/mascot\/[^/]+\.webp/.test(url) && res.status() >= 400) {
+        failedWebps.push(`${res.status()} ${url}`)
+      }
+    })
     await page.goto(`/${locale}/services`, { waitUntil: 'load' })
     const trigger = await waitForMascotTrigger(page)
     // Wait until mascot is standing calmly before grabbing so coordinates are exact
@@ -202,6 +233,8 @@ test.describe('Feature 007 v2 — Living painted companion & branching tour', ()
       .locator('[data-companion-dock]')
       .getAttribute('data-companion-activity')
     expect(['thrown', 'fallOnFloor', 'getUpPush', 'dustOff', 'angry']).toContain(act)
+
+    expect(failedWebps).toEqual([])
   })
 
   test('snow (ambient) switch only pauses decoration and never moves the companion', async ({
