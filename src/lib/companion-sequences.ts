@@ -19,7 +19,13 @@ import { MASCOT_POSES, type MascotPoseId } from '@/lib/companion-dock'
 /** Hand-drawn stepping rate: one painted frame every two 24 fps film frames. */
 export const ON_TWOS_FPS = 12
 
-export type ActionSequenceId = 'walk' | 'jump' | 'fallRecover' | 'sitCard' | 'sitFloor'
+export type ActionSequenceId =
+  | 'walk'
+  | 'jump'
+  | 'fallRecover'
+  | 'sitCard'
+  | 'sitFloor'
+  | 'wave'
 
 export interface ActionSequenceDef {
   id: ActionSequenceId
@@ -119,6 +125,22 @@ export const ACTION_SEQUENCES: Record<ActionSequenceId, ActionSequenceDef> = {
       '/studio/mascot/fall08.webp',
     ],
   },
+  // wave01..03.webp: batch 21 locked-body wrist swing. All three (and the
+  // regenerated `wave`/`waveB` pose sprites) are baked from the exact same
+  // waveB master body, so the greeting can never teleport his left arm out
+  // of its pocket or flash teeth the way the old mismatched pair did.
+  wave: {
+    id: 'wave',
+    fps: 9,
+    loop: true,
+    reversible: false,
+    fallbackPoses: ['wave', 'waveB'],
+    frameUrls: [
+      '/studio/mascot/wave01.webp',
+      '/studio/mascot/wave02.webp',
+      '/studio/mascot/wave03.webp',
+    ],
+  },
 }
 
 /**
@@ -208,6 +230,18 @@ export interface ResolvedSequenceFrame {
   isSequenceFrame: boolean
   /** Closest pose for the same moment; also the warp landmark provider. */
   fallbackPose: MascotPoseId
+}
+
+/**
+ * 4-beat ping-pong greeting cycle at 9 fps: neutral -> inward -> neutral ->
+ * outward (batch 21). A gentle 3-angle wrist swing instead of the old robotic
+ * 2-frame flip; dead or non-finite time resolves safely to the neutral pose.
+ */
+export function selectWaveFrameIndex(elapsedInActivitySec: number): number {
+  if (!Number.isFinite(elapsedInActivitySec) || elapsedInActivitySec <= 0) return 1
+  const pattern = [1, 0, 1, 2] as const
+  const beat = Math.floor(elapsedInActivitySec * 9) % pattern.length
+  return pattern[beat]
 }
 
 /**

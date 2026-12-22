@@ -18,6 +18,7 @@ const DURATIONS: Record<PaintedActionKind, number> = {
   getUpPush: 0.46,
   dustOff: 1.36,
   angry: 1.15,
+  wave: 1.55,
 }
 
 const KINDS = Object.keys(DURATIONS) as PaintedActionKind[]
@@ -175,6 +176,30 @@ describe('Physical acting transforms (computePaintedActionTransform, 007b batch 
     expect(end.sx).toBeCloseTo(1, 6)
     expect(end.sy).toBeCloseTo(1, 6)
     expect(end.rotDeg).toBeCloseTo(0, 6)
+  })
+
+  it('wave starts and settles on exact identity while swaying warmly mid-greeting', () => {
+    // Ramps in softly from idle: nothing has moved at t = 0.
+    expect(computePaintedActionTransform('wave', 0, 1.55)).toEqual({
+      tx: 0,
+      ty: 0,
+      sx: 1,
+      sy: 1,
+      rotDeg: 0,
+    })
+    // Mid-greeting: a gentle lift (ty < 0) plus a visible greeting sway.
+    const mid = computePaintedActionTransform('wave', 0.5, 1.55)
+    expect(mid.ty).toBeLessThan(0)
+    expect(mid.ty).toBeLessThanOrEqual(-1) // the micro-lift reads on screen
+    expect(mid.rotDeg).not.toBe(0)
+    // Settles back to exact identity by the end of the wave.
+    expect(computePaintedActionTransform('wave', 1.55, 1.55)).toEqual({
+      tx: 0,
+      ty: 0,
+      sx: 1,
+      sy: 1,
+      rotDeg: 0,
+    })
   })
 })
 

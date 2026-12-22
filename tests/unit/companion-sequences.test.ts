@@ -11,6 +11,7 @@ import {
   sampleOnTwosFrame,
   selectFallRecoverFrameIndex,
   selectJumpFrameIndex,
+  selectWaveFrameIndex,
   type ActionSequenceDef,
   type ActionSequenceId,
 } from '@/lib/companion-sequences'
@@ -32,8 +33,8 @@ function makeSeq(overrides: Partial<ActionSequenceDef>): ActionSequenceDef {
 }
 
 describe('On-twos action sequence engine (companion-sequences, 007b)', () => {
-  it('defines all 5 action sequences with sane fps and valid fallback poses', () => {
-    expect(SEQ_IDS.sort()).toEqual(['fallRecover', 'jump', 'sitCard', 'sitFloor', 'walk'])
+  it('defines all 6 action sequences with sane fps and valid fallback poses', () => {
+    expect(SEQ_IDS.sort()).toEqual(['fallRecover', 'jump', 'sitCard', 'sitFloor', 'walk', 'wave'])
     for (const id of SEQ_IDS) {
       const seq = ACTION_SEQUENCES[id]
       expect(seq.id, `${id} self id`).toBe(id)
@@ -115,11 +116,12 @@ describe('On-twos action sequence engine (companion-sequences, 007b)', () => {
     expect(sampleOnTwosFrame(0.295, 3, SIT_FPS, false, true)).toBe(0)
   })
 
-  it('promotes all 33 approved action frames with exact paths and on-disk files', () => {
+  it('promotes all 36 approved action frames with exact paths and on-disk files', () => {
     // 007b batch 11 promotion: walk01..08, sitCard01..03, sitFloor01..03,
     // jump01..05 and fall01..08.webp (27 painted WebPs); batch 14 adds the 6
-    // painted fall in-betweens fall01b/02b/03b/04b/06b/07b.webp — 33 total,
-    // all approved and shipped from `public/studio/mascot/`.
+    // painted fall in-betweens fall01b/02b/03b/04b/06b/07b.webp; batch 21 adds
+    // the locked-body wrist swing wave01..03.webp — 36 total, all approved
+    // and shipped from `public/studio/mascot/`.
     const expected: Record<ActionSequenceId, readonly string[]> = {
       walk: [
         '/studio/mascot/walk01.webp',
@@ -164,6 +166,11 @@ describe('On-twos action sequence engine (companion-sequences, 007b)', () => {
         '/studio/mascot/fall07b.webp',
         '/studio/mascot/fall08.webp',
       ],
+      wave: [
+        '/studio/mascot/wave01.webp',
+        '/studio/mascot/wave02.webp',
+        '/studio/mascot/wave03.webp',
+      ],
     }
     let promotedTotal = 0
     for (const id of Object.keys(expected) as ActionSequenceId[]) {
@@ -178,8 +185,8 @@ describe('On-twos action sequence engine (companion-sequences, 007b)', () => {
         expect(size, `${url} < 18 KB`).toBeLessThan(18_000)
       }
     }
-    // 8 + 3 + 3 + 5 + 14: every painted 007b WebP is live in the dock.
-    expect(promotedTotal).toBe(33)
+    // 8 + 3 + 3 + 5 + 14 + 3: every painted 007b WebP is live in the dock.
+    expect(promotedTotal).toBe(36)
     // In-flight safety: an unloaded painted frame still resolves to the pose
     // sprite, so a decoding cycle never flashes or stalls.
     const fallback = resolveSequenceFrameSrc(ACTION_SEQUENCES.walk, 2, new Set())
@@ -325,5 +332,29 @@ describe('Fall-recover acting arc (selectFallRecoverFrameIndex, 007b batches 13-
     expect(selectFallRecoverFrameIndex('dustOff', Number.NaN)).toBe(8)
     expect(selectFallRecoverFrameIndex('fallOnFloor', Number.NaN)).toBe(0)
     expect(selectFallRecoverFrameIndex('fallOnFloor', Number.POSITIVE_INFINITY)).toBe(0)
+  })
+})
+
+describe('Wave greeting cycle (selectWaveFrameIndex, 007b batch 21)', () => {
+  it('starts on the neutral pose (wave02, index 1) at t = 0', () => {
+    expect(selectWaveFrameIndex(0)).toBe(1)
+  })
+
+  it('steps through the 4-beat ping-pong [1, 0, 1, 2] at 9 fps and wraps cleanly', () => {
+    const beat = 1 / 9
+    expect(selectWaveFrameIndex(0)).toBe(1) // beat 0: neutral
+    expect(selectWaveFrameIndex(beat)).toBe(0) // beat 1: inward tilt
+    expect(selectWaveFrameIndex((2 * beat))).toBe(1) // beat 2: neutral
+    expect(selectWaveFrameIndex((3 * beat))).toBe(2) // beat 3: outward tilt
+    expect(selectWaveFrameIndex((4 * beat))).toBe(1) // wraps back to neutral
+    expect(selectWaveFrameIndex((4 * beat) + beat / 2)).toBe(1) // crisp stepping
+    expect(selectWaveFrameIndex((5 * beat))).toBe(0) // second cycle continues
+  })
+
+  it('returns the neutral frame for dead inputs', () => {
+    expect(selectWaveFrameIndex(-1)).toBe(1)
+    expect(selectWaveFrameIndex(Number.NaN)).toBe(1)
+    expect(selectWaveFrameIndex(Number.POSITIVE_INFINITY)).toBe(1)
+    expect(selectWaveFrameIndex(Number.NEGATIVE_INFINITY)).toBe(1)
   })
 })

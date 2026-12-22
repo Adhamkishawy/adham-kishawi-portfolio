@@ -77,6 +77,7 @@ import {
   sampleOnTwosFrame,
   selectFallRecoverFrameIndex,
   selectJumpFrameIndex,
+  selectWaveFrameIndex,
   type ActionSequenceId,
 } from '@/lib/companion-sequences'
 import { motionEnvironment, resolveStoryGate } from '@/lib/motion-gating'
@@ -160,6 +161,8 @@ const GET_UP_PUSH_MS = 460
 const DUST_OFF_MS = 1_360
 /** fall08 annoyed side-eye glare (aligns with angry curve). */
 const ANGRY_MS = 1_150
+/** Batch 21 warm greeting: ~9 wrist beats of the 3-angle wave cycle. */
+const WAVE_MS = 1_550
 
 /**
  * 007b on-twos: which painted action sequence each activity belongs to. The
@@ -171,6 +174,7 @@ const ANGRY_MS = 1_150
 const ACTIVITY_SEQUENCE: Partial<Record<MascotActivity, ActionSequenceId>> = {
   walk: 'walk',
   jump: 'jump',
+  wave: 'wave',
   // Batch 12: a throw is a startled flight, not a happy jump — preload the
   // fall01..08 recovery so the crash arc is painted the instant it starts.
   thrown: 'fallRecover',
@@ -778,7 +782,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     if (!actor || hiddenByVisitor || motionGate !== 'full') return
     let id = 0
     if (activity === 'wave') {
-      id = window.setTimeout(() => actor.send({ type: 'WAVE_DONE' }), 2_000)
+      id = window.setTimeout(() => actor.send({ type: 'WAVE_DONE' }), WAVE_MS)
     } else if (activity === 'fallOnFloor') {
       id = window.setTimeout(() => actor.send({ type: 'GET_UP' }), FALL_ON_FLOOR_MS)
     } else if (activity === 'getUpPush') {
@@ -1134,7 +1138,9 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       } else if (act === 'wave' || act === 'dustOff') {
         if (elapsed >= subFrameRef.current.nextAt) {
           subFrameRef.current.alt = !subFrameRef.current.alt
-          subFrameRef.current.nextAt = elapsed + 0.25
+          // Batch 21: the fallback 2-frame wave beat runs at the sequence's
+          // 9 fps cadence; dustOff keeps its calmer brushing rhythm.
+          subFrameRef.current.nextAt = elapsed + (act === 'wave' ? 0.15 : 0.25)
         }
         altFrame = subFrameRef.current.alt
       }
@@ -1262,6 +1268,12 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
                     ? DUST_OFF_MS / 1000
                     : ANGRY_MS / 1000,
           }
+        } else if (act === 'wave') {
+          // Batch 21: the greeting plays the 3-angle locked-body wrist cycle
+          // (neutral -> inward -> neutral -> outward) under the warm greeting
+          // sway, instead of flipping between the two old mismatched bodies.
+          overrideSrc = ACTION_SEQUENCES.wave.frameUrls[selectWaveFrameIndex(elapsedInAct)]
+          painted = { kind: 'wave', elapsed: elapsedInAct, dur: WAVE_MS / 1000 }
         }
         // Batch 13: painted acting frames ride their physical curve — GPU-
         // composited translate/rotate/scale on the whole, un-sliced sprite

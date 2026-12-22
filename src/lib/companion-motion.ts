@@ -245,6 +245,7 @@ export type PaintedActionKind =
   | 'getUpPush'
   | 'dustOff'
   | 'angry'
+  | 'wave'
 
 /** Bounded output guard: clamp to the acting envelope and normalize `-0` to `0`. */
 function finalizePaintedSample(
@@ -450,6 +451,18 @@ export function computePaintedActionTransform(
         1 - breath * 0.008 * fade,
         1 + breath * 0.014 * fade,
         Math.sin(t * 1.7) * 0.9 * fade,
+      )
+    }
+    // Friendly first-appearance greeting sway & micro-lift: ramps softly in
+    // from idle and settles back to exact identity by the end of the wave.
+    case 'wave': {
+      const env = Math.min(1, t / 0.18) * Math.min(1, Math.max(0, dur - t) / 0.22)
+      return finalizePaintedSample(
+        0,
+        -1.8 * env,
+        1 - 0.008 * env,
+        1 + 0.012 * env,
+        Math.sin(t * Math.PI * 3.5) * 2.0 * env,
       )
     }
   }

@@ -143,6 +143,12 @@ const MascotWarpCanvas = forwardRef<MascotWarpCanvasHandle, MascotWarpCanvasProp
           if (id !== 'idle') startPoseLoad(id)
         }
       }
+      // 007b batch 21: the first-appearance greeting can fire within moments
+      // of the first paint, so both wave poses load in parallel with `idle`
+      // instead of waiting for the idle decode — and draw()'s sibling wave
+      // fallback keeps the raised arm up until they land.
+      startPoseLoad('wave')
+      startPoseLoad('waveB')
       startPoseLoad('idle', warmRest)
       return () => {
         mountedRef.current = false
@@ -182,8 +188,18 @@ const MascotWarpCanvas = forwardRef<MascotWarpCanvasHandle, MascotWarpCanvasProp
             img = idleImg
           }
           if (!isReady(img)) {
-            img = idleImg
-            if (!isReady(img)) return false
+            // 007b batch 21 cold-start guard: while one wave pose is still
+            // decoding, fall back to its sibling wave pose (both share the
+            // exact same locked body now) BEFORE idle, so the raised arm
+            // never drops back to his side mid-greeting.
+            if (poseId === 'wave' || poseId === 'waveB') {
+              const sibling = images.get(poseId === 'waveB' ? 'wave' : 'waveB')
+              if (isReady(sibling)) img = sibling
+            }
+            if (!isReady(img)) {
+              img = idleImg
+              if (!isReady(img)) return false
+            }
           }
           // Work in exact backing-store device pixels: the transform stays the
           // identity so `computeStitchedStripRects` integer rows land on whole
