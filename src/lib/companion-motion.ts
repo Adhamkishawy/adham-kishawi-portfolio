@@ -307,8 +307,8 @@ export function computePaintedActionTransform(
     }
     // Damped elastic cushion right on floor touchdown (jump05).
     case 'landHold': {
-      const decay = Math.exp(-t * 10)
-      const wave = Math.cos(t * 20)
+      const decay = Math.exp(-t * 15)
+      const wave = Math.cos(t * 26)
       return finalizePaintedSample(
         0,
         3 * decay * Math.max(0, wave),
@@ -317,16 +317,16 @@ export function computePaintedActionTransform(
         0,
       )
     }
-    // Vertical drop onto the card edge (0..0.32s) then a soft cushion squash.
+    // Vertical drop onto the card edge (0..0.19s) then a soft cushion squash.
     case 'perchSettle': {
-      if (t < 0.32) {
-        const p = clamp(t / 0.32, 0, 1)
+      if (t < 0.19) {
+        const p = clamp(t / 0.19, 0, 1)
         const e = 1 - (1 - p) * (1 - p)
         return finalizePaintedSample(0, -14 * (1 - e), 0.98 + 0.02 * e, 1.03 - 0.03 * e, -1.5 * (1 - e))
       }
-      const lt = t - 0.32
-      const decay = Math.exp(-lt * 14)
-      const wave = Math.cos(lt * 22)
+      const lt = t - 0.19
+      const decay = Math.exp(-lt * 18)
+      const wave = Math.cos(lt * 26)
       return finalizePaintedSample(
         0,
         2.5 * decay * Math.max(0, wave),
@@ -372,10 +372,10 @@ export function computePaintedActionTransform(
     }
     // fall01 impact bounce + horizontal shudder, then fall02 heavy exhale.
     case 'fallOnFloor': {
-      if (t < 0.48) {
-        const decay = Math.exp(-t * 11)
+      if (t < 0.25) {
+        const decay = Math.exp(-t * 14)
         const wave = Math.cos(t * 22)
-        const shudder = Math.exp(-t * 15) * Math.sin(t * 58)
+        const shudder = Math.exp(-t * 18) * Math.sin(t * 62)
         return finalizePaintedSample(
           3.5 * shudder,
           2 * decay * Math.max(0, wave),
@@ -384,18 +384,18 @@ export function computePaintedActionTransform(
           -3.8 * Math.exp(-t * 8),
         )
       }
-      const bt = t - 0.48
-      const breath = Math.sin(bt * 3.8)
+      const bt = t - 0.25
+      const breath = Math.sin(bt * 4.5)
       return finalizePaintedSample(0, -breath * 1.2, 1 - breath * 0.008, 1 + breath * 0.016, -1.2 + breath * 1.0)
     }
     // fall03 stern kneel coil, then fall04 effortful upward drive.
     case 'getUpPush': {
-      if (t < 0.46) {
-        const p = clamp(t / 0.46, 0, 1)
+      if (t < 0.23) {
+        const p = clamp(t / 0.23, 0, 1)
         const s = Math.sin(p * Math.PI)
         return finalizePaintedSample(0, 3.5 * s, 1 + 0.04 * s, 1 - 0.04 * s, 2.0 * p)
       }
-      const p = clamp((t - 0.46) / 0.46, 0, 1)
+      const p = clamp((t - 0.23) / 0.23, 0, 1)
       const e = 1 - (1 - p) * (1 - p)
       return finalizePaintedSample(
         0,
@@ -407,8 +407,8 @@ export function computePaintedActionTransform(
     }
     // fall05 exhale settle, fall06 sleeve brush x3, fall07 trouser brush x3.
     case 'dustOff': {
-      if (t < 0.35) {
-        const p = clamp(t / 0.35, 0, 1)
+      if (t < 0.22) {
+        const p = clamp(t / 0.22, 0, 1)
         return finalizePaintedSample(
           0,
           -2.5 * (1 - p) + 1.2 * Math.sin(p * Math.PI),
@@ -417,10 +417,10 @@ export function computePaintedActionTransform(
           0,
         )
       }
-      if (t < 1.0) {
-        const bt = t - 0.35
-        const sw = Math.sin(bt * Math.PI * 6)
-        const env = Math.min(1, bt / 0.08)
+      if (t < 0.79) {
+        const bt = t - 0.22
+        const sw = Math.sin(bt * Math.PI / 0.095)
+        const env = Math.min(1, bt / 0.06)
         return finalizePaintedSample(
           sw * 2.6 * env,
           -Math.abs(sw) * 1.4 * env,
@@ -429,9 +429,9 @@ export function computePaintedActionTransform(
           sw * 1.8 * env,
         )
       }
-      const bt = t - 1.0
-      const sw = Math.sin(bt * Math.PI * 6)
-      const env = Math.min(1, bt / 0.08)
+      const bt = t - 0.79
+      const sw = Math.sin(bt * Math.PI / 0.095)
+      const env = Math.min(1, bt / 0.06)
       return finalizePaintedSample(
         sw * 2.2 * env,
         Math.abs(sw) * 1.8 * env,
@@ -457,4 +457,92 @@ export function computePaintedActionTransform(
 
 function clamp(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v))
+}
+
+export interface RestMicroLifeSample {
+  tx: number
+  ty: number
+  rotDeg: number
+  /** True during the brief warm exhale right after a coffee sip so the dock can puff extra steam. */
+  sipExhale: boolean
+}
+
+export type RestMicroLifeActivity =
+  | 'floorCoffee'
+  | 'sitCoffee'
+  | 'floorBook'
+  | 'sitBook'
+  | 'floorLaptop'
+  | 'sitLaptop'
+
+const restStill = (): RestMicroLifeSample => ({ tx: 0, ty: 0, rotDeg: 0, sipExhale: false })
+
+function finalizeRestMicroLife(
+  tx: number,
+  ty: number,
+  rotDeg: number,
+  sipExhale: boolean,
+): RestMicroLifeSample {
+  const clean = (v: number): number => (Object.is(v, -0) ? 0 : v)
+  return {
+    tx: clean(clamp(tx, -2, 2)),
+    ty: clean(clamp(ty, -2.5, 2.5)),
+    rotDeg: clean(clamp(rotDeg, -2.5, 2.5)),
+    sipExhale,
+  }
+}
+
+/**
+ * Subtle 60fps everyday micro-life layered onto calm resting poses (007b
+ * batch 17): unhurried coffee sip nods, attentive book page-turn shifts, and
+ * intermittent laptop typing bursts. Bounded and gentle so painted poses feel
+ * genuinely inhabited without distorting ink lines.
+ */
+export function computeRestMicroLife(
+  activity: string,
+  elapsedInActSec: number,
+): RestMicroLifeSample {
+  const t = Number.isFinite(elapsedInActSec) ? Math.max(0, elapsedInActSec) : 0
+  if (activity === 'floorCoffee' || activity === 'sitCoffee') {
+    const phase = t % 2.6
+    if (phase >= 0.55 && phase < 1.35) {
+      // Unhurried sip nod: lifts toward the mug with a gentle head tilt.
+      const s = Math.sin(((phase - 0.55) / 0.8) * Math.PI)
+      return finalizeRestMicroLife(0.6 * s, -1.6 * s, -1.8 * s, false)
+    }
+    if (phase >= 1.35 && phase < 1.65) {
+      // Satisfied exhale settle right after the sip (extra steam cue).
+      const p = (phase - 1.35) / 0.3
+      const settle = Math.sin(p * Math.PI)
+      return finalizeRestMicroLife(0, 0.7 * settle, 0.4 * settle, true)
+    }
+    return restStill()
+  }
+  if (activity === 'floorBook' || activity === 'sitBook') {
+    const phase = t % 2.4
+    if (phase >= 1.85 && phase < 2.3) {
+      // Smooth page-turn shift: leans into the next page.
+      const s = Math.sin(((phase - 1.85) / 0.45) * Math.PI)
+      return finalizeRestMicroLife(1.1 * s, -0.9 * s, 1.4 * s, false)
+    }
+    // Attentive reading breath/scan between page turns.
+    return finalizeRestMicroLife(0, Math.sin(t * 1.4) * 0.4, Math.sin(t * 0.9) * 0.6, false)
+  }
+  if (activity === 'floorLaptop' || activity === 'sitLaptop') {
+    const phase = t % 3
+    if (phase < 1.85) {
+      // Focused typing burst: rhythmic micro-bounce with a slight lean in.
+      const env = Math.min(1, phase / 0.15) * Math.min(1, (1.85 - phase) / 0.15)
+      return finalizeRestMicroLife(
+        Math.sin(t * 14) * 0.45 * env,
+        Math.abs(Math.sin(t * 11)) * 0.65 * env,
+        (0.6 + Math.sin(t * 7) * 0.35) * env,
+        false,
+      )
+    }
+    // Calm screen-read pause: sits back with a tiny readability tilt.
+    const rot = -0.4 * Math.sin(((phase - 1.85) / 1.15) * Math.PI)
+    return finalizeRestMicroLife(0, 0, rot, false)
+  }
+  return restStill()
 }

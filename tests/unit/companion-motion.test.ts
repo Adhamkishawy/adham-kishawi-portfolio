@@ -1,19 +1,23 @@
 import { describe, expect, it } from 'vitest'
 
-import { computePaintedActionTransform, type PaintedActionKind } from '@/lib/companion-motion'
+import {
+  computePaintedActionTransform,
+  computeRestMicroLife,
+  type PaintedActionKind,
+} from '@/lib/companion-motion'
 
 /** Every kind's real in-dock duration (must stay 1:1 with CompanionDock). */
 const DURATIONS: Record<PaintedActionKind, number> = {
-  anticipation: 0.22,
+  anticipation: 0.15,
   airborneJump: 1,
-  landHold: 0.28,
-  perchSettle: 0.48,
-  crouchToSit: 0.52,
-  crouchToStand: 0.52,
-  fallOnFloor: 1.25,
-  getUpPush: 0.92,
-  dustOff: 1.65,
-  angry: 1.45,
+  landHold: 0.18,
+  perchSettle: 0.3,
+  crouchToSit: 0.3,
+  crouchToStand: 0.3,
+  fallOnFloor: 0.76,
+  getUpPush: 0.46,
+  dustOff: 1.36,
+  angry: 1.15,
 }
 
 const KINDS = Object.keys(DURATIONS) as PaintedActionKind[]
@@ -64,13 +68,13 @@ describe('Physical acting transforms (computePaintedActionTransform, 007b batch 
   })
 
   it('anticipation coils downward, wider, with a lean into the launch', () => {
-    const m = computePaintedActionTransform('anticipation', 0.11, 0.22) // u = 0.5
+    const m = computePaintedActionTransform('anticipation', 0.075, 0.15) // u = 0.5
     expect(m.ty).toBeGreaterThan(1) // sinks
     expect(m.sy).toBeLessThan(1) // compresses
     expect(m.sx).toBeGreaterThan(1) // widens
     expect(m.rotDeg).toBeGreaterThan(0) // leans
     // At t=0 nothing has moved yet.
-    expect(computePaintedActionTransform('anticipation', 0, 0.22)).toEqual({
+    expect(computePaintedActionTransform('anticipation', 0, 0.15)).toEqual({
       tx: 0,
       ty: 0,
       sx: 1,
@@ -94,7 +98,7 @@ describe('Physical acting transforms (computePaintedActionTransform, 007b batch 
   })
 
   it('landHold settles smoothly close to identity by the end of its beat', () => {
-    const m = computePaintedActionTransform('landHold', 0.28, 0.28)
+    const m = computePaintedActionTransform('landHold', 0.18, 0.18)
     expect(Math.abs(m.ty)).toBeLessThan(0.5)
     expect(Math.abs(m.sx - 1)).toBeLessThan(0.01)
     expect(Math.abs(m.sy - 1)).toBeLessThan(0.01)
@@ -102,28 +106,28 @@ describe('Physical acting transforms (computePaintedActionTransform, 007b batch 
   })
 
   it('perchSettle starts elevated and lands cleanly near ty = 0 on the card edge', () => {
-    const start = computePaintedActionTransform('perchSettle', 0, 0.48)
+    const start = computePaintedActionTransform('perchSettle', 0, 0.3)
     expect(start.ty).toBeLessThan(-10) // still dropping in from above
-    const midDrop = computePaintedActionTransform('perchSettle', 0.16, 0.48)
+    const midDrop = computePaintedActionTransform('perchSettle', 0.095, 0.3)
     expect(midDrop.ty).toBeLessThan(0) // halfway through the drop
-    const touchdown = computePaintedActionTransform('perchSettle', 0.48, 0.48)
+    const touchdown = computePaintedActionTransform('perchSettle', 0.3, 0.3)
     expect(Math.abs(touchdown.ty)).toBeLessThan(0.5) // cushion fully absorbed
   })
 
   it('crouchToSit drops with weight while crouchToStand lifts mid-push', () => {
-    const sitStart = computePaintedActionTransform('crouchToSit', 0, 0.52)
-    const sitMid = computePaintedActionTransform('crouchToSit', 0.3, 0.52) // beat 2
+    const sitStart = computePaintedActionTransform('crouchToSit', 0, 0.3)
+    const sitMid = computePaintedActionTransform('crouchToSit', 0.15, 0.3) // beat 2
     expect(sitStart.ty).toBeLessThan(0) // slight lift before the drop
     expect(sitMid.ty).toBeGreaterThan(sitStart.ty + 3) // weighted downward drop
-    const standMid = computePaintedActionTransform('crouchToStand', 0.4, 0.52) // beat 3
+    const standMid = computePaintedActionTransform('crouchToStand', 0.23, 0.3) // beat 3
     expect(standMid.ty).toBeLessThan(-1) // pushed up past neutral
     let minTy = Number.POSITIVE_INFINITY
-    for (let t = 0.52 * (2 / 3); t < 0.52; t += 1 / 60) {
-      minTy = Math.min(minTy, computePaintedActionTransform('crouchToStand', t, 0.52).ty)
+    for (let t = 0.3 * (2 / 3); t < 0.3; t += 1 / 60) {
+      minTy = Math.min(minTy, computePaintedActionTransform('crouchToStand', t, 0.3).ty)
     }
     expect(minTy).toBeLessThan(-2.5) // the rise beat visibly lifts
     // Both transitions end settled on identity.
-    expect(computePaintedActionTransform('crouchToStand', 0.52, 0.52)).toEqual({
+    expect(computePaintedActionTransform('crouchToStand', 0.3, 0.3)).toEqual({
       tx: 0,
       ty: 0,
       sx: 1,
@@ -133,10 +137,10 @@ describe('Physical acting transforms (computePaintedActionTransform, 007b batch 
   })
 
   it('fallOnFloor exhibits a measurable horizontal impact shudder near touchdown', () => {
-    const m = computePaintedActionTransform('fallOnFloor', 0.03, 1.25)
+    const m = computePaintedActionTransform('fallOnFloor', 0.03, 0.76)
     expect(Math.abs(m.tx)).toBeGreaterThan(0.5) // shudder reads on screen
     // The exhale beat has no horizontal drift left.
-    expect(computePaintedActionTransform('fallOnFloor', 0.8, 1.25).tx).toBe(0)
+    expect(computePaintedActionTransform('fallOnFloor', 0.6, 0.76).tx).toBe(0)
   })
 
   it('dustOff brush strokes oscillate horizontally through both fall06 and fall07', () => {
@@ -144,32 +148,121 @@ describe('Physical acting transforms (computePaintedActionTransform, 007b batch 
       let minTx = Number.POSITIVE_INFINITY
       let maxTx = Number.NEGATIVE_INFINITY
       for (let t = from; t < to; t += 1 / 60) {
-        const tx = computePaintedActionTransform('dustOff', t, 1.65).tx
+        const tx = computePaintedActionTransform('dustOff', t, 1.36).tx
         minTx = Math.min(minTx, tx)
         maxTx = Math.max(maxTx, tx)
       }
       return { minTx, maxTx }
     }
-    const sleeve = sweep(0.35, 1.0) // fall06: 3 sleeve strokes
+    const sleeve = sweep(0.22, 0.79) // fall06: 3 sleeve strokes
     expect(sleeve.minTx).toBeLessThan(-1)
     expect(sleeve.maxTx).toBeGreaterThan(1)
-    const trousers = sweep(1.0, 1.65) // fall07: 3 trouser strokes
+    const trousers = sweep(0.79, 1.36) // fall07: 3 trouser strokes
     expect(trousers.minTx).toBeLessThan(-1)
     expect(trousers.maxTx).toBeGreaterThan(1)
     // The settle beat before the brushes has no horizontal swing.
-    const settle = sweep(0, 0.35)
+    const settle = sweep(0, 0.22)
     expect(settle.minTx).toBe(0)
     expect(settle.maxTx).toBe(0)
   })
 
   it('angry fades its glare breath out close to identity by the end', () => {
-    const live = computePaintedActionTransform('angry', 0.5, 1.45)
+    const live = computePaintedActionTransform('angry', 0.5, 1.15)
     expect(live.ty).not.toBe(0) // breathing mid-glare
-    const end = computePaintedActionTransform('angry', 1.45, 1.45)
+    const end = computePaintedActionTransform('angry', 1.15, 1.15)
     expect(end.tx).toBe(0)
     expect(end.ty).toBeCloseTo(0, 6) // fade reaches ~0 (fp residue only)
     expect(end.sx).toBeCloseTo(1, 6)
     expect(end.sy).toBeCloseTo(1, 6)
     expect(end.rotDeg).toBeCloseTo(0, 6)
+  })
+})
+
+describe('Everyday rest micro-life (computeRestMicroLife, 007b batch 17)', () => {
+  const REST_ACTIVITIES = [
+    'floorCoffee',
+    'sitCoffee',
+    'floorBook',
+    'sitBook',
+    'floorLaptop',
+    'sitLaptop',
+  ] as const
+
+  it('returns finite bounded samples for every rest activity across long horizons', () => {
+    for (const activity of REST_ACTIVITIES) {
+      for (let t = 0; t <= 12; t += 1 / 60) {
+        const m = computeRestMicroLife(activity, t)
+        expect(Number.isFinite(m.tx), `${activity} t=${t.toFixed(3)} tx finite`).toBe(true)
+        expect(Number.isFinite(m.ty), `${activity} t=${t.toFixed(3)} ty finite`).toBe(true)
+        expect(Number.isFinite(m.rotDeg), `${activity} t=${t.toFixed(3)} rotDeg finite`).toBe(true)
+        expect(Math.abs(m.tx), `${activity} t=${t.toFixed(3)} |tx| <= 2`).toBeLessThanOrEqual(2)
+        expect(Math.abs(m.ty), `${activity} t=${t.toFixed(3)} |ty| <= 2.5`).toBeLessThanOrEqual(2.5)
+        expect(Math.abs(m.rotDeg), `${activity} t=${t.toFixed(3)} |rotDeg| <= 2.5`).toBeLessThanOrEqual(2.5)
+        expect(typeof m.sipExhale).toBe('boolean')
+      }
+    }
+  })
+
+  it('treats dead time inputs (negative / NaN / ±Infinity) as t=0', () => {
+    const deadTimes = [-3, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]
+    for (const activity of REST_ACTIVITIES) {
+      const atZero = computeRestMicroLife(activity, 0)
+      for (const bad of deadTimes) {
+        expect(computeRestMicroLife(activity, bad), `${activity} t=${bad}`).toEqual(atZero)
+      }
+      expect(atZero).toEqual({ tx: 0, ty: 0, rotDeg: 0, sipExhale: false })
+    }
+  })
+
+  it('returns exact stillness for non-rest activities', () => {
+    for (const activity of ['idle', 'walk', 'angry']) {
+      for (const t of [0, 0.5, 2.7]) {
+        expect(computeRestMicroLife(activity, t), `${activity} t=${t}`).toEqual({
+          tx: 0,
+          ty: 0,
+          rotDeg: 0,
+          sipExhale: false,
+        })
+      }
+    }
+  })
+
+  it('coffee: mid-sip nod around t = 0.95 and a warm exhale flag around t = 1.50', () => {
+    const sip = computeRestMicroLife('sitCoffee', 0.95)
+    expect(sip.rotDeg).toBeLessThan(-1) // head tilts toward the mug
+    expect(sip.ty).toBeLessThan(-0.8) // lifted toward the mug
+    expect(sip.sipExhale).toBe(false)
+    const exhale = computeRestMicroLife('floorCoffee', 1.5)
+    expect(exhale.sipExhale).toBe(true) // extra steam cue window
+    expect(Math.abs(exhale.rotDeg)).toBeLessThanOrEqual(0.4) // gentle settle only
+    // Outside the exhale window the flag is strictly off again.
+    expect(computeRestMicroLife('floorCoffee', 1.7).sipExhale).toBe(false)
+  })
+
+  it('book: page-turn shift around t = 2.08, calm scanning otherwise', () => {
+    const turn = computeRestMicroLife('sitBook', 2.08)
+    expect(turn.tx).toBeGreaterThan(0.5) // leans across the page
+    expect(turn.ty).toBeLessThan(0)
+    expect(turn.rotDeg).toBeGreaterThan(0.5)
+    const calm = computeRestMicroLife('floorBook', 1.0)
+    expect(calm.tx).toBe(0) // no horizontal drift while reading
+    expect(Math.abs(calm.ty)).toBeLessThanOrEqual(0.4)
+    expect(Math.abs(calm.rotDeg)).toBeLessThanOrEqual(0.6)
+  })
+
+  it('laptop: typing burst oscillates visibly then pauses cleanly', () => {
+    let minTx = Number.POSITIVE_INFINITY
+    let maxTx = Number.NEGATIVE_INFINITY
+    for (let t = 0.5; t <= 1.5; t += 1 / 60) {
+      const tx = computeRestMicroLife('sitLaptop', t).tx
+      minTx = Math.min(minTx, tx)
+      maxTx = Math.max(maxTx, tx)
+    }
+    expect(maxTx - minTx).toBeGreaterThan(0.5) // rhythmic typing oscillation
+    const pause = computeRestMicroLife('floorLaptop', 2.4)
+    expect(pause.tx).toBe(0) // screen-read pause: no typing rhythm
+    expect(pause.ty).toBe(0)
+    expect(Math.abs(pause.rotDeg)).toBeLessThanOrEqual(0.4) // tiny readability tilt only
+    expect(pause.sipExhale).toBe(false)
   })
 })

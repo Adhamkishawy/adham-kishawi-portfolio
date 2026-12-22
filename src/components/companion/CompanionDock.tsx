@@ -48,6 +48,7 @@ import {
   computeAliveIdle,
   computeContactShadow,
   computePaintedActionTransform,
+  computeRestMicroLife,
   computeWalkGait,
   createPendulum,
   createSquashSpring,
@@ -134,29 +135,29 @@ const STRIDE_PX = 82
 const MAX_PARTICLES = 16
 const PARTICLE_SLOTS = Array.from({ length: MAX_PARTICLES }, (_, i) => i)
 
-// 007b batch 13 acting beats: every painted hold/transition gets at least one
-// full frame beat (three 5.8 fps sit frames fit in 520 ms with room to spare)
-// and every duration below is shared 1:1 with the physical acting curves in
-// `computePaintedActionTransform`, so the 60fps motion and the 12fps painted
-// frames land on the same beats.
+// 007b batch 17 acting beats: true snappy on-twos film pacing (~8.7–10.5 fps,
+// matching `walk`) across every painted arc, holding only on intentional
+// acting beats, and every duration below is shared 1:1 with the physical
+// acting curves in `computePaintedActionTransform`, so the 60fps motion and
+// the painted frames land on the same beats.
 /** Pre-launch anticipation coil (jump01) before jumping onto a perch. */
-const ANTICIPATION_SEC = 0.22
+const ANTICIPATION_SEC = 0.15
 /** Painted land-squat hold (jump05) after a floor jump touchdown. */
-const LAND_HOLD_SEC = 0.28
+const LAND_HOLD_SEC = 0.18
 /** Painted perch-settle run (sitCard01..03) after landing on a card. */
-const PERCH_SETTLE_SEC = 0.48
+const PERCH_SETTLE_SEC = 0.30
 /** State-machine timeout for crouchToSit / crouchToStand. */
-const SIT_TRANSITION_MS = 520
-/** Sit frame rate: 3 frames × 1/5.8 s ≈ 0.517 s < 520 ms. */
-const SIT_TRANSITION_FPS = 5.8
+const SIT_TRANSITION_MS = 300
+/** Sit frame rate: 3 frames × 1/10 s = 0.3 s = the 300 ms timeout exactly. */
+const SIT_TRANSITION_FPS = 10
 /** fall01..02 impact bounce + heavy exhale (aligns with fallOnFloor curve). */
-const FALL_ON_FLOOR_MS = 1_250
+const FALL_ON_FLOOR_MS = 760
 /** fall03..04 kneel coil + effortful rise (aligns with getUpPush curve). */
-const GET_UP_PUSH_MS = 920
+const GET_UP_PUSH_MS = 460
 /** fall05..07 exhale + sleeve/trouser brushes (aligns with dustOff curve). */
-const DUST_OFF_MS = 1_650
+const DUST_OFF_MS = 1_360
 /** fall08 annoyed side-eye glare (aligns with angry curve). */
-const ANGRY_MS = 1_450
+const ANGRY_MS = 1_150
 
 /**
  * 007b on-twos: which painted action sequence each activity belongs to. The
@@ -1126,11 +1127,17 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         isSittingPerch || isFloorPose,
       )
 
+      // 007b batch 17: everyday micro-life for calm resting poses — computed
+      // once per tick so the steam emitter and the calm-pose render share the
+      // exact same sample (sip nods, page turns, typing bursts).
+      const micro = computeRestMicroLife(act, elapsedInAct)
+
       // Ambient coffee steam wisps & dust-off specks
       if (act === 'floorCoffee' || act === 'sitCoffee') {
         steamCdRef.current -= dt
         if (steamCdRef.current <= 0) {
-          steamCdRef.current = 0.5 + Math.random() * 0.35
+          // Warm steam curls rise right after each sip's satisfied exhale.
+          steamCdRef.current = micro.sipExhale ? 0.24 : 0.5 + Math.random() * 0.35
           const mugY = act === 'floorCoffee' ? b.y - 68 : b.y - 82
           emitParticle(
             'steam',
@@ -1252,14 +1259,19 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         } else if (overrideSrc) {
           renderSpriteDom(curPose, curFacing, act, 1, 1, 0, 0, overrideSrc, true)
         } else {
+          // Batch 17: calm resting poses layer their everyday micro-life
+          // (sip nods, page turns, typing bursts) on top of the living warp.
           renderSpriteDom(
             curPose,
             curFacing,
             act,
             sq.sx * hoverScale,
             sq.sy * hoverScale,
-            alive.ty - breathTy,
-            alive.rotDeg,
+            alive.ty - breathTy + micro.ty,
+            alive.rotDeg + micro.rotDeg,
+            undefined,
+            false,
+            micro.tx,
           )
         }
       } else {
