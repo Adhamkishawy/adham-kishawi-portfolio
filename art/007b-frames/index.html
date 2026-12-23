@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>007b Walk Spike — 12 fps Hand-Painted vs 3-Frame</title>
+<style>
+  :root {
+    --bg: #f7f3ea;
+    --panel: #efe9dc;
+    --ink: #24211c;
+    --muted: #6a6154;
+    --line: #cfc6b5;
+    --accent: #3a5a78;
+    --stage-bg: #f7f3ea;
+  }
+  body.dark {
+    --bg: #14171d;
+    --panel: #1c212a;
+    --ink: #ede7dc;
+    --muted: #a29a8d;
+    --line: #343c4b;
+    --accent: #7da7cf;
+    --stage-bg: #1a1e26;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.45 system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 36px;
+    gap: 20px;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  header { text-align: center; max-width: 720px; }
+  h1 { margin: 0 0 4px; font-size: 20px; font-weight: 650; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+  .stages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 36px;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  canvas {
+    display: block;
+    width: 240px;
+    height: 320px;
+    border-radius: 12px;
+    background: var(--stage-bg);
+    border: 1px solid var(--line);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+  }
+  figcaption { font-size: 13px; font-weight: 600; }
+  .sub { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 18px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    max-width: 820px;
+  }
+  .controls label { display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+  .controls button {
+    font: inherit;
+    font-size: 12.5px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .controls button:hover { border-color: var(--accent); }
+  .readout {
+    font-variant-numeric: tabular-nums;
+    font-size: 12.5px;
+    color: var(--accent);
+    font-weight: 600;
+    min-width: 145px;
+    text-align: center;
+  }
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(72px, 88px));
+    gap: 8px;
+    max-width: 780px;
+    overflow-x: auto;
+    padding: 6px 4px;
+  }
+  .thumb {
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    background: var(--stage-bg);
+    padding: 4px 2px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.12s ease, transform 0.12s ease;
+  }
+  .thumb.active {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .thumb img { width: 100%; height: auto; display: block; }
+  .thumb span { font-size: 10.5px; color: var(--muted); display: block; line-height: 1.2; }
+  .status { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>007b Walk Spike — 12 fps Hand-Painted ("On Twos")</h1>
+  <p>Side-by-side comparison against the live 3-frame walk cycle. No cross-dissolve, baseline locked at y=308.</p>
+</header>
+
+<section class="stages">
+  <figure>
+    <canvas id="newCanvas" width="480" height="640" aria-label="New 8-frame hand-painted walk"></canvas>
+    <figcaption>New: 8 Hand-Painted Frames <span class="sub" id="newMeta">(12 fps On Twos)</span></figcaption>
+  </figure>
+  <figure>
+    <canvas id="oldCanvas" width="480" height="640" aria-label="Current 3-frame walk"></canvas>
+    <figcaption>Today: 3-Frame Cycle <span class="sub">(walkA → B → C → B)</span></figcaption>
+  </figure>
+</section>
+
+<div class="controls" role="group" aria-label="Playback controls">
+  <label>FPS <input type="range" id="fps" min="6" max="18" step="1" value="12"> <span id="fpsVal">12</span></label>
+  <label><input type="checkbox" id="slow"> Slow (0.35×)</label>
+  <label><input type="checkbox" id="pause"> Pause</label>
+  <button type="button" id="prevBtn">← Prev</button>
+  <button type="button" id="nextBtn">Next →</button>
+  <span class="readout" id="frameReadout">1/8 · 01 Contact (N)</span>
+  <label><input type="checkbox" id="onion"> Onion skin</label>
+  <label><input type="checkbox" id="dark"> Dark bg</label>
+  <label><input type="checkbox" id="baseline" checked> Baseline</label>
+  <label><input type="checkbox" id="scrollGround" checked> Ground marks</label>
+</div>
+
+<section class="strip" id="thumbStrip" aria-label="Walk cycle frame strip"></section>
+<div class="status" id="loadStatus">Loading sprites…</div>
+
+<script>
+const W = 240, H = 320, BASELINE_Y = 308;
+const CACHE_BUST = Date.now();
+const NEW_FRAMES = [
+  { id: 'walk01', label: '01 Contact (N)', src: `out/walk01.webp?v=${CACHE_BUST}` },
+  { id: 'walk02', label: '02 Down (N)',    src: `out/walk02.webp?v=${CACHE_BUST}` },
+  { id: 'walk03', label: '03 Passing (N)', src: `out/walk03.webp?v=${CACHE_BUST}` },
+  { id: 'walk04', label: '04 Up (N)',      src: `out/walk04.webp?v=${CACHE_BUST}` },
+  { id: 'walk05', label: '05 Contact (F)', src: `out/walk05.webp?v=${CACHE_BUST}` },
+  { id: 'walk06', label: '06 Down (F)',    src: `out/walk06.webp?v=${CACHE_BUST}` },
+  { id: 'walk07', label: '07 Passing (F)', src: `out/walk07.webp?v=${CACHE_BUST}` },
+  { id: 'walk08', label: '08 Up (F)',      src: `out/walk08.webp?v=${CACHE_BUST}` },
+];
+const OLD_CYCLE = [
+  '../../public/studio/mascot/walkA.webp',
+  '../../public/studio/mascot/walkB.webp',
+  '../../public/studio/mascot/walkC.webp',
+  '../../public/studio/mascot/walkB.webp',
+];
+
+const newCtx = document.getElementById('newCanvas').getContext('2d');
+const oldCtx = document.getElementById('oldCanvas').getContext('2d');
+const fpsEl = document.getElementById('fps');
+const fpsValEl = document.getElementById('fpsVal');
+const slowEl = document.getElementById('slow');
+const pauseEl = document.getElementById('pause');
+const onionEl = document.getElementById('onion');
+const darkEl = document.getElementById('dark');
+const baselineEl = document.getElementById('baseline');
+const scrollEl = document.getElementById('scrollGround');
+const readoutEl = document.getElementById('frameReadout');
+const newMetaEl = document.getElementById('newMeta');
+const statusEl = document.getElementById('loadStatus');
+const stripEl = document.getElementById('thumbStrip');
+
+let newImgs = [];
+let oldImgs = [];
+let thumbBtns = [];
+let manualIdx = 0;
+let elapsed = 0;
+let lastNow = performance.now();
+let groundOffset = 0;
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(`Failed to load ${src}`));
+    img.src = src;
+  });
+}
+
+function drawStage(ctx, img, prevImg, opts) {
+  const isDark = darkEl.checked;
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  // Scrolling ground ticks locked to stride speed
+  if (scrollEl.checked) {
+    ctx.fillStyle = isDark ? 'rgba(200, 195, 185, 0.25)' : 'rgba(130, 118, 98, 0.35)';
+    for (let i = -1; i < 8; i++) {
+      const x = ((i * 44 - (groundOffset % 44)) + 44) - 22;
+      ctx.fillRect(x, BASELINE_Y + 3, 16, 2);
+    }
+  }
+
+  // Contact shadow ellipse
+  const grad = ctx.createRadialGradient(W / 2, BASELINE_Y + 1, 6, W / 2, BASELINE_Y + 1, 46);
+  grad.addColorStop(0, isDark ? 'rgba(0,0,0,0.45)' : 'rgba(42,36,28,0.18)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.ellipse(W / 2, BASELINE_Y + 1, 46, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (baselineEl.checked) {
+    ctx.strokeStyle = isDark ? 'rgba(255,110,110,0.45)' : 'rgba(210,60,60,0.4)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(14, BASELINE_Y);
+    ctx.lineTo(W - 14, BASELINE_Y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  if (opts.onion && prevImg) {
+    ctx.save();
+    ctx.globalAlpha = 0.22;
+    ctx.drawImage(prevImg, 0, 0, W, H);
+    ctx.restore();
+  }
+
+  if (img) ctx.drawImage(img, 0, 0, W, H);
+}
+
+function updateUI(newIdx) {
+  readoutEl.textContent = `${newIdx + 1}/8 · ${NEW_FRAMES[newIdx].label}`;
+  thumbBtns.forEach((btn, i) => btn.classList.toggle('active', i === newIdx));
+}
+
+function tick(now) {
+  const dt = Math.min(0.05, (now - lastNow) / 1000);
+  lastNow = now;
+  const fps = Number(fpsEl.value);
+  fpsValEl.textContent = String(fps);
+  const speedMul = slowEl.checked ? 0.35 : 1;
+  const cycleDur = NEW_FRAMES.length / fps;
+  newMetaEl.textContent = `(${fps} fps · ${cycleDur.toFixed(2)}s cycle)`;
+
+  if (!pauseEl.checked) {
+    elapsed += dt * speedMul;
+    // Scroll ground at ~112 px/sec at 12 fps so planted foot never skates
+    groundOffset += dt * speedMul * (112 * (fps / 12));
+  }
+
+  const newIdx = pauseEl.checked
+    ? manualIdx
+    : Math.floor(((elapsed / cycleDur) % 1) * NEW_FRAMES.length) % NEW_FRAMES.length;
+  manualIdx = newIdx;
+  const prevIdx = (newIdx + NEW_FRAMES.length - 1) % NEW_FRAMES.length;
+  const oldIdx = Math.floor(((elapsed / cycleDur) % 1) * OLD_CYCLE.length) % OLD_CYCLE.length;
+
+  drawStage(newCtx, newImgs[newIdx], newImgs[prevIdx], { onion: onionEl.checked });
+  drawStage(oldCtx, oldImgs[oldIdx], null, { onion: false });
+  updateUI(newIdx);
+  requestAnimationFrame(tick);
+}
+
+function buildStrip() {
+  stripEl.innerHTML = '';
+  thumbBtns = NEW_FRAMES.map((f, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'thumb';
+    btn.innerHTML = `<img src="${f.src}" alt="${f.label}"><span>${f.label}</span>`;
+    btn.addEventListener('click', () => {
+      pauseEl.checked = true;
+      manualIdx = i;
+      updateUI(i);
+    });
+    stripEl.appendChild(btn);
+    return btn;
+  });
+}
+
+darkEl.addEventListener('change', () => document.body.classList.toggle('dark', darkEl.checked));
+document.getElementById('prevBtn').addEventListener('click', () => {
+  pauseEl.checked = true;
+  manualIdx = (manualIdx + NEW_FRAMES.length - 1) % NEW_FRAMES.length;
+  updateUI(manualIdx);
+});
+document.getElementById('nextBtn').addEventListener('click', () => {
+  pauseEl.checked = true;
+  manualIdx = (manualIdx + 1) % NEW_FRAMES.length;
+  updateUI(manualIdx);
+});
+
+async function start() {
+  buildStrip();
+  try {
+    [newImgs, oldImgs] = await Promise.all([
+      Promise.all(NEW_FRAMES.map((f) => loadImage(f.src))),
+      Promise.all(OLD_CYCLE.map((src) => loadImage(src))),
+    ]);
+    statusEl.textContent = 'All 8 new frames + 3 current frames loaded.';
+    requestAnimationFrame(tick);
+  } catch (err) {
+    statusEl.textContent = `Error: ${err.message}`;
+  }
+}
+start();
+</script>
+</body>
+</html>

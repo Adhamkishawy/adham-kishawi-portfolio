@@ -1,6 +1,6 @@
 # Plan: 007b — Alive in motion (soft-bone warp + painted in-betweens)
 
-**Status:** PLAN, approved direction (see §10). Not implemented. Written 2026-12-18; reviewed in §9; decided with Adham in §10.
+**Status:** PLAN, Awwwards craft revision (see §12, which supersedes §11 where they conflict). Walk 8-frame spike starting. Written 2026-12-18; reviewed in §9; decided with Adham in §10–§12.
 **Needs new art?** The warp (§3, §9) does not: it works on the 26 existing sprites. The in-between frames (§10) do: about 27 new painted frames.
 
 ## 1. Where the project is now (verified 2026-12-18 21:14)
@@ -131,3 +131,55 @@ Problem: walking, the fall and dust-off, jumping, and sitting still read as swap
 | Quota | On a Gemini 429, wait for the reset and work in stages (one or two sheets a day). No paid API, no card. |
 | Order | Warp first, on the current 26 sprites. Then walk → sit → jump → fall. |
 | Warp tech | Canvas-2D strip warp with per-pose landmarks (§9.1, §9.5), not WebGL. |
+
+## 11. Revised decisions (2026-12-19, Adham via `/grill-me`)
+
+Review before building: the warp is polish, not the fix. The "photos" feeling comes from too few frames (dust-off = 2 stills alternating every 0.25 s, walk = 3, jump = 1). The untested risk was whether a generator keeps Adham identical across a cycle, so that is now tested first.
+
+| Question | Decision |
+|---|---|
+| Target feel | **Smooth like video**, not snappy 12 fps hand-drawn. |
+| Source of motion | **AI image-to-video from the painted sprites** (first frame = the existing WebP). Still no camera footage of Adham. |
+| Engine | **Local open-source first**: FramePack on the RTX 3050 6 GB laptop GPU (16 GB RAM, models on `D:`, ~112 GB free). $0, no watermark, nothing uploaded. Exact files and sizes are confirmed with Adham before any download. |
+| Fallback | If a clip fails locally (style drifts to 3D, face changes, too slow): one **free cloud tier** (Kling / Hailuo / Veo), Adham signs in himself; a watermark is cropped only if that tool's terms allow. |
+| Frame rate | **24 fps** for every action, desktop only, loaded per action on first play (~200 frames, ~1.3 MB total). Mobile, reduced motion and save-data keep `idle.webp` only. |
+| Scope | Wave 1: idle breathing loop, walk cycle, jump, fall → get up → dust off, sit down / stand up (card and floor). Wave 2: typing, coffee sip, reading, wave, shades on/off, yawn stretch. |
+| Warp | **Interactive only, built last**: head turns toward the cursor, legs trail when held by the collar, feet stay planted on a lean. Canvas-2D strip warp with the per-pose landmarks of §9.1 (measured 2026-12-19: standing neck ≈ 78 / hips ≈ 185 / contact ≈ 285; card seat neck ≈ 100 / seat ≈ 222; floor neck ≈ 165 / hips ≈ 255). No breathing in the warp: the clips carry it. |
+| Approval | Unchanged: Claude filters automatically (height, baseline 308, identity vs `idle`, no flicker between frames, clean alpha), Adham approves each action as a moving preview. |
+
+### Pipeline (per clip)
+
+1. Input: the painted sprite on a flat background, padded to the model's aspect.
+2. Prompt: in-place action, locked-off static camera, plain background, keep the painted watercolor style.
+3. Generate locally (FramePack). Where a first and last frame can be given, transitions start on one painted pose and end on the other (idle → sitLaptop, getUpPush → idle).
+4. Extract frames at 24 fps, remove the background locally (rembg), align to the 240×320 box with feet on baseline 308, export WebP.
+5. Loops (idle, walk) must close: the last frame matches the first.
+6. Runtime: a per-action frame sequence; the walk frame is driven by the physics stride phase (not by a clock), so the feet never skate.
+
+### Order
+
+1. **Spike: the walk clip** with FramePack, judged against the gate above. It is the most seen action and the hardest one.
+2. If it passes: idle loop → sit down / stand up → jump → fall sequence, then runtime wiring and E2E.
+3. If it fails: try the cloud fallback on the same walk clip before deciding.
+4. Interactive warp last.
+
+### Engine change (2026-12-19, Adham)
+
+FramePack locally was dropped before any install: with its models it needs about 40–45 GB on `D:`, too much. FramePack's Colab notebook needs a paid runtime (L4), not the free T4. Chosen instead: **Wan2GP on Google Colab, free T4** ([Square-Zero-Labs/Wan2GP-on-Colab](https://github.com/Square-Zero-Labs/Wan2GP-on-Colab), Apache-2.0, tested on the free T4) with **`Wan 2.2 TextImage2Video 5B FastWan` at 480p**, 24 fps. Nothing is installed on Adham's machine; he signs in to Google himself. Only the painted sprite (already public on the site) is uploaded, never `references/`.
+
+Background removal also needs no download: the clips use a flat paper background, keyed out locally with the same paper flood-fill as `art/007-mascot-sheet/NOTES.md`. Prompts and inputs: `art/007b-video/`.
+
+## 12. Awwwards craft revision (2026-12-19, Adham via `/grill-me`)
+
+Supersedes §11 where they conflict.
+
+- **Why the pivot:** The Wan2GP video spike (`art/007b-video/frames/walk-v1/`) drifted in style (heavier 3D shading, flickering ink outlines, floor cast shadows). Cutting polygons from a single painted pose (`art/007b-rig/`) leaves occluded-limb seams on the far arm and upper thigh. Neither meets Awwwards craft.
+- **Chosen direction:** **12 fps "On Twos" hand-painted frame-by-frame (~27 new frames)** + **60 fps interactive Canvas-2D strip soft-warp** (no cross-dissolve ghosting, no AI video). This matches the editorial watercolor medium naturally while keeping dynamic interactive polish (cursor head-tilt, lean, collar-pendulum trail).
+- **Motion reference pipeline:** Exact 2-bone IK / animation-arc **color-coded mannequin guide sheets** (rendered via Python/Pillow, matching `sheet-4-walk.png` scale) + locked painted sprite references (`art/007-mascot-sheet/sheet-4-walk.png`, `public/studio/mascot/idle.webp`; never `references/`) → `image-generator` (Nano Banana) → automated Python QA gate (baseline 308, uniform scale preserving head bob, torso-centered X, jet-black hair luma, palette match, zero paper halo on dark bg) → live browser side-by-side preview approval per action.
+- **Walk style:** 3/4 profile facing right, relaxed confident stroll matching `base-walkB.png` and `idle.webp`.
+- **Execution order:**
+  1. Walk 8-frame spike first (`art/007b-frames/`: `walk01`–`walk08` across two 4-column guide sheets, Sheet A near-leg forward, Sheet B far-leg forward).
+  2. Visual approval by Adham in live browser preview (`art/007b-frames/index.html`).
+  3. Canvas-2D strip soft-warp + walk wiring in `src/`.
+  4. Remaining hand-painted actions (`sit` 6 → `jump` 5 → `fall & dust-off` 8).
+  5. Site-wide Awwwards craft pass.
