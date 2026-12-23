@@ -123,3 +123,35 @@ describe('normalizeFaqText digits (review 2026-12-23)', () => {
     expect(normalizeFaqText('۱۲')).toBe('12')
   })
 })
+
+describe('filterFaqEntries for whole questions ("Ask me", feature 009)', () => {
+  const entries = [
+    { id: 'price', question: 'How much does a website cost?', answer: 'It depends on scope; a small site starts at a fixed price.' },
+    { id: 'time', question: 'How long does a project take?', answer: 'Most sites take three to six weeks.' },
+    { id: 'arabic', question: 'Do you build Arabic sites properly?', answer: 'Yes, right-to-left layouts are built in from the start.' },
+  ]
+
+  it('ignores filler words in a natural question', () => {
+    expect(filterFaqEntries(entries, 'what is the cost of a website?').map((e) => e.id)).toEqual(['price'])
+  })
+
+  it('matches English synonyms', () => {
+    expect(filterFaqEntries(entries, 'pricing').map((e) => e.id)).toEqual(['price'])
+    expect(filterFaqEntries(entries, 'timeline').map((e) => e.id)).toContain('time')
+  })
+
+  it('matches Egyptian Arabic and Franco spellings of the same idea', () => {
+    expect(filterFaqEntries(entries, 'الموقع بكام؟').map((e) => e.id)).toContain('price')
+    expect(filterFaqEntries(entries, 'se3r el mawke3').map((e) => e.id)).toContain('price')
+    expect(filterFaqEntries(entries, 'بتعمل مواقع عربي؟').map((e) => e.id)).toContain('arabic')
+  })
+
+  it('falls back to most-token matches for longer questions', () => {
+    // "budget" and "website" match the price entry; "tomorrow" matches nothing.
+    expect(filterFaqEntries(entries, 'website budget tomorrow').map((e) => e.id)).toEqual(['price'])
+  })
+
+  it('returns nothing for an unrelated question', () => {
+    expect(filterFaqEntries(entries, 'favourite football team')).toEqual([])
+  })
+})

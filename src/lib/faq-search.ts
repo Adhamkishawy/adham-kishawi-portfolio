@@ -40,6 +40,72 @@ export function normalizeFaqText(input: string): string {
     .trim()
 }
 
+/**
+ * Filler words dropped from a query (feature 009, "Ask me"): visitors type
+ * whole questions ("how much does a website cost?"), and requiring "does" or
+ * "a" to appear would sink good answers. English, Egyptian Arabic (already
+ * normalized: hamza carriers → ا, ة → ه, ى → ي) and Franco-Arabic. If every
+ * token is filler the original tokens are kept.
+ */
+const STOPWORDS = new Set(
+  normalizeFaqText(
+    [
+      'a an the is are am be was were do does did you your yours i me my we our can could would will',
+      'should how what which who whom when where why to of in on at for with and or but it its this that',
+      'there here please tell about from by as if so any some get',
+      'في من على عن الي الى هل ما ماذا ايه إيه انت انتي انا احنا يا و او ده دي دا اللي هو هي مع لو عشان علشان',
+      'ممكن عايز عايزه محتاج بتاع بتاعك اي أي',
+      'eh ehh enta enty ana e7na ya fe fi men 3la 3ala 3an hal law 3ashan mmkn momken 3ayez 3ayz',
+    ].join(' '),
+  ).split(' '),
+)
+
+/**
+ * Synonym groups: a query token in a group matches any member, so English,
+ * Arabic and Franco spellings find the same answer. Members are normalized
+ * like the text they are matched against.
+ */
+const ALIAS_GROUPS: readonly string[][] = [
+  'price prices pricing cost costs budget rate rates fee fees quote سعر اسعار تكلفه تكاليف ميزانيه كام بكام se3r s3r as3ar taklfa taklefa bkam kam',
+  'time timeline duration long weeks week days deadline وقت مده اسبوع اسابيع ياخد wa2t wa2et modda modet',
+  'website websites site sites web موقع مواقع mawke3 mawqe3 mawk3 mawaqe3',
+  'arabic rtl عربي عربيه 3arabi 3araby',
+  'edit update manage dashboard cms admin تعديل اعدل لوحه داشبورد ta3deel a3del',
+  'ai artificial ذكاء اصطناعي',
+  'start begin process steps ابدا نبدا ابتدي nebda2 abda2',
+  'technology technologies tech stack tools framework frameworks تقنيات تكنولوجيا ادوات',
+  'hire hiring job employ employment توظيف وظيفه شغل sho8l shoghl',
+].map((group) => normalizeFaqText(group).split(' '))
+
+/**
+ * A token and its forms without common Arabic proclitics (`ال`, `وال`, `بال`,
+ * `فال`, `كال`, `لل`, then one of `و ب ف ل ك`), so `الموقع` and `بالموقع`
+ * both reach `موقع`. Only stripped while at least two letters remain.
+ */
+function baseForms(token: string): string[] {
+  const forms = [token]
+  for (const prefix of ['وال', 'بال', 'فال', 'كال', 'لل', 'ال']) {
+    if (token.startsWith(prefix) && token.length - prefix.length >= 2) {
+      forms.push(token.slice(prefix.length))
+      break
+    }
+  }
+  const last = forms[forms.length - 1]!
+  if (/^[وبفلك]/.test(last) && last.length >= 4) forms.push(last.slice(1))
+  return forms
+}
+
+/** The alternatives a query token may match: its alias group, or its base forms. */
+function alternatives(token: string): string[] {
+  const forms = baseForms(token)
+  for (const form of forms) {
+    for (const group of ALIAS_GROUPS) {
+      if (group.includes(form)) return group
+    }
+  }
+  return forms
+}
+
 /** Unique non-empty tokens of the normalized query, in first-seen order. */
 function queryTokens(query: string): string[] {
   const seen = new Set<string>()
@@ -50,8 +116,17 @@ function queryTokens(query: string): string[] {
       tokens.push(token)
     }
   }
-  return tokens
+  const meaningful = tokens.filter((token) => !STOPWORDS.has(token))
+  return meaningful.length > 0 ? meaningful : tokens
 }
+
+/** First alternative of `token` found in `text`, if any. */
+function matchIn(text: string, token: string): string | undefined {
+  return alternatives(token).find((alt) => text.includes(alt))
+}
+
+/** Share of query tokens an entry must match when no entry matches them all. */
+const RELAXED_MATCH_SHARE = 0.6
 
 /** True when `token` matches at a word start (string start or after a space). */
 function isWordStart(normalizedText: string, token: string): boolean {
@@ -73,34 +148,44 @@ export function filterFaqEntries<T extends { id: string; question: string; answe
   const tokens = queryTokens(query)
   if (tokens.length === 0) return [...entries]
 
-  const scored: Array<{ entry: T; score: number; index: number }> = []
+  const scored: Array<{ entry: T; score: number; index: number; matched: number }> = []
 
   entries.forEach((entry, index) => {
     const question = normalizeFaqText(entry.question)
     const answer = normalizeFaqText(entry.answer)
-
     const haystack = `${question} ${answer}`
-    if (!tokens.every((token) => haystack.includes(token))) return
 
     let score = 0
+    let matched = 0
     for (const token of tokens) {
-      if (question.includes(token)) {
+      if (!matchIn(haystack, token)) continue
+      matched += 1
+      const inQuestion = matchIn(question, token)
+      if (inQuestion) {
         score += QUESTION_TOKEN_WEIGHT
-        if (isWordStart(question, token)) score += QUESTION_WORD_START_BONUS
+        if (isWordStart(question, inQuestion)) score += QUESTION_WORD_START_BONUS
       }
-      if (answer.includes(token)) score += ANSWER_TOKEN_WEIGHT
+      if (matchIn(answer, token)) score += ANSWER_TOKEN_WEIGHT
     }
+    if (matched === 0) return
 
     if (question === tokens.join(' ')) {
       score += QUESTION_EXACT_BOOST
-    } else if (tokens.every((token) => question.includes(token))) {
+    } else if (tokens.every((token) => matchIn(question, token))) {
       score += QUESTION_SUBSTRING_BOOST
     }
 
-    scored.push({ entry, score, index })
+    scored.push({ entry, score, index, matched })
   })
 
-  return scored
+  // AND match first; when nothing matches every token of a longer question,
+  // accept entries that match most of them (60 %), still ranked by score.
+  const all = scored.filter((s) => s.matched === tokens.length)
+  const needed = Math.ceil(tokens.length * RELAXED_MATCH_SHARE)
+  const pool =
+    all.length > 0 || tokens.length < 2 ? all : scored.filter((s) => s.matched >= needed)
+
+  return pool
     .sort((a, b) => b.score - a.score || a.index - b.index)
-    .map((scored) => scored.entry)
+    .map((s) => s.entry)
 }
