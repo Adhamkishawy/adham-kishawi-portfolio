@@ -40,8 +40,18 @@ test.describe('009 Ask me — FAQ question prefill and hand-off', () => {
     await expect(main.locator('h2').first()).toHaveText(ar ? 'الأسعار' : 'Pricing')
     await expect(main).not.toContainText(ar ? 'بتشتغل بأي تقنيات؟' : 'Which stack do you ship?')
 
-    const askDirect = main.locator('[data-faq-ask-direct] a')
-    await expect(askDirect).toHaveText(ar ? 'اسأل أدهم مباشرةً' : 'Ask Adham directly')
+    const askDirect = main
+      .locator('[data-faq-ask-direct]')
+      .getByRole('link', { name: ar ? 'اسأل أدهم مباشرةً' : 'Ask Adham directly' })
+    await expect(askDirect).toBeVisible()
+    // The WhatsApp option carries the same question when a phone is set.
+    const whatsapp = main.locator('[data-faq-ask-direct] a[href^="https://wa.me/"]')
+    if ((await whatsapp.count()) > 0) {
+      await expect(whatsapp).toHaveAttribute(
+        'href',
+        new RegExp(`text=${encodeURIComponent(question).replace(/[?]/g, '\\?')}`),
+      )
+    }
     await askDirect.click()
     await expect(page).toHaveURL(/\/contact\?intent=other&message=/, { timeout: 20_000 })
     await expect(page.locator('main:visible textarea[name="message"]')).toHaveValue(question)

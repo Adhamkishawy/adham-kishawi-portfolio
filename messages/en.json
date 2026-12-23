@@ -219,6 +219,7 @@
     "searchSubmit": "Search",
     "askDirectHint": "Didn't find your answer?",
     "askDirect": "Ask Adham directly",
+    "askWhatsApp": "Or ask on WhatsApp",
     "resultsCount": "{count} matching answers",
     "noMatches": "No questions matched your search. Try a shorter keyword or clear the search.",
     "topics": {

@@ -85,6 +85,7 @@ export default async function FaqPage({ params, searchParams }: FaqPageProps) {
     noMatches: t('noMatches'),
     askDirectHint: t('askDirectHint'),
     askDirect: t('askDirect'),
+    askWhatsApp: t('askWhatsApp'),
   }
 
   const searchGroups: FaqSearchGroup[] = groups.map((group) => ({
@@ -127,6 +128,7 @@ export default async function FaqPage({ params, searchParams }: FaqPageProps) {
                 initialQuery={initialQuery}
                 faqPath={`/${locale}/faq`}
                 contactPath={`/${locale}/contact`}
+                whatsappPhone={s.contact.phone}
               />
             </StudioPropFrame>
           )}

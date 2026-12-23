@@ -5,6 +5,7 @@ import { useRef, useState } from 'react'
 
 import type { PublicFaqEntry } from '@/lib/content/content-mappers'
 import { filterFaqEntries, MAX_FAQ_QUERY, normalizeFaqText } from '@/lib/faq-search'
+import { buildWhatsAppUrl } from '@/lib/whatsapp'
 
 import FaqList from './FaqList'
 
@@ -23,6 +24,7 @@ export type FaqSearchLabels = {
   noMatches: string
   askDirectHint: string
   askDirect: string
+  askWhatsApp: string
 }
 
 type FaqSearchProps = {
@@ -34,6 +36,8 @@ type FaqSearchProps = {
   faqPath: string
   /** `/{locale}/contact`: the "ask Adham directly" target (message prefilled). */
   contactPath: string
+  /** Public E.164 phone from site settings; '' hides the WhatsApp option. */
+  whatsappPhone?: string
 }
 
 /**
@@ -56,6 +60,7 @@ export default function FaqSearch({
   initialQuery = '',
   faqPath,
   contactPath,
+  whatsappPhone = '',
 }: FaqSearchProps) {
   const [query, setQuery] = useState(initialQuery.slice(0, MAX_FAQ_QUERY))
   const inputRef = useRef<HTMLInputElement>(null)
@@ -73,6 +78,7 @@ export default function FaqSearch({
     : 0
 
   const askHref = `${contactPath}?intent=other&message=${encodeURIComponent(query.trim())}`
+  const whatsappHref = buildWhatsAppUrl(whatsappPhone, query.trim())
 
   return (
     <div className="flex flex-col gap-10">
@@ -158,6 +164,16 @@ export default function FaqSearch({
           >
             {labels.askDirect}
           </a>
+          {whatsappHref ? (
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center px-2 font-medium text-ink underline underline-offset-4 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              {labels.askWhatsApp}
+            </a>
+          ) : null}
         </div>
       )}
     </div>

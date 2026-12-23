@@ -219,6 +219,7 @@
     "searchSubmit": "ابحث",
     "askDirectHint": "ملقتش إجابتك؟",
     "askDirect": "اسأل أدهم مباشرةً",
+    "askWhatsApp": "أو اسأل على واتساب",
     "resultsCount": "{count} إجابة مطابقة",
     "noMatches": "مفيش أسئلة طابقت بحثك. جرّب كلمة أقصر أو امسح البحث.",
     "topics": {
