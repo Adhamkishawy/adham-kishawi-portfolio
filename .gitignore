@@ -59,3 +59,14 @@ references/
 # Design hillclimb artifacts & local project delegate lane config
 .hillclimb/
 .delegate/
+
+# 007b art working files: derived outputs, rejected experiments, and a build
+# reference made from the owner's private photos (kept local only)
+art/007b-frames/out/
+art/007b-frames/out-skin/
+art/007b-frames/preview-actions/
+art/007b-frames/__pycache__/
+art/007b-frames/ref-adham-build.png
+art/007b-rig/
+art/007b-video/
+.claude/launch.json
