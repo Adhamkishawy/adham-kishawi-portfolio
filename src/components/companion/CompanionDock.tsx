@@ -16,7 +16,7 @@ import {
 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 
-import { Link, usePathname } from '@/i18n/navigation'
+import { Link, usePathname, useRouter } from '@/i18n/navigation'
 import {
   BIG_FIGURE_SELECTOR,
   STUDIO_STAGE_SELECTOR,
@@ -81,6 +81,7 @@ import {
   type ActionSequenceId,
 } from '@/lib/companion-sequences'
 import { motionEnvironment, resolveStoryGate } from '@/lib/motion-gating'
+import { MAX_FAQ_QUERY } from '@/lib/faq-search'
 import MascotWarpCanvas, { type MascotWarpCanvasHandle } from './MascotWarpCanvas'
 
 type CompanionDockProps = {
@@ -287,6 +288,8 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   const t = useTranslations('companion')
   const locale = useLocale()
   const pathname = usePathname()
+  const router = useRouter()
+  const [askQuery, setAskQuery] = useState('')
 
   const [actor, setActor] = useState<DockActor | null>(null)
   const [context, setContext] = useState<CompanionDockContext>(INITIAL_CONTEXT)
@@ -1807,14 +1810,47 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
             </button>
           ))}
 
-          <Link
-            href="/faq"
-            onClick={() => actor?.send({ type: 'CLOSE' })}
-            className="mt-1 inline-flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 text-xs font-medium text-muted underline-offset-4 hover:text-accent hover:underline"
+          {/* 009 "Ask me": the question goes to the FAQ search (`?q=`), which
+              offers "ask Adham directly" (contact form, prefilled) when no
+              answer fits. A real GET form, so it also works as plain HTML. */}
+          <form
+            role="search"
+            method="get"
+            action={`/${locale}/faq`}
+            data-companion-ask=""
+            onSubmit={(event) => {
+              event.preventDefault()
+              const q = askQuery.trim().slice(0, MAX_FAQ_QUERY)
+              actor?.send({ type: 'CLOSE' })
+              router.push(q ? { pathname: '/faq', query: { q } } : '/faq')
+            }}
+            className="mt-1.5 border-t border-ink-line/15 pt-3"
           >
-            <span>{tour.reactions.askTeaser}</span>
-            <span className="shrink-0 font-semibold text-accent">{t('faqCta')}</span>
-          </Link>
+            <label htmlFor="companion-ask-input" className="block px-0.5 text-xs font-medium text-muted">
+              {tour.reactions.askTeaser}
+            </label>
+            <div className="mt-1.5 flex items-center gap-1.5">
+              <input
+                id="companion-ask-input"
+                name="q"
+                type="search"
+                value={askQuery}
+                maxLength={MAX_FAQ_QUERY}
+                onChange={(event) => setAskQuery(event.target.value)}
+                placeholder={t('askPlaceholder')}
+                autoComplete="off"
+                enterKeyHint="search"
+                className="min-h-11 min-w-0 flex-1 rounded-xl border border-ink-line/25 bg-bg px-3 text-sm text-ink placeholder:text-muted focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-search-cancel-button]:hidden"
+              />
+              <button
+                type="submit"
+                aria-label={t('askSubmit')}
+                className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl bg-accent text-on-accent transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
+              </button>
+            </div>
+          </form>
         </div>
       ) : branch ? (
         <div className="mt-3.5 flex flex-col gap-2">

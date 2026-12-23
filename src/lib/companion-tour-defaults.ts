@@ -97,8 +97,8 @@ export const STARTER_COMPANION_TOUR_DATA = {
       ar: 'المصباح منور لسهرتك — خد وقتك في استكشاف الشغل.',
     },
     askTeaser: {
-      en: 'Looking for quick answers? Check the FAQ',
-      ar: 'عندك سؤال سريع؟ بص على الأسئلة الشائعة',
+      en: 'Got a quick question? Ask me here',
+      ar: 'عندك سؤال سريع؟ اسألني هنا',
     },
     throwAngry: {
       en: 'Hey, easy there! Watch the jacket.',

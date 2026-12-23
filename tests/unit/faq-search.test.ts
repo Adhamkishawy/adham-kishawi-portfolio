@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { filterFaqEntries, normalizeFaqText } from '@/lib/faq-search'
+import { filterFaqEntries, MAX_FAQ_QUERY, normalizeFaqText, readFaqQuery } from '@/lib/faq-search'
 
 type TestEntry = { id: string; question: string; answer: string }
 
@@ -153,5 +153,34 @@ describe('filterFaqEntries for whole questions ("Ask me", feature 009)', () => {
 
   it('returns nothing for an unrelated question', () => {
     expect(filterFaqEntries(entries, 'favourite football team')).toEqual([])
+  })
+})
+
+describe('readFaqQuery (009 ?q= prefill)', () => {
+  it('reads a string, trims it and caps it at MAX_FAQ_QUERY', () => {
+    expect(readFaqQuery('  how much?  ')).toBe('how much?')
+    expect(readFaqQuery('x'.repeat(MAX_FAQ_QUERY + 50))).toHaveLength(MAX_FAQ_QUERY)
+  })
+
+  it('takes the first value when repeated and ignores missing values', () => {
+    expect(readFaqQuery(['price', 'time'])).toBe('price')
+    expect(readFaqQuery(undefined)).toBe('')
+    expect(readFaqQuery([])).toBe('')
+  })
+})
+
+describe('Ask me against the real seed wording', () => {
+  const en = [
+    { id: 'price', question: 'How do you price a project?', answer: 'Per project, never per hour.' },
+    { id: 'stack', question: 'Which stack do you ship?', answer: 'Next.js on Cloudflare, Payload for content.' },
+  ]
+  const ar = [
+    { id: 'price', question: 'بتسعّر المشروع إزاي؟', answer: 'بالمشروع، مش بالساعة.' },
+    { id: 'stack', question: 'بتشتغل بأي تقنيات؟', answer: 'Next.js على Cloudflare، وPayload للمحتوى.' },
+  ]
+
+  it('treats "how much" and "website" as asking about a project price', () => {
+    expect(filterFaqEntries(en, 'how much does a website cost?').map((e) => e.id)).toEqual(['price'])
+    expect(filterFaqEntries(ar, 'الموقع بكام؟').map((e) => e.id)).toEqual(['price'])
   })
 })

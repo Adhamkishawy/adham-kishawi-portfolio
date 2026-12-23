@@ -18,6 +18,15 @@ const QUESTION_EXACT_BOOST = 4
 /** Boost when every query token appears in the question (substring match). */
 const QUESTION_SUBSTRING_BOOST = 2
 
+/** Longest question the FAQ search (and its `?q=` URL) accepts. */
+export const MAX_FAQ_QUERY = 200
+
+/** Read `?q=` safely: a string (first one if repeated), trimmed, capped. */
+export function readFaqQuery(value: string | string[] | undefined): string {
+  const raw = Array.isArray(value) ? value[0] : value
+  return typeof raw === 'string' ? raw.trim().slice(0, MAX_FAQ_QUERY) : ''
+}
+
 /**
  * Normalize mixed English/Arabic text for searching: lowercase, strip Arabic
  * diacritics and tatweel, unify hamza carriers (`أإآ` → `ا`), ta marbuta
@@ -66,9 +75,9 @@ const STOPWORDS = new Set(
  * like the text they are matched against.
  */
 const ALIAS_GROUPS: readonly string[][] = [
-  'price prices pricing cost costs budget rate rates fee fees quote سعر اسعار تكلفه تكاليف ميزانيه كام بكام se3r s3r as3ar taklfa taklefa bkam kam',
+  'price prices pricing cost costs much budget rate rates fee fees quote سعر اسعار تكلفه تكاليف ميزانيه كام بكام se3r s3r as3ar taklfa taklefa bkam kam',
   'time timeline duration long weeks week days deadline وقت مده اسبوع اسابيع ياخد wa2t wa2et modda modet',
-  'website websites site sites web موقع مواقع mawke3 mawqe3 mawk3 mawaqe3',
+  'website websites site sites web project projects موقع مواقع مشروع مشاريع mawke3 mawqe3 mawk3 mawaqe3 mashroo3 mashro3',
   'arabic rtl عربي عربيه 3arabi 3araby',
   'edit update manage dashboard cms admin تعديل اعدل لوحه داشبورد ta3deel a3del',
   'ai artificial ذكاء اصطناعي',

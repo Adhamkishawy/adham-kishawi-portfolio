@@ -157,7 +157,7 @@ export const CompanionTour: GlobalConfig = {
         }),
         bilingualText({
           name: 'askTeaser',
-          label: { en: 'FAQ prompt line', ar: 'سطر رابط الأسئلة الشائعة' },
+          label: { en: 'Ask box label', ar: 'عنوان خانة السؤال' },
           maxLength: 160,
           required: 'both',
         }),

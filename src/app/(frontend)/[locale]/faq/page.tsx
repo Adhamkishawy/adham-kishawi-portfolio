@@ -11,11 +11,14 @@ import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import StudioPropFrame from '@/components/studio/StudioPropFrame'
 import { routing } from '@/i18n/routing'
 import { getPublishedFaqGroupsSafe } from '@/lib/content/faq'
+import { readFaqQuery } from '@/lib/faq-search'
 import { buildPageMetadata } from '@/lib/metadata'
 import { getPublicSettingsSafe } from '@/lib/settings'
 
 type FaqPageProps = {
   params: Promise<{ locale: string }>
+  /** 009 "Ask me": `?q=` comes from the companion's Ask box or a no-JS submit. */
+  searchParams: Promise<{ q?: string | string[] }>
 }
 
 export async function generateMetadata({ params }: FaqPageProps): Promise<Metadata> {
@@ -37,8 +40,9 @@ export async function generateMetadata({ params }: FaqPageProps): Promise<Metada
 // notice. FaqSearch is progressive enhancement over the SSR
 // `<details>/<summary>` disclosures: all content ships in the HTML, and the
 // instant filtering only runs client-side.
-export default async function FaqPage({ params }: FaqPageProps) {
+export default async function FaqPage({ params, searchParams }: FaqPageProps) {
   const { locale } = await params
+  const initialQuery = readFaqQuery((await searchParams).q)
 
   if (!hasLocale(routing.locales, locale)) {
     notFound()
@@ -76,8 +80,11 @@ export default async function FaqPage({ params }: FaqPageProps) {
     searchLabel: t('searchLabel'),
     placeholder: t('searchPlaceholder'),
     clearLabel: t('clearSearch'),
+    submitLabel: t('searchSubmit'),
     resultsCount: t.raw('resultsCount') as string,
     noMatches: t('noMatches'),
+    askDirectHint: t('askDirectHint'),
+    askDirect: t('askDirect'),
   }
 
   const searchGroups: FaqSearchGroup[] = groups.map((group) => ({
@@ -114,7 +121,13 @@ export default async function FaqPage({ params }: FaqPageProps) {
                the WHOLE populated groups container (keeps the parent's
                vertical rhythm) — exactly one `faq-notebook` perch per page. */
             <StudioPropFrame as="div" slot="prop-faq-notebook" className="flex flex-col gap-10">
-              <FaqSearch groups={searchGroups} labels={searchLabels} />
+              <FaqSearch
+                groups={searchGroups}
+                labels={searchLabels}
+                initialQuery={initialQuery}
+                faqPath={`/${locale}/faq`}
+                contactPath={`/${locale}/contact`}
+              />
             </StudioPropFrame>
           )}
         </div>
