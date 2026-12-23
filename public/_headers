@@ -1,2 +1,12 @@
 /_next/static/*
   Cache-Control: public,max-age=31536000,immutable
+# Painted art and case-study images (feature 010). Not content-hashed, so a
+# day of fresh cache plus a week of background revalidation, not immutable.
+/studio/*
+  Cache-Control: public,max-age=86400,stale-while-revalidate=604800
+/work/*
+  Cache-Control: public,max-age=86400,stale-while-revalidate=604800
+/images/*
+  Cache-Control: public,max-age=86400,stale-while-revalidate=604800
+/og-studio.jpg
+  Cache-Control: public,max-age=86400,stale-while-revalidate=604800

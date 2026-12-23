@@ -12,6 +12,17 @@ function withCommonHeaders(response: NextResponse, request: NextRequest): NextRe
   response.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains')
   response.headers.set('X-Content-Type-Options', 'nosniff')
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
+  // Clickjacking: only this site may frame its pages (SAMEORIGIN, not DENY, so
+  // the dashboard's own previews keep working). The admin tightens it to DENY.
+  if (!response.headers.has('X-Frame-Options')) {
+    response.headers.set('X-Frame-Options', 'SAMEORIGIN')
+  }
+  response.headers.set('Content-Security-Policy', "frame-ancestors 'self'; base-uri 'self'; object-src 'none'")
+  // The site never needs these browser features; deny them to every frame.
+  response.headers.set(
+    'Permissions-Policy',
+    'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()',
+  )
 
   const canonicalHost = (process.env.CANONICAL_HOST ?? '').trim().toLowerCase()
   const requestHost = (request.headers.get('host') ?? '').trim().toLowerCase()

@@ -29,6 +29,8 @@ import { getPublishedSkillGroupsSafe } from '@/lib/content/skills'
 import { getPublishedTimelineSafe } from '@/lib/content/timeline'
 import { formatLocaleCount } from '@/lib/locale-format'
 import { getPublicSettingsSafe } from '@/lib/settings'
+import { siteOrigin } from '@/lib/site-origin'
+import { buildHomeJsonLd, jsonLdScript } from '@/lib/structured-data'
 import type { StationId } from '@/lib/studio-day'
 
 type HomePageProps = {
@@ -128,8 +130,17 @@ export default async function HomePage({ params }: HomePageProps) {
     ]),
   )
 
+  const jsonLd = buildHomeJsonLd(s, siteOrigin(), locale)
+
   return (
     <>
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          // Server-built from public settings; `<` is escaped by jsonLdScript.
+          dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
+        />
+      )}
       <SiteHeader locale={locale} name={s.owner.name} ambientEffects={s.ambientEffects} />
       <RouteViewTransition>
         <main id="main">
