@@ -1,0 +1,55 @@
+name: Lighthouse (deployed site)
+
+# 010: measure the deployed site against the constitution's budgets
+# (LCP <= 2.5 s, CLS <= 0.1, TBT <= 200 ms). It only reads public pages of the
+# site; nothing is built or deployed here. Run it by hand after a deploy.
+on:
+  workflow_dispatch:
+    inputs:
+      origin:
+        description: 'Site origin to measure (no trailing slash)'
+        required: false
+        default: 'https://adham-kishawi.adhamkishawi.workers.dev'
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    name: Lighthouse budgets
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ORIGIN: ${{ inputs.origin || 'https://adham-kishawi.adhamkishawi.workers.dev' }}
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Write the Lighthouse CI config for this origin
+        run: |
+          node -e '
+            const o = process.env.ORIGIN.replace(/\/$/, "");
+            if (!/^https:\/\//.test(o)) { console.error("origin must be https"); process.exit(1); }
+            const paths = ["/en", "/ar", "/en/work", "/en/about", "/en/services", "/en/faq", "/en/contact"];
+            const config = { ci: {
+              collect: { numberOfRuns: 3, url: paths.map((p) => o + p) },
+              assert: { assertions: {
+                "largest-contentful-paint": ["error", { maxNumericValue: 2500 }],
+                "cumulative-layout-shift": ["error", { maxNumericValue: 0.1 }],
+                "total-blocking-time": ["error", { maxNumericValue: 200 }],
+                "categories:accessibility": ["error", { minScore: 0.95 }],
+                "categories:seo": ["warn", { minScore: 0.9 }]
+              } },
+              upload: { target: "filesystem", outputDir: "lhci-report" }
+            } };
+            require("fs").writeFileSync("lighthouserc.deployed.json", JSON.stringify(config, null, 2));
+          '
+      - name: Run Lighthouse CI
+        run: npx --yes @lhci/cli@0.18.0 autorun --config=lighthouserc.deployed.json
+      - name: Upload the reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: lighthouse-report
+          path: lhci-report/
+          retention-days: 14
