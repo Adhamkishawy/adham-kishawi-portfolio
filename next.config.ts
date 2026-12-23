@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
   // dist dir — so the admin server gets its own. Set only by the admin webServer
   // command in playwright.config.ts; builds and normal dev never see it.
   ...(process.env.E2E_ADMIN_DIST ? { distDir: '.next-admin-e2e' } : {}),
+  // e2e only: the dev-tools badge sits in the bottom-left corner, exactly where
+  // the companion's corner toggle lives in RTL, and swallows clicks there.
+  // Dev error overlays still show; production never renders the badge.
+  ...(process.env.E2E_NO_DEV_INDICATOR ? { devIndicators: false as const } : {}),
   // Packages with Cloudflare Workers (workerd) specific code
   // Read more: https://opennext.js.org/cloudflare/howtos/workerd
   serverExternalPackages: ['jose', 'pg-cloudflare'],

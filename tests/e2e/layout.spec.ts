@@ -183,6 +183,10 @@ for (const locale of LOCALES) {
         )
 
         await page.setViewportSize({ width, height: 900 })
+        // /contact measures the channels block, which sits below the fold and
+        // waits 24px lower for its scroll reveal; reduced motion renders every
+        // section at its final position, so the boxes are the real layout.
+        if (path === '/contact') await page.emulateMedia({ reducedMotion: 'reduce' })
         if (origin) {
           await page.route('**/images/e2e/**', (route) =>
             route.fulfill({ contentType: 'image/svg+xml', body: TINY_SVG }),
