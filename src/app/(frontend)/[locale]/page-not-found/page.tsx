@@ -13,7 +13,13 @@ type Props = { params: Promise<{ locale: Locale }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'meta' })
-  return { title: t('notFoundTitle'), robots: { index: false, follow: false } }
+  const title = t('notFoundTitle')
+  return {
+    title,
+    robots: { index: false, follow: false },
+    openGraph: { title, url: undefined, images: undefined },
+    twitter: { card: 'summary', title, images: undefined },
+  }
 }
 
 export default async function PageNotFound({ params }: Props) {

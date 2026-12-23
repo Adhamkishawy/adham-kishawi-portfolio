@@ -36,6 +36,11 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+      # Baked into prerendered HTML (metadata, robots, sitemap), so the build
+      # needs them too, not only the Worker (wrangler.jsonc "vars"). Override at
+      # launch with repository variables (Settings → Variables → Actions).
+      SITE_ORIGIN: ${{ vars.SITE_ORIGIN || 'https://adham-kishawi.adhamkishawi.workers.dev' }}
+      SITE_INDEXABLE: ${{ vars.SITE_INDEXABLE || 'false' }}
       WRANGLER_SEND_METRICS: 'false'
       NEXT_TELEMETRY_DISABLED: '1'
     steps:

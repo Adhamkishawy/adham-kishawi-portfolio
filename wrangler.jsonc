@@ -44,5 +44,9 @@
     "CANONICAL_HOST": "",
     // "true" only at launch: controls the robots meta tag and sitemap (cached HTML is shared by all hosts).
     "SITE_INDEXABLE": "false",
+    // Absolute origin for canonical, hreflang and social-card URLs (src/lib/site-origin.ts).
+    // The preview address until launch; set it to the real domain then (with CANONICAL_HOST).
+    // Not PUBLIC_SITE_URL: that one tells the local dashboard where to send revalidations.
+    "SITE_ORIGIN": "https://adham-kishawi.adhamkishawi.workers.dev",
   },
 }

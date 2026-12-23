@@ -9,7 +9,15 @@ import NotFoundContent from '@/components/NotFoundContent'
 // so it would lose the status and the server HTML.)
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('meta')
-  return { title: t('notFoundTitle') }
+  const title = t('notFoundTitle')
+  // Own share card: otherwise the layout's home OpenGraph (url /en, home
+  // title) leaks onto every 404 that gets shared.
+  return {
+    title,
+    robots: { index: false, follow: false },
+    openGraph: { title, url: undefined, images: undefined },
+    twitter: { card: 'summary', title, images: undefined },
+  }
 }
 
 export default function NotFound() {

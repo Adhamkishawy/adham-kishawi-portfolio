@@ -16,6 +16,7 @@ import { getPublicAboutProfileSafe } from '@/lib/content/about'
 import { getPublishedTimelineSafe } from '@/lib/content/timeline'
 import { getPublishedSkillGroupsSafe } from '@/lib/content/skills'
 import { buildPageMetadata } from '@/lib/metadata'
+import { siteOrigin } from '@/lib/site-origin'
 import { getPublicSettingsSafe } from '@/lib/settings'
 
 type ResumePageProps = {
@@ -79,7 +80,7 @@ export default async function ResumePage({ params }: ResumePageProps) {
   const hasResumeData =
     summary.length > 0 || experience.length > 0 || education.length > 0 || skillGroups.length > 0
 
-  const website = process.env.PUBLIC_SITE_URL?.trim()
+  const website = siteOrigin()
 
   const heading = 'font-[family-name:var(--font-display)] text-2xl font-medium'
   const sectionGap = 'mt-4'

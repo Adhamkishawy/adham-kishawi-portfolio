@@ -87,6 +87,10 @@ const MascotWarpCanvas = forwardRef<MascotWarpCanvasHandle, MascotWarpCanvasProp
       }
       img.onerror = () => {
         detach()
+        // draw() falls back to `idle`; without it the canvas stays blank and
+        // the dock would be an invisible click target. Hand over to the <img>
+        // stack instead (review 2026-12-23).
+        if (id === 'idle' && mountedRef.current) onContextUnavailableRef.current?.()
         onSettled?.()
       }
       img.src = MASCOT_POSES[id].src
@@ -150,7 +154,18 @@ const MascotWarpCanvas = forwardRef<MascotWarpCanvasHandle, MascotWarpCanvasProp
       startPoseLoad('wave')
       startPoseLoad('waveB')
       startPoseLoad('idle', warmRest)
+      // Browser zoom or a move to another monitor changes the pixel ratio:
+      // resize the backing store so the sprite stays crisp.
+      const onResize = () => {
+        const next = Math.min(window.devicePixelRatio || 1, 2)
+        if (next === dprRef.current) return
+        dprRef.current = next
+        canvas.width = Math.round(WARP_SPRITE_W * next)
+        canvas.height = Math.round(WARP_SPRITE_H * next)
+      }
+      window.addEventListener('resize', onResize)
       return () => {
+        window.removeEventListener('resize', onResize)
         mountedRef.current = false
         for (const img of images.values()) {
           img.onload = null

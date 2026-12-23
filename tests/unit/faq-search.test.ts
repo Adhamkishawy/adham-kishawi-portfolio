@@ -116,3 +116,10 @@ describe('filterFaqEntries', () => {
     expect(filterFaqEntries(entries, 'quantum')).toEqual([])
   })
 })
+
+describe('normalizeFaqText digits (review 2026-12-23)', () => {
+  it('maps Arabic-Indic and Persian digits to ASCII', () => {
+    expect(normalizeFaqText('خلال ٣ أسابيع')).toBe(normalizeFaqText('خلال 3 أسابيع'))
+    expect(normalizeFaqText('۱۲')).toBe('12')
+  })
+})

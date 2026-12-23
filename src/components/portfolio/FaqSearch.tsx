@@ -1,7 +1,7 @@
 'use client'
 
 import { Search, X } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useRef, useState, useSyncExternalStore } from 'react'
 
 import type { PublicFaqEntry } from '@/lib/content/content-mappers'
 import { filterFaqEntries, normalizeFaqText } from '@/lib/faq-search'
@@ -35,8 +35,15 @@ type FaqSearchProps = {
  * from `@/lib/faq-search`). Labels arrive as props from the `/faq` Server
  * Component, so no new client i18n namespaces are loaded here.
  */
+const subscribeNever = () => () => {}
+const isClient = () => true
+const isServer = () => false
+
 export default function FaqSearch({ groups, labels }: FaqSearchProps) {
   const [query, setQuery] = useState('')
+  // Without JS the input could not filter anything, so it stays invisible
+  // (space reserved: no layout shift) until hydration makes it work.
+  const ready = useSyncExternalStore(subscribeNever, isClient, isServer)
   const inputRef = useRef<HTMLInputElement>(null)
 
   const isFiltering = normalizeFaqText(query) !== ''
@@ -53,7 +60,7 @@ export default function FaqSearch({ groups, labels }: FaqSearchProps) {
 
   return (
     <div className="flex flex-col gap-10">
-      <div>
+      <div className={ready ? undefined : 'invisible'} data-faq-search-ready={ready}>
         <label htmlFor="faq-search-input" className="block text-sm font-medium text-muted">
           {labels.searchLabel}
         </label>
@@ -86,11 +93,11 @@ export default function FaqSearch({ groups, labels }: FaqSearchProps) {
             </button>
           )}
         </div>
-        {isFiltering && (
-          <p role="status" aria-live="polite" className="mt-2 text-sm text-muted">
-            {labels.resultsCount.replace('{count}', String(totalMatches))}
-          </p>
-        )}
+        {/* Always mounted so the first count is announced too: screen readers
+            often skip a live region that is inserted already filled. */}
+        <p role="status" aria-live="polite" className="mt-2 min-h-5 text-sm text-muted">
+          {isFiltering ? labels.resultsCount.replace('{count}', String(totalMatches)) : ''}
+        </p>
       </div>
 
       {visibleGroups.map((group) => (

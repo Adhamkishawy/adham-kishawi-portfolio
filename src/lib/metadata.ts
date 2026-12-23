@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import type { Locale } from '@/i18n/routing'
+import { siteOrigin } from '@/lib/site-origin'
 
 /**
  * Shared localized page metadata (T023, contracts/routes.md §5): one helper
@@ -44,8 +45,13 @@ export function buildPageMetadata({
   description,
   indexableOverride,
 }: BuildPageMetadataArgs): Metadata {
-  const siteUrl = process.env.PUBLIC_SITE_URL?.trim()
+  const siteUrl = siteOrigin()
   const suffix = path === '/' ? '' : path
+  // Social cards need an absolute image URL; without a known origin Next would
+  // resolve it against localhost, so leave the image out instead.
+  const ogImages = siteUrl
+    ? [{ url: OG_IMAGE_PATH, width: OG_IMAGE_WIDTH, height: OG_IMAGE_HEIGHT, alt: title }]
+    : undefined
 
   // NOTE (same reasoning as the root layout): SITE_INDEXABLE must be set to
   // 'true' **for the build** at launch — it is baked into the prerendered HTML,
@@ -73,20 +79,13 @@ export function buildPageMetadata({
       url: `/${locale}${suffix}`,
       title,
       description,
-      images: [
-        {
-          url: OG_IMAGE_PATH,
-          width: OG_IMAGE_WIDTH,
-          height: OG_IMAGE_HEIGHT,
-          alt: title,
-        },
-      ],
+      images: ogImages,
     },
     twitter: {
-      card: 'summary_large_image',
+      card: ogImages ? 'summary_large_image' : 'summary',
       title,
       description,
-      images: [OG_IMAGE_PATH],
+      images: ogImages ? [OG_IMAGE_PATH] : undefined,
     },
   }
 }

@@ -385,6 +385,14 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   })
   const landHoldUntilRef = useRef(0)
   const perchSettleUntilRef = useRef(0)
+  // The loop clock outlives the rAF effect: the effect restarts when
+  // `livingDesktop` flips (resize across 640 px, print preview, OS motion
+  // setting), and the holds above are stored against this clock. A clock that
+  // restarted at 0 would leave them hours "in the future" (review 2026-12-23).
+  const loopClockRef = useRef(0)
+  // Mirrors `awayForBigFigure` for the loop: while the big painted figure is
+  // on screen the mini is invisible, so it neither draws nor acts nor fetches.
+  const awayRef = useRef(false)
 
   const getReaction = useCallback(
     (key: 'throwAngry' | 'dustOff' | 'yawnNight' | 'shadesOn') => {
@@ -707,10 +715,14 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   // action plays in living warp mode. Runs on activity changes only — zero
   // work inside the rAF loop, and a no-op until sequences gain frame URLs.
   useEffect(() => {
-    if (!useWarpCanvas) return
+    awayRef.current = awayForBigFigure
+  }, [awayForBigFigure])
+
+  useEffect(() => {
+    if (!useWarpCanvas || awayForBigFigure) return
     const seqId = ACTIVITY_SEQUENCE[activity]
     if (seqId) warpCanvasRef.current?.ensureActionLoaded(seqId)
-  }, [useWarpCanvas, activity])
+  }, [useWarpCanvas, activity, awayForBigFigure])
 
   // Decisions §3: never on screen together with the big painted figure. Watch
   // every `[data-figure]` on the current page; the header toggle stays usable.
@@ -827,7 +839,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     let raf = 0
     let last = performance.now()
     let acc = 0
-    let elapsed = 0
+    let elapsed = loopClockRef.current
 
     const stepPhysicsAndGait = (dt: number) => {
       const snap = actor.getSnapshot().context
@@ -1353,10 +1365,11 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     }
 
     const tick = (now: number) => {
-      if (!document.hidden) {
+      if (!document.hidden && !awayRef.current) {
         let dt = (now - last) / 1000
         if (dt > 0.05) dt = 0.05
         elapsed += dt
+        loopClockRef.current = elapsed
         acc += dt
         let sub = 0
         while (acc >= FIXED_DT && sub < 4) {
@@ -1399,7 +1412,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
 
   // Autonomous rich floor-life routine (sits on floor quickly at 2.6s; cycles laptop, coffee, book, shades, walk, card perch!)
   useEffect(() => {
-    if (!actor || !livingDesktop || dialog !== 'closed' || menuPos) return
+    if (!actor || !livingDesktop || dialog !== 'closed' || menuPos || awayForBigFigure) return
     const isCalmResting =
       activity === 'idle' ||
       activity === 'floorLaptop' ||
@@ -1483,7 +1496,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       }
     }, delay)
     return () => window.clearTimeout(timer)
-  }, [actor, livingDesktop, dialog, menuPos, activity, emitDustBurst, getReaction])
+  }, [actor, livingDesktop, dialog, menuPos, activity, awayForBigFigure, emitDustBurst, getReaction])
 
   // Pointer drag + collar pendulum + velocity throw handlers
   const onPointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
@@ -1955,7 +1968,26 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={() => {
+              // The OS took the pointer mid-drag (pen, touch, alt-tab): let him
+              // drop quietly from where he hangs instead of staying "grabbed"
+              // in mid-air (review 2026-12-23). No throw, so no angry line.
+              const d = dragRef.current
               dragRef.current = null
+              if (!d?.dragging || !actor) return
+              bodyRef.current.vx = 0
+              bodyRef.current.vy = 0
+              bodyRef.current.grounded = false
+              wasThrownRef.current = false
+              landHoldUntilRef.current = 0
+              perchSettleUntilRef.current = 0
+              pendulumRef.current = createPendulum()
+              perchesRef.current = scanVisiblePerches()
+              actor.send({
+                type: 'THROW',
+                facing: actor.getSnapshot().context.facing,
+                angryLine: getReaction('throwAngry'),
+              })
+              actor.send({ type: 'SET_BUBBLE', line: null })
             }}
             onContextMenu={(event) => {
               event.preventDefault()

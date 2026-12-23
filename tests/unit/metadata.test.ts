@@ -15,7 +15,7 @@ import {
 
 const ogImagePath = fileURLToPath(new URL('../../public/og-studio.jpg', import.meta.url))
 
-const ENV_KEYS = ['PUBLIC_SITE_URL', 'SITE_INDEXABLE'] as const
+const ENV_KEYS = ['PUBLIC_SITE_URL', 'SITE_ORIGIN', 'SITE_INDEXABLE'] as const
 const savedEnv: Record<string, string | undefined> = {}
 
 function setEnv(key: string, value: string | undefined): void {
@@ -45,6 +45,7 @@ describe('public/og-studio.jpg', () => {
 describe('buildPageMetadata', () => {
   it('emits full bilingual OpenGraph and Twitter summary_large_image metadata for en', () => {
     setEnv('SITE_INDEXABLE', 'true')
+    setEnv('SITE_ORIGIN', 'https://example.com')
     const title = 'Adham Kishawi — Web Developer'
     const md = buildPageMetadata({ locale: 'en', title, description: 'Intro copy.' })
 
@@ -90,6 +91,21 @@ describe('buildPageMetadata', () => {
     expect(md.openGraph?.description).toBeUndefined()
     expect(md.twitter?.description).toBeUndefined()
     expect(md.alternates?.canonical).toBe('/en')
+  })
+
+  it('leaves the social image out when no absolute origin is known', () => {
+    const md = buildPageMetadata({ locale: 'en', title: 't' })
+    expect(md.openGraph?.images).toBeUndefined()
+    expect(md.twitter).toMatchObject({ card: 'summary' })
+    expect(md.twitter?.images).toBeUndefined()
+  })
+
+  it('prefers SITE_ORIGIN over PUBLIC_SITE_URL for metadataBase', () => {
+    setEnv('PUBLIC_SITE_URL', 'http://localhost:3100')
+    setEnv('SITE_ORIGIN', 'https://adham.example/')
+    expect(String(buildPageMetadata({ locale: 'en', title: 't' }).metadataBase)).toBe(
+      'https://adham.example/',
+    )
   })
 
   it('uses PUBLIC_SITE_URL as metadataBase when present', () => {

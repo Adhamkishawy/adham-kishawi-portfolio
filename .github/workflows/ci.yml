@@ -27,7 +27,7 @@ env:
 
 jobs:
   checks:
-    name: Typecheck, lint, parity, unit, integration, build
+    name: Typecheck, lint, parity, unit, integration
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -45,8 +45,10 @@ jobs:
       - run: pnpm check:parity
       - run: pnpm test:unit
       - run: pnpm test:int
-      - name: Production build (Next.js)
-        run: pnpm build
+      # No production build here on purpose: `next build` collects page data
+      # through Cloudflare remote bindings (src/payload.config.ts, production
+      # mode), which needs CLOUDFLARE_API_TOKEN. The real build runs in
+      # cloudflare.yml (action: build or deploy) with the repository secrets.
 
   e2e:
     name: E2E (shard ${{ matrix.shard }}/3)
