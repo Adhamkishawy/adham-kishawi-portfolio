@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createActor } from 'xstate'
 import {
   ArrowRight,
@@ -12,6 +12,8 @@ import {
   Laptop,
   Sparkles,
   Sun,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
@@ -82,6 +84,16 @@ import {
 } from '@/lib/companion-sequences'
 import { motionEnvironment, resolveStoryGate } from '@/lib/motion-gating'
 import { MAX_FAQ_QUERY } from '@/lib/faq-search'
+import {
+  armSoundOnFirstGesture,
+  playCue,
+  readSoundOn,
+  type SoundCue,
+  subscribeSoundOn,
+  suspendSound,
+  unlockSound,
+  writeSoundOn,
+} from '@/lib/sound'
 import MascotWarpCanvas, { type MascotWarpCanvasHandle } from './MascotWarpCanvas'
 
 type CompanionDockProps = {
@@ -284,12 +296,26 @@ const CORNER_TOGGLE_CLEARANCE = 56
 /** How long the big figure must stay gone before the small one returns, in ms. */
 const BIG_FIGURE_RETURN_DELAY_MS = 900
 
+/** 008: the sound for an activity change, if any (pure; tested via the dock e2e). */
+function activitySoundCue(prev: MascotActivity, next: MascotActivity): SoundCue | null {
+  if (next === 'thrown') return 'whoosh'
+  if (next === 'fallOnFloor') return 'thud'
+  if (next === 'dustOff') return 'brush'
+  if (prev === 'jump') return 'land'
+  if (next === 'floorCoffee' || next === 'sitCoffee') return 'clink'
+  if (next === 'floorBook' || next === 'sitBook') return 'page'
+  if (next === 'floorLaptop' || next === 'sitLaptop') return 'keys'
+  return null
+}
+
 export default function CompanionDock({ tour }: CompanionDockProps) {
   const t = useTranslations('companion')
   const locale = useLocale()
   const pathname = usePathname()
   const router = useRouter()
   const [askQuery, setAskQuery] = useState('')
+  // 008: sound effects, off unless the visitor turned them on (persisted).
+  const soundOn = useSyncExternalStore(subscribeSoundOn, readSoundOn, () => false)
 
   const [actor, setActor] = useState<DockActor | null>(null)
   const [context, setContext] = useState<CompanionDockContext>(INITIAL_CONTEXT)
@@ -1676,6 +1702,37 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     }
   }, [livingDesktop, dialog, menuPos])
 
+  // 008: sound cues. With sound on from an earlier visit, nothing is created
+  // until the first click or key press on the page (no autoplay).
+  useEffect(() => (soundOn ? armSoundOnFirstGesture() : undefined), [soundOn])
+
+  const prevDialogRef = useRef(dialog)
+  useEffect(() => {
+    if (prevDialogRef.current === 'closed' && dialog !== 'closed') playCue('open')
+    prevDialogRef.current = dialog
+  }, [dialog])
+
+  const prevActivityRef = useRef(activity)
+  useEffect(() => {
+    const prev = prevActivityRef.current
+    prevActivityRef.current = activity
+    if (prev === activity) return
+    const cue = activitySoundCue(prev, activity)
+    if (cue) playCue(cue)
+  }, [activity])
+
+  const toggleSound = useCallback(() => {
+    const next = !soundOn
+    writeSoundOn(next)
+    if (next) {
+      unlockSound()
+      // Confirms the switch with the softest cue once the context is awake.
+      window.setTimeout(() => playCue('tap'), 60)
+    } else {
+      suspendSound()
+    }
+  }, [soundOn])
+
   // Close the tour when navigation STARTS (a page link outside the tour, or
   // back/forward), not when the new route commits: that commit can land after
   // the visitor has already reopened the tour on the new page.
@@ -1757,6 +1814,21 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         <div className="flex items-center gap-1">
           <button
             type="button"
+            data-companion-sound=""
+            aria-pressed={soundOn}
+            onClick={toggleSound}
+            aria-label={t('soundLabel')}
+            title={t('soundLabel')}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-bg hover:text-ink aria-pressed:text-accent"
+          >
+            {soundOn ? (
+              <Volume2 aria-hidden="true" className="size-4" />
+            ) : (
+              <VolumeX aria-hidden="true" className="size-4" />
+            )}
+          </button>
+          <button
+            type="button"
             data-companion-hide
             onClick={() => {
               writeCompanionHidden(true)
@@ -1802,7 +1874,10 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
               key={id}
               type="button"
               data-tour-branch={id}
-              onClick={() => actor?.send({ type: 'SELECT_BRANCH', branch: id })}
+              onClick={() => {
+                playCue('tap')
+                actor?.send({ type: 'SELECT_BRANCH', branch: id })
+              }}
               className="companion-branch-btn inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-start text-sm font-medium"
             >
               <span>{tour.branches[id].chipLabel}</span>
@@ -1820,6 +1895,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
             data-companion-ask=""
             onSubmit={(event) => {
               event.preventDefault()
+              playCue('tap')
               const q = askQuery.trim().slice(0, MAX_FAQ_QUERY)
               actor?.send({ type: 'CLOSE' })
               router.push(q ? { pathname: '/faq', query: { q } } : '/faq')
