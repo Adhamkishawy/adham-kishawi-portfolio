@@ -110,15 +110,21 @@ export default defineConfig({
           reuseExistingServer: true,
           timeout: 300_000,
         },
-        {
-          command: adminServerCommand,
-          url: adminBaseURL,
-          // Always boot a fresh, freshly seeded server (see the comment above).
-          reuseExistingServer: false,
-          // 004: the wipe→seed→boot chain boots Payload + Miniflare and can
-          // exceed 5 minutes on this shared machine while another feature's
-          // builds run alongside (observed 2026-12-12).
-          timeout: 600_000,
-        },
+        // E2E_PUBLIC_ONLY=1 skips the admin server for runs that select only the
+        // public projects: one dev server instead of two on a low-memory machine.
+        ...(process.env.E2E_PUBLIC_ONLY
+          ? []
+          : [
+              {
+                command: adminServerCommand,
+                url: adminBaseURL,
+                // Always boot a fresh, freshly seeded server (see the comment above).
+                reuseExistingServer: false,
+                // 004: the wipe→seed→boot chain boots Payload + Miniflare and can
+                // exceed 5 minutes on this shared machine while another feature's
+                // builds run alongside (observed 2026-12-12).
+                timeout: 600_000,
+              },
+            ]),
       ],
 })

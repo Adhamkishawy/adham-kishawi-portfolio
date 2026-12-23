@@ -1,0 +1,83 @@
+# Quality gates on every push and pull request (constitution: gates 1–2).
+#
+# Runs entirely on GitHub's runners with throw-away local state: a fresh local
+# D1 (Miniflare), dummy secrets generated per run, Cloudflare's always-pass
+# Turnstile test keys. It never touches Cloudflare, the production D1 or any
+# repository secret, so it is safe for pull requests from forks.
+#
+# Deploys stay manual in cloudflare.yml (workflow_dispatch, Adham only).
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  WRANGLER_SEND_METRICS: 'false'
+
+jobs:
+  checks:
+    name: Typecheck, lint, parity, unit, integration, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Throw-away local env
+        run: bash scripts/ci-env.sh
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm check:parity
+      - run: pnpm test:unit
+      - run: pnpm test:int
+      - name: Production build (Next.js)
+        run: pnpm build
+
+  e2e:
+    name: E2E (shard ${{ matrix.shard }}/3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Throw-away local env
+        run: bash scripts/ci-env.sh
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Seed the public site's local D1
+        run: pnpm seed && pnpm seed:starter
+      - name: Playwright
+        run: pnpm exec playwright test --shard=${{ matrix.shard }}/3 --workers=2
+      - name: Upload the report
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-report-${{ matrix.shard }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
