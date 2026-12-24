@@ -88,6 +88,7 @@ import { MAX_FAQ_QUERY } from '@/lib/faq-search'
 import {
   armSoundOnFirstGesture,
   playCue,
+  playVoiceLine,
   readSoundOn,
   type SoundCue,
   subscribeSoundOn,
@@ -95,6 +96,7 @@ import {
   unlockSound,
   writeSoundOn,
 } from '@/lib/sound'
+import { voiceLineFor } from '@/lib/companion-voice'
 import MascotWarpCanvas, { type MascotWarpCanvasHandle } from './MascotWarpCanvas'
 
 type CompanionDockProps = {
@@ -1850,11 +1852,25 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   // until the first click or key press on the page (no autoplay).
   useEffect(() => (soundOn ? armSoundOnFirstGesture() : undefined), [soundOn])
 
+  const voiceLocale: 'en' | 'ar' = locale === 'ar' ? 'ar' : 'en'
   const prevDialogRef = useRef(dialog)
   useEffect(() => {
-    if (prevDialogRef.current === 'closed' && dialog !== 'closed') playCue('open')
+    if (prevDialogRef.current === 'closed' && dialog !== 'closed') {
+      playCue('open')
+      // He says the greeting out loud when the tour opens on it.
+      if (dialog === 'prompt') {
+        const id = voiceLineFor(tour.greeting, voiceLocale)
+        if (id) playVoiceLine(id, voiceLocale)
+      }
+    }
     prevDialogRef.current = dialog
-  }, [dialog])
+  }, [dialog, tour.greeting, voiceLocale])
+
+  // Reaction bubbles (thrown, dust-off, night yawn, shades) are spoken too.
+  useEffect(() => {
+    const id = voiceLineFor(bubble, voiceLocale)
+    if (id) playVoiceLine(id, voiceLocale)
+  }, [bubble, voiceLocale])
 
   const prevActivityRef = useRef(activity)
   useEffect(() => {

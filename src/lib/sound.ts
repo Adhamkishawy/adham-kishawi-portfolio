@@ -316,6 +316,8 @@ export function playCue(cue: SoundCue): void {
 }
 
 const voiceCache = new Map<string, Promise<AudioBuffer | null>>()
+/** The line playing now: a new line cuts it, so two lines never overlap. */
+let currentVoice: AudioBufferSourceNode | null = null
 
 /** Play one of Adham's recorded lines, if it exists for this locale. */
 export function playVoiceLine(id: string, locale: 'en' | 'ar'): void {
@@ -334,9 +336,18 @@ export function playVoiceLine(id: string, locale: 'en' | 'ar'): void {
   }
   void pending.then((buffer) => {
     if (!buffer || document.hidden || !readSoundOn()) return
+    try {
+      currentVoice?.stop()
+    } catch {
+      // already ended
+    }
     const source = ctx.createBufferSource()
     source.buffer = buffer
     source.connect(out)
+    source.onended = () => {
+      if (currentVoice === source) currentVoice = null
+    }
+    currentVoice = source
     source.start()
   })
 }
