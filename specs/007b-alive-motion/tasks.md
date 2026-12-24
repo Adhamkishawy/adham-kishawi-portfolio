@@ -35,6 +35,6 @@ The tasks were reconstructed on 2026-12-23 from the branch history. The commit f
 
 - [X] T018 Push the branch (it had been local only) and keep the source art. Ignore the derived and rejected art, and the build reference made from private photos [2026-12-23]
 - [X] T019 Add CI (`.github/workflows/ci.yml`) so every gate and the full e2e suite run on GitHub runners [2026-12-23]
-- [ ] T020 Independent code review of the branch diff; fix the findings
+- [X] T020 Independent code review of the branch diff; fix the findings [1e84cd2]
 - [ ] T021 All CI gates green on the branch; record the evidence in `validation.md`
 - [ ] T022 Merge into `master` and push. The deploy stays with Adham (`cloudflare.yml`).
