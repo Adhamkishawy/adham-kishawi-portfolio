@@ -94,3 +94,37 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  # Diagnostic: films the small companion (video + JSON trace) for review.
+  # Not a gate; the artifact is what matters.
+  companion-film:
+    name: Companion film (diagnostic)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Throw-away local env
+        run: bash scripts/ci-env.sh
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Seed the public site's local D1
+        run: pnpm seed && pnpm seed:starter
+      - name: Film
+        env:
+          DIAG_COMPANION: '1'
+          E2E_PUBLIC_ONLY: '1'
+        run: pnpm exec playwright test tests/e2e/diag-companion-film.spec.ts --project=en-desktop --retries=0
+      - name: Upload the film
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: companion-film
+          path: test-results/
+          retention-days: 7
