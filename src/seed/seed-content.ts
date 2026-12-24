@@ -137,9 +137,35 @@ export async function seedContent(payload: Payload, content: SeedContentJson): P
   // Skill groups and their skills seed TOGETHER, only when no group exists yet
   // (§6) — skills reference group ids, and a half-seeded state must never
   // overwrite an owner's own groups.
+  // Validate every skill -> group reference BEFORE writing anything: a bad
+  // reference used to fail after the groups were created, and every re-run
+  // then skipped the skills for good (groups no longer empty).
+  const seedGroupSlugs = new Set(content.skillGroups.map((group) => group.slug))
+  for (const skill of content.skills) {
+    if (!seedGroupSlugs.has(skill.group)) {
+      throw new Error(
+        `seed content: skill "${skill.slug}" references missing skill group "${skill.group}"`,
+      )
+    }
+  }
+
+  // Recovery: a run that died after creating exactly the seed groups but
+  // before any skill finishes the skills (an owner's own groups never match).
+  let resumeSkills = false
+  if (groupCount > 0) {
+    const { totalDocs: skillCount } = await payload.count({ collection: 'skills', overrideAccess: true })
+    if (skillCount === 0) {
+      const existing = await payload.find({ collection: 'skill-groups', overrideAccess: true, limit: 200 })
+      const slugs = existing.docs.map((doc) => doc.slug)
+      resumeSkills =
+        slugs.length === seedGroupSlugs.size && slugs.every((slug) => seedGroupSlugs.has(slug))
+    }
+  }
+
   let createdSkills = false
-  if (groupCount === 0) {
+  if (groupCount === 0 || resumeSkills) {
     for (const group of [...content.skillGroups].sort((a, b) => a.sortOrder - b.sortOrder)) {
+      if (resumeSkills) break
       await payload.create({
         collection: 'skill-groups',
         overrideAccess: true,
