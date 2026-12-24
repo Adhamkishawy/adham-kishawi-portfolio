@@ -7,6 +7,8 @@ type ContactLinksProps = {
   social: PublicSiteSettings['social']
   /** Footer displays large 44x44 icon-only tiles that fill with brand color on hover. */
   iconOnly?: boolean
+  /** Channels already shown elsewhere in the same block (never listed twice). */
+  exclude?: readonly ItemKey[]
 }
 
 type ItemKey = 'email' | 'phone' | 'whatsapp' | keyof PublicSiteSettings['social']
@@ -94,26 +96,29 @@ export default async function ContactLinks({
   contact,
   social,
   iconOnly = false,
+  exclude = [],
 }: ContactLinksProps) {
   const t = await getTranslations('contact')
 
   const items: Array<{ key: ItemKey; href: string; external: boolean }> = []
 
-  if (contact.email) {
+  if (contact.email && !exclude.includes('email')) {
     items.push({ key: 'email', href: `mailto:${contact.email}`, external: false })
   }
-  if (contact.phone) {
+  if (contact.phone && !exclude.includes('phone')) {
     items.push({ key: 'phone', href: `tel:${contact.phone}`, external: false })
   }
-  if (contact.whatsappUrl) {
+  if (contact.whatsappUrl && !exclude.includes('whatsapp')) {
     items.push({ key: 'whatsapp', href: contact.whatsappUrl, external: true })
   }
   for (const key of SOCIAL_ORDER) {
     const href = social[key]
-    if (href) {
+    if (href && !exclude.includes(key)) {
       items.push({ key, href, external: true })
     }
   }
+
+  if (items.length === 0) return null
 
   return (
     <ul

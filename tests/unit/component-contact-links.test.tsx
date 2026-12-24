@@ -54,4 +54,16 @@ describe('ContactLinks', () => {
     )
     expect(screen.queryAllByRole('link')).toHaveLength(0)
   })
+  it('skips excluded channels and renders no empty list', async () => {
+    const { container } = await renderServer(
+      <ContactLinks contact={contact} social={social} exclude={['email', 'whatsapp']} />,
+    )
+    const channels = Array.from(container.querySelectorAll('a')).map((a) => a.getAttribute('data-channel'))
+    expect(channels).toEqual(['phone', 'linkedin', 'github', 'facebook', 'instagram'])
+    cleanup()
+    const empty = await renderServer(
+      <ContactLinks contact={{ ...contact, phone: '' }} social={{}} exclude={['email', 'whatsapp']} />,
+    )
+    expect(empty.container.querySelector('ul')).toBeNull()
+  })
 })

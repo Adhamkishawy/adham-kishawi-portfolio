@@ -56,7 +56,8 @@ export default async function ContactChannels({ contact, social }: ContactChanne
           </div>
         ) : null}
 
-        <ContactLinks contact={contact} social={social} />
+        {/* WhatsApp and email already have their own buttons above. */}
+        <ContactLinks contact={contact} social={social} exclude={['email', 'whatsapp']} />
       </div>
 
       {/* Screen-reader-visible summary keeps the section self-explanatory. */}
