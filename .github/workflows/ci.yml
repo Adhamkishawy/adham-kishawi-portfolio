@@ -120,7 +120,7 @@ jobs:
         env:
           DIAG_COMPANION: '1'
           E2E_PUBLIC_ONLY: '1'
-        run: pnpm exec playwright test tests/e2e/diag-companion-film.spec.ts --project=en-desktop --retries=0
+        run: pnpm exec playwright test tests/e2e/diag-companion-film.spec.ts tests/e2e/diag-end-key.spec.ts --project=en-desktop --retries=0 --workers=1
       - name: Upload the film
         if: always()
         uses: actions/upload-artifact@v6
