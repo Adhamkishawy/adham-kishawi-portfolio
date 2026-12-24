@@ -636,13 +636,22 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     }
   }, [])
 
-  const placeAtDefaultCorner = useCallback(() => {
+  const placeAtDefaultCorner = useCallback((keepX = false) => {
     if (typeof window === 'undefined') return
     perchesRef.current = scanVisiblePerches()
     const isRtl = document.documentElement.dir === 'rtl'
+    const vw = viewportWidth()
+    const prevX = bodyRef.current.x
     bodyRef.current = {
       // Clear of the free corner toggle (2.75rem button + 0.5rem gap ≈ 56px).
-      x: isRtl ? 92 + CORNER_TOGGLE_CLEARANCE : Math.max(92, viewportWidth() - 92 - CORNER_TOGGLE_CLEARANCE),
+      // On a page change he stays where he was, set down on the floor (no
+      // teleport); first mount and show/hide still use the corner.
+      x:
+        keepX && Number.isFinite(prevX) && prevX > 0
+          ? Math.min(Math.max(62, prevX), vw - 62)
+          : isRtl
+            ? 92 + CORNER_TOGGLE_CLEARANCE
+            : Math.max(92, vw - 92 - CORNER_TOGGLE_CLEARANCE),
       y: Math.max(DESKTOP_H + 20, window.innerHeight - 10),
       vx: 0,
       vy: 0,
@@ -774,7 +783,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     // after the visitor already opened the tour on the new page. Navigation
     // closes it at its start instead (see the link/popstate effect below).
     actor.send({ type: 'CALM_DOWN' })
-    const fid = window.requestAnimationFrame(() => placeAtDefaultCorner())
+    const fid = window.requestAnimationFrame(() => placeAtDefaultCorner(true))
     return () => window.cancelAnimationFrame(fid)
   }, [pathname, actor, placeAtDefaultCorner])
 

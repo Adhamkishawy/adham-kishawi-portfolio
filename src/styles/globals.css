@@ -2316,6 +2316,19 @@
     inset: 0;
     z-index: 40;
     pointer-events: none;
+    /* Own layer in page transitions: otherwise he is baked into the frozen
+       root snapshot and stops mid-step for the whole crossfade. */
+    view-transition-name: companion;
+  }
+
+  /* Only the live new state shows; no old ghost, no morph. */
+  ::view-transition-old(companion) {
+    display: none;
+  }
+
+  ::view-transition-group(companion),
+  ::view-transition-new(companion) {
+    animation: none;
   }
 
   .mascot-actor {
