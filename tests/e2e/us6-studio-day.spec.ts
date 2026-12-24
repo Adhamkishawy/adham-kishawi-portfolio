@@ -147,6 +147,19 @@ test.describe('studio day stage (desktop, full motion)', () => {
     await page.locator('body').click({ position: { x: 5, y: 300 } })
     await page.keyboard.press('PageDown')
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300)
+    // Let the animated PageDown scroll come to rest first: an End pressed
+    // mid-animation was occasionally dropped on CI (scroll stayed put).
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            new Promise<boolean>((resolve) => {
+              const before = window.scrollY
+              setTimeout(() => resolve(window.scrollY === before), 150)
+            }),
+        ),
+      )
+      .toBe(true)
     await page.keyboard.press('End')
     await expect
       .poll(() =>
