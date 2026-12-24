@@ -320,7 +320,7 @@ describe('Edge-stitched device-pixel rows (computeStitchedStripRects, 007b batch
         }
       }
     }
-  })
+  }, 30_000) // 26 poses x every DPR: slow under coverage instrumentation
 
   it('falls back to a safe DPR of 1 for 0, negative and NaN device ratios', () => {
     const strips = computeWarpStrips('idle', MAX_INPUTS)

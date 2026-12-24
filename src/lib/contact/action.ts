@@ -3,6 +3,7 @@
 import { getTranslations } from 'next-intl/server'
 import { headers } from 'next/headers'
 
+import { getRequestIp } from '@/auth/events'
 import {
   CONTACT_FIELD_KEYS,
   contactFieldErrors,
@@ -57,8 +58,10 @@ function readLocale(formData: FormData): 'en' | 'ar' {
 
 async function visitorIdent(): Promise<{ ip: string; userAgent: string }> {
   const h = await headers()
-  const forwarded = h.get('x-forwarded-for') ?? ''
-  const ip = forwarded.split(',')[0]?.trim() || h.get('cf-connecting-ip')?.trim() || ''
+  // cf-connecting-ip first: Cloudflare sets it and a client cannot forge it,
+  // while the first x-forwarded-for entry is whatever the client sent (a new
+  // value per request would open a new rate-limit window every time).
+  const ip = getRequestIp(h) ?? ''
   return { ip, userAgent: h.get('user-agent') ?? '' }
 }
 

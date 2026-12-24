@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
   MAX_CUE_SECONDS,
@@ -61,5 +61,163 @@ describe('008 sound preference', () => {
   it('never plays before the visitor unlocks audio, even with the switch on', () => {
     writeSoundOn(true)
     expect(() => playCue('open')).not.toThrow()
+  })
+})
+
+/** A minimal AudioContext that records what the engine builds. */
+function installFakeAudio(prefixed = false) {
+  const param = () => ({ value: 0, setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() })
+  const node = () => ({ connect: vi.fn(), disconnect: vi.fn() })
+  type Source = { onended: null | (() => void); start: unknown; stop: unknown }
+  const sources: Source[] = []
+  const source = () => {
+    const made = {
+      ...node(),
+      type: '',
+      buffer: null as unknown,
+      frequency: param(),
+      onended: null as null | (() => void),
+      start: vi.fn(),
+      stop: vi.fn(),
+    }
+    sources.push(made)
+    return made
+  }
+  const contexts: FakeContext[] = []
+  class FakeContext {
+    state = 'suspended'
+    currentTime = 1
+    sampleRate = 8
+    destination = {}
+    constructor() {
+      contexts.push(this)
+    }
+    createGain = () => ({ ...node(), gain: param() })
+    createOscillator = source
+    createBufferSource = source
+    createBiquadFilter = () => ({ ...node(), type: '', Q: param(), frequency: param() })
+    createBuffer = (_channels: number, length: number) => ({
+      getChannelData: () => new Float32Array(length),
+    })
+    resume = vi.fn(async () => {
+      this.state = 'running'
+    })
+    suspend = vi.fn(async () => {
+      this.state = 'suspended'
+    })
+  }
+  vi.stubGlobal(prefixed ? 'webkitAudioContext' : 'AudioContext', FakeContext)
+  return { contexts, sources }
+}
+
+describe('008 sound engine', () => {
+  // The engine keeps its context in module state: load a fresh copy per test.
+  beforeEach(() => vi.resetModules())
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+    window.localStorage.clear()
+  })
+
+  it('does nothing without an AudioContext implementation', async () => {
+    const sound = await import('@/lib/sound')
+    expect(() => {
+      sound.unlockSound()
+      sound.suspendSound()
+      sound.playCue('tap')
+    }).not.toThrow()
+  })
+
+  it('creates one context, resumes it, and suspends it on demand', async () => {
+    const { contexts } = installFakeAudio()
+    const sound = await import('@/lib/sound')
+    sound.unlockSound()
+    sound.unlockSound()
+    expect(contexts).toHaveLength(1)
+    expect(contexts[0]!.state).toBe('running')
+    sound.suspendSound()
+    expect(contexts[0]!.state).toBe('suspended')
+  })
+
+  it('also accepts the prefixed webkit context', async () => {
+    const { contexts } = installFakeAudio(true)
+    const sound = await import('@/lib/sound')
+    sound.unlockSound()
+    expect(contexts).toHaveLength(1)
+  })
+
+  it('schedules one source per layer, and none when muted or hidden', async () => {
+    const { sources } = installFakeAudio()
+    const sound = await import('@/lib/sound')
+    sound.unlockSound()
+    sound.playCue('open')
+    expect(sources).toHaveLength(0) // switch is off
+
+    sound.writeSoundOn(true)
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+    sound.playCue('open')
+    expect(sources).toHaveLength(0)
+    hidden.mockReturnValue(false)
+
+    for (const cue of Object.keys(sound.SOUND_RECIPES) as SoundCue[]) {
+      sources.length = 0
+      sound.playCue(cue)
+      expect(sources, cue).toHaveLength(sound.SOUND_RECIPES[cue].length)
+      for (const made of sources) {
+        expect(made.start).toHaveBeenCalledOnce()
+        expect(made.stop).toHaveBeenCalledOnce()
+        expect(() => made.onended?.()).not.toThrow()
+      }
+    }
+  })
+
+  it('arms the first gesture once and unlocks only with the switch on', async () => {
+    const { contexts } = installFakeAudio()
+    const sound = await import('@/lib/sound')
+    sound.armSoundOnFirstGesture()
+    sound.armSoundOnFirstGesture() // second arm is a no-op
+    window.dispatchEvent(new Event('pointerdown'))
+    expect(contexts).toHaveLength(0) // switch off: nothing created
+
+    sound.writeSoundOn(true)
+    sound.armSoundOnFirstGesture()
+    window.dispatchEvent(new Event('keydown'))
+    window.dispatchEvent(new Event('keydown'))
+    expect(contexts).toHaveLength(1)
+  })
+
+  it('the disarm function removes the gesture listeners', async () => {
+    const { contexts } = installFakeAudio()
+    const sound = await import('@/lib/sound')
+    sound.writeSoundOn(true)
+    sound.armSoundOnFirstGesture()()
+    window.dispatchEvent(new Event('pointerdown'))
+    expect(contexts).toHaveLength(0)
+  })
+
+  it('fetches no voice line while none are recorded', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    const sound = await import('@/lib/sound')
+    sound.playVoiceLine('hello', 'en')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('survives blocked storage and reacts to other tabs', async () => {
+    const sound = await import('@/lib/sound')
+    const listener = vi.fn()
+    const unsubscribe = sound.subscribeSoundOn(listener)
+    window.dispatchEvent(new StorageEvent('storage', { key: sound.SOUND_PREF_KEY }))
+    window.dispatchEvent(new StorageEvent('storage', { key: 'x' }))
+    expect(listener).toHaveBeenCalledTimes(1)
+    unsubscribe()
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    expect(sound.readSoundOn()).toBe(false)
+    expect(() => sound.writeSoundOn(true)).not.toThrow()
   })
 })

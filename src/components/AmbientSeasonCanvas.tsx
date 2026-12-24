@@ -130,7 +130,13 @@ export default function AmbientSeasonCanvas({ season, ambientEffects }: AmbientS
         window.clearTimeout(fadeClearTimer)
         fadeClearTimer = 0
       }
-      if (running) return
+      if (running) {
+        // Resumed during the fade-out: the loop never stopped, so bring the
+        // snow back into view instead of leaving it at opacity 0.
+        canvas.style.transition = 'opacity 1400ms ease'
+        canvas.style.opacity = '1'
+        return
+      }
       if (
         !shouldRunAmbientParticles({
           ...environment,

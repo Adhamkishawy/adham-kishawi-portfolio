@@ -29,6 +29,8 @@ export default defineConfig([
     // The isolated second dev server of the admin e2e suites (see
     // playwright.config.ts and next.config.ts) — build output, same as .next/.
     '.next-admin-e2e/',
+    // `pnpm test:coverage` HTML report (generated, gitignored).
+    'coverage/',
     '.open-next/',
     '.wrangler/',
     'src/payload-types.ts',

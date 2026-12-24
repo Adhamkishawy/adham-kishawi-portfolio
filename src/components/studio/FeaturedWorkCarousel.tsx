@@ -252,7 +252,8 @@ export default function FeaturedWorkCarousel({
         <div className="mt-3 flex items-center justify-center gap-4">
           <button
             type="button"
-            onClick={() => step(isRtl ? 1 : -1)}
+            // The row already mirrors in RTL, so "previous" always steps back.
+            onClick={() => step(-1)}
             aria-label={prevLabel}
             className="studio-nav-icon-btn inline-flex size-10 cursor-pointer items-center justify-center rounded-full"
           >
@@ -278,7 +279,7 @@ export default function FeaturedWorkCarousel({
 
           <button
             type="button"
-            onClick={() => step(isRtl ? -1 : 1)}
+            onClick={() => step(1)}
             aria-label={nextLabel}
             className="studio-nav-icon-btn inline-flex size-10 cursor-pointer items-center justify-center rounded-full"
           >

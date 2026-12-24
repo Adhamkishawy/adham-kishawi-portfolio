@@ -1,0 +1,113 @@
+// @vitest-environment jsdom
+import { screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import CaseStudyView from '@/components/portfolio/CaseStudyView'
+import type { PublicCaseStudy } from '@/lib/content/projects-mapper'
+
+import { cleanup, messages, renderServer } from './helpers/render-intl'
+
+vi.mock('next-intl/server', async () => (await import('./helpers/render-intl')).nextIntlServerMock())
+vi.mock('@/i18n/navigation', async () => (await import('./helpers/render-intl')).i18nNavigationMock())
+
+afterEach(cleanup)
+
+const minimal: PublicCaseStudy = {
+  slug: 'x',
+  category: 'client',
+  featured: false,
+  title: 'Project X',
+  summary: 's',
+  outcomeHeadline: 'Faster',
+  year: '',
+  skills: [],
+  isNda: false,
+  clientOrContext: 'ACME',
+  duration: '2 months',
+  role: 'Lead',
+  teamSize: '1',
+  metrics: [],
+  contextProblem: 'Problem',
+  roleAndAi: 'Mine',
+  decisions: [],
+  outcome: 'Done',
+  visuals: [],
+}
+const full: PublicCaseStudy = {
+  ...minimal,
+  year: '2025',
+  isNda: true,
+  skills: [{ slug: 'react', name: 'React' }],
+  liveUrl: 'https://live.example',
+  repoUrl: 'https://repo.example',
+  metrics: [
+    { value: '4.1s → 1.3s', label: 'LCP', source: 'Lighthouse' },
+    { value: '2x', label: 'Speed' },
+  ],
+  decisions: [{ decision: 'D1', alternatives: 'Alt', rationale: 'Why1' }],
+  diagram: { src: '/d.png', alt: 'Diagram' },
+  hardPart: 'Hard',
+  hardPartSnippet: 'const x = 1',
+  hardPartSnippetCaption: 'Caption',
+  learnings: 'Learned',
+  visuals: [
+    { kind: 'image', layout: 'mobile', src: '/m.png', alt: 'Mobile', caption: 'Cap' },
+    { kind: 'image', layout: 'rtl-ltr', src: '/r.png' },
+    { kind: 'video', layout: 'standard', src: '/v.mp4' },
+  ],
+  prev: { slug: 'p', title: 'Prev one' },
+  next: { slug: 'n', title: 'Next one' },
+}
+const contact = { email: 'a@b.co', phone: '', whatsappUrl: '', responseTimePromise: '' }
+const view = (study: PublicCaseStudy, locale: 'en' | 'ar' = 'en') =>
+  renderServer(<CaseStudyView study={study} locale={locale} contact={contact} social={{}} />, { locale })
+
+describe('CaseStudyView', () => {
+  it.each(['en', 'ar'] as const)('renders all nine parts in order (%s)', async (locale) => {
+    const t = messages[locale].caseStudy
+    const { container } = await view(full, locale)
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      t.tldrHeading, t.contextHeading, t.roleHeading, t.decisionsHeading, t.hardPartHeading,
+      t.outcomeHeading, t.learningsHeading, t.visualsHeading, t.ctaHeading,
+    ])
+    expect(screen.getByRole('heading', { level: 1, name: 'Project X' })).toBeTruthy()
+    expect(screen.getByText(t.ndaLabel)).toBeTruthy()
+    expect(screen.getByRole('link', { name: t.liveLink }).getAttribute('href')).toBe('https://live.example')
+    expect(screen.getByRole('link', { name: t.repoLink }).getAttribute('rel')).toBe('noopener noreferrer')
+    expect(screen.getByRole('link', { name: 'React' }).getAttribute('href')).toBe('/work?skill=react')
+    expect(screen.getByText('Lighthouse')).toBeTruthy()
+    expect(container.querySelector('pre')!.getAttribute('dir')).toBe('ltr')
+    expect(screen.getByRole('img', { name: 'Diagram' }).parentElement!.getAttribute('dir')).toBe('ltr')
+    expect(screen.getByRole('img', { name: 'Mobile' }).parentElement!.getAttribute('dir')).toBe('ltr')
+    expect(container.querySelector('video')!.getAttribute('src')).toBe('/v.mp4')
+    const nav = screen.getByRole('navigation', { name: t.backToWork })
+    expect(within(nav).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/work/p', '/work/n'])
+  })
+
+  it('omits empty optional sections without empty headings', async () => {
+    const t = messages.en.caseStudy
+    const { container } = await view(minimal)
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      t.tldrHeading, t.contextHeading, t.roleHeading, t.outcomeHeading, t.ctaHeading,
+    ])
+    expect(screen.queryByRole('heading', { level: 3 })).toBeNull()
+    expect(screen.getByText(t.clientLabel)).toBeTruthy()
+    expect(screen.queryByRole('link', { name: t.liveLink })).toBeNull()
+    expect(container.querySelector('img, video, pre')).toBeNull()
+    expect(screen.getByRole('navigation').querySelectorAll('a')).toHaveLength(0)
+  })
+
+  it('handles single-sided optional data', async () => {
+    const t = messages.en.caseStudy
+    const { container } = await view({
+      ...minimal,
+      repoUrl: 'https://repo.example',
+      diagram: { src: '/d.png', alt: 'Diagram' },
+      hardPartSnippet: 'x',
+    })
+    expect(screen.getByRole('heading', { name: t.decisionsHeading })).toBeTruthy()
+    expect(container.querySelector('ol')).toBeNull()
+    expect(container.querySelector('figcaption')).toBeNull()
+    expect(screen.getByRole('link', { name: t.repoLink })).toBeTruthy()
+  })
+})

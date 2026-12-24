@@ -212,11 +212,14 @@ export const TwoFactorView = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Bumped after a wrong code: refocus once the input is enabled again.
+  const [refocusCode, setRefocusCode] = useState(0)
   useEffect(() => {
+    if (busy) return
     if (phase.kind === 'verify' || phase.kind === 'setup') {
       codeInputRef.current?.focus()
     }
-  }, [phase])
+  }, [phase, refocusCode, busy])
 
   const startEnrolment = async () => {
     setBusy(true)
@@ -246,7 +249,8 @@ export const TwoFactorView = () => {
     if (!ok) {
       setError(message ?? t.errorWrongCode)
       setCode('')
-      codeInputRef.current?.focus()
+      // The input is still disabled until this render commits; focus it after.
+      setRefocusCode((n) => n + 1)
       return
     }
     if (endpoint === '/api/users/2fa/confirm') {
@@ -272,11 +276,26 @@ export const TwoFactorView = () => {
   return (
     <div style={styles.page} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
       <div style={styles.card}>
-        {phase.kind === 'loading' && (
-          <p style={styles.body} aria-busy="true">
-            {t.loading}
-          </p>
-        )}
+        {phase.kind === 'loading' &&
+          (error ? (
+            // The first enrolment request failed: show why, and a way to retry,
+            // instead of "checking…" forever.
+            <>
+              {errorRegion}
+              <button
+                type="button"
+                style={styles.button}
+                disabled={busy}
+                onClick={() => void startEnrolment()}
+              >
+                {t.reEnrolButton}
+              </button>
+            </>
+          ) : (
+            <p style={styles.body} aria-busy="true">
+              {t.loading}
+            </p>
+          ))}
 
         {phase.kind === 'loggedOut' && (
           <>

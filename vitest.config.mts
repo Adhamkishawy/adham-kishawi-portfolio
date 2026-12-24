@@ -7,6 +7,20 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   plugins: [tsconfigPaths()],
   test: {
+    // `pnpm test:coverage`: unit coverage of the app code (generated Payload
+    // types, migrations and the Payload admin route shell are excluded).
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: [
+        'src/payload-types.ts',
+        'src/migrations/**',
+        'src/app/(payload)/**',
+        '**/*.d.ts',
+      ],
+      reporter: ['text-summary', 'json-summary', 'html'],
+      reportsDirectory: 'coverage',
+    },
     projects: [
       {
         extends: true,
