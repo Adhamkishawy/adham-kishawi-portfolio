@@ -300,7 +300,7 @@ description: "Task list for 001 Site Foundation"
 - [X] T079 Secrets check: confirm that `git grep` finds no values for any name in `.dev.vars.example`, and that every secret is set with `wrangler secret put` (FR-020). Record the result in `specs/001-site-foundation/spike-results.md`
 - [ ] T080 **With Adham's approval**: deploy the preview through GitHub Actions (`gh workflow run cloudflare.yml -f action=deploy`), run the remote migration and `pnpm seed --remote`, enrol 2FA on Adham's phone, and store the backup codes offline with him
 - [X] T081 Run every [quickstart.md §5](quickstart.md) scenario on the deployed preview and record pass/fail per row in `specs/001-site-foundation/validation.md`. Fix any failures before closing the feature
-- [ ] T082 Update `docs/rnd/00-decisions.md` and `AGENTS.md` with anything that changed during implementation (spike outcome, 2FA path, final versions), and check the Cloudflare billing page one week after deploy shows $0.00 (SC-007)
+- [ ] T082 Update `docs/rnd/00-decisions.md` and `AGENTS.md` with anything that changed during implementation (spike outcome, 2FA path, final versions), and check the Cloudflare billing page one week after deploy shows $0.00 (SC-007) — docs part done 2026-12-25 (decisions doc: spike outcome, custom TOTP 2FA, versions, 008 voice amendment; `AGENTS.md` status and versions checked against `package.json`); the billing check waits for the deploy (on hold by Adham, 2026-12-25)
 
 ---
 
