@@ -36,5 +36,12 @@ The tasks were reconstructed on 2026-12-23 from the branch history. The commit f
 - [X] T018 Push the branch (it had been local only) and keep the source art. Ignore the derived and rejected art, and the build reference made from private photos [2026-12-23]
 - [X] T019 Add CI (`.github/workflows/ci.yml`) so every gate and the full e2e suite run on GitHub runners [2026-12-23]
 - [X] T020 Independent code review of the branch diff; fix the findings [1e84cd2]
-- [ ] T021 All CI gates green on the branch; record the evidence in `validation.md`
-- [ ] T022 Merge into `master` and push. The deploy stays with Adham (`cloudflare.yml`).
+- [X] T023 Unit tests across the app (588 → 1,132) with v8 coverage; fix the bugs they found (contact rate-limit IP, sitemap pairs, RTL carousel arrows, ambient canvas restart, 2FA retry/refocus, nav `aria-controls`) [8ac993d]
+- [X] T024 Diagnostic companion film job in CI (video + trace per scene, not a gate) [b132509]
+- [X] T025 Companion motion fixes: real-time physics sub-steps with one paint per frame, all-or-nothing painted actions with shared image caches, perches tracked in document space on scroll, unique perch ids, scrollbar-free bounds, leg-zone headroom, seeded motion gate with no first-paint flash, loop-clock activity ends, measured foot alignment for sitCard/jump frames, composite-only particles [acc74c6, 33b9184]
+- [X] T026 Companion stays live through page transitions (own view-transition layer) and is set down where he stood instead of teleporting [e759a90]
+- [X] T027 Unit tests for the companion fixes and the seed scripts; fix the seed half-run bug (skills never created after a failed first run) [d06b187, 1088798]
+- [X] T028 Contact page lists WhatsApp and email once [3753ba4]
+- [X] T029 Harden e2e: mobile menu toggle hook, End key after PageDown settles [5b65d24, ac124d2]
+- [X] T021 All CI gates green on the branch; record the evidence in `validation.md`
+- [X] T022 Merge into `master` and push. The deploy stays with Adham (`cloudflare.yml`).

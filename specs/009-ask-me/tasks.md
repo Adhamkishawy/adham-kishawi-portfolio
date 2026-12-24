@@ -24,5 +24,5 @@ Built on the `007b-alive-motion` branch on 2026-12-23. The commit for each task 
 ## Phase 4: Verification
 
 - [X] T011 Add `tests/e2e/us11-ask-me.spec.ts`: `?q=` prefill and hand-off, search without JavaScript, instant filter and clear (both desktop locales) [6c28137]
-- [ ] T012 CI green on GitHub (typecheck, lint, parity, unit, integration, the three e2e shards)
-- [ ] T013 Merge to `master` with 007b
+- [X] T012 CI green on GitHub (typecheck, lint, parity, unit, integration, the three e2e shards)
+- [X] T013 Merge to `master` with 007b

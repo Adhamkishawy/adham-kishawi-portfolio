@@ -17,6 +17,6 @@ Built on the `007b-alive-motion` branch on 2026-12-23.
 
 ## Phase 3: Verification
 
-- [ ] T008 CI green on GitHub
-- [ ] T009 Merge to `master` with 007b
+- [X] T008 CI green on GitHub (see `specs/007b-alive-motion/validation.md`)
+- [X] T009 Merge to `master` with 007b
 - [ ] T010 (later, needs Adham) Record the voice lines, add them under `public/audio/voice/{en,ar}/` and list them in `VOICE_LINES`
