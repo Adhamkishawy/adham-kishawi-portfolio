@@ -84,6 +84,11 @@ export function loadActionFrames(action: ActionSequenceId): void {
   )
 }
 
+/** True once every painted frame of `action` is decoded. */
+export function isActionFramesReady(action: ActionSequenceId): boolean {
+  return SEQ_READY.has(action)
+}
+
 /** Test hook: forget every cached image. */
 export function resetMascotImageCaches(): void {
   POSE_CACHE.clear()
