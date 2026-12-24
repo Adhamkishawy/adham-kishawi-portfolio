@@ -267,3 +267,27 @@ export function resolveSequenceFrameSrc(
   }
   return { src: MASCOT_POSES[fallbackPose].src, isSequenceFrame: false, fallbackPose }
 }
+
+/** Source-pixel row where every grounded frame's feet end (240x320 art). */
+export const FRAME_FOOT_BASELINE = 308
+
+/**
+ * Painted frames whose feet end above the shared baseline (measured from the
+ * alpha channel): mid-air tucks. Drawn as-is they hovered 24–42 px over the
+ * body anchor, so the figure seemed to float before touching down.
+ */
+const FRAME_FOOT_BOTTOM: Readonly<Record<string, number>> = {
+  '/studio/mascot/jump03.webp': 266,
+  '/studio/mascot/jump04.webp': 284,
+}
+
+/**
+ * How far (as a fraction of the frame height) a painted frame must be drawn
+ * lower so its feet meet the body anchor. 0 for every baseline frame.
+ */
+export function frameFootDropRatio(url: string | undefined): number {
+  if (!url) return 0
+  const bottom = FRAME_FOOT_BOTTOM[url]
+  if (bottom === undefined) return 0
+  return Math.max(0, FRAME_FOOT_BASELINE - bottom) / 320
+}

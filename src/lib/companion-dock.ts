@@ -64,7 +64,8 @@ export const MASCOT_POSES: Record<MascotPoseId, MascotPoseMeta> = {
   glassesReach: { src: `${MASCOT_BASE_DIR}/glassesReach.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
   coolGuide: { src: `${MASCOT_BASE_DIR}/coolGuide.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
   grabbed: { src: `${MASCOT_BASE_DIR}/grabbed.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
-  jumpFall: { src: `${MASCOT_BASE_DIR}/jumpFall.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
+  // Painted feet end at y=282 (tucked mid-air), not the shared 308 baseline.
+  jumpFall: { src: `${MASCOT_BASE_DIR}/jumpFall.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.88125 },
   fallOnFloor: { src: `${MASCOT_BASE_DIR}/fallOnFloor.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
   getUpPush: { src: `${MASCOT_BASE_DIR}/getUpPush.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
   dustOff: { src: `${MASCOT_BASE_DIR}/dustOff.webp`, width: 240, height: 320, sitting: false, anchorRatio: 0.9625 },
@@ -452,7 +453,23 @@ export interface PerchSurface {
   id: string
   left: number
   right: number
+  /** Viewport-space top edge (px) — kept in step with scroll each frame. */
   top: number
+  /** Document-space top edge (px) captured at scan time; lets the loop
+   * follow scroll without re-measuring layout. */
+  docTop?: number
+}
+
+/**
+ * Re-derives every perch's viewport `top` from its document-space top for the
+ * current scroll offset. Mutates in place (no per-frame allocation) and
+ * returns the same array. Perches scanned without `docTop` are left as-is.
+ */
+export function syncPerchesToScroll(perches: PerchSurface[], scrollY: number): PerchSurface[] {
+  for (const p of perches) {
+    if (typeof p.docTop === 'number') p.top = p.docTop - scrollY
+  }
+  return perches
 }
 
 export const MASCOT_GRAVITY = 1950
@@ -653,11 +670,14 @@ export function chooseClearPerchX(
   perch: PerchSurface,
   preferredX: number,
   obstacles: readonly RectLike[],
-  options?: { headClearance?: number; halfWidth?: number; edgeMargin?: number },
+  options?: { headClearance?: number; halfWidth?: number; edgeMargin?: number; legDrop?: number },
 ): number | null {
   const edgeMargin = options?.edgeMargin ?? 54
   const halfWidth = options?.halfWidth ?? 44
   const headClearance = options?.headClearance ?? 116
+  // Seated on the ledge his shins hang over the card's top padding: keep
+  // that strip clear too, so his feet never sit on the card's own title.
+  const legDrop = options?.legDrop ?? 26
 
   const minX = perch.left + edgeMargin
   const maxX = perch.right - edgeMargin
@@ -686,7 +706,18 @@ export function chooseClearPerchX(
       top: perch.top - headClearance,
       bottom: perch.top - 4,
     }
-    if (!obstacles.some((obs) => rectsOverlap(headRect, obs, 4))) return x
+    const legRect: RectLike = {
+      left: x - halfWidth * 0.7,
+      right: x + halfWidth * 0.7,
+      top: perch.top + 2,
+      bottom: perch.top + legDrop,
+    }
+    if (
+      !obstacles.some((obs) => rectsOverlap(headRect, obs, 4)) &&
+      (legDrop <= 2 || !obstacles.some((obs) => rectsOverlap(legRect, obs, 0)))
+    ) {
+      return x
+    }
   }
   return null
 }

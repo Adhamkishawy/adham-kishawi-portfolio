@@ -8,7 +8,7 @@ import {
   type MascotFacing,
   type MascotPoseId,
 } from '@/lib/companion-dock'
-import { ACTION_SEQUENCES, type ActionSequenceId } from '@/lib/companion-sequences'
+import { ACTION_SEQUENCES, frameFootDropRatio, type ActionSequenceId } from '@/lib/companion-sequences'
 import {
   WARP_SPRITE_H,
   WARP_SPRITE_W,
@@ -38,6 +38,59 @@ type MascotWarpCanvasProps = {
 }
 
 const POSE_IDS = Object.keys(MASCOT_POSES) as MascotPoseId[]
+
+// Module-scope caches: a remount (hide/show, crossing 640 px, print) keeps
+// every decoded image, so the canvas never goes blank while re-fetching.
+const POSE_CACHE = new Map<MascotPoseId, HTMLImageElement>()
+const SEQ_CACHE = new Map<string, HTMLImageElement>()
+/** Actions whose every frame is decoded: frames of one action are never mixed with fallback poses. */
+const SEQ_READY = new Set<ActionSequenceId>()
+const SEQ_STARTED = new Set<ActionSequenceId>()
+const ACTION_OF_URL = new Map<string, ActionSequenceId>()
+for (const id of Object.keys(ACTION_SEQUENCES) as ActionSequenceId[]) {
+  for (const url of ACTION_SEQUENCES[id].frameUrls) ACTION_OF_URL.set(url, id)
+}
+const ALL_ACTIONS = Object.keys(ACTION_SEQUENCES) as ActionSequenceId[]
+
+const imageReady = (im: HTMLImageElement | undefined): im is HTMLImageElement =>
+  Boolean(im && im.complete && im.naturalWidth > 0)
+
+/** Fetch and decode every frame of one action; mark it ready only when all are. */
+export function loadActionFrames(action: ActionSequenceId): void {
+  if (SEQ_STARTED.has(action)) return
+  SEQ_STARTED.add(action)
+  const urls = ACTION_SEQUENCES[action].frameUrls
+  if (urls.length === 0) return
+  const decodes = urls.map((url) => {
+    let img = SEQ_CACHE.get(url)
+    if (!img) {
+      img = new Image()
+      img.decoding = 'async'
+      img.src = url
+      SEQ_CACHE.set(url, img)
+    }
+    return typeof img.decode === 'function'
+      ? img.decode()
+      : new Promise<void>((resolve, reject) => {
+          img!.addEventListener('load', () => resolve(), { once: true })
+          img!.addEventListener('error', () => reject(new Error(url)), { once: true })
+        })
+  })
+  Promise.all(decodes).then(
+    () => SEQ_READY.add(action),
+    // A failed frame keeps the whole action on its pose fallback (never a
+    // half-painted, half-fallback action); a later play may retry.
+    () => SEQ_STARTED.delete(action),
+  )
+}
+
+/** Test hook: forget every cached image. */
+export function resetMascotImageCaches(): void {
+  POSE_CACHE.clear()
+  SEQ_CACHE.clear()
+  SEQ_READY.clear()
+  SEQ_STARTED.clear()
+}
 /** Warm order: `idle` first (it is draw()'s fallback pose), then the rest. */
 const WARM_ORDER: readonly MascotPoseId[] = ['idle', ...POSE_IDS.filter((id) => id !== 'idle')]
 
@@ -57,7 +110,6 @@ const MascotWarpCanvas = forwardRef<MascotWarpCanvasHandle, MascotWarpCanvasProp
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const ctxRef = useRef<CanvasRenderingContext2D | null>(null)
     const imagesRef = useRef(new Map<MascotPoseId, HTMLImageElement>())
-    const seqImagesRef = useRef(new Map<string, HTMLImageElement>())
     const dprRef = useRef(1)
     const mountedRef = useRef(false)
     const onPoseLoadedRef = useRef(onPoseLoaded)
@@ -71,56 +123,57 @@ const MascotWarpCanvas = forwardRef<MascotWarpCanvasHandle, MascotWarpCanvasProp
       onContextUnavailableRef.current = onContextUnavailable
     }, [onContextUnavailable])
 
+    // Each mount tracks which cached images it has already reported.
+    const reportedRef = useRef(new Set<MascotPoseId>())
+
     const startPoseLoad = useCallback((id: MascotPoseId, onSettled?: () => void) => {
       const images = imagesRef.current
-      if (images.has(id)) return
-      const img = new Image()
-      img.decoding = 'async'
-      const detach = () => {
-        img.onload = null
-        img.onerror = null
-      }
-      img.onload = () => {
-        detach()
+      if (images.has(id) && reportedRef.current.has(id)) return
+      let img = POSE_CACHE.get(id)
+      const settleLoaded = () => {
+        if (reportedRef.current.has(id)) return
+        reportedRef.current.add(id)
         if (mountedRef.current) onPoseLoadedRef.current?.(id)
         onSettled?.()
       }
-      img.onerror = () => {
-        detach()
+      const settleFailed = () => {
         // draw() falls back to `idle`; without it the canvas stays blank and
         // the dock would be an invisible click target. Hand over to the <img>
         // stack instead (review 2026-12-23).
+        POSE_CACHE.delete(id)
         if (id === 'idle' && mountedRef.current) onContextUnavailableRef.current?.()
         onSettled?.()
       }
-      img.src = MASCOT_POSES[id].src
+      if (!img) {
+        img = new Image()
+        img.decoding = 'async'
+        img.src = MASCOT_POSES[id].src
+        POSE_CACHE.set(id, img)
+      }
       images.set(id, img)
+      if (img.complete && img.naturalWidth > 0) {
+        settleLoaded()
+        return
+      }
+      img.addEventListener('load', settleLoaded, { once: true })
+      img.addEventListener('error', settleFailed, { once: true })
     }, [])
 
-    // 007b on-twos action frames: fetched only when an action first plays
-    // (called from CompanionDock's activity effect), never on mount. No-op
-    // while a sequence has no approved frames yet (`frameUrls: []`).
+    // 007b on-twos action frames: every action is warmed once `idle` has
+    // settled (about 300 KB), and an action plays its painted frames only when
+    // ALL of them are decoded.
     const ensureActionLoaded = useCallback((action: ActionSequenceId) => {
-      const seqImages = seqImagesRef.current
-      for (const url of ACTION_SEQUENCES[action].frameUrls) {
-        if (seqImages.has(url)) continue
-        const img = new Image()
-        img.decoding = 'async'
-        // Nothing waits on these: draw() checks `complete && naturalWidth`
-        // per frame, so an in-flight or failed frame simply never shows.
-        img.src = url
-        seqImages.set(url, img)
-      }
+      loadActionFrames(action)
     }, [])
 
     // Backing-store sizing, one-shot context probe and pose prewarming.
     useEffect(() => {
       mountedRef.current = true
       // Snapshots for the cleanup below: reading `imagesRef.current` /
-      // `seqImagesRef.current` there would race with any ref replacement
+      // `reportedRef.current` there would race with any ref replacement
       // (react-hooks/exhaustive-deps).
       const images = imagesRef.current
-      const seqImages = seqImagesRef.current
+      const reported = reportedRef.current
       const canvas = canvasRef.current
       if (!canvas) return
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -146,6 +199,15 @@ const MascotWarpCanvas = forwardRef<MascotWarpCanvasHandle, MascotWarpCanvasProp
         for (const id of WARM_ORDER) {
           if (id !== 'idle') startPoseLoad(id)
         }
+        // Then every painted action, so the first sit/jump/fall already has
+        // its frames instead of fetching them the moment they are needed.
+        const idle = (cb: () => void) =>
+          typeof window.requestIdleCallback === 'function'
+            ? window.requestIdleCallback(cb, { timeout: 2500 })
+            : window.setTimeout(cb, 600)
+        idle(() => {
+          if (mountedRef.current) ALL_ACTIONS.forEach(loadActionFrames)
+        })
       }
       // 007b batch 21: the first-appearance greeting can fire within moments
       // of the first paint, so both wave poses load in parallel with `idle`
@@ -167,12 +229,9 @@ const MascotWarpCanvas = forwardRef<MascotWarpCanvasHandle, MascotWarpCanvasProp
       return () => {
         window.removeEventListener('resize', onResize)
         mountedRef.current = false
-        for (const img of images.values()) {
-          img.onload = null
-          img.onerror = null
-        }
+        // The decoded images stay in the module cache for the next mount.
         images.clear()
-        seqImages.clear()
+        reported.clear()
         ctxRef.current = null
       }
     }, [startPoseLoad])
@@ -189,13 +248,13 @@ const MascotWarpCanvas = forwardRef<MascotWarpCanvasHandle, MascotWarpCanvasProp
           if (!ctx || !canvas) return false
           const images = imagesRef.current
           const idleImg = images.get('idle')
-          const isReady = (im: HTMLImageElement | undefined): im is HTMLImageElement =>
-            Boolean(im && im.complete && im.naturalWidth > 0)
-          // 007b on-twos: draw the painted action frame instead of the pose
-          // sprite only when it is fully decoded — an in-flight frame never
-          // flashes; the fallback keeps the normal stitched warp.
-          const seqImg = overrideSrc ? seqImagesRef.current.get(overrideSrc) : undefined
-          const seqReady = isReady(seqImg)
+          const isReady = imageReady
+          // 007b on-twos: draw the painted action frame only when EVERY frame
+          // of its action is decoded — an action never mixes painted frames
+          // with fallback pose sprites (different outlines and baselines).
+          const seqAction = overrideSrc ? ACTION_OF_URL.get(overrideSrc) : undefined
+          const seqImg = overrideSrc ? SEQ_CACHE.get(overrideSrc) : undefined
+          const seqReady = Boolean(seqAction && SEQ_READY.has(seqAction)) && isReady(seqImg)
           let img = seqReady ? seqImg : (images.get(poseId) ?? idleImg)
           if (!img) {
             // Lazy safety net — mount already preloads every pose.
@@ -230,7 +289,10 @@ const MascotWarpCanvas = forwardRef<MascotWarpCanvasHandle, MascotWarpCanvasProp
           // so `fullFrame` draws them in one crisp un-sliced pass; only while
           // still decoding does it fall back to the stitched pose warp below.
           if (fullFrame && seqReady) {
-            ctx.drawImage(img, 0, 0, imgW, imgH, 0, 0, canvas.width, canvas.height)
+            // Mid-air tucks are painted with the feet higher up the frame:
+            // lower them onto the anchor (whole device pixels).
+            const drop = Math.round(frameFootDropRatio(overrideSrc) * canvas.height)
+            ctx.drawImage(img, 0, 0, imgW, imgH, 0, drop, canvas.width, canvas.height)
             return true
           }
           const strips = computeWarpStrips(poseId, inputs)
@@ -239,7 +301,8 @@ const MascotWarpCanvas = forwardRef<MascotWarpCanvasHandle, MascotWarpCanvasProp
           const scaleXToW = canvas.width / WARP_SPRITE_W
           for (const r of rects) {
             const dw = WARP_SPRITE_W * r.scaleX * scaleXToW
-            const destX = r.dx * scaleXToW + (canvas.width - dw) * 0.5
+            // Whole device pixels: fractional x offsets shimmered the outlines.
+            const destX = Math.round(r.dx * scaleXToW + (canvas.width - dw) * 0.5)
             ctx.drawImage(img, 0, r.srcSy * syRatio, imgW, r.srcSh * syRatio, destX, r.y0, dw, r.dh)
           }
           return true

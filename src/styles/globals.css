@@ -2451,6 +2451,8 @@
     position: fixed;
     top: 0;
     left: 0; /* logical-css-ignore: physical viewport particle coordinates */
+    inline-size: 16px;
+    block-size: 16px;
     border-radius: 9999px;
     pointer-events: none;
     will-change: transform, opacity;
@@ -2494,6 +2496,8 @@
     touch-action: none;
     user-select: none;
     border-radius: 1rem;
+    /* Scaled/rotated poses may reach past the box; never clip them. */
+    overflow: visible;
   }
 
   .mascot-trigger:active {
@@ -2532,10 +2536,11 @@
     transform-origin: 50% 67.5%;
   }
 
+  /* One soft lamp-side shadow: the sprite redraws every frame, and a double
+     16 px blur was re-rasterised each time (the floor contact shadow is a
+     separate element already). */
   [data-appearance='night'] .mascot-sprite-box {
-    filter:
-      drop-shadow(-3px -1px 8px color-mix(in srgb, #f2b65a 32%, transparent))
-      drop-shadow(0 10px 16px rgba(0, 0, 0, 0.52));
+    filter: drop-shadow(-2px 4px 7px color-mix(in srgb, #f2b65a 26%, rgba(0, 0, 0, 0.45)));
   }
 
   .mascot-pose-img {
@@ -2547,8 +2552,9 @@
     object-position: bottom center;
     pointer-events: none;
     user-select: none;
-    transition: opacity 140ms cubic-bezier(0.23, 1, 0.32, 1);
-    will-change: opacity;
+    /* Hand-painted frames swap cleanly: a crossfade double-exposed the ink
+       outlines of two poses for 140 ms on every change. */
+    transition: none;
   }
 
   .mascot-warp-canvas {
@@ -2559,15 +2565,6 @@
     display: block;
     pointer-events: none;
     user-select: none;
-  }
-
-  [data-companion-activity='walk'] .mascot-pose-img,
-  [data-companion-activity='wave'] .mascot-pose-img,
-  [data-companion-activity='idle'] .mascot-pose-img,
-  [data-companion-activity='floorLaptop'] .mascot-pose-img,
-  [data-companion-activity='floorBook'] .mascot-pose-img,
-  [data-companion-activity='dustOff'] .mascot-pose-img {
-    transition: none;
   }
 
   .mascot-bubble {
