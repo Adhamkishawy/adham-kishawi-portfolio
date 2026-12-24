@@ -1,0 +1,48 @@
+Companion voice clips (public/audio/voice/{en,ar}/*.mp3)
+
+Generated speech, not a recording of a person reading these lines and not a
+clone of Adham Kishawi's voice. Made by .github/workflows/voice-lines.yml
+from the text in scripts/voice/lines.json with:
+
+- Chatterbox Multilingual (Resemble AI), MIT licence. Its output carries the
+  Perth audio watermark.
+- A voice reference from the CMU ARCTIC "rms" speaker (US English male).
+
+Modification notice (CMU licence, condition 2): these clips are NOT part of
+the CMU ARCTIC database. They are new sentences synthesized with the "rms"
+recordings used only as a voice reference.
+
+The CMU ARCTIC licence, as published at
+http://festvox.org/cmu_arctic/cmu_arctic/cmu_us_rms_arctic/COPYING :
+
+This voice is free for use for any purpose (commercial or otherwise)
+subject to the pretty light restrictions detailed below.
+
+############################################################################
+###                                                                       ##
+###                     Carnegie Mellon University                        ##
+###                         Copyright (c) 2004                            ##
+###                        All Rights Reserved.                           ##
+###                                                                       ##
+###  Permission to use, copy, modify,  and licence this software and its  ##
+###  documentation for any purpose, is hereby granted without fee,        ##
+###  subject to the following conditions:                                 ##
+###   1. The code must retain the above copyright notice, this list of    ##
+###      conditions and the following disclaimer.                         ##
+###   2. Any modifications must be clearly marked as such.                ##
+###   3. Original authors' names are not deleted.                         ##
+###                                                                       ##
+###  THE AUTHORS OF THIS WORK DISCLAIM ALL WARRANTIES WITH REGARD TO      ##
+###  THIS SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY   ##
+###  AND FITNESS, IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY         ##
+###  SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES            ##
+###  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN   ##
+###  AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,          ##
+###  ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF       ##
+###  THIS SOFTWARE.                                                       ##
+###                                                                       ##
+############################################################################
+###                                                                       ##
+###  See http://www.festvox.org/cmu_arctic/ for more details              ##
+###                                                                       ##
+############################################################################

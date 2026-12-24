@@ -32,8 +32,10 @@ jobs:
         run: |
           curl -fsSL -o arctic.tar.bz2 http://festvox.org/cmu_arctic/packed/cmu_us_rms_arctic.tar.bz2
           tar -xjf arctic.tar.bz2
-          mkdir -p out && cp cmu_us_rms_arctic/COPYING out/ARCTIC-COPYING.txt || true
-          cat out/ARCTIC-COPYING.txt || true
+          mkdir -p out
+          # The licence sits next to the archive, not inside it.
+          curl -fsSL -o out/ARCTIC-COPYING.txt http://festvox.org/cmu_arctic/cmu_arctic/cmu_us_rms_arctic/COPYING
+          cat out/ARCTIC-COPYING.txt
       - name: Generate the clips
         run: python scripts/voice/generate.py cmu_us_rms_arctic/wav
       - name: Upload the clips

@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+
 import { describe, expect, it } from 'vitest'
 
 import { COMPANION_VOICE_IDS, voiceLineFor } from '@/lib/companion-voice'
@@ -30,5 +33,20 @@ describe('voiceLineFor', () => {
     expect(voiceLineFor('', 'en')).toBeNull()
     expect(voiceLineFor('—', 'en')).toBeNull()
     expect(voiceLineFor(DEFAULT_COMPANION_TOUR.en.reactions.askTeaser, 'en')).toBeNull()
+  })
+})
+
+describe('voice clip sources', () => {
+  // The clips are generated from scripts/voice/lines.json: each one must say
+  // exactly the default line it is played for.
+  const lines = JSON.parse(
+    readFileSync(path.join(process.cwd(), 'scripts', 'voice', 'lines.json'), 'utf8'),
+  ) as Record<string, Record<'en' | 'ar', string>>
+
+  it.each(['en', 'ar'] as const)('every clip was made from the line it plays for (%s)', (locale) => {
+    for (const id of COMPANION_VOICE_IDS) {
+      expect(lines[id]?.[locale], id).toBeTruthy()
+      expect(voiceLineFor(lines[id]![locale], locale), id).toBe(id)
+    }
   })
 })

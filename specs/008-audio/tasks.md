@@ -19,4 +19,10 @@ Built on the `007b-alive-motion` branch on 2026-12-23.
 
 - [X] T008 CI green on GitHub (see `specs/007b-alive-motion/validation.md`)
 - [X] T009 Merge to `master` with 007b
-- [ ] T010 (later, needs Adham) Record the voice lines, add them under `public/audio/voice/{en,ar}/` and list them in `VOICE_LINES`
+- [X] T010 Voice lines (amended 2026-12-25: any clear voice, no clone): generate them in `.github/workflows/voice-lines.yml` from `scripts/voice/lines.json`, add the greeting + four reactions under `public/audio/voice/{en,ar}/` and list them in `VOICE_LINES`
+
+## Phase 4: Voice wiring (amendment 2026-12-25)
+
+- [X] T011 [US2] Text-to-clip matching (`voiceLineFor`, default lines only) in `src/lib/companion-voice.ts` with `tests/unit/companion-voice.test.ts`
+- [X] T012 [US2] Play the greeting when the dialog opens and the reaction clip when its bubble shows; a new line cuts the previous one, in `src/components/companion/CompanionDock.tsx` and `src/lib/sound.ts`
+- [ ] T013 CI green on GitHub and merge `feat/companion-voice` to `master`

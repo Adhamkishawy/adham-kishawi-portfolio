@@ -2,8 +2,8 @@
  * Feature 008: sound for the studio companion.
  *
  * Decisions (docs/rnd/00-decisions.md, "Voice" and "Audio" rows): muted by
- * default, opt-in toggle, no autoplay, free sound effects, Adham's own
- * recorded lines later, raw Web Audio (no library).
+ * default, opt-in toggle, no autoplay, free sound effects, a short spoken
+ * line for the greeting and the reactions, raw Web Audio (no library).
  *
  * - The effects are synthesized in the browser from small recipes (tones and
  *   filtered noise): no files to download, nothing to license, $0.
@@ -12,9 +12,11 @@
  *   on the page (browsers block audio before a gesture anyway).
  * - Every cue is short (≤ 0.6 s) and quiet: the companion is a calm presence,
  *   never a toy (decisions §3 tone rule).
- * - Voice lines: `playVoiceLine` plays a recorded file through the same switch
- *   and volume, but only for ids listed in `VOICE_LINES` — empty until Adham
- *   records them, so nothing is fetched today.
+ * - Voice lines: `playVoiceLine` plays a short clip through the same switch
+ *   and volume, only for ids listed in `VOICE_LINES`. The clips are made by
+ *   `.github/workflows/voice-lines.yml` (Chatterbox Multilingual, MIT, from
+ *   the CMU ARCTIC "rms" speaker; amended decision of 2026-12-25: any clear
+ *   voice, not a clone of Adham's).
  */
 
 export const SOUND_PREF_KEY = 'studio-sound'
@@ -172,10 +174,16 @@ export function cueDuration(cue: SoundCue): number {
 }
 
 /**
- * Recorded voice lines, by id and locale (`/audio/voice/{locale}/{id}.mp3`).
- * Empty until Adham records them: never put generated text in his voice.
+ * Voice lines, by id and locale (`/audio/voice/{locale}/{id}.mp3`). Ids match
+ * `COMPANION_VOICE_IDS` in `src/lib/companion-voice.ts`.
  */
-export const VOICE_LINES: Readonly<Record<string, readonly ('en' | 'ar')[]>> = {}
+export const VOICE_LINES: Readonly<Record<string, readonly ('en' | 'ar')[]>> = {
+  greeting: ['en', 'ar'],
+  throwAngry: ['en', 'ar'],
+  dustOff: ['en', 'ar'],
+  yawnNight: ['en', 'ar'],
+  shadesOn: ['en', 'ar'],
+}
 
 // ---------------------------------------------------------------------------
 // Preference (off unless the visitor turned it on).
@@ -319,7 +327,7 @@ const voiceCache = new Map<string, Promise<AudioBuffer | null>>()
 /** The line playing now: a new line cuts it, so two lines never overlap. */
 let currentVoice: AudioBufferSourceNode | null = null
 
-/** Play one of Adham's recorded lines, if it exists for this locale. */
+/** Play one of the companion's voice lines, if it exists for this locale. */
 export function playVoiceLine(id: string, locale: 'en' | 'ar'): void {
   if (!VOICE_LINES[id]?.includes(locale)) return
   if (!context || !master || context.state !== 'running' || !readSoundOn()) return

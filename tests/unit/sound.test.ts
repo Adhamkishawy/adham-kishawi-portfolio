@@ -1,5 +1,10 @@
 // @vitest-environment jsdom
+import { existsSync, statSync } from 'node:fs'
+import path from 'node:path'
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { COMPANION_VOICE_IDS } from '@/lib/companion-voice'
 
 import {
   MAX_CUE_SECONDS,
@@ -31,8 +36,18 @@ describe('008 sound recipes', () => {
     }
   })
 
-  it('ships no voice lines until Adham records them', () => {
-    expect(Object.keys(VOICE_LINES)).toHaveLength(0)
+  it('lists every companion voice line in both languages, each with its clip', () => {
+    expect(Object.keys(VOICE_LINES).sort()).toEqual([...COMPANION_VOICE_IDS].sort())
+    for (const [id, locales] of Object.entries(VOICE_LINES)) {
+      expect([...locales].sort(), id).toEqual(['ar', 'en'])
+      for (const locale of locales) {
+        const file = path.join(process.cwd(), 'public', 'audio', 'voice', locale, `${id}.mp3`)
+        expect(existsSync(file), file).toBe(true)
+        // A real clip, but small: each line is a few seconds of speech.
+        expect(statSync(file).size, file).toBeGreaterThan(2_000)
+        expect(statSync(file).size, file).toBeLessThan(120_000)
+      }
+    }
   })
 })
 
@@ -105,6 +120,7 @@ function installFakeAudio(prefixed = false) {
     suspend = vi.fn(async () => {
       this.state = 'suspended'
     })
+    decodeAudioData = vi.fn(async () => ({ duration: 1 }))
   }
   vi.stubGlobal(prefixed ? 'webkitAudioContext' : 'AudioContext', FakeContext)
   return { contexts, sources }
@@ -195,12 +211,44 @@ describe('008 sound engine', () => {
     expect(contexts).toHaveLength(0)
   })
 
-  it('fetches no voice line while none are recorded', async () => {
+  it('fetches no voice line that is not listed, nor any while sound is off', async () => {
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
     const sound = await import('@/lib/sound')
     sound.playVoiceLine('hello', 'en')
+    sound.playVoiceLine('greeting', 'en')
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('plays a listed line once fetched, cuts the previous line, and caches the clip', async () => {
+    const { sources } = installFakeAudio()
+    const fetchMock = vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }))
+    vi.stubGlobal('fetch', fetchMock)
+    const sound = await import('@/lib/sound')
+    sound.writeSoundOn(true)
+    sound.unlockSound()
+
+    sound.playVoiceLine('greeting', 'ar')
+    await vi.waitFor(() => expect(sources).toHaveLength(1))
+    expect(fetchMock).toHaveBeenCalledWith('/audio/voice/ar/greeting.mp3')
+    expect(sources[0]!.start).toHaveBeenCalledOnce()
+
+    sound.playVoiceLine('greeting', 'ar')
+    await vi.waitFor(() => expect(sources).toHaveLength(2))
+    expect(fetchMock).toHaveBeenCalledOnce() // cached
+    expect(sources[0]!.stop).toHaveBeenCalledOnce() // never two lines at once
+    expect(() => sources[1]!.onended?.()).not.toThrow()
+  })
+
+  it('stays silent when a clip fails to load', async () => {
+    const { sources } = installFakeAudio()
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 404 })))
+    const sound = await import('@/lib/sound')
+    sound.writeSoundOn(true)
+    sound.unlockSound()
+    sound.playVoiceLine('dustOff', 'en')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(sources).toHaveLength(0)
   })
 
   it('survives blocked storage and reacts to other tabs', async () => {

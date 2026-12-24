@@ -10,7 +10,9 @@
 
 ## Scope
 
-This feature ships the sound system and the effects. The voice lines need Adham's recordings and arrive later as content: the player is ready and plays nothing until a line is listed.
+This feature ships the sound system, the effects and the companion's spoken lines.
+
+**Amendment 2026-12-25 (Adham):** "any clear voice is fine" — the voice does not have to be his, and no clone of his voice is made. The greeting and the four reaction lines are spoken by an open voice (Chatterbox Multilingual, MIT; reference speaker CMU ARCTIC "rms", free licence) generated in `.github/workflows/voice-lines.yml` from `scripts/voice/lines.json`. A clip plays only while the bubble shows the default line it was made from (`src/lib/companion-voice.ts`): text edited in the CMS stays silent rather than mismatched.
 
 ## User scenarios
 
@@ -24,26 +26,27 @@ This feature ships the sound system and the effects. The voice lines need Adham'
 3. No audio context exists before the visitor turns sound on. After a reload with sound on, audio starts only at the first click or key press on the page.
 4. Effects are short (≤ 0.6 s) and quiet (each layer ≤ 0.3 gain, master 0.45), and stop while the tab is hidden. Turning sound off puts the audio to sleep.
 
-### US2 — Adham's voice, later (P3)
+### US2 — The companion speaks (P3)
 
 **Acceptance:**
 1. `playVoiceLine(id, locale)` plays `/audio/voice/{locale}/{id}.mp3` through the same switch and volume, only for ids listed in `VOICE_LINES`.
-2. `VOICE_LINES` is empty until Adham records the lines: nothing is fetched today.
+2. `VOICE_LINES` lists the greeting and the four reactions (`throwAngry`, `dustOff`, `yawnNight`, `shadesOn`) in both languages; each has its clip under `public/audio/voice/{en,ar}/`.
+3. The greeting plays when the dialog opens; a reaction plays when its bubble shows. Nothing plays while sound is off, and a new line cuts the one before.
 
 ## Requirements
 
 - **FR-001** Sound is off by default, opt-in, persisted (US1).
 - **FR-002** No autoplay: nothing is created before an explicit visitor action (US1).
 - **FR-003** Effects are synthesized in the browser (tones and filtered noise): no files, no licences, no new dependency, $0.
-- **FR-004** The voice player exists and plays only recorded, listed lines (US2).
+- **FR-004** The voice player plays only listed lines, and only while the shown text is the line the clip was made from (US2).
 - **FR-005** Bilingual label (`companion.soundLabel`).
 
 ## Success criteria
 
-- **SC-001** `tests/unit/sound.test.ts`: every cue within the length and volume limits; preference off by default; no voice lines listed.
+- **SC-001** `tests/unit/sound.test.ts`: every cue within the length and volume limits; preference off by default; every listed voice line has its small clip in both languages; a listed line plays once fetched and cuts the previous one. `tests/unit/companion-voice.test.ts`: text-to-clip matching.
 - **SC-002** `tests/e2e/us12-sound.spec.ts` (both locales): off by default, no audio context on load, one after opting in, still on after reload, and silent until the first key press.
 
 ## Out of scope
 
-- Recording or listing voice lines (needs Adham), mouth flaps synced to the voice.
+- A clone of Adham's voice (dropped 2026-12-25), mouth flaps synced to the voice, voice for the tour steps (long text stays in bubbles).
 - Music or ambient room sound.
