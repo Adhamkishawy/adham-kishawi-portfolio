@@ -818,28 +818,58 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       if (away) setAwayForBigFigure(true)
       else returnTimer = window.setTimeout(() => setAwayForBigFigure(false), BIG_FIGURE_RETURN_DELAY_MS)
     }
-    const flowFigures = Array.from(
-      document.querySelectorAll<HTMLElement>(BIG_FIGURE_SELECTOR),
-    ).filter((el) => !el.closest(STUDIO_STAGE_SELECTOR))
+    // A figure only counts once it is properly on screen (15% in from the
+    // top/bottom edges): a sliver peeking in no longer sends him away.
+    const EDGE = 0.15
     const io =
       typeof IntersectionObserver === 'undefined'
         ? null
-        : new IntersectionObserver((entries) => {
-            for (const entry of entries) visibility.set(entry.target, entry.isIntersecting)
-            sync()
-          })
-    // Seed from layout once, so he never flashes in before the first IO callback.
-    for (const el of flowFigures) {
+        : new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) visibility.set(entry.target, entry.isIntersecting)
+              sync()
+            },
+            { rootMargin: `-${EDGE * 100}% 0px` },
+          )
+    const watchFigure = (el: HTMLElement) => {
+      if (visibility.has(el) || el.closest(STUDIO_STAGE_SELECTOR)) return
+      // Seed from layout once, so he never flashes in before the first IO callback.
       const r = el.getBoundingClientRect()
-      visibility.set(el, r.width > 0 && r.bottom > 0 && r.top < window.innerHeight)
+      const h = window.innerHeight
+      visibility.set(el, r.width > 0 && r.bottom > h * EDGE && r.top < h * (1 - EDGE))
+      io?.observe(el)
     }
-    flowFigures.forEach((el) => io?.observe(el))
+    const scanFigures = () => {
+      document.querySelectorAll<HTMLElement>(BIG_FIGURE_SELECTOR).forEach(watchFigure)
+      for (const el of visibility.keys()) {
+        if (!el.isConnected) {
+          visibility.delete(el)
+          io?.unobserve(el)
+        }
+      }
+    }
+    scanFigures()
+    // Figures that mount after this effect (view transitions, streamed
+    // sections) are picked up too; at most one rescan per frame.
+    let scanRaf = 0
+    const figureWatch = new MutationObserver(() => {
+      if (scanRaf) return
+      scanRaf = window.requestAnimationFrame(() => {
+        scanRaf = 0
+        scanFigures()
+        sync()
+      })
+    })
+    const main = document.querySelector('main') ?? document.body
+    figureWatch.observe(main, { childList: true, subtree: true })
     const stageWatch = new MutationObserver(sync)
     stageWatch.observe(root, { attributes: true, attributeFilter: ['data-studio-figure'] })
     sync()
     return () => {
       window.clearTimeout(returnTimer)
+      if (scanRaf) window.cancelAnimationFrame(scanRaf)
       io?.disconnect()
+      figureWatch.disconnect()
       stageWatch.disconnect()
     }
   }, [pathname])
