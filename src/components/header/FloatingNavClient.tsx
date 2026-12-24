@@ -253,6 +253,7 @@ export function FloatingMobileMenuButton({
   return (
     <button
       type="button"
+      data-mobile-menu-toggle=""
       aria-expanded={open}
       aria-controls={open ? 'studio-mobile-nav' : undefined}
       aria-label={open ? menuCloseLabel : menuOpenLabel}

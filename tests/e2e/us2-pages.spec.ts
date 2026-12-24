@@ -117,7 +117,9 @@ test.describe('navigation', () => {
     // Below `lg` (mobile-360) the nav list lives in the menu drawer, which only
     // renders while open (FloatingMobileDrawer) — open it before using it. The
     // desktop nav stays in the DOM (display: none), hence `:visible` on links.
-    const menuButton = page.locator('header:visible button[aria-controls="studio-mobile-nav"]')
+    // aria-controls is only set while the drawer exists (it must point at a
+    // real element), so find the toggle by its own hook.
+    const menuButton = page.locator('header:visible button[data-mobile-menu-toggle]')
     const openMenuIfCompact = async () => {
       if (!(await menuButton.isVisible())) return
       if ((await menuButton.getAttribute('aria-expanded')) !== 'true') await menuButton.click()
