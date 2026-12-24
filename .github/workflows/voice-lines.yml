@@ -1,0 +1,45 @@
+# Generates the companion's voice clips (scripts/voice/). Not a gate and not
+# part of a deploy: the clips are reviewed and committed under
+# public/audio/voice/ by hand. Runs when the voice script or lines change.
+name: Voice lines
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/voice/**'
+      - '.github/workflows/voice-lines.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - name: Install CPU PyTorch, Chatterbox and Whisper
+        run: |
+          pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q chatterbox-tts faster-whisper soundfile
+      - name: Fetch the CMU ARCTIC reference speaker (rms)
+        run: |
+          curl -fsSL -o arctic.tar.bz2 http://festvox.org/cmu_arctic/packed/cmu_us_rms_arctic.tar.bz2
+          tar -xjf arctic.tar.bz2
+          mkdir -p out && cp cmu_us_rms_arctic/COPYING out/ARCTIC-COPYING.txt || true
+          cat out/ARCTIC-COPYING.txt || true
+      - name: Generate the clips
+        run: python scripts/voice/generate.py cmu_us_rms_arctic/wav
+      - name: Upload the clips
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: voice-clips
+          path: out/
+          retention-days: 14

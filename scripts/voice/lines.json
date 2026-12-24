@@ -1,0 +1,30 @@
+{
+  "greeting": {
+    "en": "Welcome in, grab a coffee. What brings you to the studio today?",
+    "ar": "أهلاً بيك في الاستوديو، استريح خد فنجان قهوة. بتدور على إيه النهاردة؟"
+  },
+  "askTeaser": {
+    "en": "Got a quick question? Ask me here.",
+    "ar": "عندك سؤال سريع؟ اسألني هنا."
+  },
+  "throwAngry": {
+    "en": "Hey, easy there! Watch the jacket.",
+    "ar": "إيه يا عم بالراحة! هتبهدل الجاكيت."
+  },
+  "dustOff": {
+    "en": "Alright... jacket's clean again.",
+    "ar": "ماشي ماشي... نفضنا الجاكيت."
+  },
+  "yawnNight": {
+    "en": "Lamp's on. Prime coding hours.",
+    "ar": "المصباح نوّر... أحلى وقت للشغل."
+  },
+  "shadesOn": {
+    "en": "Bright day out. Shades on.",
+    "ar": "الشمس حلوة، نلبس النظارة شوية."
+  },
+  "nightHint": {
+    "en": "Lamp's on for the late shift. Take your time exploring.",
+    "ar": "المصباح منور لسهرتك، خد وقتك في استكشاف الشغل."
+  }
+}
