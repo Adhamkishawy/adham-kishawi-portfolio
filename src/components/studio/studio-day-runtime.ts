@@ -254,7 +254,10 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
         ? moveWindowFor(rect.top + scrollY, rect.height, fh)
         : { start: Number.POSITIVE_INFINITY, end: Number.POSITIVE_INFINITY }
       // After an object the camera waits a little before it leaves: time to finish reading.
-      if (stops[stops.length - 2]?.section) move.start = Math.min(move.start + fh * DWELL, move.end - fh * 0.3)
+      if (stops[stops.length - 2]?.section) {
+        move.start = Math.max(move.start, windows[windows.length - 1].end) + fh * DWELL
+        move.end = Math.max(move.end, move.start + fh * 0.3)
+      }
       windows.push(move)
 
       const section = objects.get(id)

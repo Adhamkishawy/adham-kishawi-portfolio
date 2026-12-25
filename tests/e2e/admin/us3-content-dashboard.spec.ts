@@ -126,7 +126,7 @@ test('a project picture is uploaded from the dashboard, made web-ready and serve
     { timeout: 60_000 },
   )
   // A 1200 px JPEG goes in…
-  await page.locator('#field-visuals input[type="file"]').setInputFiles('public/og-studio.jpg')
+  await page.locator('#field-visuals input[type="file"]').setInputFiles('public/og-en.jpg')
   const response = await stored
   expect(response.status()).toBe(200)
   const { src } = (await response.json()) as { src: string }

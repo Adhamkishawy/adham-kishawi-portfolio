@@ -5,15 +5,14 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import {
   OG_IMAGE_HEIGHT,
-  OG_IMAGE_PATH,
   OG_IMAGE_WIDTH,
   buildPageMetadata,
+  ogImagePath,
 } from '@/lib/metadata'
 
 // metadata.ts has no runtime imports (next and @/i18n/routing are type-only),
 // so unlike public-settings.test.ts no @payload-config mock is needed here.
 
-const ogImagePath = fileURLToPath(new URL('../../public/og-studio.jpg', import.meta.url))
 
 const ENV_KEYS = ['PUBLIC_SITE_URL', 'SITE_ORIGIN', 'SITE_INDEXABLE'] as const
 const savedEnv: Record<string, string | undefined> = {}
@@ -32,11 +31,12 @@ afterEach(() => {
   for (const key of ENV_KEYS) setEnv(key, savedEnv[key])
 })
 
-describe('public/og-studio.jpg', () => {
-  it('exists on disk within the size budget', () => {
-    expect(existsSync(ogImagePath)).toBe(true)
+describe('the sharing pictures', () => {
+  it.each(['en', 'ar'] as const)('%s exists on disk within the size budget', (locale) => {
+    const file = fileURLToPath(new URL(`../../public${ogImagePath(locale)}`, import.meta.url))
+    expect(existsSync(file)).toBe(true)
 
-    const { size } = statSync(ogImagePath)
+    const { size } = statSync(file)
     expect(size).toBeGreaterThan(10_000)
     expect(size).toBeLessThan(220_000)
   })
@@ -59,11 +59,11 @@ describe('buildPageMetadata', () => {
     expect(md.openGraph?.title).toBe(title)
     expect(md.openGraph?.description).toBe('Intro copy.')
     expect(md.openGraph?.images).toEqual([
-      { url: OG_IMAGE_PATH, width: OG_IMAGE_WIDTH, height: OG_IMAGE_HEIGHT, alt: title },
+      { url: '/og-en.jpg', width: OG_IMAGE_WIDTH, height: OG_IMAGE_HEIGHT, alt: title },
     ])
     expect(md.twitter).toMatchObject({ card: 'summary_large_image' })
     expect(md.twitter?.title).toBe(title)
-    expect(md.twitter?.images).toEqual([OG_IMAGE_PATH])
+    expect(md.twitter?.images).toEqual(['/og-en.jpg'])
     expect(md.alternates?.canonical).toBe('/en')
   })
 

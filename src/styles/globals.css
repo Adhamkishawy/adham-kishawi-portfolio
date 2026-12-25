@@ -927,15 +927,6 @@
     display: none;
   }
 
-  .offer-title {
-    font-family: var(--font-display);
-    font-size: clamp(1.375rem, 1.15rem + 0.95vw, 1.875rem);
-    font-weight: 600;
-    line-height: 1.25;
-    color: var(--ink);
-    transition: color 160ms ease;
-  }
-
   .offer-sign {
     flex: none;
     inline-size: 1.5rem;
@@ -946,30 +937,6 @@
 
   .offer[open] .offer-sign {
     rotate: 45deg;
-  }
-
-  /* The illustrated story: two framed panels, hung side by side. */
-  .story-frames {
-    display: block;
-    margin-block-start: clamp(3rem, 6vw, 4.5rem);
-  }
-
-  .story-frames-art {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(0.75rem, 2vw, 1.25rem);
-  }
-
-  .story-frames-art img {
-    inline-size: 100%;
-    aspect-ratio: 3 / 2;
-    object-fit: cover;
-    border: 0.45rem solid #8a6242;
-    border-radius: 0.2rem;
-    box-shadow:
-      inset 0 0 0 1px rgb(0 0 0 / 0.3),
-      0 18px 26px -18px color-mix(in srgb, #1e140a 70%, transparent);
-    transition: translate 420ms var(--ease-out-quint);
   }
 
   /* The closing shot. */
@@ -1011,9 +978,6 @@
       text-decoration-color: currentcolor;
     }
 
-    .offer-summary:hover .offer-title {
-      color: var(--accent);
-    }
   }
 
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -1021,9 +985,6 @@
       scale: 1.025;
     }
 
-    .story-frames:hover img {
-      translate: 0 -5px;
-    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -1716,33 +1677,6 @@
     }
   }
 
-  .rule-list-dl > div {
-    display: grid;
-    gap: 0.25rem 2rem;
-    padding-block: 1.5rem;
-    border-block-start: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
-  }
-
-  .rule-list-dl > div:first-child {
-    border-block-start: 0;
-    padding-block-start: 0;
-  }
-
-  .rule-list-dl dt {
-    font-family: var(--font-display);
-    font-size: clamp(1.375rem, 1.15rem + 0.95vw, 1.875rem);
-    font-weight: 600;
-    line-height: 1.25;
-    color: var(--ink);
-  }
-
-  .rule-list-dl dd {
-    max-inline-size: 48ch;
-    font-size: 1.125rem;
-    line-height: 1.6;
-    color: var(--muted);
-  }
-
   .faq-question {
     font-family: var(--font-display);
     font-size: clamp(1.1875rem, 1.1rem + 0.45vw, 1.5rem);
@@ -1776,10 +1710,6 @@
   }
 
   @media (min-width: 640px) {
-    .rule-list-dl > div {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-      align-items: baseline;
-    }
   }
 
   @media (min-width: 1024px) {
