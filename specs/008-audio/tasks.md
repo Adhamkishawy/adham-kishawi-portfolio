@@ -25,4 +25,4 @@ Built on the `007b-alive-motion` branch on 2026-12-23.
 
 - [X] T011 [US2] Text-to-clip matching (`voiceLineFor`, default lines only) in `src/lib/companion-voice.ts` with `tests/unit/companion-voice.test.ts`
 - [X] T012 [US2] Play the greeting when the dialog opens and the reaction clip when its bubble shows; a new line cuts the previous one, in `src/components/companion/CompanionDock.tsx` and `src/lib/sound.ts`
-- [ ] T013 CI green on GitHub and merge `feat/companion-voice` to `master`
+- [X] T013 CI green on GitHub (run 51687608561, all 6 jobs) and merge `feat/companion-voice` to `master`
