@@ -50,6 +50,12 @@ import {
   type RectLike,
 } from '@/lib/companion-dock'
 import {
+  COMPANION_ASIDE_ATTR,
+  COMPANION_ROOMY_WIDTH,
+  coversPageContent,
+  subscribeCompanionCall,
+} from '@/lib/companion-words'
+import {
   computeAliveIdle,
   computeContactShadow,
   computePaintedActionTransform,
@@ -156,6 +162,12 @@ const FIXED_DT = 1 / 60
 const PARTICLE_BASE_PX = 16
 const STRIDE_PX = 82
 const MAX_PARTICLES = 16
+/** How often a focused control is checked against him while it stays focused. */
+const FOCUS_RECHECK_MS = 400
+/** How long the page must rest before his spot is checked for words again. */
+const WORDS_SETTLE_MS = 220
+/** While he is out on a narrow window he may walk onto a line of text. */
+const WORDS_RECHECK_MS = 700
 const PARTICLE_SLOTS = Array.from({ length: MAX_PARTICLES }, (_, i) => i)
 
 // 007b batch 17 acting beats: true snappy on-twos film pacing across every
@@ -357,6 +369,11 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   const [menuPos, setMenuPos] = useState<{ left: number; top: number } | null>(null)
   /** True while the big painted Adham (005/006) is on screen: the small one steps away. */
   const [awayForBigFigure, setAwayForBigFigure] = useState(bigFigureVisibleNow)
+  /** True while he would stand on the page's words (narrow windows, companion-words.ts). */
+  const [aside, setAside] = useState(false)
+  const away = awayForBigFigure || aside
+  /** Scroll position at which the visitor called him over, or null. */
+  const calledAtRef = useRef<number | null>(null)
 
   const actorElRef = useRef<HTMLDivElement>(null)
   const spriteBoxRef = useRef<HTMLSpanElement>(null)
@@ -804,14 +821,14 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   // action plays in living warp mode. Runs on activity changes only — zero
   // work inside the rAF loop, and a no-op until sequences gain frame URLs.
   useEffect(() => {
-    awayRef.current = awayForBigFigure
-  }, [awayForBigFigure])
+    awayRef.current = away
+  }, [away])
 
   useEffect(() => {
-    if (!useWarpCanvas || awayForBigFigure) return
+    if (!useWarpCanvas || away) return
     const seqId = ACTIVITY_SEQUENCE[activity]
     if (seqId) warpCanvasRef.current?.ensureActionLoaded(seqId)
-  }, [useWarpCanvas, activity, awayForBigFigure])
+  }, [useWarpCanvas, activity, away])
 
   // Decisions §3: never on screen together with the big painted figure. Watch
   // every `[data-figure]` on the current page; the header toggle stays usable.
@@ -1587,7 +1604,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
 
   // Autonomous rich floor-life routine (sits on floor quickly at 2.6s; cycles laptop, coffee, book, shades, walk, card perch!)
   useEffect(() => {
-    if (!actor || !livingDesktop || dialog !== 'closed' || menuPos || awayForBigFigure) return
+    if (!actor || !livingDesktop || dialog !== 'closed' || menuPos || away) return
     const isCalmResting =
       activity === 'idle' ||
       activity === 'floorLaptop' ||
@@ -1671,7 +1688,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       }
     }, delay)
     return () => window.clearTimeout(timer)
-  }, [actor, livingDesktop, dialog, menuPos, activity, awayForBigFigure, emitDustBurst, getReaction])
+  }, [actor, livingDesktop, dialog, menuPos, activity, away, emitDustBurst, getReaction])
 
   // Pointer drag + collar pendulum + velocity throw handlers
   const onPointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
@@ -1816,9 +1833,13 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     }
   }
 
-  // Focus-avoidance (ignore focus inside mascot trigger, quick menu, or unmounted body fallback)
+  // Focus-avoidance (ignore focus inside mascot trigger, quick menu, or unmounted body fallback).
+  // The focused control can also meet him later, by scrolling or because he walks:
+  // while something is focused the check repeats, and it costs nothing otherwise.
   useEffect(() => {
+    let again = 0
     const onFocus = () => {
+      window.clearTimeout(again)
       const active = document.activeElement
       const host = livingDesktop ? actorElRef.current : cornerDockRef.current
       if (
@@ -1839,14 +1860,80 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         return
       }
       setFocusAvoid(rectsOverlap(focusRect, hostRect, 14))
+      again = window.setTimeout(onFocus, FOCUS_RECHECK_MS)
     }
     document.addEventListener('focusin', onFocus)
     document.addEventListener('focusout', onFocus)
     return () => {
+      window.clearTimeout(again)
       document.removeEventListener('focusin', onFocus)
       document.removeEventListener('focusout', onFocus)
     }
   }, [livingDesktop, dialog, menuPos])
+
+  // Never on the page's words: on a window without a free side margin he steps
+  // aside while something readable or pressable is under him, and is back once
+  // his spot is clear. An open tour or menu, or a drag, is the visitor's choice.
+  useEffect(() => {
+    const root = document.documentElement
+    let timer = 0
+    const settle = (next: boolean) => {
+      setAside(next)
+      root.dataset[COMPANION_ASIDE_ATTR] = next ? 'true' : 'false'
+    }
+    const check = () => {
+      window.clearTimeout(timer)
+      const host = livingDesktop ? spriteBoxRef.current : triggerRef.current
+      if (
+        !host ||
+        hiddenByVisitor ||
+        awayForBigFigure ||
+        window.innerWidth >= COMPANION_ROOMY_WIDTH
+      ) {
+        return settle(false)
+      }
+      const busy =
+        dialog !== 'closed' ||
+        Boolean(menuPos) ||
+        Boolean(dragRef.current) ||
+        calledAtRef.current !== null ||
+        host.contains(document.activeElement) ||
+        triggerRef.current?.contains(document.activeElement)
+      const over = !busy && coversPageContent(host.getBoundingClientRect())
+      settle(over)
+      // While he is out, he walks and the page can change under him: look
+      // again. Aside, he waits for the page to move.
+      if (!over) timer = window.setTimeout(check, WORDS_RECHECK_MS)
+    }
+    const later = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(check, WORDS_SETTLE_MS)
+    }
+    const onScroll = () => {
+      const calledAt = calledAtRef.current
+      if (calledAt !== null && Math.abs(window.scrollY - calledAt) > 40) calledAtRef.current = null
+      later()
+    }
+    const onCall = () => {
+      calledAtRef.current = window.scrollY
+      check()
+    }
+    check()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', later, { passive: true })
+    const unsubscribeCall = subscribeCompanionCall(onCall)
+    const unsubscribeShow = subscribeCompanionHidden((hidden) => {
+      if (!hidden) onCall()
+    })
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', later)
+      unsubscribeCall()
+      unsubscribeShow()
+      delete root.dataset[COMPANION_ASIDE_ATTR]
+    }
+  }, [actor, livingDesktop, dialog, menuPos, hiddenByVisitor, awayForBigFigure, pathname])
 
   // 008: sound cues. With sound on from an earlier visit, nothing is created
   // until the first click or key press on the page (no autoplay).
@@ -1866,11 +1953,18 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     prevDialogRef.current = dialog
   }, [dialog, tour.greeting, voiceLocale])
 
-  // Reaction bubbles (thrown, dust-off, night yawn, shades) are spoken too.
+  // Reaction bubbles (thrown, dust-off, night yawn, shades) are spoken too, once
+  // each, and only while the bubble can be read: never a voice without its words.
+  const bubbleShown =
+    livingDesktop && !away && dialog === 'closed' && !menuPos ? bubble : null
+  const spokenRef = useRef<string | null>(null)
   useEffect(() => {
-    const id = voiceLineFor(bubble, voiceLocale)
+    if (!bubble) spokenRef.current = null
+    if (!bubbleShown || spokenRef.current === bubbleShown) return
+    spokenRef.current = bubbleShown
+    const id = voiceLineFor(bubbleShown, voiceLocale)
     if (id) playVoiceLine(id, voiceLocale)
-  }, [bubble, voiceLocale])
+  }, [bubble, bubbleShown, voiceLocale])
 
   const prevActivityRef = useRef(activity)
   useEffect(() => {
@@ -2178,6 +2272,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   const renderSpriteWarp = () => (
     <span ref={spriteBoxRef} dir="ltr" aria-hidden="true" className="mascot-sprite-box">
       <MascotWarpCanvas
+                  resting={away}
         ref={warpCanvasRef}
         onPoseLoaded={markPoseLoaded}
         onContextUnavailable={handleWarpContextUnavailable}
@@ -2199,8 +2294,8 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         data-companion-pose={activePose}
         data-companion-activity={activity}
         data-focus-avoid={focusAvoid ? 'true' : 'false'}
-        data-companion-away={awayForBigFigure ? 'true' : 'false'}
-        inert={awayForBigFigure}
+        data-companion-away={away ? 'true' : 'false'}
+        inert={away}
         className="mascot-stage print-hidden"
       >
         <div aria-hidden="true" className="mascot-particles">
@@ -2219,9 +2314,9 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         <div ref={shadowElRef} aria-hidden="true" className="mascot-shadow" />
 
         <div ref={actorElRef} className="mascot-actor">
-          {bubble && !isDialogOpen && !menuPos ? (
+          {bubbleShown ? (
             <div role="status" dir={dialogDir} data-mascot-bubble="" className="mascot-bubble">
-              {bubble}
+              {bubbleShown}
             </div>
           ) : null}
 
@@ -2300,7 +2395,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
           </button>
         </div>
 
-        {menuPos && !isDialogOpen && !awayForBigFigure ? (
+        {menuPos && !isDialogOpen && !away ? (
           <div
             ref={menuRef}
             role="menu"
@@ -2370,8 +2465,8 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       data-companion-pose={activePose}
       data-companion-activity={activity}
       data-focus-avoid={focusAvoid ? 'true' : 'false'}
-      data-companion-away={awayForBigFigure ? 'true' : 'false'}
-      inert={awayForBigFigure}
+      data-companion-away={away ? 'true' : 'false'}
+      inert={away}
       className="companion-dock print-hidden"
     >
       {isDialogOpen ? renderDialog() : null}

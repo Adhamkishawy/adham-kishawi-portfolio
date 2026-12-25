@@ -2,7 +2,9 @@
 
 import { useEffect } from 'react'
 
+import { readAmbientEnvironment } from '@/lib/ambient-effects'
 import { motionEnvironment, resolveMotionGate, resolveStoryGate } from '@/lib/motion-gating'
+import { isAmbientSuppressedByEnvironment } from '@/lib/seasons'
 
 /**
  * The hero's small client island ("the studio wakes up", StudioHero). It
@@ -67,7 +69,12 @@ export default function StudioHeroLive() {
     let inView = true
     const decorationOn = () => {
       const input = env.read()
-      return ambientOn && resolveMotionGate({ ...input, hidden: false }) === 'full'
+      return (
+        ambientOn &&
+        resolveMotionGate({ ...input, hidden: false }) === 'full' &&
+        // Low-power devices get the still room (FR-013), like the snow.
+        !isAmbientSuppressedByEnvironment(readAmbientEnvironment('subtle'))
+      )
     }
     const syncLoops = () => {
       const state = !decorationOn() ? 'still' : inView && !document.hidden ? 'run' : 'rest'

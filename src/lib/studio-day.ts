@@ -298,34 +298,97 @@ export function coverBox(
   z: number,
   fx: number,
   fy: number,
+  freeX = false,
 ): CameraBox {
   const s = Math.max(fw / iw, fh / ih) * Math.max(1, z)
   const w = iw * s
   const h = ih * s
+  const x = fw / 2 - fx * w
   return {
-    x: clamp(fw / 2 - fx * w, fw - w, 0),
+    // `freeX`: the painting may end inside the frame (the runtime feathers
+    // that edge into paper), so a station near the room's end can still stand
+    // on the side the content leaves free.
+    x: freeX ? x : clamp(x, fw - w, 0),
     y: clamp(fh / 2 - fy * h, fh - h, 0),
     w,
     h,
   }
 }
 
+/** From this width up the page is split: copy on paper, the room beside it. */
+export const SPLIT_MIN_WIDTH = 1024
+
+/**
+ * The split framing (≥ SPLIT_MIN_WIDTH), the hero's composition carried
+ * through every station: the copy holds the inline-start side and Adham
+ * stands, whole, on the other one.
+ *
+ * - `anchorLtr`: where the station's subject stands, as a fraction of the
+ *   frame width (flipped in RTL — the camera moves, the art never mirrors);
+ * - `headY`: his head's height in the frame, clear of the floating header;
+ * - `stations`: painting height ÷ frame height (how close the camera is) and
+ *   the painting column (`fx`) centred on the anchor. The monitor station
+ *   centres him AND his screen, which shows the project being read.
+ */
+export const SPLIT_FRAMING = {
+  anchorLtr: 0.765,
+  headY: 0.165,
+  /** Px he keeps from the window's side edges (narrow 4:3 windows). */
+  sideGap: 16,
+  /** The painting is never wider than this many frames (tall, narrow windows). */
+  maxWidth: 1.8,
+  stations: {
+    desk: { height: 1.3, fx: 0.29 },
+    monitor: { height: 1.32, fx: 0.283 },
+    shelf: { height: 1.46, fx: 0.445 },
+    board: { height: 1.4, fx: 0.535 },
+    frames: { height: 1.46, fx: 0.645 },
+    door: { height: 1.38, fx: 0.795 },
+  } satisfies Record<StationId, { height: number; fx: number }>,
+} as const
+
+function splitCameraPose(id: StationId, fw: number, fh: number, dir: 'ltr' | 'rtl'): CameraPose {
+  const { anchorLtr, headY, maxWidth, sideGap, stations } = SPLIT_FRAMING
+  const ar = PAINTING.width / PAINTING.height
+  const cover = Math.max(fw, fh * ar)
+  const zoom = Math.max(1, Math.min(stations[id].height * fh * ar, maxWidth * fw) / cover)
+  const w = cover * zoom
+  const h = w / ar
+  const anchor = dir === 'rtl' ? 1 - anchorLtr : anchorLtr
+  const y = clamp(headY * fh - STATION_POSES[id].box.y * h, fh - h, 0)
+  let x = anchor * fw - stations[id].fx * w
+  if (id !== 'desk') {
+    const { box } = STATION_POSES[id]
+    x = clamp(x, sideGap - box.x * w, fw - sideGap - (box.x + box.w) * w)
+  }
+  return {
+    fx: (fw / 2 - x) / w,
+    fy: (fh / 2 - y) / h,
+    zoom,
+  }
+}
+
 /**
  * Station camera pose adapted to the current viewport size (`fw × fh`).
- * On desktop (`fw >= 1024`) `fx` and `zoom` stay exact; on narrow screens,
- * extreme aspect-ratio crops soften `zoom` (capped at 1.9) and blend `fx` toward
- * Adham's painted pose box so his full figure stays inside `[0, fw]`.
- * On ALL viewports, `fy` for non-desk stations ensures Adham's head sits below
- * `minHeadY` inside the transparent `.station-vista` window, clear of both the
- * floating header and the previous section's paper sheet.
+ * From SPLIT_MIN_WIDTH up: the split framing above. Below it, extreme
+ * aspect-ratio crops soften `zoom` (capped at 1.9) and blend `fx` toward
+ * Adham's painted pose box so his full figure stays inside `[0, fw]`, and
+ * `fy` keeps his head below `minHeadY`, clear of the floating header.
  */
-export function responsiveCameraPose(station: Station, fw: number, fh: number): CameraPose {
+export function responsiveCameraPose(
+  station: Station,
+  fw: number,
+  fh: number,
+  dir: 'ltr' | 'rtl' = 'ltr',
+): CameraPose {
   const height = Math.max(1, fh)
   let fx = station.fx
   let fy = station.fy
   let zoom = station.zoom
 
-  if (fw < 1024) {
+  if (fw >= SPLIT_MIN_WIDTH) {
+    return splitCameraPose(station.id, fw, height, dir)
+  } else {
     const paintAr = PAINTING.width / PAINTING.height
     const frameAr = fw / height
     const cropFactor = Math.max(1, paintAr / frameAr)
@@ -342,13 +405,50 @@ export function responsiveCameraPose(station: Station, fw: number, fh: number): 
   if (station.id !== 'desk' && STATION_POSES[station.id]?.available) {
     const s = Math.max(fw / PAINTING.width, height / PAINTING.height) * Math.max(1, zoom)
     const h = PAINTING.height * s
-    const minHeadY = fw >= 1024 ? Math.max(96, height * 0.2) : Math.max(88, height * 0.25)
+    const minHeadY = Math.max(88, height * (station.id === 'door' ? 0.14 : 0.2))
     const headFrac = STATION_POSES[station.id].box.y
     const maxFy = headFrac + (height / 2 - minHeadY) / h
     fy = Math.min(fy, maxFy)
   }
 
   return { fx, fy, zoom }
+}
+
+/** The painting's largest height at the farewell, in frame heights. */
+export const FAREWELL_MAX_HEIGHT = 1.5
+/** Clear of the floating header (px): his hair starts here at the farewell. */
+const FAREWELL_HEAD_Y = 92
+/** The section above fades into the band over about this many px. */
+const FAREWELL_FADE = 72
+/** His hair to his shoulders, as a fraction of the painting's height. */
+const HEAD_AND_SHOULDERS = 0.14
+
+/**
+ * Where the camera ends on the stacked layout (below SPLIT_MIN_WIDTH). There
+ * the last section's paper covers the middle of the screen and only the band
+ * from `openTop` to `openBottom` (viewport px) stays open above it — bare
+ * wall, at the door's framing. The
+ * camera steps closer instead, until his face and shoulders stand in that
+ * band. Null when the band is too short for a face, or on the split framing
+ * (he already stands beside the copy).
+ */
+export function farewellPose(
+  fw: number,
+  fh: number,
+  openTop: number,
+  openBottom: number,
+): CameraPose | null {
+  const headY = Math.max(FAREWELL_HEAD_Y, openTop + FAREWELL_FADE)
+  const band = openBottom - headY
+  if (fw >= SPLIT_MIN_WIDTH || fh <= 0 || band < 72 || !STATION_POSES.door.available) return null
+  const { box } = STATION_POSES.door
+  const ar = PAINTING.width / PAINTING.height
+  const cover = Math.max(fw / ar, fh)
+  // Tall enough that the floor still reaches the bottom of the frame.
+  const reach = (fh - headY) / (1 - box.y)
+  const h = clamp(Math.max(band / HEAD_AND_SHOULDERS, reach), cover, Math.max(cover, FAREWELL_MAX_HEIGHT * fh))
+  const y = clamp(headY - box.y * h, fh - h, 0)
+  return { fx: box.x + box.w / 2, fy: (fh / 2 - y) / h, zoom: h / cover }
 }
 
 /** The calm ease every camera move and light change uses (sine in-out: long, soft, no overshoot). */
@@ -602,18 +702,6 @@ export function heroCamera(
   }
 }
 
-/**
- * How present Adham is at station progress `q`: fully there in the opening
- * shot, gone once the camera has settled towards the monitor (he stays in the
- * room, the camera leaves him). He stays solid while he is in the middle of
- * the frame and only fades as the push-in carries him off its edge, so he
- * never hangs half-transparent over the shelf. Shared by the hero hand-off
- * and the stage so the two pictures are identical where they meet.
- */
-export function figurePresence(q: number): number {
-  return 1 - calmEase(clamp01((q - 0.5) / 0.42))
-}
-
 // ---------------------------------------------------------------------------
 // The painted companion (feature 006): one pose of Adham per station
 // ---------------------------------------------------------------------------
@@ -697,19 +785,18 @@ export function availablePoses(
   return STATION_ORDER.filter((id) => table[id].available)
 }
 
-/** Local move progress where the outgoing pose fades out, and the incoming one fades in. */
-const POSE_OUT = { start: 0.25, span: 0.3 } as const
-const POSE_IN = { start: 0.45, span: 0.3 } as const
+/** Move progress at which Adham's pose changes: mid-travel, while the camera is moving. */
+const POSE_SWAP = 0.5
 
 /**
- * Opacity 0…1 of each station's pose at station progress `q` on `fullRoute`
- * (`['desk', ...route]`). Between stations i and i+1 the outgoing pose fades
- * over t ∈ [0.25, 0.55] and the incoming one over t ∈ [0.45, 0.75] (calm
- * ease), so two full-strength figures never share the frame. A station
- * without its pose shows nobody (the camera simply finds the room empty);
- * the desk keeps feature 005's fade while the camera leaves it when the next
- * pose is missing. Resting (the visitor's "Ambient motion" switch off) or no
- * pose beyond the desk → exactly feature 005: the desk pose, fading out.
+ * Which pose stands in the room at station progress `q` on `fullRoute`
+ * (`['desk', ...route]`): 1 for that station, 0 for every other. The change is
+ * a state, not a scrub — CSS plays a short, timed dissolve when it flips
+ * (globals.css → `.studio-figure[data-shown]`), so wherever the visitor stops
+ * scrolling he is either fully there or not there, never a half-transparent
+ * double. A station without its pose shows nobody. Resting (the visitor's
+ * "Ambient motion" switch off) or no pose beyond the desk → the desk pose
+ * alone, gone once the camera has left the desk.
  * Pure function of `q`, so it reverses with the scroll.
  */
 export function poseWeights(
@@ -720,28 +807,14 @@ export function poseWeights(
 ): Partial<Record<StationId, number>> {
   const has = (id: StationId | undefined): id is StationId =>
     id !== undefined && (id === 'desk' || available.includes(id))
+  const at = clamp(Number.isFinite(q) ? q : 0, 0, Math.max(0, fullRoute.length - 1))
   const beyondDesk = fullRoute.slice(1).some((id) => has(id))
   if (resting || fullRoute.length === 0 || !beyondDesk) {
-    return { desk: round3(figurePresence(q)) }
+    return { desk: at < POSE_SWAP ? 1 : 0 }
   }
-
-  const last = fullRoute.length - 1
-  const clamped = clamp(Number.isFinite(q) ? q : 0, 0, last)
-  const i = Math.min(Math.floor(clamped), Math.max(0, last - 1))
-  const t = last === 0 ? 0 : clamped - i
-  const from = fullRoute[i]
-  const to = last === 0 ? undefined : fullRoute[i + 1]
-
+  const here = fullRoute[Math.floor(at + 1 - POSE_SWAP)]
   const weights: Partial<Record<StationId, number>> = {}
-  for (const id of fullRoute) weights[id] = 0
-  if (has(from)) {
-    weights[from] =
-      from === 'desk' && !has(to)
-        ? figurePresence(clamped)
-        : 1 - calmEase(clamp01((t - POSE_OUT.start) / POSE_OUT.span))
-  }
-  if (has(to)) weights[to] = calmEase(clamp01((t - POSE_IN.start) / POSE_IN.span))
-  for (const id of fullRoute) weights[id] = round3(weights[id] ?? 0)
+  for (const id of fullRoute) weights[id] = id === here && has(id) ? 1 : 0
   return weights
 }
 
@@ -754,7 +827,7 @@ export function heroHandoff(scroll: number, distance: number): number {
 }
 
 /** Width in px of the paper feather laid over a painting edge inside the view. */
-export const EDGE_FEATHER = 160
+export const EDGE_FEATHER = 280
 
 /**
  * Strength 0…1 of the paper feather on each side edge of the painting `box`

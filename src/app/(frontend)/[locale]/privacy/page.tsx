@@ -76,8 +76,8 @@ export default async function PrivacyPage({ params }: PrivacyPageProps) {
         ambientEffects={s.ambientEffects}
       />
       <RouteViewTransition>
-        <main id="main" className="px-6 py-12 sm:py-16">
-        <div className="mx-auto flex w-full max-w-[50rem] flex-col gap-10 wrap-anywhere">
+        <main id="main" className="page-main">
+        <div className="page-flow">
           <PageIntro station="door" title={t('title')} lead={t('lead')} />
 
           {policy ? (
@@ -86,15 +86,15 @@ export default async function PrivacyPage({ params }: PrivacyPageProps) {
               <p className="text-sm text-muted">
                 {t('lastUpdatedLabel')}: <BidiText text={policy.lastUpdated} />
               </p>
-              <Paragraphs text={policy.intro} />
+              <Paragraphs text={policy.intro} className="-mt-8 max-w-[60ch] text-lg leading-relaxed" />
 
-              <ol className="flex list-none flex-col gap-8 p-0">
+              <ol className="flex list-none flex-col gap-14 p-0">
                 {policy.sections.map((section, index) => (
-                  <li key={index} className="print-avoid-break">
-                    <h2 className="font-[family-name:var(--font-display)] text-2xl font-medium">
+                  <li key={index} className="ledger print-avoid-break">
+                    <h2 className="ledger-heading">
                       <BidiText text={`${index + 1}.`} /> {section.heading}
                     </h2>
-                    <Paragraphs text={section.body} className="mt-4" />
+                    <Paragraphs text={section.body} className="ledger-body" />
                   </li>
                 ))}
               </ol>
@@ -102,7 +102,7 @@ export default async function PrivacyPage({ params }: PrivacyPageProps) {
           ) : (
             /* The global is not populated in this locale yet (FR-021): a clean
                localized notice, never a crash and never invented policy text. */
-            <section className="rounded-lg border border-muted/30 bg-surface p-6">
+            <section>
               <p className="text-muted">{t('emptyBody')}</p>
             </section>
           )}

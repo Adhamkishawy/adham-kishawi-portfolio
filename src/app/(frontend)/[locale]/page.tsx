@@ -1,15 +1,11 @@
 import { hasLocale } from 'next-intl'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
-import { ArrowRight, Mail } from 'lucide-react'
 
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
-import ServiceCard from '@/components/portfolio/ServiceCard'
-import SkillBadgeList from '@/components/portfolio/SkillBadgeList'
-import FeaturedWorkCarousel from '@/components/studio/FeaturedWorkCarousel'
+import FeaturedWork from '@/components/studio/FeaturedWork'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
-import SeasonalFrostFrame from '@/components/studio/SeasonalFrostFrame'
 import StoryTeaserBand from '@/components/studio/StoryTeaserBand'
 import SplitWords from '@/components/studio/SplitWords'
 import StationVista from '@/components/studio/StationVista'
@@ -21,6 +17,8 @@ import CairoClock from '@/components/CairoClock'
 import CopyEmailButton from '@/components/contact/CopyEmailButton'
 import FramesExperience from '@/components/studio/FramesExperience'
 import HomeProcessRow from '@/components/studio/HomeProcessRow'
+import HomeServices from '@/components/studio/HomeServices'
+import HomeSkills from '@/components/studio/HomeSkills'
 import { getPublicAboutProfileSafe } from '@/lib/content/about'
 import { selectHomeExperience } from '@/lib/content/content-mappers'
 import { getFeaturedProjectsSafe, getPublishedProjectsSafe } from '@/lib/content/projects'
@@ -38,23 +36,19 @@ type HomePageProps = {
 }
 
 /**
- * Clean Editorial & Living Studio Home Page (`Adham /grill-me` redesign):
- * 1. StudioHero — "the studio wakes up": the full-bleed painted room, the opening shot
- * 2. 3D Perspective Fanned Featured Projects Carousel (`#featured-work`)
- * 3. Behind-the-Code Interactive Story Teaser (`#studio-story-teaser` -> `/about#studio-story`)
- * 4. Clean Open-Wall Services Strip (`#services`)
- * (No testimonials section: Adham decided on 2026-12-16 the site does not show one.)
- * 6. Bento Skill Groups (`#skills`)
- * 7. Compact Frosted Contact Spotlight (`#contact`) framed beside Bookcase + Door
- * 8. Open Wooden Floor Footer (`SiteFooter`)
+ * Home — "A Day in the Studio" (specs/005-studio-immersion/studio-day.md §2).
  *
- * "A Day in the Studio" (specs/005-studio-immersion/studio-day.md §2): every
- * section after the hero is a station of the room (`data-station`) opened by
- * its painted vista. Mapping, in page order: featured work → monitor, skills →
- * shelf, services + process → board, experience + story teaser → frames (the
- * story teaser alone while no experience is published), contact → door.
+ * One composition, carried from the hero to the last line: the copy sits on
+ * calm paper on the inline-start side, the painted room and Adham stand on the
+ * other. Every section after the hero is a station of the room
+ * (`data-station`), opened by its painted vista. In page order: featured work
+ * → monitor (his screen shows the project being read), skills → shelf,
+ * services + process → board, experience + story → frames (the story teaser
+ * alone while no experience is published), contact → door. The footer's links
+ * stand on the painted floor.
+ *
  * Sections without content are left out of the route, so the camera goes
- * straight to the next station.
+ * straight to the next station. No testimonials section (Adham, 2026-12-16).
  */
 export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params
@@ -155,11 +149,10 @@ export default async function HomePage({ params }: HomePageProps) {
           {/* The stations: the desktop stage lives behind them (StudioDayLoader).
               On the cinematic layout they start flush under the hero, so the
               hero's camera hands off straight into the stage. */}
-          <div className="studio-home-flow px-4 pb-6 sm:px-6 sm:pb-8">
+          <div className="studio-home-flow px-4 sm:px-6">
           <div data-studio-day className="studio-day">
             <StudioDayLoader route={route} />
 
-            {/* 3D Perspective Fanned Featured Projects Slider */}
             {featuredProjects.length > 0 ? (
               <div className="station-group">
                 {vista('monitor')}
@@ -168,49 +161,29 @@ export default async function HomePage({ params }: HomePageProps) {
                   aria-labelledby="featured-work-heading"
                   data-reveal
                   data-station="monitor"
-                  className="mx-auto w-full max-w-[60rem]"
+                  className="station-section"
                 >
-                  <div className="flex flex-wrap items-end justify-between gap-4">
-                    <div>
-                      <h2
-                        id="featured-work-heading"
-                        className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl"
-                      >
-                        <SplitWords text={t('featuredProjectsHeading')} />
-                      </h2>
-                      <p data-reveal-lead className="mt-1.5 text-sm text-muted sm:text-base">
-                        {t('featuredProjectsSubtitle')}
-                      </p>
-                    </div>
-                    <Link
-                      href="/work"
-                      data-reveal-lead
-                      className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline"
-                    >
-                      <span>
-                        {t('viewAllWork', {
-                          count: formatLocaleCount(allProjects.length, locale),
-                        })}
-                      </span>
-                      <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
-                    </Link>
-                  </div>
-
-                  <div data-reveal-stage className="mt-6 sm:mt-8">
-                    <FeaturedWorkCarousel
+                  <h2 id="featured-work-heading" className="station-heading">
+                    <SplitWords text={t('featuredProjectsHeading')} />
+                  </h2>
+                  <div className="mt-8 sm:mt-10">
+                    <FeaturedWork
                       projects={featuredProjects}
                       exploreLabel={t('exploreProject')}
-                      prevLabel={t('prevProject')}
-                      nextLabel={t('nextProject')}
                       categories={projectCategories}
-                      isRtl={locale === 'ar'}
                     />
                   </div>
+                  <p data-reveal-lead className="mt-12 sm:mt-14">
+                    <Link href="/work" className="station-link text-lg">
+                      {t('viewAllWork', {
+                        count: formatLocaleCount(allProjects.length, locale),
+                      })}
+                    </Link>
+                  </p>
                 </section>
               </div>
             ) : null}
 
-            {/* Clean Bento Skills Section */}
             {skillGroups.length > 0 ? (
               <div className="station-group">
                 {vista('shelf')}
@@ -219,22 +192,18 @@ export default async function HomePage({ params }: HomePageProps) {
                   aria-labelledby="skills-heading"
                   data-reveal
                   data-station="shelf"
-                  className="mx-auto w-full max-w-[60rem]"
+                  className="station-section"
                 >
-                  <h2
-                    id="skills-heading"
-                    className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl"
-                  >
+                  <h2 id="skills-heading" className="station-heading">
                     <SplitWords text={t('skillsHeading')} />
                   </h2>
-                  <div className="mt-6">
-                    <SkillBadgeList groups={skillGroups} />
+                  <div className="mt-8 sm:mt-10">
+                    <HomeSkills groups={skillGroups} />
                   </div>
                 </section>
               </div>
             ) : null}
 
-            {/* Clean Open-Wall Services Strip */}
             {homeServices.length > 0 ? (
               <div className="station-group">
                 {vista('board')}
@@ -243,39 +212,23 @@ export default async function HomePage({ params }: HomePageProps) {
                   aria-labelledby="services-heading"
                   data-reveal
                   data-station="board"
-                  className="mx-auto w-full max-w-[60rem]"
+                  className="station-section"
                 >
-                  <div className="flex flex-wrap items-end justify-between gap-4">
-                    <h2
-                      id="services-heading"
-                      className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl"
-                    >
-                      <SplitWords text={t('servicesHeading')} />
-                    </h2>
-                    <Link
-                      href="/services"
-                      data-reveal-lead
-                      className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline"
-                    >
-                      <span>{t('viewAllServices')}</span>
-                      <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
-                    </Link>
+                  <h2 id="services-heading" className="station-heading">
+                    <SplitWords text={t('servicesHeading')} />
+                  </h2>
+                  <div className="mt-8 sm:mt-10">
+                    <HomeServices
+                      services={homeServices}
+                      locale={locale}
+                      showPrice={s.showServicePrices}
+                    />
                   </div>
-
-                  <ul className="mt-6 grid list-none items-stretch gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
-                    {homeServices.map((service, index) => (
-                      <li key={service.id} data-reveal-item className="h-full">
-                        <ServiceCard
-                          service={service}
-                          locale={locale}
-                          season={s.activeSeason}
-                          ambientEffects={s.ambientEffects}
-                          showPrice={s.showServicePrices}
-                          index={index}
-                        />
-                      </li>
-                    ))}
-                  </ul>
+                  <p data-reveal-lead className="mt-5">
+                    <Link href="/services" className="station-link">
+                      {t('viewAllServices')}
+                    </Link>
+                  </p>
 
                   {/* How we'll work: the dashboard's process steps (omitted when empty). */}
                   <HomeProcessRow
@@ -287,9 +240,6 @@ export default async function HomePage({ params }: HomePageProps) {
               </div>
             ) : null}
 
-            {/* The frames station: the experience timeline + a slim teaser for
-                the illustrated story (`InkwellScrollComic` on /about); with no
-                published experience, the full story teaser alone. */}
             <div className="station-group">
               {vista('frames')}
               {homeExperience.length > 0 ? (
@@ -297,11 +247,7 @@ export default async function HomePage({ params }: HomePageProps) {
                   entries={homeExperience}
                   heading={t('experienceHeading')}
                   fullStoryLabel={t('experienceFullStory')}
-                  story={{
-                    kicker: t('storyKicker'),
-                    heading: t('storyHeading'),
-                    ctaLabel: t('storyCta'),
-                  }}
+                  story={{ heading: t('storyHeading'), ctaLabel: t('storyCta') }}
                 />
               ) : (
                 <StoryTeaserBand
@@ -314,83 +260,65 @@ export default async function HomePage({ params }: HomePageProps) {
               )}
             </div>
 
-            {/* Compact Frosted Closing Contact Invitation Card beside Bookcase & Studio Door */}
+            {/* The closing shot: evening, the lamp on, Adham by the door. */}
             <div className="station-group">
               {vista('door')}
               <section
                 id="contact"
                 aria-labelledby="contact-heading"
-                data-choreo
+                data-reveal
                 data-station="door"
-                className="mx-auto w-full max-w-[44rem]"
+                className="station-section station-finale"
               >
-                <div data-reveal-item>
-                  <SeasonalFrostFrame
-                    season={s.activeSeason}
-                    ambientEffects={s.ambientEffects}
-                    coverage={0.16}
-                    blur={0}
-                    seed={29}
-                    sparkle={0.4}
-                    snowCap
-                    className="studio-card rounded-[1.25rem] px-6 py-6 sm:px-8 sm:py-7"
+                <h2 id="contact-heading" className="finale-heading">
+                  <SplitWords text={t('contactHeading')} />
+                </h2>
+                <p
+                  data-reveal-lead
+                  className="mt-5 max-w-[40ch] text-pretty text-lg leading-relaxed text-muted sm:text-xl"
+                >
+                  {s.contact.responseTimePromise}
+                </p>
+
+                {s.contact.email ? (
+                  // The address and its copy pill travel together (T043).
+                  <p data-reveal-item className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <a href={`mailto:${s.contact.email}`} className="finale-email">
+                      <bdi dir="ltr">{s.contact.email}</bdi>
+                    </a>
+                    <CopyEmailButton
+                      email={s.contact.email}
+                      label={tChannels('copyEmail')}
+                      copiedLabel={tChannels('copied')}
+                      variant="pill"
+                    />
+                  </p>
+                ) : null}
+
+                <div data-reveal-item className="mt-7 flex flex-wrap items-center gap-3">
+                  <Link
+                    href="/contact"
+                    className="inline-flex min-h-12 items-center rounded-full bg-accent px-6 text-base font-medium text-on-accent transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98]"
                   >
-                    <div className="flex items-center gap-3">
-                      <span
-                        aria-hidden="true"
-                        className="inline-flex size-10 shrink-0 items-center justify-center rounded-2xl border border-ink-line/20 bg-bg text-accent"
-                      >
-                        <Mail className="size-5" />
-                      </span>
-                      <h2
-                        id="contact-heading"
-                        className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink"
-                      >
-                        <SplitWords text={t('contactHeading')} />
-                      </h2>
-                    </div>
-
-                    <div className="mt-2.5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                      <p className="leading-relaxed text-muted">
-                        {s.contact.responseTimePromise}
-                      </p>
-                      <CairoClock
-                        locale={locale}
-                        label={t('localTimeLabel')}
-                        className="text-sm text-muted"
-                      />
-                    </div>
-
-                    <div className="mt-5 flex flex-wrap items-center gap-3">
-                      <Link
-                        href="/contact"
-                        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-medium text-on-accent shadow-sm transition-transform duration-150 hover:-translate-y-0.5 hover:opacity-95"
-                      >
-                        <span>{t('contactFormLink')}</span>
-                        <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
-                      </Link>
-                      {s.contact.email ? (
-                        // The address and its copy pill travel together: when the
-                        // row runs out of room they drop to the next line as one
-                        // unit instead of leaving the pill stranded (T043).
-                        <span className="inline-flex flex-wrap items-center gap-3">
-                          <a
-                            href={`mailto:${s.contact.email}`}
-                            className="inline-flex min-h-11 items-center rounded-full border border-ink-line/30 bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent"
-                          >
-                            <bdi dir="ltr">{s.contact.email}</bdi>
-                          </a>
-                          <CopyEmailButton
-                            email={s.contact.email}
-                            label={tChannels('copyEmail')}
-                            copiedLabel={tChannels('copied')}
-                            variant="pill"
-                          />
-                        </span>
-                      ) : null}
-                    </div>
-                  </SeasonalFrostFrame>
+                    {t('contactFormLink')}
+                  </Link>
+                  {s.contact.whatsappUrl ? (
+                    <a
+                      href={s.contact.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-12 items-center rounded-full border-[1.5px] border-ink-line/35 bg-surface px-6 text-base font-medium text-ink transition-colors duration-150 hover:border-accent hover:text-accent"
+                    >
+                      {tChannels('whatsapp')}
+                    </a>
+                  ) : null}
                 </div>
+
+                <CairoClock
+                  locale={locale}
+                  label={t('localTimeLabel')}
+                  className="mt-7 text-sm text-muted"
+                />
               </section>
             </div>
           </div>

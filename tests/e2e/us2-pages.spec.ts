@@ -172,7 +172,9 @@ test.describe('About page', () => {
     await expect(page.locator('main:visible')).toContainText('E2E fixture story, first paragraph.')
     await expect(page.locator('main:visible')).toContainText('Second paragraph of the fixture story.')
     await expect(page.locator('main:visible')).toContainText('Clarity')
-    await expect(page.locator('main:visible')).toContainText('Arabic — Native')
+    await expect(
+      page.locator('[aria-labelledby="languages-heading"] li').filter({ hasText: 'Arabic' }),
+    ).toContainText('Native')
 
     // Experience + education timelines from the seeded entries.
     await expect(page.locator('main:visible')).toContainText('Nile Digital Studio (e2e fixture)')
@@ -190,7 +192,9 @@ test.describe('About page', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('عني')
     await expect(page.locator('main:visible')).toContainText('الوضوح')
-    await expect(page.locator('main:visible')).toContainText('العربية — اللغة الأم')
+    await expect(
+      page.locator('[aria-labelledby="languages-heading"] li').filter({ hasText: 'العربية' }),
+    ).toContainText('اللغة الأم')
     await expect(page.locator('main:visible')).toContainText('استوديو النيل الرقمي')
     await expect(page.locator('main:visible')).toContainText('جامعة القاهرة')
     await expect(page.locator('main:visible')).not.toContainText('Draft secret role')
@@ -260,8 +264,8 @@ test.describe('Services page and Home strip', () => {
     await page.goto('/en', { timeout: 90_000 })
 
     // Only svc-alpha is featuredOnHome (svc-beta and the draft are not).
-    await expect(page.locator('#services article')).toHaveCount(1)
-    await expect(page.locator('#services article')).toContainText('Landing page in two weeks')
+    await expect(page.locator('#services details')).toHaveCount(1)
+    await expect(page.locator('#services details')).toContainText('Landing page in two weeks')
     await expect(
       page.locator('#services a[href="/en/services"]', { hasText: 'View all services' }),
     ).toBeVisible()

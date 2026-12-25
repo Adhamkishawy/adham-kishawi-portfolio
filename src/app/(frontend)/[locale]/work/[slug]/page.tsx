@@ -95,10 +95,8 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
         ambientEffects={s.ambientEffects}
       />
       <RouteViewTransition>
-        <main id="main" className="px-6 py-12 sm:py-16">
-        <div className="mx-auto w-full max-w-[48rem]">
-          <CaseStudyView study={study} locale={locale} contact={s.contact} social={s.social} />
-        </div>
+        <main id="main" className="page-main">
+          <CaseStudyView study={study} locale={locale} contact={s.contact} />
       </main>
       </RouteViewTransition>
       <SiteFooter contact={s.contact} social={s.social} />

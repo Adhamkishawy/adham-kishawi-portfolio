@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-18 (decisions); spec written 2026-12-23 from the decisions and the built code
 
-**Status**: In verification
+**Status**: Implemented
 
 **Input**: Adham, `/grill-me` 2026-12-18 and 2026-12-19: the small companion of feature 007 walks, sits, jumps, falls and dusts off as swapped stills; make him feel alive with hand-painted in-between frames and a soft warp, without losing the painted style.
 

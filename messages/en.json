@@ -77,7 +77,7 @@
   },
   "home": {
     "contactHeading": "Get in touch",
-    "contactFormLink": "Send a message via the contact form",
+    "contactFormLink": "Send a message",
     "socialHeading": "Find me online",
     "madeWithCoffee": "Made with lots of coffee",
     "availability": {
@@ -86,10 +86,7 @@
       "unavailable": "Not taking new work right now"
     },
     "featuredProjectsHeading": "Featured projects",
-    "featuredProjectsSubtitle": "Selected case studies in bilingual web engineering & design",
     "exploreProject": "Explore project",
-    "prevProject": "Previous project",
-    "nextProject": "Next project",
     "storyKicker": "Behind the code",
     "storyHeading": "From blank sketchbook pages to production software",
     "storyBody": "Every build starts at my Cairo studio desk late at night — sketching architecture, questioning assumptions, and crafting interfaces that read naturally in both English and Arabic.",
@@ -97,7 +94,7 @@
     "viewAllWork": "All work ({count})",
     "experienceHeading": "Experience",
     "experienceFullStory": "Full story",
-    "localTimeLabel": "Cairo",
+    "localTimeLabel": "In Cairo it's",
     "servicesHeading": "How I can help",
     "viewAllServices": "View all services",
     "testimonialsHeading": "What clients say",
@@ -128,9 +125,11 @@
     "readCaseStudy": "Read the case study"
   },
   "caseStudy": {
+    "nextProject": "Next project",
     "tldrHeading": "TL;DR",
     "clientLabel": "Client",
     "ndaLabel": "Client (under NDA)",
+    "categoryLabel": "Type",
     "yearLabel": "Year",
     "durationLabel": "Duration",
     "roleLabel": "Role",
@@ -150,9 +149,7 @@
     "learningsHeading": "What I learned",
     "visualsHeading": "Gallery",
     "previousProject": "Previous project",
-    "nextProject": "Next project",
     "ctaHeading": "Want results like this?",
-    "ctaBody": "Tell me about your project — I'll get back to you within two business days.",
     "backToWork": "Back to all work"
   },
   "about": {

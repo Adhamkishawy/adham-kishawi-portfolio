@@ -643,11 +643,17 @@ export function createFrostGlass(
   let cssWidth = 0
   let cssHeight = 0
   let radius = 0
+  // Reading clientWidth forces a synchronous layout, so the size is only
+  // re-read after the ResizeObserver (or a pixel-ratio change) says it moved.
+  let sizeDirty = true
+  let sizedRatio = 0
   let grid = createHeatGrid(1, 1)
   let heatBytes = new Uint8Array(grid.data.length)
   let heatDirty = true
   let pointerX = Number.NaN
   let pointerY = Number.NaN
+
+  let resizeObserver: ResizeObserver | null = null
 
   let maskCanvas: HTMLCanvasElement | null = null
   let maskContext: CanvasRenderingContext2D | null = null
@@ -674,6 +680,10 @@ export function createFrostGlass(
       (typeof window !== 'undefined' && window.devicePixelRatio) || 1,
       MAX_PIXEL_RATIO,
     )
+    if (!sizeDirty && ratio === sizedRatio) return
+    // Without a ResizeObserver nothing would report the next change: keep reading.
+    sizeDirty = resizeObserver === null
+    sizedRatio = ratio
     const width = Math.max(1, canvas.clientWidth)
     const height = Math.max(1, canvas.clientHeight)
     const deviceWidth = Math.max(1, Math.round(width * ratio))
@@ -906,9 +916,9 @@ export function createFrostGlass(
     document.addEventListener('visibilitychange', onVisibility)
   }
 
-  let resizeObserver: ResizeObserver | null = null
   if (typeof ResizeObserver !== 'undefined') {
     resizeObserver = new ResizeObserver(() => {
+      sizeDirty = true
       maskDirty = true
       wake()
     })

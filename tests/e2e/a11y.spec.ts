@@ -19,9 +19,7 @@ import { formatViolations, scanSeriousViolations } from './helpers/axe'
 //
 // T039 (Feature 003): the populated Studio surfaces are scanned on the same
 // seeded 3101 origin — StudioHero (hero-stage) + AmbientEffectsToggle on Home,
-// and the populated StudioPropFrame perches across the sub-pages
-// (featured-monitor, skills-shelf, process-board, timeline-calendar,
-// about-photo, faq-notebook, contact-desk).
+// and the populated sub-pages.
 
 const FEATURE_002_PAGES = [
   '/en/work',
@@ -145,9 +143,8 @@ for (const appearance of ['day', 'night'] as const) {
 
       await page.addInitScript(seedStoredAppearance, appearance)
 
-      // No page.route needed here: the populated surfaces render inline
-      // StudioPropArtwork SVGs and text-only ProjectCards — fixture media
-      // (/images/e2e/**) is only referenced by the Case Study detail page.
+      // No page.route needed here: fixture media (/images/e2e/**) is only
+      // referenced by the Case Study detail page.
       await page.goto(`${CASE_STUDY_ORIGIN}${path}`)
 
       const violations = await scanSeriousViolations(page, { exclude: [] })

@@ -1,17 +1,23 @@
 'use client'
 
-import { useActionState, useEffect, useRef, useState } from 'react'
+import { useActionState, useEffect, useRef, useState, type FormEvent } from 'react'
 
 import { submitContactMessage, type ContactActionResult } from '@/lib/contact/action'
-import { CONTACT_LIMITS, isContactIntent } from '@/lib/contact/schema'
+import {
+  CONTACT_LIMITS,
+  contactFieldErrors,
+  contactFormSchema,
+  isContactIntent,
+} from '@/lib/contact/schema'
 
 /**
  * The contact-form island (004 contracts/contact-form.md §1–§3, §5–§6): a
  * progressive-enhancement form on /contact only. Every label and state string
  * is server-passed (zero client next-intl — CLIENT_NAMESPACES untouched);
  * the Turnstile widget mounts deferred after the island hydrates and re-runs
- * its challenge after a VERIFICATION_FAILED retry, with all typed input kept
- * (inputs are uncontrolled, so React state never wipes them).
+ * its challenge after every refused send (a token works once), with all typed
+ * input kept. The shared Zod schema runs here first, so a missing field is
+ * named at once and never costs a challenge; the server checks again.
  */
 
 export type ContactFormLabels = {
@@ -29,6 +35,7 @@ export type ContactFormLabels = {
   counterTemplate: string
   submit: string
   submitting: string
+  errors: Record<(typeof CONTROLLED_FIELDS)[number], string>
   states: {
     success: string
     successWhatsapp: string
@@ -116,6 +123,21 @@ const IDLE_STATE: ContactActionResult = { ok: false, code: 'IDLE' }
 /** The controlled fields, in a stable order (the post-reset re-sync list). */
 const CONTROLLED_FIELDS = ['name', 'email', 'company', 'intent', 'message'] as const
 
+/** The retry time on the visitor's own clock (the server only knows UTC). */
+function clockTime(iso: string, locale: 'en' | 'ar'): string {
+  return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(iso))
+}
+
+/** Take the visitor to the first field that needs them (WCAG 3.3.1). */
+function focusFirst(form: HTMLFormElement | null, errors: Partial<Record<string, string>>): void {
+  const first = CONTROLLED_FIELDS.find((key) => errors[key])
+  const field = first ? form?.elements.namedItem(first) : null
+  if (field instanceof HTMLElement) field.focus()
+}
+
 export default function ContactForm({
   locale,
   responsePromise,
@@ -134,6 +156,7 @@ export default function ContactForm({
     message: initial.message,
     intent: isContactIntent(initial.intent) ? initial.intent : '',
   })
+  const [localErrors, setLocalErrors] = useState<Partial<ContactFormLabels['errors']>>({})
   const widgetRef = useRef<HTMLDivElement | null>(null)
   const widgetId = useRef<string | null>(null)
   const formRef = useRef<HTMLFormElement | null>(null)
@@ -194,12 +217,33 @@ export default function ContactForm({
     }
   }, [siteKey])
 
-  // A failed challenge gets a fresh one for the retry (input is preserved).
+  // A token is spent by the send that carried it, whatever was wrong with that
+  // send: every refusal needs a fresh challenge or the retry always fails too.
   useEffect(() => {
-    if (!state.ok && state.code === 'VERIFICATION_FAILED' && widgetId.current && window.turnstile) {
+    if (!state.ok && state.code !== 'IDLE' && widgetId.current && window.turnstile) {
       window.turnstile.reset(widgetId.current)
     }
+    if (!state.ok && state.code === 'VALIDATION') {
+      focusFirst(formRef.current, state.fieldErrors ?? {})
+    }
   }, [state])
+
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const parsed = contactFormSchema.safeParse({ ...values, locale })
+    const found = parsed.success ? {} : contactFieldErrors(parsed.error)
+    const errors: Partial<ContactFormLabels['errors']> = {}
+    for (const key of CONTROLLED_FIELDS) if (found[key]) errors[key] = labels.errors[key]
+    setLocalErrors(errors)
+    if (Object.keys(errors).length > 0) {
+      event.preventDefault()
+      focusFirst(event.currentTarget, errors)
+    }
+  }
+
+  const change = (field: (typeof CONTROLLED_FIELDS)[number], value: string) => {
+    setValues((v) => ({ ...v, [field]: value }))
+    setLocalErrors(({ [field]: _fixed, ...rest }) => rest)
+  }
 
   const nameLength = values.name.length
   const nameCounterVisible = nameLength >= Math.floor(CONTACT_LIMITS.name * COUNTER_FROM_RATIO)
@@ -207,12 +251,13 @@ export default function ContactForm({
   const companyCounterVisible = companyLength >= Math.floor(CONTACT_LIMITS.company * COUNTER_FROM_RATIO)
   const messageLength = values.message.length
   const counterVisible = messageLength >= Math.floor(CONTACT_LIMITS.message * COUNTER_FROM_RATIO)
-  const fieldError = (field: 'name' | 'email' | 'company' | 'intent' | 'message') =>
-    !state.ok && state.code === 'VALIDATION' ? state.fieldErrors?.[field] : undefined
+  const fieldError = (field: (typeof CONTROLLED_FIELDS)[number]) =>
+    localErrors[field] ??
+    (!state.ok && state.code === 'VALIDATION' ? state.fieldErrors?.[field] : undefined)
 
   const fieldShell = 'flex flex-col gap-2'
   const inputShell =
-    'studio-input min-h-11 w-full rounded-md px-4 py-2.5 outline-none focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+    'studio-input min-h-13 w-full rounded-lg px-4 py-3 outline-none focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
   const errorId = (field: string) => `contact-error-${field}`
 
   // Terminal success: the form is replaced — no resubmission is possible
@@ -238,7 +283,7 @@ export default function ContactForm({
   }
 
   return (
-    <form ref={formRef} action={formAction} className="studio-card flex flex-col gap-5 p-6 sm:p-7" noValidate>
+    <form ref={formRef} action={formAction} onSubmit={onSubmit} className="flex flex-col gap-6" noValidate>
       <input type="hidden" name="locale" value={locale} />
       <p
         data-nojs-only
@@ -257,7 +302,7 @@ export default function ContactForm({
           placeholder={labels.namePlaceholder}
           autoComplete="name"
           value={values.name}
-          onChange={(event) => setValues((v) => ({ ...v, name: event.target.value }))}
+          onChange={(event) => change('name', event.target.value)}
           required
           aria-invalid={fieldError('name') ? true : undefined}
           aria-describedby={[
@@ -296,7 +341,7 @@ export default function ContactForm({
           placeholder={labels.emailPlaceholder}
           autoComplete="email"
           value={values.email}
-          onChange={(event) => setValues((v) => ({ ...v, email: event.target.value }))}
+          onChange={(event) => change('email', event.target.value)}
           required
           aria-invalid={fieldError('email') ? true : undefined}
           aria-describedby={fieldError('email') ? errorId('email') : undefined}
@@ -319,7 +364,7 @@ export default function ContactForm({
           placeholder={labels.companyPlaceholder}
           autoComplete="organization"
           value={values.company}
-          onChange={(event) => setValues((v) => ({ ...v, company: event.target.value }))}
+          onChange={(event) => change('company', event.target.value)}
           aria-invalid={fieldError('company') ? true : undefined}
           aria-describedby={[
             fieldError('company') ? errorId('company') : null,
@@ -358,7 +403,7 @@ export default function ContactForm({
             id="contact-intent"
             name="intent"
             value={values.intent}
-            onChange={(event) => setValues((v) => ({ ...v, intent: event.target.value }))}
+            onChange={(event) => change('intent', event.target.value)}
             required
             aria-invalid={fieldError('intent') ? true : undefined}
             aria-describedby={fieldError('intent') ? errorId('intent') : undefined}
@@ -403,7 +448,7 @@ export default function ContactForm({
           maxLength={CONTACT_LIMITS.message}
           placeholder={labels.messagePlaceholder}
           value={values.message}
-          onChange={(event) => setValues((v) => ({ ...v, message: event.target.value }))}
+          onChange={(event) => change('message', event.target.value)}
           required
           aria-invalid={fieldError('message') ? true : undefined}
           aria-describedby={[
@@ -440,7 +485,7 @@ export default function ContactForm({
 
       {!state.ok && state.code === 'RATE_LIMITED' && state.retryAt ? (
         <p role="alert" className="rounded-lg border border-muted/30 bg-surface p-4">
-          {labels.states.rateLimited.replace('{time}', state.retryAt)}
+          {labels.states.rateLimited.replace('{time}', clockTime(state.retryAt, locale))}
         </p>
       ) : null}
       {!state.ok && state.code === 'VERIFICATION_FAILED' ? (
@@ -457,7 +502,7 @@ export default function ContactForm({
       <button
         type="submit"
         disabled={isPending}
-        className="me-auto inline-flex min-h-11 w-fit items-center justify-center rounded-md bg-accent px-5 font-medium text-on-accent underline-offset-4 hover:underline disabled:opacity-60"
+        className="me-auto inline-flex min-h-13 w-fit items-center justify-center rounded-full bg-accent px-8 text-lg font-medium text-on-accent transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98] disabled:translate-y-0 disabled:opacity-60"
       >
         {isPending ? labels.submitting : labels.submit}
       </button>

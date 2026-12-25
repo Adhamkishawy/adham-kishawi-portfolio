@@ -18,6 +18,8 @@
  */
 import {
   LAMP_FOCAL,
+  MONITOR_SCREEN,
+  SPLIT_MIN_WIDTH,
   PAINTING,
   PLATES,
   PLATE_SIZES,
@@ -32,6 +34,7 @@ import {
   dayProgress,
   heroHandoff,
   edgeFeather,
+  farewellPose,
   EDGE_FEATHER,
   lampLevel,
   layerOpacities,
@@ -113,6 +116,26 @@ function el<K extends keyof HTMLElementTagNameMap>(
 }
 
 /**
+ * The wall and floor running on past one end of the painting: per plate, that
+ * end's own columns stretched sideways (scripts/generate-wall-edges.py).
+ */
+function buildWall(plates: readonly PlateId[], side: 'left' | 'right') {
+  const node = el('div', `studio-stage-wall studio-stage-wall-${side}`)
+  const images = plates.map((id, i) => {
+    const img = el('img', 'studio-stage-plate')
+    img.dataset.plate = id
+    img.alt = ''
+    img.decoding = 'async'
+    img.draggable = false
+    img.src = `/studio/day/edge-${id}${side === 'left' ? '-left' : ''}.webp`
+    img.style.opacity = i === 0 ? '1' : '0'
+    node.appendChild(img)
+    return img
+  })
+  return { node, images }
+}
+
+/**
  * Builds the stage inside `host` (an empty, absolutely positioned layer
  * covering the stations container) and drives it from scroll. Resolves to a
  * stop function that removes every trace (DOM, triggers, observers).
@@ -147,6 +170,11 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     img.style.opacity = i === 0 ? '1' : '0'
     return img
   })
+  // Past the painting's ends the wall and floor simply run on (buildWall).
+  // Arabic stands Adham on the left, so the door station looks beyond the
+  // right end; English looks beyond the left one at the desk.
+  const wall = buildWall(plates, 'right')
+  const wallLeft = buildWall(plates, 'left')
   const night = el('div', 'studio-stage-night')
   const lamp = el('div', 'studio-stage-lamp')
   // Adham through the day (feature 006): one painted pose per station on
@@ -164,17 +192,18 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
   }
   // appendChild, not append(): the Workers types merge an HTMLRewriter
   // `Element.append` overload into the DOM one.
-  for (const node of [...images, night, lamp, ...figures.values()]) camera.appendChild(node)
+  // His monitor shows the project being read (createProjectScreen).
+  const screen = createProjectScreen(container)
+  for (const node of [...images, wall.node, wallLeft.node, ...(screen ? [screen.node] : []), night, lamp, ...figures.values()])
+    camera.appendChild(node)
   view.appendChild(camera)
   // The hero's paper scrim, mirrored here while the hero hands off.
   const stageScrim = el('div', 'hero-scrim studio-stage-scrim')
   stageScrim.style.opacity = '0'
   view.appendChild(stageScrim)
-  // Paper feathers over the painting's side edges while one is in view.
+  // A paper feather over the painting's left edge while it is in view.
   const edgeLeft = el('div', 'studio-edge studio-edge-left')
-  const edgeRight = el('div', 'studio-edge studio-edge-right')
   view.appendChild(edgeLeft)
-  view.appendChild(edgeRight)
   host.appendChild(view)
 
   // ---- Geometry (read once per refresh) ----------------------------------
@@ -191,26 +220,46 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
   const measure = () => {
     fw = view.clientWidth || window.innerWidth
     fh = view.clientHeight || window.innerHeight
-    poses = fullRoute.map((id) => responsiveCameraPose(STATIONS[id], fw, fh))
+    const dir = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'
+    poses = fullRoute.map((id) => responsiveCameraPose(STATIONS[id], fw, fh, dir))
     maxZoom = Math.max(...poses.map((pose) => pose.zoom))
     const bz = baseZoom(PAINTING.width, PAINTING.height, fw, fh, maxZoom)
     const base = coverBox(PAINTING.width, PAINTING.height, fw, fh, bz, 0.5, 0.5)
     baseW = base.w
     camera.style.width = `${base.w}px`
     camera.style.height = `${base.h}px`
+    // The room runs on under the footer: its links stand on the painted floor.
+    const tail =
+      document.body.getBoundingClientRect().bottom - container.getBoundingClientRect().bottom
+    host.style.setProperty('--stage-tail', `${Math.max(0, Math.ceil(tail))}px`)
     const scrollY = window.scrollY
+    screen?.measure(scrollY)
     windows = route.map((id) => {
       const vista = container.querySelector<HTMLElement>(`[data-station-vista="${id}"]`)
       if (!vista) return { start: Number.POSITIVE_INFINITY, end: Number.POSITIVE_INFINITY }
       const rect = vista.getBoundingClientRect()
       return moveWindowFor(rect.top + scrollY, rect.height, fh)
     })
+    // Stacked layout: from the door to the end of the page the camera steps
+    // closer, so he sees the visitor off instead of leaving bare wall.
+    const lastVista = container.querySelector<HTMLElement>('[data-station-vista="door"]')
+    const arrived = windows[windows.length - 1]?.end ?? 0
+    const pageEnd = document.body.getBoundingClientRect().bottom + scrollY - fh
+    if (lastVista && route[route.length - 1] === 'door' && pageEnd > arrived) {
+      const band = lastVista.getBoundingClientRect()
+      const shift = scrollY - pageEnd
+      const farewell = farewellPose(fw, fh, band.top + shift, band.bottom + shift)
+      if (farewell) {
+        poses.push(farewell)
+        windows.push({ start: arrived, end: pageEnd })
+      }
+    }
     // The painting fades in with the first scroll only: at the top of the
     // page it is fully transparent, so it never competes with the hero's
     // LCP plate — and its paint lands after the first input. With the desktop
     // hero handing off, it is opaque by the time the seam can show.
     hero?.measure()
-    fadeEnd = hero && fw >= 1024 ? 1 : Math.max(1, (windows[0]?.end ?? fh) * 0.8)
+    fadeEnd = hero && fw >= SPLIT_MIN_WIDTH ? 1 : Math.max(1, (windows[0]?.end ?? fh) * 0.8)
   }
 
   // ---- Frame (transform + opacity only) ----------------------------------
@@ -230,18 +279,38 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     node.style[prop] = value
   }
 
+  // On a slow connection a pose can still be on its way when its station
+  // arrives: whoever stands in the room stays until the next one can paint.
+  const posesReady = new Set<StationId>(['desk'])
+  let standing: StationId = 'desk'
+  const holdPose = (weights: Partial<Record<StationId, number>>) => {
+    const next = fullRoute.find((id) => weights[id] === 1)
+    if (next === undefined) return weights
+    if (posesReady.has(next)) standing = next
+    return next === standing ? weights : { ...weights, [next]: 0, [standing]: 1 }
+  }
+
   let posesHydrated = false
   const hydratePoses = () => {
     if (posesHydrated) return
     posesHydrated = true
+    screen?.hydrate()
     for (const [id, layer] of [...figures.entries()]) {
       if (id === 'desk') continue
-      hydrateFigure(layer, STATION_POSES[id], () => {
-        posesLive = posesLive.filter((live) => live !== id)
-        layer.remove()
-        figures.delete(id)
-        render(proxy.q)
-      })
+      hydrateFigure(
+        layer,
+        STATION_POSES[id],
+        () => {
+          posesLive = posesLive.filter((live) => live !== id)
+          layer.remove()
+          figures.delete(id)
+          render(proxy.q)
+        },
+        () => {
+          posesReady.add(id)
+          render(proxy.q)
+        },
+      )
     }
     hero?.hydrateNext()
   }
@@ -252,7 +321,16 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     // non-desk poses unrequested until the visitor actually scrolls (FR-011).
     if (window.scrollY > 0) hydratePoses()
     const pose = cameraAt(q, poses)
-    let box = coverBox(PAINTING.width, PAINTING.height, fw, fh, pose.zoom, pose.fx, pose.fy)
+    let box = coverBox(
+      PAINTING.width,
+      PAINTING.height,
+      fw,
+      fh,
+      pose.zoom,
+      pose.fx,
+      pose.fy,
+      fw >= SPLIT_MIN_WIDTH,
+    )
 
     const lampOn = isLampOn()
     const mix = plateMix(
@@ -264,7 +342,7 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     let level = lampLevel(q, fullRoute, lampOn)
     // The visitor's "Ambient motion" switch off = Adham rests (feature 005 behaviour).
     const resting = document.documentElement.dataset.ambientPaused === 'true'
-    const figureWeights = poseWeights(q, fullRoute, posesLive, resting)
+    const figureWeights = holdPose(poseWeights(q, fullRoute, posesLive, resting))
     let presence = figureWeights.desk ?? 0
 
     // During the hero hand-off both pictures show the SAME blended shot (the
@@ -294,6 +372,14 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     images.forEach((img, i) =>
       write(img, `plate-${i}`, 'opacity', (opacities[plates[i]] ?? 0).toFixed(3)),
     )
+    for (const [side, strip] of [['r', wall], ['l', wallLeft]] as const) {
+      strip.images.forEach((img, i) =>
+        write(img, `wall-${side}-${i}`, 'opacity', (opacities[plates[i]] ?? 0).toFixed(3)),
+      )
+    }
+    // The hero ends its painting in paper; the wall comes up as that paper
+    // (its scrim) leaves, and the hero draws the same (createHeroHandoff).
+    write(wallLeft.node, 'wall-l', 'opacity', (1 - scrim).toFixed(3))
     write(night, 'night', 'opacity', mix.overlay.toFixed(3))
     write(lamp, 'lamp-o', 'opacity', (level * 0.85).toFixed(3))
     write(
@@ -303,20 +389,15 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
       `translate(-50%,-50%) scale(${(0.18 + 0.82 * level).toFixed(4)})`,
     )
     for (const [id, layer] of figures) {
-      const weight = id === 'desk' ? presence : (figureWeights[id] ?? 0)
-      write(layer, `pose-${id}`, 'opacity', weight.toFixed(3))
+      showFigure(layer, id === 'desk' ? presence : (figureWeights[id] ?? 0))
     }
+    // The code on the hero's monitor leaves first; the project comes up once
+    // the camera has arrived.
+    screen?.render(window.scrollY + fh / 2, q >= SCREEN_ON)
     write(stageScrim, 'scrim', 'opacity', scrim.toFixed(3))
     const edges = edgeFeather(box, fw)
-    write(edgeLeft, 'edge-l-o', 'opacity', edges.left.toFixed(3))
-    write(edgeLeft, 'edge-l-t', 'transform', `translate3d(${box.x.toFixed(2)}px,0,0)`)
-    write(edgeRight, 'edge-r-o', 'opacity', edges.right.toFixed(3))
-    write(
-      edgeRight,
-      'edge-r-t',
-      'transform',
-      `translate3d(${(box.x + box.w - EDGE_FEATHER).toFixed(2)}px,0,0)`,
-    )
+    write(edgeLeft, 'edge-l-o', 'opacity', (edges.left * scrim).toFixed(3))
+    write(edgeLeft, 'edge-l-t', 'transform', `translate3d(${(box.x - 1).toFixed(2)}px,0,0)`)
 
     const viewOpacity = clamp01(window.scrollY / fadeEnd)
     write(view, 'view', 'opacity', viewOpacity.toFixed(3))
@@ -404,6 +485,7 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     resizeObserver.disconnect()
     window.clearTimeout(refreshTimer)
     hero?.stop()
+    host.style.removeProperty('--stage-tail')
     view.remove()
     delete document.documentElement.dataset.studioFigure
   }
@@ -411,6 +493,72 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
 
 /** Below this (view opacity × strongest pose weight) the big figure counts as gone. */
 const FIGURE_SHOWN_THRESHOLD = 0.08
+
+/** Station progress from which the monitor shows the projects. */
+const SCREEN_ON = 0.9
+
+/** Shows or hides a figure layer; the timed dissolve is CSS (`[data-shown]`). */
+function showFigure(node: HTMLElement, weight: number): void {
+  const shown = weight >= 0.5 ? '1' : '0'
+  if (node.dataset.shown === shown) return
+  node.dataset.shown = shown
+  node.style.opacity = shown
+}
+
+/**
+ * The painted monitor on his desk shows the featured project in the middle of
+ * the viewport: the same covers the page lists (`[data-project-cover]`), laid
+ * over MONITOR_SCREEN. Decorative — the page beside it carries the content.
+ * Null when no project on the page has a cover.
+ */
+function createProjectScreen(container: HTMLElement) {
+  const covers = Array.from(container.querySelectorAll<HTMLImageElement>('img[data-project-cover]'))
+  if (covers.length === 0) return null
+  const node = el('div', 'studio-stage-screen')
+  node.style.setProperty('--scr-x', String(MONITOR_SCREEN.x))
+  node.style.setProperty('--scr-y', String(MONITOR_SCREEN.y))
+  node.style.setProperty('--scr-w', String(MONITOR_SCREEN.w))
+  node.style.setProperty('--scr-h', String(MONITOR_SCREEN.h))
+  let centres: number[] = []
+  let frames: HTMLImageElement[] = []
+  let shown = -1
+  return {
+    node,
+    measure(scrollY: number) {
+      centres = covers.map((cover) => {
+        const rect = cover.getBoundingClientRect()
+        return rect.top + scrollY + rect.height / 2
+      })
+    },
+    hydrate() {
+      if (frames.length) return
+      frames = covers.map((cover) => {
+        const img = el('img', 'studio-stage-screen-cover')
+        img.alt = ''
+        img.decoding = 'async'
+        img.draggable = false
+        img.src = cover.currentSrc || cover.src
+        node.appendChild(img)
+        return img
+      })
+    },
+    render(middle: number, on: boolean) {
+      let next = -1
+      if (on && frames.length) {
+        next = 0
+        for (let i = 1; i < centres.length; i++) {
+          if (Math.abs(centres[i] - middle) < Math.abs(centres[next] - middle)) next = i
+        }
+      }
+      if (next === shown) return
+      shown = next
+      node.dataset.on = next >= 0 ? '1' : '0'
+      frames.forEach((img, i) => {
+        img.dataset.on = i === next ? '1' : '0'
+      })
+    },
+  }
+}
 
 /** Adham's figure for the stage camera — same markup and classes as StudioFigure (StudioHeroArt.tsx). */
 function buildFigure(pose: StationPose = STATION_POSES.desk, defer = false): HTMLElement {
@@ -436,7 +584,12 @@ function buildFigure(pose: StationPose = STATION_POSES.desk, defer = false): HTM
  * Blink compositor bug where assigning `src` later onto an initially empty
  * `loading="lazy"` element can keep the decoded bitmap unpainted.
  */
-function hydrateFigure(layer: HTMLElement, pose: StationPose, onError?: () => void): void {
+function hydrateFigure(
+  layer: HTMLElement,
+  pose: StationPose,
+  onError?: () => void,
+  onReady?: () => void,
+): void {
   if (layer.dataset.poseLoaded === '1') return
   layer.dataset.poseLoaded = '1'
   const img = el('img', 'studio-figure-img')
@@ -446,6 +599,7 @@ function hydrateFigure(layer: HTMLElement, pose: StationPose, onError?: () => vo
   img.height = pose.height
   img.draggable = false
   if (onError) img.addEventListener('error', onError, { once: true })
+  if (onReady) img.addEventListener('load', onReady, { once: true })
   img.src = pose.src
   layer.insertBefore(img, layer.querySelector('.studio-figure-light'))
   const mask = `url(${pose.src})`
@@ -534,6 +688,12 @@ function createHeroHandoff(
     plateEls.set('noon', addedNoon)
   }
 
+  // The wall past the painting's left end, as on the stage: hidden while the
+  // page rests at the top, so the opening shot keeps its paper margin.
+  const wallLeft = buildWall([...plateEls.keys()], 'left')
+  wallLeft.node.style.opacity = '0'
+  room.appendChild(wallLeft.node)
+
   let frameDocTop = 0
   let frameLeft = 0
   let base = { x: 0, y: 0, w: 1, h: 1 }
@@ -577,7 +737,9 @@ function createHeroHandoff(
       node.style.removeProperty('opacity')
       node.style.removeProperty('transform')
     }
-    if (nextLayer) nextLayer.style.opacity = '0'
+    wallLeft.node.style.opacity = '0'
+    if (figure) delete figure.dataset.shown
+    if (nextLayer) showFigure(nextLayer, 0)
     last.clear()
     delete root.dataset.heroHandoff
     active = false
@@ -601,7 +763,7 @@ function createHeroHandoff(
       if (nextLayer && nextPose) hydrateFigure(nextLayer, nextPose)
     },
     render(stage, lampOn) {
-      if (window.innerWidth < 1024) {
+      if (window.innerWidth < SPLIT_MIN_WIDTH) {
         if (active) reset()
         return null
       }
@@ -653,15 +815,17 @@ function createHeroHandoff(
       const order = HERO_ORDER.filter((id) => plateEls.has(id))
       const opacities = layerOpacities(order, weights)
       for (const id of order) set(plateEls.get(id), 'opacity', opacities[id].toFixed(3))
+      for (const img of wallLeft.images) {
+        set(img, 'opacity', (opacities[img.dataset.plate as PlateId] ?? 0).toFixed(3))
+      }
+      set(wallLeft.node, 'opacity', h.toFixed(3))
 
       const level = lerp(lampOn ? 1 : 0, stage.lamp, h)
       set(lamp, 'opacity', (level * 0.85).toFixed(3))
       set(lamp, 'transform', `translate(-50%,-50%) scale(${(0.18 + 0.82 * level).toFixed(4)})`)
-      const presence = lerp(1, stage.presence, h)
-      set(figure, 'opacity', presence.toFixed(3))
-      if (nextLayer && nextPose) {
-        set(nextLayer, 'opacity', (stage.poses?.[nextPose.station] ?? 0).toFixed(3))
-      }
+      const presence = stage.presence
+      if (figure) showFigure(figure, presence)
+      if (nextLayer && nextPose) showFigure(nextLayer, stage.poses?.[nextPose.station] ?? 0)
 
       // The opening shot's own layers leave; the copy lifts away.
       const scrim = 1 - h
@@ -674,7 +838,7 @@ function createHeroHandoff(
       // (the stage draws the same feathers, in viewport px).
       const edges = edgeFeather(box, window.innerWidth)
       const frameX = box.x - frameLeft
-      set(edgeLeft, 'opacity', edges.left.toFixed(3))
+      set(edgeLeft, 'opacity', (edges.left * (1 - h)).toFixed(3))
       set(edgeLeft, 'transform', `translate3d(${frameX.toFixed(2)}px,0,0)`)
       set(edgeRight, 'opacity', edges.right.toFixed(3))
       set(
@@ -687,6 +851,7 @@ function createHeroHandoff(
     stop() {
       reset()
       addedNoon?.remove()
+      wallLeft.node.remove()
       nextWrap?.remove()
     },
   }

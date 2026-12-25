@@ -424,3 +424,9 @@ Together: T073, T074, T075, T076, T077. Then T078 → T079 → T080 (approval) �
 | US5 | 8 (T065–T072) |
 | Polish | 10 (T073–T082) |
 | **Total** | **82** |
+
+## Polish and repairs (2026-12-25, `feat/visual-review`)
+
+- [X] T083 Lock on the fifth wrong code even after a correct password, in `src/auth/lockout.ts` [83e4dd1]
+- [X] T084 Stretch short pages (404) to the bottom of the window in `src/styles/globals.css` and `src/app/(frontend)/[locale]/layout.tsx` [cf60e80]
+- [X] T085 Print without paper washes or painted buttons, with answers open [cf60e80]

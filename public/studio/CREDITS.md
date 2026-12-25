@@ -25,6 +25,15 @@ release `xinntao/Real-ESRGAN` v0.2.5.0, BSD-3-Clause), resized to 3200 × 1800 (
 WebP quality 72. The original-resolution conversions are kept as `day/wide-*-sm.webp` (1344 × 756,
 quality 82) for small viewports.
 
+### Wall edges and floorboards (2026-12-25)
+
+| File | Source | Tool | Date |
+| --- | --- | --- | --- |
+| `day/edge-*.webp`, `day/edge-*-left.webp` | The outermost columns of the five `day/wide-*.webp` plates, so the wall runs on past the painting | `scripts/generate-wall-edges.py` | 2026-12-25 |
+| `floor/*` | Skirting and floorboards cut from `day/wide-morning.webp` and `day/wide-night.webp`, mirrored once so they repeat under the footer | `scripts/generate-floor-tiles.py` | 2026-12-25 |
+
+No new picture was generated for these.
+
 ## Hero figure
 
 | File | Source | Tool | Date |
@@ -64,6 +73,6 @@ Cut-out normalization, anchor geometry, and byte budgets: `art/007-mascot-sheet/
 | File | Source | Tool | Date |
 | --- | --- | --- | --- |
 | `/images/adham-portrait.webp` (served from `public/images/`) | `art/005-portrait/adham-portrait-photo.png` (864 × 1080) | Generated with Antigravity's image generator (Gemini image model, "Nano Banana") from the owner's own reference photos, with his consent; the owner chose this photo-like version (2026-12-16); converted to WebP | 2026-12-16 |
-| `comic/panel-desk.jpg`, `comic/panel-night.jpg`, `comic/panel-portrait.jpg`, `comic/inset-keyboard.jpg`, `comic/inset-sketch.jpg` | Illustrated-story panels for the About scroll comic | Added by the owner with his own redesign (commit `11fa271`); the generating tool and prompts were not recorded in the repo — **owner to confirm the source** | 2026-12-16 |
+| `comic/panel-desk.webp`, `comic/panel-night.webp`, `comic/panel-portrait.webp`, `comic/inset-keyboard.webp`, `comic/inset-sketch.webp` | Illustrated-story panels for the About scroll comic | Added by the owner with his own redesign (commit `11fa271`); converted from JPEG to WebP on 2026-12-25 (the originals are in the git history); the generating tool and prompts were not recorded in the repo — **owner to confirm the source** | 2026-12-16 |
 
 Prompts and tries for the portrait: `art/005-portrait/NOTES.md`.

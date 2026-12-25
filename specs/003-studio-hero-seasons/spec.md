@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11
 
-**Status**: Draft
+**Status**: Implemented, amended 2026-12-25 (section props retired, see Amendments)
 
 **Input**: User description: "Feature 003: Studio Hero ('The Studio, Unfolded'), reusable section props across public sections, and dashboard-driven seasons infrastructure (active season palette accents, hero window views, seasonal room props, and accessible ambient particles)."
 
@@ -158,3 +158,8 @@ Visitors who configure reduced motion in their operating system, enable data-sav
   - **In scope for Feature 003**: Illustrated studio hero environment (without the animated mascot yet), reusable generic props across all MVP sections (including stable anchor points for future mascot perching), and complete manual seasons infrastructure (dashboard season + ambient controls, 5 season presets across both lighting moods, window views, seasonal room props, optional subtle ambient particles, and visitor pause/reduced-motion controls).
   - **Deferred to later features / v2**: Interactive contact form and email notifications (Feature 004), animated cut-out mascot rig, perched walking, hover/scroll reactions, and guided tour (Features 005–006), audio/voice reactions (Feature 007), FAQ search (Feature 008), seasonal mascot outfits (v2), automatic holiday/occasion date detection for Ramadan/Eid (optional later occasion layer), and interactive "Explore the studio" clickable room mode (v2).
 - **Privacy continuity**: Storing the visitor's ambient-motion preference locally alongside existing appearance and language choices counts as a strictly necessary interface preference requiring no cookie consent banner while being transparently noted in the Privacy page copy.
+
+## Amendments
+
+- **2026-12-25, section props retired (US2, FR-005, FR-006, FR-008):** the drawn plant, mug and shelf ornaments were vector art. Adham's rule since 2026-12-16 is painted or generated art only, and the painted room of feature 005 now carries every section. The components, their generator script and `us2-section-props.spec.ts` are deleted (commit `cf60e80`); `contracts/studio-slots.md` describes retired slots.
+- **2026-12-25, FR-010 (b) and (c):** the season changes the highlight colour, the particles and the frost on the header. It does not repaint the window or the desk: the painted room has one window view for all seasons. `windowTheme` and `propTheme` in `src/lib/seasons.ts` are kept as names only. Painting one room per season is a separate art job, and Adham decides whether he wants it.

@@ -17,25 +17,21 @@ export default function TimelineList({ entries }: TimelineListProps) {
   if (entries.length === 0) return null
 
   return (
-    <ol className="relative flex list-none flex-col gap-6 border-s-2 border-ink-line/20 p-0 ps-6 print:border-ink/25">
+    <ol className="rule-list">
       {entries.map((entry) => (
-        <li key={entry.id} className="relative print-avoid-break">
-          <span
-            aria-hidden="true"
-            className="absolute -start-[1.875rem] top-1.5 size-2.5 rounded-full bg-accent ring-4 ring-bg print:ring-0"
-          />
-          <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="font-[family-name:var(--font-display)] text-lg font-semibold text-ink">
-              {entry.organization}
+        <li key={entry.id} className="py-7 first:border-t-0 first:pt-0 last:border-b-0 last:pb-0 print-avoid-break">
+          <p className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            <span className="font-[family-name:var(--font-display)] text-2xl font-semibold text-ink">
+              {entry.title}
             </span>
-            <span className="inline-flex items-center rounded-full border border-ink-line/15 bg-bg px-2.5 py-0.5 text-xs font-medium tabular-nums text-muted">
+            <span className="text-[0.9375rem] tabular-nums text-muted">
               <BidiText text={entry.timeframe} />
             </span>
           </p>
-          <p className="mt-1 text-[0.9375rem] font-medium text-ink/90">{entry.title}</p>
+          <p className="mt-1 text-lg font-medium text-accent">{entry.organization}</p>
           {entry.location ? <p className="mt-0.5 text-sm text-muted">{entry.location}</p> : null}
           {entry.highlights.length > 0 ? (
-            <ul className="mt-2.5 list-disc space-y-1.5 ps-5 text-sm leading-relaxed text-ink/90">
+            <ul className="mt-4 max-w-[64ch] list-disc space-y-2 ps-5 text-base leading-relaxed text-ink/90">
               {entry.highlights.map((highlight, index) => (
                 <li key={index}>{highlight}</li>
               ))}

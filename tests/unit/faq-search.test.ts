@@ -232,3 +232,29 @@ describe('rankFaqGroups', () => {
     expect(rankFaqGroups(groups, 'zzzqqq')).toEqual([])
   })
 })
+
+describe('word boundaries (feature 009 audit, 2026-12-25)', () => {
+  const list = [
+    { id: 'availability', question: 'What is your availability?', answer: 'I maintain a waiting list.' },
+    { id: 'ai', question: 'How do you use AI in your work?', answer: 'I review every line.' },
+    { id: 'types', question: 'Do you write TypeScript?', answer: 'Yes.' },
+  ]
+  const ids = (query: string) => filterFaqEntries(list, query).map((e) => e.id)
+
+  it('does not find a short word or synonym inside another word', () => {
+    expect(ids('ai')).toEqual(['ai'])
+    expect(ids('ذكاء')).toEqual(['ai'])
+    // "bkam" stands for "rate" and "fee"; neither is inside "maintain".
+    expect(ids('bkam')).toEqual([])
+  })
+
+  it('still finds a word from its first letters or a long part of it', () => {
+    expect(ids('avail')).toEqual(['availability'])
+    expect(ids('script')).toEqual(['types'])
+  })
+
+  it('finds an Arabic synonym behind an article or a joined particle', () => {
+    const arabic = [{ id: 'cost', question: 'إيه التكلفة؟', answer: 'على حسب الشغل.' }]
+    expect(filterFaqEntries(arabic, 'price').map((e) => e.id)).toEqual(['cost'])
+  })
+})

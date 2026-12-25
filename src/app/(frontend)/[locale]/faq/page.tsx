@@ -8,7 +8,6 @@ import SiteHeader from '@/components/SiteHeader'
 import EmptyCollectionNotice from '@/components/portfolio/EmptyCollectionNotice'
 import FaqSearch, { type FaqSearchGroup, type FaqSearchLabels } from '@/components/portfolio/FaqSearch'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
-import StudioPropFrame from '@/components/studio/StudioPropFrame'
 import PageIntro from '@/components/studio/PageIntro'
 import { routing } from '@/i18n/routing'
 import { getPublishedFaqGroupsSafe } from '@/lib/content/faq'
@@ -107,8 +106,8 @@ export default async function FaqPage({ params, searchParams }: FaqPageProps) {
         ambientEffects={s.ambientEffects}
       />
       <RouteViewTransition>
-        <main id="main" className="px-6 py-12 sm:py-16">
-        <div className="mx-auto flex w-full max-w-[50rem] flex-col gap-10 wrap-anywhere">
+        <main id="main" className="page-main">
+        <div className="page-flow">
           <PageIntro station="shelf" title={t('title')} lead={t('lead')} />
 
           {groups.length === 0 ? (
@@ -120,24 +119,16 @@ export default async function FaqPage({ params, searchParams }: FaqPageProps) {
               email={s.contact.email}
             />
           ) : (
-            /* T025 (US2): the spiral-notebook prop frames the search bar and
-               the WHOLE populated groups container (keeps the parent's
-               vertical rhythm) — exactly one `faq-notebook` perch per page. */
-            <StudioPropFrame
-              as="div"
-              slot="prop-faq-notebook"
-              ornamentClassName="relative z-[1] -mb-8 ms-auto w-16 rotate-[-4deg]"
-              className="flex flex-col gap-10"
-            >
-              <FaqSearch
-                groups={searchGroups}
-                labels={searchLabels}
-                initialQuery={initialQuery}
-                faqPath={`/${locale}/faq`}
-                contactPath={`/${locale}/contact`}
-                whatsappPhone={s.contact.phone}
-              />
-            </StudioPropFrame>
+            /* Keyed: a new question from the companion's Ask box starts a fresh list. */
+            <FaqSearch
+              key={initialQuery}
+              groups={searchGroups}
+              labels={searchLabels}
+              initialQuery={initialQuery}
+              faqPath={`/${locale}/faq`}
+              contactPath={`/${locale}/contact`}
+              whatsappPhone={s.contact.phone}
+            />
           )}
         </div>
       </main>

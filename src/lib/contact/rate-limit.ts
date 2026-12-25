@@ -24,6 +24,14 @@ import type { Payload } from 'payload'
 export const CONTACT_RATE_LIMIT_MAX =
   Number(process.env.CONTACT_RATE_LIMIT_MAX) > 0 ? Number(process.env.CONTACT_RATE_LIMIT_MAX) : 6
 export const CONTACT_RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000
+/**
+ * Sends are counted in 5-minute buckets, and a bucket counts until its LAST
+ * minute is an hour old. (Whole-hour buckets forgot six sends made at 10:59 as
+ * soon as it was 11:00, so twelve could arrive within two minutes.)
+ */
+export const CONTACT_RATE_LIMIT_BUCKET_MS = 5 * 60 * 1000
+/** How far back a bucket may have started and still hold a send that counts. */
+const LOOKBACK_MS = CONTACT_RATE_LIMIT_WINDOW_MS + CONTACT_RATE_LIMIT_BUCKET_MS
 /** Lazy cleanup horizon: rows older than 2× the window are dead weight. */
 const CLEANUP_AFTER_MS = 2 * CONTACT_RATE_LIMIT_WINDOW_MS
 
@@ -38,9 +46,9 @@ type RawSqlClient = {
   drizzle: { run: (query: unknown) => Promise<unknown> }
 }
 
-/** The hour bucket a timestamp falls into, as an ISO string (PK component). */
-export function hourBucketIso(nowMs: number): string {
-  const bucketMs = Math.floor(nowMs / CONTACT_RATE_LIMIT_WINDOW_MS) * CONTACT_RATE_LIMIT_WINDOW_MS
+/** The bucket a timestamp falls into, as an ISO string (PK component). */
+export function bucketIso(nowMs: number): string {
+  const bucketMs = Math.floor(nowMs / CONTACT_RATE_LIMIT_BUCKET_MS) * CONTACT_RATE_LIMIT_BUCKET_MS
   return new Date(bucketMs).toISOString()
 }
 
@@ -76,14 +84,14 @@ export async function computeVisitorHash(
 
 /**
  * Pure window evaluation over the visitor's contributing rows (unit-tested):
- * the rolling hour counts every row whose `window_start` is newer than
- * `now − 1 h`; the retry opens when the OLDEST contributing row leaves it.
+ * the rolling hour counts every bucket that may still hold a send newer than
+ * `now − 1 h`; the retry opens when the OLDEST contributing bucket leaves it.
  */
 export function evaluateWindow(
   rows: readonly RateLimitRow[],
   nowMs: number,
 ): { sum: number; oldestWindowMs: number | null } {
-  const sinceMs = nowMs - CONTACT_RATE_LIMIT_WINDOW_MS
+  const sinceMs = nowMs - LOOKBACK_MS
   let sum = 0
   let oldestWindowMs: number | null = null
   for (const row of rows) {
@@ -105,7 +113,7 @@ export function decideWindow(
 ): RateLimitDecision {
   const { sum, oldestWindowMs } = evaluateWindow(rows, nowMs)
   if (sum < CONTACT_RATE_LIMIT_MAX) return { allowed: true }
-  const retryAtMs = oldestWindowMs === null ? nowMs + CONTACT_RATE_LIMIT_WINDOW_MS : oldestWindowMs + CONTACT_RATE_LIMIT_WINDOW_MS
+  const retryAtMs = (oldestWindowMs ?? nowMs) + LOOKBACK_MS
   return { allowed: false, retryAtMs }
 }
 
@@ -157,13 +165,17 @@ export async function checkContactRateLimit(
 ): Promise<RateLimitDecision & { visitorHash: string }> {
   const now = input.now ?? Date.now()
   const salt = process.env.RATE_LIMIT_SALT || FALLBACK_SALT
+  if (salt === FALLBACK_SALT && process.env.NODE_ENV === 'production') {
+    // The fallback is public (it is in this repository): say so in the logs.
+    console.error('RATE_LIMIT_SALT is not set: visitor hashes use the public development salt')
+  }
   const visitorHash = await computeVisitorHash(input.ip, input.userAgent, salt)
 
   const { drizzle } = payload.db as unknown as RawSqlClient
   const run = drizzle.run.bind(drizzle)
   await ensureTable(run)
 
-  const sinceIso = new Date(now - CONTACT_RATE_LIMIT_WINDOW_MS).toISOString()
+  const sinceIso = new Date(now - LOOKBACK_MS).toISOString()
   const counted = readRows(
     await run(
       sql`SELECT window_start, count FROM contact_rate_limits WHERE visitor_hash = ${visitorHash} AND window_start > ${sinceIso} ORDER BY window_start ASC`,
@@ -175,7 +187,7 @@ export async function checkContactRateLimit(
     return { ...decision, visitorHash }
   }
 
-  const bucket = hourBucketIso(now)
+  const bucket = bucketIso(now)
   const nowIso = new Date(now).toISOString()
   await run(
     sql`INSERT INTO contact_rate_limits (visitor_hash, window_start, count, updated_at)

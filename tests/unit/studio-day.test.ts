@@ -17,6 +17,7 @@ import {
   PLATES,
   PLATE_SIZES,
   PLATE_ORDER,
+  SPLIT_FRAMING,
   STATIONS,
   STATION_ORDER,
   availablePlates,
@@ -25,11 +26,11 @@ import {
   cameraAt,
   coverBox,
   dominantPlate,
-  figurePresence,
   heroCamera,
   heroHandoff,
   edgeFeather,
   poseWeights,
+  farewellPose,
   responsiveCameraPose,
   availablePoses,
   STATION_POSES,
@@ -180,30 +181,87 @@ describe('coverBox (cover-and-focus camera)', () => {
 })
 
 describe('responsiveCameraPose', () => {
-  it('keeps exact horizontal focal point and zoom on desktop viewports (>= 1024 px) with safe headroom', () => {
-    for (const [fw, fh] of [
-      [1440, 900],
-      [1280, 720],
-      [1024, 768],
-    ] as const) {
-      expect(responsiveCameraPose(STATIONS.desk, fw, fh)).toEqual({
-        fx: STATIONS.desk.fx,
-        fy: STATIONS.desk.fy,
-        zoom: STATIONS.desk.zoom,
-      })
+  const SPLIT_VIEWS = [
+    [1024, 768],
+    [1280, 720],
+    [1366, 768],
+    [1440, 900],
+    [1920, 1080],
+    [2560, 1080],
+  ] as const
+  /** The station's figure in frame px, through the same free-edged camera the stage uses. */
+  const figureIn = (id: StationId, fw: number, fh: number, dir: 'ltr' | 'rtl') => {
+    const pose = responsiveCameraPose(STATIONS[id], fw, fh, dir)
+    const box = coverBox(PAINTING.width, PAINTING.height, fw, fh, pose.zoom, pose.fx, pose.fy, true)
+    const fig = STATION_POSES[id].box
+    return {
+      box,
+      left: box.x + fig.x * box.w,
+      right: box.x + (fig.x + fig.w) * box.w,
+      top: box.y + fig.y * box.h,
+    }
+  }
+
+  it('split framing: Adham stands whole on the side the copy leaves free, in both directions', () => {
+    for (const [fw, fh] of SPLIT_VIEWS) {
       for (const id of STATION_ORDER) {
+        // The desk is the hero's shot (heroCamera, tested below); here it is only passed through.
         if (id === 'desk') continue
-        const station = STATIONS[id]
-        const pose = responsiveCameraPose(station, fw, fh)
-        expect(pose.fx).toBe(station.fx)
-        expect(pose.zoom).toBe(station.zoom)
-        const box = coverBox(PAINTING.width, PAINTING.height, fw, fh, pose.zoom, pose.fx, pose.fy)
-        const top = box.y + STATION_POSES[id].box.y * box.h
-        expect(top, `${id} desktop headroom on ${fw}x${fh}`).toBeGreaterThanOrEqual(
-          Math.max(96, fh * 0.2) - 1,
-        )
+        const ltr = figureIn(id, fw, fh, 'ltr')
+        const rtl = figureIn(id, fw, fh, 'rtl')
+        const at = `${id} on ${fw}x${fh}`
+        expect((ltr.left + ltr.right) / 2, `${at} ltr side`).toBeGreaterThan(fw * 0.55)
+        expect(ltr.right, `${at} ltr edge`).toBeLessThanOrEqual(fw)
+        expect((rtl.left + rtl.right) / 2, `${at} rtl side`).toBeLessThan(fw * 0.45)
+        expect(rtl.left, `${at} rtl edge`).toBeGreaterThanOrEqual(0)
+        expect(rtl.top, `${at} head`).toBeCloseTo(ltr.top, 6)
       }
     }
+  })
+
+  it('split framing: the painting always covers the full height and clears the header', () => {
+    for (const [fw, fh] of SPLIT_VIEWS) {
+      for (const id of STATION_ORDER) {
+        const { box, top } = figureIn(id, fw, fh, 'ltr')
+        const at = `${id} on ${fw}x${fh}`
+        expect(box.y, at).toBeLessThanOrEqual(1e-6)
+        expect(box.y + box.h, at).toBeGreaterThanOrEqual(fh - 1e-6)
+        expect(top, `${at} headroom`).toBeGreaterThanOrEqual(fh * SPLIT_FRAMING.headY - 1)
+      }
+    }
+  })
+
+  it('farewell: his face stands in the open band at the end of a stacked page', () => {
+    for (const [fw, fh, top, open] of [
+      [360, 640, -200, 220],
+      [390, 844, -160, 260],
+      [820, 1180, 136, 650],
+    ] as const) {
+      const pose = farewellPose(fw, fh, top, open)!
+      const cover = Math.max((fw * PAINTING.height) / PAINTING.width, fh)
+      const h = cover * pose.zoom
+      const y = fh / 2 - pose.fy * h
+      const head = y + STATION_POSES.door.box.y * h
+      // Clear of the header, and of the paper above when the band starts lower.
+      expect(head).toBeGreaterThanOrEqual(Math.max(88, top + 60))
+      // Hair to chin (about 0.09 of the painting) inside the band.
+      expect(head + 0.09 * h).toBeLessThanOrEqual(open)
+      // No gap above or below the painting.
+      expect(y).toBeLessThanOrEqual(0)
+      expect(y + h).toBeGreaterThanOrEqual(fh - 0.5)
+    }
+  })
+
+  it('farewell: none beside the copy, nor in a band too short for a face', () => {
+    expect(farewellPose(1280, 800, 0, 400)).toBeNull()
+    expect(farewellPose(390, 844, 0, 120)).toBeNull()
+  })
+
+  it('split framing starts exactly at 1024 px', () => {
+    const below = responsiveCameraPose(STATIONS.board, 1023, 768)
+    expect(below).toEqual(responsiveCameraPose(STATIONS.board, 1023, 768, 'rtl'))
+    const from = responsiveCameraPose(STATIONS.board, 1024, 768)
+    expect(from.fx).not.toBeCloseTo(responsiveCameraPose(STATIONS.board, 1024, 768, 'rtl').fx, 2)
   })
 
   it('tempers zoom and keeps non-desk painted figures framed inside portrait and medium viewports', () => {
@@ -564,16 +622,11 @@ describe('hero framing ("the studio wakes up")', () => {
     }
   })
 
-  it('hands off calmly and lets Adham leave as the camera reaches the monitor', () => {
+  it('hands off calmly from the hero to the stage', () => {
     expect(heroHandoff(0, 400)).toBe(0)
     expect(heroHandoff(200, 400)).toBeCloseTo(0.5)
     expect(heroHandoff(400, 400)).toBe(1)
     expect(heroHandoff(900, 400)).toBe(1)
-    expect(figurePresence(0)).toBe(1)
-    expect(figurePresence(0.5)).toBe(1)
-    expect(figurePresence(0.92)).toBe(0)
-    expect(figurePresence(3)).toBe(0)
-    expect(figurePresence(0.6)).toBeGreaterThan(figurePresence(0.8))
   })
 })
 
@@ -589,7 +642,7 @@ describe('edgeFeather (T043: no hard painting edge during the hand-off)', () => 
   })
 
   it('handles the far edge too (the painting sits left in RTL)', () => {
-    const f = edgeFeather({ x: -600, w: 1800 }, 1440)
+    const f = edgeFeather({ x: -700, w: 1800 }, 1440)
     expect(f.left).toBe(0)
     expect(f.right).toBe(1)
   })
@@ -624,18 +677,15 @@ describe('painted companion poses (006)', () => {
     }
   })
 
-  it('never shows two strong figures mid-move', () => {
-    for (let i = 0; i < ROUTE.length - 1; i++) {
-      for (let t = 0.05; t < 1; t += 0.05) {
-        const w = poseWeights(i + t, ROUTE, ALL, false)
-        const a = w[ROUTE[i]] ?? 0
-        const b = w[ROUTE[i + 1]] ?? 0
-        expect(Math.min(a, b)).toBeLessThan(0.6)
-      }
-      const mid = poseWeights(i + 0.5, ROUTE, ALL, false)
-      expect(mid[ROUTE[i]] ?? 0).toBeLessThan(0.6)
-      expect(mid[ROUTE[i + 1]] ?? 0).toBeLessThan(0.6)
+  it('shows one whole figure at every point of a move: never a see-through double', () => {
+    for (let q = 0; q <= ROUTE.length - 1; q += 0.01) {
+      const values = Object.values(poseWeights(q, ROUTE, ALL, false))
+      expect(values.filter((v) => v === 1), `q=${q.toFixed(2)}`).toHaveLength(1)
+      expect(values.every((v) => v === 0 || v === 1), `q=${q.toFixed(2)}`).toBe(true)
     }
+    // He changes place half-way, while the camera travels.
+    expect(poseWeights(1.49, ROUTE, ALL, false).monitor).toBe(1)
+    expect(poseWeights(1.5, ROUTE, ALL, false).shelf).toBe(1)
   })
 
   it('is a pure function of q (reverses with the scroll)', () => {
@@ -647,20 +697,21 @@ describe('painted companion poses (006)', () => {
     expect(poseWeights(2, ROUTE, noShelf, false).shelf).toBe(0)
   })
 
-  it('keeps the 005 desk fade when the next pose is missing', () => {
+  it('leaves the desk half-way even when the next pose is missing', () => {
     const noMonitor = ALL.filter((id) => id !== 'monitor')
-    expect(poseWeights(0.7, ROUTE, noMonitor, false).desk).toBeCloseTo(figurePresence(0.7), 3)
+    expect(poseWeights(0.4, ROUTE, noMonitor, false).desk).toBe(1)
+    expect(poseWeights(0.7, ROUTE, noMonitor, false).desk).toBe(0)
   })
 
-  it('rests exactly as feature 005 (desk only)', () => {
-    for (const q of [0, 0.6, 1, 3.4, 5]) {
-      expect(poseWeights(q, ROUTE, ALL, true)).toEqual({
-        desk: Math.round(figurePresence(q) * 1000) / 1000,
-      })
+  it('resting (or with no other pose) he only stands at the desk', () => {
+    for (const [q, desk] of [[0, 1], [0.4, 1], [0.6, 0], [3.4, 0], [5, 0]] as const) {
+      expect(poseWeights(q, ROUTE, ALL, true)).toEqual({ desk })
+      expect(poseWeights(q, ROUTE, ['desk'], false)).toEqual({ desk })
     }
-    expect(poseWeights(1, ROUTE, ['desk'], false)).toEqual({
-      desk: Math.round(figurePresence(1) * 1000) / 1000,
-    })
+  })
+
+  it('survives a scroll value that is not a number', () => {
+    expect(poseWeights(Number.NaN, ROUTE, ALL, false).desk).toBe(1)
   })
 
   it('works on short routes (no featured work or skills)', () => {

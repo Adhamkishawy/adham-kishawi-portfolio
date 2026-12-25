@@ -59,7 +59,7 @@ const { stubbed } = vi.hoisted(() => ({
 }))
 vi.mock('@/components/SiteHeader', () => stubbed('header'))
 vi.mock('@/components/SiteFooter', () => stubbed('footer'))
-vi.mock('@/components/ContactLinks', () => stubbed('links'))
+vi.mock('@/components/studio/PageFinale', () => stubbed('finale'))
 vi.mock('@/components/ui/inkwell-scroll-comic', () => stubbed('comic'))
 vi.mock('@/components/contact/ContactForm', () => stubbed('form'))
 vi.mock('@/components/contact/ContactChannels', () => stubbed('channels'))
@@ -171,15 +171,16 @@ describe('about', () => {
     expect(container.querySelector('img[alt="me"]')!.parentElement!.getAttribute('dir')).toBe('ltr')
     for (const id of ['story', 'values', 'languages', 'experience', 'education', 'bookshelf'])
       expect(container.querySelector(`#${id}-heading`), id).toBeTruthy()
-    expect(container.querySelectorAll('[data-perch="timeline-calendar"]')).toHaveLength(1)
+    expect(stubProps(container, 'timeline')).toHaveLength(2)
     expect(stubProps(container, 'bookshelf')[0].isRtl).toBe(true)
   })
 
-  it('moves the calendar prop to education and skips empty profile blocks', async () => {
+  it('skips empty profile blocks and an empty experience list', async () => {
     data.about.mockResolvedValue({ photo: null, story: '', values: [], spokenLanguages: [] })
     data.timeline.mockResolvedValue({ experience: [], education: [entry] })
     const container = await show(about)
-    expect(container.querySelector('[data-perch="timeline-calendar"] #education-heading')).toBeTruthy()
+    expect(container.querySelector('#education-heading')).toBeTruthy()
+    expect(container.querySelector('#experience-heading')).toBeNull()
     expect(container.querySelector('#story-heading')).toBeNull()
     // No profile photo: the only images left are the intro's painted room (decorative).
     expect(container.querySelector('img:not([data-page-vista] img)')).toBeNull()
@@ -278,19 +279,19 @@ describe('resume', () => {
 })
 
 describe('services', () => {
-  it('shows the empty notice and always the contact CTA', async () => {
+  it('shows the empty notice and always closes on the way to write', async () => {
     const container = await show(services)
     expect(stubProps(container, 'empty')[0].collection).toBe('services')
     expect(container.querySelector('#process-heading')).toBeNull()
-    expect(stubProps(container, 'links')).toHaveLength(1)
+    expect(stubProps(container, 'finale')[0]).toMatchObject({ email: 'a@b.c', promise: 'Soon' })
   })
 
-  it('lists offers, limiting WebGL frost to the first six', async () => {
+  it('lists every offer, with prices only when the dashboard shows them, then the process', async () => {
     data.services.mockResolvedValue(Array.from({ length: 7 }, (_, id) => ({ id })))
     data.steps.mockResolvedValue([entry])
     const container = await show(services)
     const cards = stubProps(container, 'service')
-    expect(cards.map((c) => c.enableWebglFrost)).toEqual([true, true, true, true, true, true, false])
+    expect(cards).toHaveLength(7)
     expect(cards[0].showPrice).toBe(false)
     expect(container.querySelector('#process-heading')).toBeTruthy()
   })
@@ -305,10 +306,10 @@ describe('work', () => {
     expect(stubProps(container, 'filters')).toHaveLength(0)
   })
 
-  it('lists projects, loading the first three eagerly', async () => {
+  it('lists projects, loading only the first (large) cover eagerly', async () => {
     data.projects.mockResolvedValue(projects)
     const cards = stubProps(await show(work), 'project')
-    expect(cards.map((c) => c.eager)).toEqual([true, true, true, false])
+    expect(cards.map((c) => c.eager)).toEqual([true, false, false, false])
   })
 
   it('offers one reset when filters match nothing, and keeps them in the header path', async () => {

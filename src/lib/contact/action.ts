@@ -49,6 +49,7 @@ export type ContactActionResult =
       ok: false
       code: ContactErrorCode | 'IDLE'
       fieldErrors?: Partial<Record<ContactFieldKey, string>>
+      /** ISO time; the form shows it on the visitor's own clock. */
       retryAt?: string
     }
 
@@ -94,11 +95,7 @@ export async function submitContactMessage(
     const payload = await getSharedPayload()
     const limit = await checkContactRateLimit(payload, { ip, userAgent })
     if (!limit.allowed) {
-      const retryAt = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
-        hour: '2-digit',
-        minute: '2-digit',
-      }).format(new Date(limit.retryAtMs))
-      return { ok: false, code: 'RATE_LIMITED', retryAt }
+      return { ok: false, code: 'RATE_LIMITED', retryAt: new Date(limit.retryAtMs).toISOString() }
     }
 
     // Step 3 — the honeypot: silently discard, teaching the bot nothing.
@@ -143,25 +140,32 @@ export async function submitContactMessage(
       },
     })
 
-    // Step 6 — the independent best-effort emails, then the final status.
-    const result = await sendContactEmails(payload, {
-      ...parsed.data,
-      responsePromise: settings.contact.responseTimePromise,
-      ownerEmail: settings.contact.email,
-      channels: { whatsappUrl: settings.contact.whatsappUrl, email: settings.contact.email },
-    })
-    await payload.update({
-      collection: 'contact-messages',
-      id: created.id,
-      overrideAccess: true,
-      data: { deliveryStatus: result.notificationDelivered ? 'sent' : 'not_delivered' },
-    })
-
-    return {
-      ok: true,
-      deliveryStatus: result.notificationDelivered ? 'sent' : 'not_delivered',
-      whatsappHref: settings.contact.whatsappUrl,
+    // Step 6 — the independent best-effort emails, then the final status. The
+    // message is already in the inbox: nothing that fails from here on may tell
+    // the visitor it was lost (they would send it again).
+    let deliveryStatus: 'sent' | 'not_delivered' = 'not_delivered'
+    try {
+      const result = await sendContactEmails(payload, {
+        ...parsed.data,
+        responsePromise: settings.contact.responseTimePromise,
+        ownerEmail: settings.contact.email,
+        channels: { whatsappUrl: settings.contact.whatsappUrl, email: settings.contact.email },
+      })
+      if (result.notificationDelivered) deliveryStatus = 'sent'
+      await payload.update({
+        collection: 'contact-messages',
+        id: created.id,
+        overrideAccess: true,
+        data: { deliveryStatus },
+      })
+    } catch (error) {
+      console.error(
+        'contact message saved, but its delivery step failed:',
+        error instanceof Error ? error.message : error,
+      )
     }
+
+    return { ok: true, deliveryStatus, whatsappHref: settings.contact.whatsappUrl }
   } catch (error) {
     console.error(
       'contact submission failed honestly:',

@@ -94,9 +94,18 @@ describe('checkContactRateLimit (D1 mocked)', () => {
       ],
     })
     const out = await checkContactRateLimit(payload, { ip: '1.1.1.1', userAgent: 'ua', now: NOW })
-    expect(out).toMatchObject({ allowed: false, retryAtMs: Date.parse('2026-12-12T13:00:00.000Z') })
+    expect(out).toMatchObject({ allowed: false, retryAtMs: Date.parse('2026-12-12T13:05:00.000Z') })
     expect(has(statements, 'INSERT INTO')).toBe(false)
     expect(has(statements, 'DELETE FROM')).toBe(false)
+  })
+
+  it('says in the logs when production runs on the public development salt', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('RATE_LIMIT_SALT', '')
+    const { payload } = fakePayload({ results: [] })
+    await checkContactRateLimit(payload, { ip: 'ip', userAgent: 'ua' })
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('RATE_LIMIT_SALT'))
   })
 
   it('treats an unreadable result as an empty window, and salts from the env', async () => {

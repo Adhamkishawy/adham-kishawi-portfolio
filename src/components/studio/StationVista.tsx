@@ -90,6 +90,7 @@ export function Vignette({
   pose,
   className = '',
   eager = false,
+  edges = false,
 }: {
   look: StationLook
   nightLook: StationLook
@@ -97,6 +98,8 @@ export function Vignette({
   className?: string
   /** Above the fold (inner-page intros): load with the page, not on scroll. */
   eager?: boolean
+  /** The view may look past the painting: let the wall run on at both ends. */
+  edges?: boolean
 }) {
   const style = {
     '--overlay-day': look.overlay,
@@ -119,6 +122,18 @@ export function Vignette({
         fetchPriority={eager ? 'auto' : 'low'}
         draggable={false}
       />
+      {edges
+        ? (['left', 'right'] as const).map((side) => (
+            <span
+              key={side}
+              className={`studio-stage-wall studio-stage-wall-${side}`}
+              style={{
+                backgroundImage: `url(/studio/day/edge-${look.plate}${side === 'left' ? '-left' : ''}.webp)`,
+                backgroundSize: '100% 100%',
+              }}
+            />
+          ))
+        : null}
       <span className="station-vignette-night" />
       {pose ? <StudioFigure pose={pose} lazy /> : null}
       <span className="station-vignette-lamp" />

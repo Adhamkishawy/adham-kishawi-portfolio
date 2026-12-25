@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-17
 
-**Status**: Draft
+**Status**: Implemented, amended 2026-12-25 (see Amendments)
 
 **Input**: User description: "Feature 006 'Painted companion': re-scope the old mascot runtime after the owner's 2026-12-16/17 decisions (chibi retired; elegant, mature tone; painted cut-outs only). Adham's painted figure lives inside the studio painting of feature 005 with one painted pose per station that cross-dissolves as the camera travels — a time-lapse of one working day. Subtle breathing only; static poses for mobile vignettes, reduced motion and no-JS; decorative, never mirrored, hidden in print; pose art from a manual art milestone with a fallback to today's behaviour."
 
@@ -136,3 +136,9 @@ While a pose is in view and motion is allowed, Adham breathes very slowly — a 
 - The floating mobile dock, the guided tour and speech bubbles belong to feature 007; audio to 008; "Ask me" to 009.
 - No dashboard fields are added: the poses are part of the studio art, not content (Principle III covers visitor-facing text; this feature adds none).
 - The existing "Ambient motion" control and its persistence are reused unchanged in look; only what it governs grows.
+
+## Amendments
+
+- **2026-12-25, FR-003:** the half-transparent dissolve between two poses read as a ghost. One whole figure stands in the room at any scroll position, and the change is a short timed swap in the middle of the camera move. He stays in place until the next pose has loaded.
+- **2026-12-25, phones:** they run the live room too, seen through each section's window.
+- **Known limits:** in the still fallbacks (reduced motion, no JavaScript) a pose that fails to load leaves its floor shadow behind, and the light masks load with the page rather than on scroll. SC-002 is unmeasured until a deploy. SC-007 (Adham's look at the tone) is open.

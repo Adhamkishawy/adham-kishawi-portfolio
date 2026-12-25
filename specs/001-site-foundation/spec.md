@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Draft
+**Status**: Implemented; T080 (deploy steps on Adham's phone) and T082 (billing check a week after the deploy) wait for the deploy
 
 **Input**: User description: "Feature 001, the foundation: a bilingual English/Arabic site shell, a content dashboard only Adham can log into, and editable site settings pre-filled with his contact and social links. Everything visitor-facing must come from the dashboard. The stack must stay zero-cost."
 
@@ -207,3 +207,9 @@ When the appearance changes, the light changes gently, about half a second, as i
 - The seed values are the ones Adham provided on 2026-12-09 (`content/seed/site-settings.json`).
 - The visual direction for both appearances is the approved "Daylight / Lamp-on" palette (`docs/design/theme-preview.html`, recorded in `docs/rnd/00-decisions.md`). The illustrated lamp artwork arrives with the studio hero (feature 003); this feature delivers the working switch with simple styling.
 - The character's reactions to the appearance are specified with the character features (005–006); this feature only guarantees the change notification (FR-023c).
+
+## Amendments
+
+- **2026-12-25, FR-013:** the public cache keeps a page for one day instead of 60 seconds, to stay inside the free KV write quota. A save in the dashboard still reaches the site within a minute, because it revalidates the pages it touches. If that call fails, the failure is only logged and the page catches up at the next revalidation, within a day.
+- **2026-12-25, FR-017:** the fifth wrong code now locks the account even when a correct password was typed in between. Before that, a correct password reset the counter (commit `83e4dd1`).
+- **Known limit, SC-004:** the last lab run on the deployed preview missed the 200 ms blocking-time proxy on `/en`. The next measurement needs the deployed site (`lighthouse.yml`).

@@ -3,16 +3,18 @@ import { hasLocale } from 'next-intl'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 
-import ContactLinks from '@/components/ContactLinks'
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
 import EmptyCollectionNotice from '@/components/portfolio/EmptyCollectionNotice'
+import FaqList from '@/components/portfolio/FaqList'
 import ProcessList from '@/components/portfolio/ProcessList'
 import ServiceCard from '@/components/portfolio/ServiceCard'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
-import StudioPropFrame from '@/components/studio/StudioPropFrame'
+import PageFinale from '@/components/studio/PageFinale'
 import PageIntro from '@/components/studio/PageIntro'
 import { routing } from '@/i18n/routing'
+import { selectServicesFaqEntries } from '@/lib/content/content-mappers'
+import { getPublishedFaqGroupsSafe } from '@/lib/content/faq'
 import { getPublishedProcessStepsSafe, getPublishedServicesSafe } from '@/lib/content/services'
 import { buildPageMetadata } from '@/lib/metadata'
 import { getPublicSettingsSafe } from '@/lib/settings'
@@ -66,11 +68,13 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
     )
   }
 
-  const [t, services, steps] = await Promise.all([
+  const [t, services, steps, faqGroups] = await Promise.all([
     getTranslations({ locale, namespace: 'services' }),
     getPublishedServicesSafe(locale),
     getPublishedProcessStepsSafe(locale),
+    getPublishedFaqGroupsSafe(locale),
   ])
+  const questions = selectServicesFaqEntries(faqGroups.flatMap((group) => group.entries))
 
   return (
     <>
@@ -81,8 +85,8 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
         ambientEffects={s.ambientEffects}
       />
       <RouteViewTransition>
-        <main id="main" className="px-6 py-12 sm:py-16">
-        <div className="mx-auto flex w-full max-w-[60rem] flex-col gap-10 wrap-anywhere">
+        <main id="main" className="page-main">
+        <div className="page-flow">
           <PageIntro station="board" title={t('title')} lead={t('lead')} />
 
           {services.length === 0 ? (
@@ -96,56 +100,46 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
             />
           ) : (
             <section aria-labelledby="offers-heading">
-              <h2
-                id="offers-heading"
-                className="font-[family-name:var(--font-display)] text-2xl font-medium"
-              >
+              <h2 id="offers-heading" className="sr-only">
                 {t('offersHeading')}
               </h2>
-              <ul className="mt-6 grid list-none gap-5 p-0 sm:grid-cols-2">
-                {services.map((service, index) => (
+              <ul className="rule-list">
+                {services.map((service) => (
                   <li key={service.id}>
-                    <ServiceCard
-                      service={service}
-                      locale={locale}
-                      season={s.activeSeason}
-                      ambientEffects={s.ambientEffects}
-                      enableWebglFrost={index < 6}
-                      showPrice={s.showServicePrices}
-                      index={index}
-                    />
+                    <ServiceCard service={service} locale={locale} showPrice={s.showServicePrices} />
                   </li>
                 ))}
               </ul>
             </section>
           )}
 
-          {/* T025 (US2): the cork-board process prop — framed only while populated. */}
           {steps.length > 0 ? (
-            <StudioPropFrame as="section" slot="prop-process-board" aria-labelledby="process-heading">
-              <h2
-                id="process-heading"
-                className="font-[family-name:var(--font-display)] text-2xl font-medium"
-              >
+            <section aria-labelledby="process-heading" className="ledger">
+              <h2 id="process-heading" className="ledger-heading">
                 {t('processHeading')}
               </h2>
-              <div className="mt-6">
-                <ProcessList steps={steps} />
-              </div>
-            </StudioPropFrame>
+              <ProcessList steps={steps} locale={locale} />
+            </section>
           ) : null}
 
-          <section aria-labelledby="contact-heading" className="studio-card p-6 sm:p-7">
-            <h2
-              id="contact-heading"
-              className="font-[family-name:var(--font-display)] text-2xl font-medium"
-            >
-              {t('ctaHeading')}
-            </h2>
-            <div className="mt-4">
-              <ContactLinks contact={s.contact} social={s.social} />
-            </div>
-          </section>
+          {/* FR-011: the questions marked "show on Services" in the dashboard. */}
+          {questions.length > 0 ? (
+            <section aria-labelledby="services-faq-heading" className="ledger">
+              <h2 id="services-faq-heading" className="ledger-heading">
+                {t('faqHeading')}
+              </h2>
+              <FaqList entries={questions} />
+            </section>
+          ) : null}
+
+          <PageFinale
+            id="contact"
+            heading={t('ctaHeading')}
+            promise={s.contact.responseTimePromise}
+            email={s.contact.email}
+            whatsappUrl={s.contact.whatsappUrl}
+            locale={locale}
+          />
         </div>
       </main>
       </RouteViewTransition>

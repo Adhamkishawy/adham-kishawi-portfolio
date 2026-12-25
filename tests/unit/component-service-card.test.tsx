@@ -23,25 +23,24 @@ const service: PublicServiceOffer = {
 }
 
 describe('ServiceCard', () => {
-  it.each(['en', 'ar'] as const)('renders labels, price and index (%s)', async (locale) => {
+  it.each(['en', 'ar'] as const)('renders the offer, its labels and its price (%s)', async (locale) => {
     const t = messages[locale].services
     const { container } = await renderServer(
-      <ServiceCard service={service} locale={locale} showPrice index={0} />,
+      <ServiceCard service={service} locale={locale} showPrice />,
       { locale },
     )
     expect(screen.getByRole('heading', { level: 3, name: 'Websites' })).toBeTruthy()
-    for (const label of [t.idealForLabel, t.timelineLabel]) expect(container.textContent).toContain(`${label}:`)
-    expect(screen.getByText(t.deliverablesLabel)).toBeTruthy()
+    for (const label of [t.idealForLabel, t.deliverablesLabel]) {
+      expect(screen.getByRole('heading', { level: 4, name: label })).toBeTruthy()
+    }
+    expect(container.textContent).toContain(`${t.timelineLabel}: 2–4 weeks`)
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
     expect(container.querySelector('[data-service-price]')!.textContent).toBe('EGP 10,000')
-    expect(screen.getByText('01').closest('[aria-hidden="true"]')).not.toBeNull()
   })
 
   it('hides the price by default and omits empty blocks', async () => {
-    const { container } = await renderServer(<ServiceCard service={service} locale="en" headingLevel={2} />)
-    expect(screen.getByRole('heading', { level: 2 })).toBeTruthy()
+    const { container } = await renderServer(<ServiceCard service={service} locale="en" />)
     expect(container.querySelector('[data-service-price]')).toBeNull()
-    expect(screen.queryByText('01')).toBeNull()
     cleanup()
     const bare = { ...service, deliverables: [], startingPrice: undefined, timelineEstimate: undefined }
     const view = await renderServer(<ServiceCard service={bare} locale="en" showPrice />)

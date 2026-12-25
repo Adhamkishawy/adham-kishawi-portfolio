@@ -11,7 +11,7 @@ export function SkillChip({ skill }: { skill: PublicSkillBadge }) {
   return (
     <Link
       href={buildWorkHref({ skill: skill.slug })}
-      className="inline-flex min-h-10 items-center rounded-full border border-ink-line/20 bg-surface px-3.5 text-sm font-medium text-ink shadow-[1px_2px_0_color-mix(in_srgb,var(--ink-line)_10%,transparent)] transition-all duration-150 hover:-translate-y-0.5 hover:border-accent hover:text-accent"
+      className="inline-flex min-h-11 items-center text-lg font-medium text-ink underline decoration-transparent decoration-2 underline-offset-[0.3em] transition-colors duration-150 hover:text-accent hover:decoration-current"
     >
       <bdi>{skill.name}</bdi>
     </Link>
@@ -22,20 +22,17 @@ type SkillBadgeListProps = {
   groups: PublicSkillGroup[]
 }
 
-/** The grouped skills summary (Home `#skills`): open-wall studio column bento. */
+/** The grouped skills on the Resume: one line per group, every skill a link. */
 export default function SkillBadgeList({ groups }: SkillBadgeListProps) {
   return (
-    <ul className="grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="rule-list">
       {groups.map((group) => (
         <li
           key={group.slug}
-          data-reveal-item
-          className="studio-card flex flex-col gap-3 p-5"
+          className="grid items-baseline gap-x-8 py-3 first:border-t-0 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)]"
         >
-          <h3 className="font-[family-name:var(--font-display)] text-sm font-semibold tracking-wide text-accent">
-            {group.name}
-          </h3>
-          <ul className="flex list-none flex-wrap gap-2 p-0">
+          <h3 className="text-base font-medium text-muted">{group.name}</h3>
+          <ul className="flex list-none flex-wrap gap-x-6 p-0">
             {group.skills.map((skill) => (
               <li key={skill.slug}>
                 <SkillChip skill={skill} />

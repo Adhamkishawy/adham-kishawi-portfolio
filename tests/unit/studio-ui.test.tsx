@@ -1,16 +1,20 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import FeaturedWorkCarousel from '@/components/studio/FeaturedWorkCarousel'
+import FeaturedWork from '@/components/studio/FeaturedWork'
 import FramesExperience from '@/components/studio/FramesExperience'
 import HeroRoleUnderline from '@/components/studio/HeroRoleUnderline'
 import HomeProcessRow from '@/components/studio/HomeProcessRow'
+import HomeServices from '@/components/studio/HomeServices'
+import HomeSkills from '@/components/studio/HomeSkills'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import SplitWords from '@/components/studio/SplitWords'
 import StoryTeaserBand from '@/components/studio/StoryTeaserBand'
+import type { PublicServiceOffer } from '@/lib/content/content-mappers'
 import type { PublicProjectCard } from '@/lib/content/projects-mapper'
 
+vi.mock('next-intl/server', async () => (await import('./helpers/render-pages')).intlServerMock())
 vi.mock('@/i18n/navigation', async () => (await import('./helpers/render-pages')).navigationMock())
 
 afterEach(cleanup)
@@ -33,107 +37,114 @@ const project = (slug: string, extra: Partial<PublicProjectCard> = {}) =>
     ...extra,
   }) as unknown as PublicProjectCard
 
-const carousel = (projects: PublicProjectCard[], isRtl = false) =>
+const featured = (projects: PublicProjectCard[]) =>
   render(
-    <FeaturedWorkCarousel
-      projects={projects}
-      exploreLabel="Explore"
-      prevLabel="Prev"
-      nextLabel="Next"
-      categories={{ web: 'Web apps' }}
-      isRtl={isRtl}
-    />,
+    <FeaturedWork projects={projects} exploreLabel="Explore" categories={{ web: 'Web apps' }} />,
   )
 
-const centre = () =>
-  screen.getAllByRole('article').findIndex((a) => a.style.zIndex === '30')
-const four = [project('one'), project('two'), project('three'), project('four')]
-
-describe('FeaturedWorkCarousel', () => {
+describe('FeaturedWork', () => {
   it('renders nothing with no projects', () => {
-    expect(carousel([]).container.innerHTML).toBe('')
+    expect(featured([]).container.innerHTML).toBe('')
   })
 
-  it('has no controls for a single project', () => {
-    carousel([project('one')])
-    expect(screen.queryByRole('button')).toBeNull()
-    expect(screen.getByRole('link', { name: 'Explore' }).getAttribute('href')).toBe('/work/one')
+  it('puts every project on the page in order, with one link each', () => {
+    featured([project('one'), project('two'), project('three')])
+    const prints = screen.getAllByRole('article')
+    expect(prints).toHaveLength(3)
+    expect(prints.map((p) => within(p).getAllByRole('link').map((a) => a.getAttribute('href')))).toEqual([
+      ['/work/one'],
+      ['/work/two'],
+      ['/work/three'],
+    ])
+    expect(within(prints[0]!).getByRole('link', { name: 'Title one' })).toBeTruthy()
+    expect(within(prints[0]!).getByText('Web apps')).toBeTruthy()
+    // The visible "Explore" repeats the title link, so it is hidden from assistive tech.
+    expect(within(prints[0]!).getByText('Explore').getAttribute('aria-hidden')).toBe('true')
   })
 
-  it('keeps only the centre card in the tab order and shows two skills', () => {
-    carousel(four)
-    const [first, second] = screen.getAllByRole('article')
-    expect(within(first!).getByRole('link', { name: 'Title one' }).getAttribute('tabindex')).toBe('0')
-    expect(within(second!).getByRole('link', { name: 'Title two' }).getAttribute('tabindex')).toBe('-1')
-    expect(screen.getAllByRole('link', { name: 'Explore' })).toHaveLength(1)
-    expect(within(first!).queryByText('Third')).toBeNull()
-    expect(within(first!).getByText('Web apps')).toBeTruthy()
-  })
-
-  it('falls back to the raw category, summary, and renders cover and metric', () => {
-    carousel([
+  it('shows the cover (never mirrored, read by the painted monitor), outcome and metric', () => {
+    featured([
       project('one', {
-        category: 'unknown' as never,
         outcomeHeadline: 'Outcome!',
-        year: undefined as never,
         coverImage: { src: '/c.png', alt: 'cover alt' } as never,
         primaryMetric: { value: '40%', label: 'faster' } as never,
       }),
-      project('two'),
+    ])
+    const img = screen.getByAltText('cover alt')
+    expect(img.hasAttribute('data-project-cover')).toBe(true)
+    expect(img.parentElement!.getAttribute('dir')).toBe('ltr')
+    expect(screen.getByText('Outcome!')).toBeTruthy()
+    expect(screen.queryByText('Summary one')).toBeNull()
+    expect(screen.getByText('40%')).toBeTruthy()
+    expect(screen.getByText(/faster/)).toBeTruthy()
+  })
+
+  it('falls back to the raw category and the summary, and leaves out what is missing', () => {
+    const { container } = featured([
+      project('one', { category: 'unknown' as never, year: undefined as never }),
     ])
     expect(screen.getByText('unknown')).toBeTruthy()
-    expect(screen.getByText('Outcome!')).toBeTruthy()
-    expect(screen.getByText('Summary two')).toBeTruthy()
-    const img = screen.getByAltText('cover alt')
-    expect(img.parentElement!.getAttribute('dir')).toBe('ltr')
-    expect(screen.getByText('faster')).toBeTruthy()
+    expect(screen.getByText('Summary one')).toBeTruthy()
+    expect(container.querySelector('img')).toBeNull()
+    expect(container.textContent).not.toContain('2025')
+  })
+})
+
+describe('HomeSkills', () => {
+  it('groups the skills and links each one to its work', () => {
+    render(
+      <HomeSkills
+        groups={
+          [
+            { slug: 'fe', name: 'Frontend', skills: [{ slug: 'react', name: 'React' }] },
+            { slug: 'be', name: 'Backend', skills: [{ slug: 'node', name: 'Node.js' }] },
+          ] as never
+        }
+      />,
+    )
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Frontend',
+      'Backend',
+    ])
+    expect(screen.getByRole('link', { name: 'React' }).getAttribute('href')).toBe('/work?skill=react')
+    expect(screen.getByRole('link', { name: 'Node.js' }).getAttribute('href')).toBe('/work?skill=node')
+  })
+})
+
+describe('HomeServices', () => {
+  const offer = (id: number, extra: Partial<PublicServiceOffer> = {}) =>
+    ({
+      id,
+      title: `Offer ${id}`,
+      summary: `About ${id}`,
+      deliverables: ['One', 'Two'],
+      timelineEstimate: '2–4 weeks',
+      startingPrice: 'From $500',
+      ...extra,
+    }) as unknown as PublicServiceOffer
+  const show = async (services: PublicServiceOffer[], showPrice?: boolean) =>
+    render(await HomeServices({ services, locale: 'en', showPrice })).container
+
+  it('is a native one-at-a-time list with the first offer open', async () => {
+    const container = await show([offer(1), offer(2)])
+    const offers = Array.from(container.querySelectorAll('details'))
+    expect(offers.map((d) => d.open)).toEqual([true, false])
+    expect(new Set(offers.map((d) => d.getAttribute('name')))).toEqual(new Set(['home-services']))
+    expect(offers[1]!.querySelector('summary h3')!.textContent).toBe('Offer 2')
+    expect(within(offers[0]!).getAllByRole('listitem')).toHaveLength(2)
+    expect(offers[0]!.textContent).toContain('2–4 weeks')
   })
 
-  it('moves with buttons, dots and card clicks, wrapping around', () => {
-    carousel(four)
-    expect(centre()).toBe(0)
-    fireEvent.click(screen.getByRole('button', { name: 'Prev' }))
-    expect(centre()).toBe(3)
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-    expect(centre()).toBe(0)
-    fireEvent.click(screen.getByRole('button', { name: 'Title three' }))
-    expect(centre()).toBe(2)
-    expect(screen.getByRole('button', { name: 'Title three' }).getAttribute('aria-current')).toBe('true')
-    fireEvent.click(screen.getAllByRole('article')[1]!)
-    expect(centre()).toBe(1)
-    fireEvent.click(screen.getAllByRole('article')[1]!)
-    expect(centre()).toBe(1)
-  })
-
-  it('maps arrow keys by reading direction', () => {
-    carousel(four)
-    const region = screen.getByRole('region')
-    fireEvent.keyDown(region, { key: 'ArrowRight' })
-    expect(centre()).toBe(1)
-    fireEvent.keyDown(region, { key: 'ArrowLeft' })
-    fireEvent.keyDown(region, { key: 'a' })
-    expect(centre()).toBe(0)
+  it('shows prices only when the dashboard says so', async () => {
+    expect((await show([offer(1)])).querySelector('[data-service-price]')).toBeNull()
     cleanup()
-    carousel(four, true)
-    fireEvent.keyDown(screen.getByRole('region'), { key: 'ArrowLeft' })
-    expect(centre()).toBe(1)
-    fireEvent.keyDown(screen.getByRole('region'), { key: 'ArrowRight' })
-    expect(centre()).toBe(0)
+    expect((await show([offer(1)], true)).querySelector('[data-service-price]')!.textContent).toContain('500')
   })
 
-  it('mirrors the fan offsets in RTL', () => {
-    carousel(four)
-    const ltr = screen.getAllByRole('article').map((a) => Number(a.dataset.revealFan))
-    cleanup()
-    carousel(four, true)
-    const rtl = screen.getAllByRole('article').map((a) => Number(a.dataset.revealFan))
-    expect(rtl).toEqual(ltr.map((v) => (v === 0 ? 0 : -v)))
-  })
-
-  it('RTL: the button labelled "Next" goes to the next project', () => {
-    carousel(four, true)
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-    expect(centre()).toBe(1)
+  it('leaves out empty deliverables and timeline', async () => {
+    const container = await show([offer(1, { deliverables: [], timelineEstimate: '' } as never)])
+    expect(container.querySelector('details ul')).toBeNull()
+    expect(container.querySelectorAll('details p')).toHaveLength(1)
   })
 })
 
@@ -147,7 +158,7 @@ describe('FramesExperience', () => {
         ] as never}
         heading="My experience"
         fullStoryLabel="Full story"
-        story={{ kicker: 'Kicker', heading: 'Story', ctaLabel: 'Read' }}
+        story={{ heading: 'Story', ctaLabel: 'Read' }}
       />,
     )
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
@@ -168,11 +179,10 @@ describe('HomeProcessRow', () => {
     expect(render(<HomeProcessRow steps={[]} heading="H" locale="en" />).container.innerHTML).toBe('')
   })
 
-  it('renders an ordered list labelled by the heading, capping columns at 5', () => {
+  it('renders an ordered list labelled by the heading', () => {
     render(<HomeProcessRow steps={steps(7)} heading="How" locale="en" />)
     const list = screen.getByRole('list', { name: 'How' })
     expect(list.tagName).toBe('OL')
-    expect(list.className).toContain('lg:grid-cols-5')
     expect(within(list).getAllByRole('listitem')).toHaveLength(7)
   })
 

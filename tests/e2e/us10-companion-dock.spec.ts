@@ -11,6 +11,15 @@ const isStillProject = (project: string): boolean =>
 
 async function waitForMascotTrigger(page: Page) {
   const trigger = page.locator('[data-companion-trigger]')
+  // Below 1280px he steps aside while words are under him; the corner button
+  // calls him back. Give him one look at the page before asking.
+  await expect(page.locator('[data-companion-dock]')).toBeAttached({ timeout: 25_000 })
+  if ((page.viewportSize()?.width ?? 1280) < 1280) {
+    await page.waitForTimeout(1_500)
+    if ((await page.locator('html').getAttribute('data-companion-aside')) === 'true') {
+      await page.locator('[data-companion-toggle]').click()
+    }
+  }
   await expect(trigger).toBeVisible({ timeout: 25_000 })
   return trigger
 }

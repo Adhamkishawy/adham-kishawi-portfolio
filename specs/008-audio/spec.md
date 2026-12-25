@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: In verification
+**Status**: Implemented
 
 **Input**: `docs/rnd/00-decisions.md`, "Voice" row: Adham's own recorded lines (~20–40 short reactions per language) plus free SFX; **muted by default; opt-in toggle**; long dialogue stays text bubbles; never put generated text in his voice. "Audio" row: raw Web Audio wrapper (or Howler). "Accessibility" row: no autoplay audio. Adham's mandate of 2026-12-23: finish every planned feature; his voice recordings come later.
 

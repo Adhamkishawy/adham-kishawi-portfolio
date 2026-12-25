@@ -129,9 +129,31 @@ function queryTokens(query: string): string[] {
   return meaningful.length > 0 ? meaningful : tokens
 }
 
-/** First alternative of `token` found in `text`, if any. */
+/** Arabic articles, joined particles and verb prefixes (`بتسعر` is a form of `سعر`). */
+const PROCLITICS = '(?:[وف]?(?:ال|بال|كال|لل|[بلكه]?[تينا]?))'
+
+/**
+ * True when `word` stands at the start of a word of `text`; an Arabic word may
+ * carry an article or a joined particle first. `whole` also requires it to end
+ * there. (Normalized words hold only letters and digits: safe in a RegExp.)
+ */
+function startsWordIn(text: string, word: string, whole = false): boolean {
+  return new RegExp(`(?:^| )${PROCLITICS}${word}${whole ? '(?= |$)' : ''}`, 'u').test(text)
+}
+
+/**
+ * First alternative of `token` found in `text`, if any. What the visitor typed
+ * may be part of a word ("script" finds TypeScript, "pri" finds pricing). A
+ * synonym we add on their behalf must start a word, and a short Latin one must
+ * be the word: otherwise "ai" would answer with "availability".
+ */
 function matchIn(text: string, token: string): string | undefined {
-  return alternatives(token).find((alt) => text.includes(alt))
+  const typed = new Set(baseForms(token))
+  return alternatives(token).find((alt) =>
+    typed.has(alt)
+      ? (alt.length >= 4 && text.includes(alt)) || startsWordIn(text, alt)
+      : startsWordIn(text, alt, /^[a-z0-9]{1,3}$/.test(alt)),
+  )
 }
 
 /** Share of query tokens an entry must match when no entry matches them all. */

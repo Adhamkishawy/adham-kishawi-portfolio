@@ -106,11 +106,13 @@ describe('submitContactMessage', () => {
     expect(mocks.create).not.toHaveBeenCalled()
   })
 
-  it.each(['en', 'ar'])('returns a localized retry time when rate limited (%s)', async (locale) => {
-    mocks.limit.mockResolvedValue({ allowed: false, retryAtMs: Date.now() + 1000 })
-    const result = await submitContactMessage(idle, form({ locale }))
-    expect(result).toMatchObject({ ok: false, code: 'RATE_LIMITED' })
-    expect((result as { retryAt?: string }).retryAt).toBeTruthy()
+  it('returns the retry time as an ISO instant when rate limited', async () => {
+    mocks.limit.mockResolvedValue({ allowed: false, retryAtMs: Date.parse('2026-12-12T13:05:00Z') })
+    expect(await submitContactMessage(idle, form())).toEqual({
+      ok: false,
+      code: 'RATE_LIMITED',
+      retryAt: '2026-12-12T13:05:00.000Z',
+    })
     expect(mocks.create).not.toHaveBeenCalled()
   })
 
@@ -130,6 +132,20 @@ describe('submitContactMessage', () => {
     })
     expect(mocks.create).not.toHaveBeenCalled()
   })
+
+  it.each(['emails', 'update'] as const)(
+    'never calls a saved message lost when %s fails afterwards',
+    async (step) => {
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      mocks[step].mockRejectedValue(new Error('down'))
+      const result = await submitContactMessage(idle, form())
+      expect(result).toEqual({
+        ok: true,
+        deliveryStatus: step === 'emails' ? 'not_delivered' : 'sent',
+        whatsappHref: 'https://wa.me/1',
+      })
+    },
+  )
 
   it('answers SERVICE_UNAVAILABLE when the store fails, without emailing', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})

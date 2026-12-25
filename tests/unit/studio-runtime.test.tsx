@@ -98,7 +98,7 @@ function page({ hero = false, route = ROUTE, withNoon = false } = {}) {
     <div data-studio-day><div id="host"></div>${vistas}</div>`
   route.forEach((id, i) => {
     document.querySelector<HTMLElement>(`[data-station-vista="${id}"]`)!.getBoundingClientRect = () =>
-      ({ top: 1000 + i * 1000 - window.scrollY, height: 400 }) as DOMRect
+      ({ top: 1000 + i * 1000 - window.scrollY, bottom: 1400 + i * 1000 - window.scrollY, height: 400 }) as DOMRect
   })
   if (hero) {
     const section = document.querySelector<HTMLElement>('[data-studio-hero]')!
@@ -194,7 +194,10 @@ describe('startStage', () => {
     expect(Number(stageView().style.opacity)).toBe(1)
     expect(pose('door').querySelectorAll('img')).toHaveLength(1)
     expect((pose('door').querySelector('.studio-figure-warm') as HTMLElement).style.maskImage).toContain('door')
-    expect(Number(pose('shelf').style.opacity)).toBeGreaterThan(0)
+    // He changes places only once the next pose can paint.
+    expect(Number(pose('shelf').style.opacity)).toBe(0)
+    pose('shelf').querySelector('img')!.dispatchEvent(new Event('load'))
+    expect(Number(pose('shelf').style.opacity)).toBe(1)
     expect(root.dataset.studioFigure).toBe('on')
 
     trigger().onToggle({ isActive: false })
@@ -202,6 +205,24 @@ describe('startStage', () => {
     expect(root.dataset.studioFigure).toBe('off')
     trigger().onToggle({ isActive: true })
     expect(stageView().style.visibility).toBe('visible')
+    stop()
+  })
+
+  it('on a phone the camera steps closer between the door and the end of the page', async () => {
+    setView(390, 844)
+    const stop = await stage(page(), ROUTE)
+    // The page ends 1 100 px after the door's vista (5000–5400).
+    const body = vi
+      .spyOn(document.body, 'getBoundingClientRect')
+      .mockImplementation(() => ({ bottom: 5950 - window.scrollY }) as DOMRect)
+    const scale = () => Number(/scale\(([\d.]+)\)/.exec($('.studio-stage-camera').style.transform)![1])
+    scrollTo(4778)
+    trigger().onRefresh()
+    const atTheDoor = scale()
+    scrollTo(5950 - 844)
+    trigger().onUpdate()
+    expect(scale()).toBeGreaterThan(atTheDoor * 1.2)
+    body.mockRestore()
     stop()
   })
 

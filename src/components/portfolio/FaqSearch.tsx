@@ -80,7 +80,7 @@ export default function FaqSearch({
   const whatsappHref = buildWhatsAppUrl(whatsappPhone, query.trim())
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-[inherit]">
       <form
         role="search"
         method="get"
@@ -88,7 +88,7 @@ export default function FaqSearch({
         // With JS the list already filters as you type; Enter must not reload.
         onSubmit={(event) => event.preventDefault()}
       >
-        <label htmlFor="faq-search-input" className="block text-sm font-medium text-muted">
+        <label htmlFor="faq-search-input" className="block font-medium text-ink">
           {labels.searchLabel}
         </label>
         <div className="relative mt-2">
@@ -107,7 +107,7 @@ export default function FaqSearch({
             placeholder={labels.placeholder}
             autoComplete="off"
             enterKeyHint="search"
-            className="min-h-11 w-full rounded-xl border border-ink-line/25 bg-surface ps-11 pe-12 text-ink placeholder:text-muted transition-colors focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-search-cancel-button]:hidden"
+            className="min-h-14 w-full rounded-xl border border-ink-line/25 bg-surface ps-11 pe-12 text-ink placeholder:text-muted transition-colors focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-search-cancel-button]:hidden"
           />
           {query !== '' && (
             // A link, so "clear" also works before hydration (back to the full list).
@@ -139,21 +139,21 @@ export default function FaqSearch({
       </form>
 
       {visibleGroups.map((group) => (
-        <section key={group.topicKey} aria-labelledby={`faq-topic-${group.topicKey}`}>
+        <section key={group.topicKey} aria-labelledby={`faq-topic-${group.topicKey}`} className="ledger">
           <h2
             id={`faq-topic-${group.topicKey}`}
-            className="font-[family-name:var(--font-display)] text-2xl font-medium"
+            className="ledger-heading"
           >
             {group.heading}
           </h2>
-          <div className="mt-6">
+          <div>
             <FaqList entries={group.entries} />
           </div>
         </section>
       ))}
 
       {isFiltering && totalMatches === 0 && (
-        <p className="studio-card p-6 text-muted">{labels.noMatches}</p>
+        <p className="text-lg text-muted">{labels.noMatches}</p>
       )}
 
       {isFiltering && (

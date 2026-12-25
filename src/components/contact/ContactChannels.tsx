@@ -23,40 +23,38 @@ export default async function ContactChannels({ contact, social }: ContactChanne
   ])
 
   return (
-    <section aria-labelledby="contact-channels-heading" data-reveal className="flex flex-col gap-4">
-      <h2 id="contact-channels-heading" className="text-xl font-medium">
+    <section aria-labelledby="contact-channels-heading">
+      <h2 id="contact-channels-heading" className="ledger-heading">
         {tChannels('title')}
       </h2>
 
-      <div className="studio-card flex flex-col gap-3 p-5 sm:p-6">
-        {contact.whatsappUrl ? (
-          <a
-            href={contact.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 w-fit items-center gap-2 rounded-md bg-accent px-5 font-medium text-on-accent underline-offset-4 hover:underline"
-          >
-            {tChannels('whatsapp')}
+      {contact.email ? (
+        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <a href={`mailto:${contact.email}`} className="finale-email">
+            <bdi dir="ltr">{contact.email}</bdi>
           </a>
-        ) : null}
+          <CopyEmailButton
+            email={contact.email}
+            label={tChannels('copyEmail')}
+            copiedLabel={tChannels('copied')}
+            variant="pill"
+          />
+        </div>
+      ) : null}
 
-        {contact.email ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <a
-              href={`mailto:${contact.email}`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-ink/25 px-4 text-sm underline-offset-4 hover:underline"
-            >
-              <bdi dir="ltr">{contact.email}</bdi>
-            </a>
-            <CopyEmailButton
-              email={contact.email}
-              label={tChannels('copyEmail')}
-              copiedLabel={tChannels('copied')}
-            />
-          </div>
-        ) : null}
+      {contact.whatsappUrl ? (
+        <a
+          href={contact.whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-12 items-center rounded-full border-[1.5px] border-ink-line/35 bg-surface px-6 text-base font-medium text-ink no-underline transition-colors duration-150 hover:border-accent hover:text-accent mt-5"
+        >
+          {tChannels('whatsapp')}
+        </a>
+      ) : null}
 
-        {/* WhatsApp and email already have their own buttons above. */}
+      {/* WhatsApp and email already have their own places above. */}
+      <div className="mt-6">
         <ContactLinks contact={contact} social={social} exclude={['email', 'whatsapp']} />
       </div>
 

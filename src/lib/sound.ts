@@ -228,6 +228,7 @@ let context: AudioContext | null = null
 let master: GainNode | null = null
 let noiseBuffer: AudioBuffer | null = null
 let gestureListening = false
+let watchingVisibility = false
 
 function audioContextClass(): typeof AudioContext | undefined {
   if (typeof window === 'undefined') return undefined
@@ -242,6 +243,13 @@ function audioContextClass(): typeof AudioContext | undefined {
  * browsers only allow audio to start inside a user gesture.
  */
 export function unlockSound(): void {
+  if (!watchingVisibility && typeof document !== 'undefined') {
+    watchingVisibility = true
+    // A hidden tab goes quiet at once, in the middle of a line too.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopVoice()
+    })
+  }
   const Ctx = audioContextClass()
   if (!Ctx) return
   if (!context) {
@@ -259,26 +267,40 @@ export function unlockSound(): void {
 
 /** Turning sound off puts the audio context to sleep (no idle CPU). */
 export function suspendSound(): void {
+  stopVoice()
   if (context && context.state === 'running') void context.suspend()
 }
 
 /**
  * With sound already on from an earlier visit, wait for the first click or key
- * press on the page before creating anything (no autoplay).
+ * press on the page before creating anything (no autoplay). A touch only counts
+ * as a gesture when the finger lifts, so it keeps listening until the context
+ * is really running.
  */
 export function armSoundOnFirstGesture(): () => void {
   if (typeof window === 'undefined' || gestureListening || context) return () => {}
   gestureListening = true
   const onGesture = () => {
-    cleanup()
-    if (readSoundOn()) unlockSound()
+    if (!readSoundOn()) return cleanup()
+    unlockSound()
+    if (!context || context.state === 'running') return cleanup()
+    const waiting = context
+    waiting.addEventListener(
+      'statechange',
+      () => {
+        if (waiting.state === 'running') cleanup()
+      },
+      { once: true },
+    )
   }
   const cleanup = () => {
     gestureListening = false
     window.removeEventListener('pointerdown', onGesture, true)
+    window.removeEventListener('pointerup', onGesture, true)
     window.removeEventListener('keydown', onGesture, true)
   }
   window.addEventListener('pointerdown', onGesture, true)
+  window.addEventListener('pointerup', onGesture, true)
   window.addEventListener('keydown', onGesture, true)
   return cleanup
 }
@@ -327,6 +349,15 @@ const voiceCache = new Map<string, Promise<AudioBuffer | null>>()
 /** The line playing now: a new line cuts it, so two lines never overlap. */
 let currentVoice: AudioBufferSourceNode | null = null
 
+function stopVoice(): void {
+  try {
+    currentVoice?.stop()
+  } catch {
+    // already ended
+  }
+  currentVoice = null
+}
+
 /** Play one of the companion's voice lines, if it exists for this locale. */
 export function playVoiceLine(id: string, locale: 'en' | 'ar'): void {
   if (!VOICE_LINES[id]?.includes(locale)) return
@@ -344,11 +375,7 @@ export function playVoiceLine(id: string, locale: 'en' | 'ar'): void {
   }
   void pending.then((buffer) => {
     if (!buffer || document.hidden || !readSoundOn()) return
-    try {
-      currentVoice?.stop()
-    } catch {
-      // already ended
-    }
+    stopVoice()
     const source = ctx.createBufferSource()
     source.buffer = buffer
     source.connect(out)

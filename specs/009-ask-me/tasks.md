@@ -26,3 +26,9 @@ Built on the `007b-alive-motion` branch on 2026-12-23. The commit for each task 
 - [X] T011 Add `tests/e2e/us11-ask-me.spec.ts`: `?q=` prefill and hand-off, search without JavaScript, instant filter and clear (both desktop locales) [6c28137]
 - [X] T012 CI green on GitHub (typecheck, lint, parity, unit, integration, the three e2e shards)
 - [X] T013 Merge to `master` with 007b
+
+## Phase 5: Repairs and Spec Kit close (2026-12-25)
+
+- [X] T014 Open the best answer's topic first and use proper Arabic plurals in the match count [b1c731e]
+- [X] T015 Match natural questions more safely [83e4dd1]
+- [X] T016 Write `plan.md`, `validation.md` and `checklists/requirements.md`

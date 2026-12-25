@@ -19,22 +19,14 @@ type ProjectCardProps = {
 }
 
 /**
- * Work index card (FR-004), redesigned 2026-12-16 (Feature 007 polish): the
- * screenshot sits CLEAN on top — no overlay, fixed 16:10 frame,
- * `object-fit: cover`, never mirrored (`dir="ltr"` frame) — and every word sits
- * below it on the paper card surface: category + year chips, the full title
- * (wraps, never truncated), the summary, the one-line outcome, the stack tags
- * and a visible "Read the case study" affordance.
+ * A project on the Work page (FR-004), hung like a print: the cover, then the
+ * title, what it is, what came out of it and the stack, on the page's own
+ * paper (globals.css → `.work-wall`, `.project-print`).
  *
- * The whole card is ONE link: the title anchor stretches over the card with
- * `::after`, so the accessible name is the title alone and the card shows the
- * focus ring (`:has(:focus-visible)`). Stack tags are plain text here (FR-016
- * only requires skill links on Home, Resume and the Case Study).
- *
- * Wide cards (the lone last card at 2 columns, or a single project) switch to a
- * side-by-side layout through the `@container/card` set on the grid item.
- *
- * Server component: no client JS.
+ * The title is the ONE link and its hit area covers the whole print, so the
+ * accessible name is the title alone. The cover never mirrors in Arabic
+ * (`dir="ltr"`). Stack names are plain text here (FR-016 only requires skill
+ * links on Home, Resume and the Case Study). Server component: no client JS.
  */
 export default async function ProjectCard({
   project,
@@ -47,29 +39,22 @@ export default async function ProjectCard({
   const href = `/work/${project.slug}`
 
   return (
-    <article
-      data-project-card={project.slug}
-      className="studio-card group/card flex h-full flex-col overflow-hidden wrap-anywhere has-[[data-card-link]:focus-visible]:outline-2 has-[[data-card-link]:focus-visible]:outline-offset-4 has-[[data-card-link]:focus-visible]:outline-accent @2xl/card:flex-row"
-    >
-      {/* Screenshot frame: LTR so the art is never mirrored in Arabic. */}
-      <div
-        dir="ltr"
-        className="relative aspect-[16/10] w-full shrink-0 overflow-hidden border-b border-ink-line/12 bg-bg @2xl/card:w-[56%] @2xl/card:self-stretch @2xl/card:border-e @2xl/card:border-b-0"
-      >
+    <article data-project-card={project.slug} className="project-print group">
+      {/* LTR so the art is never mirrored in Arabic. */}
+      <div dir="ltr" className="project-print-cover">
         {project.coverImage ? (
-          // eslint-disable-next-line @next/next/no-img-element
+          // eslint-disable-next-line @next/next/no-img-element -- CMS media URL, sized by CSS
           <img
             src={project.coverImage.src}
             alt={project.coverImage.alt}
             loading={eager ? 'eager' : 'lazy'}
             decoding="async"
-            className="size-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:scale-[1.025] motion-reduce:transition-none motion-reduce:group-hover/card:scale-100"
           />
         ) : (
           // No cover yet: a quiet sketched browser window on paper, decorative only.
           <div
             aria-hidden="true"
-            className="studio-paper-grain flex size-full items-center justify-center bg-[color-mix(in_srgb,var(--season-soft)_40%,var(--surface))] text-muted/40"
+            className="flex size-full items-center justify-center bg-[color-mix(in_srgb,var(--season-soft)_40%,var(--surface))] text-muted/40"
           >
             <svg
               viewBox="0 0 160 100"
@@ -92,70 +77,41 @@ export default async function ProjectCard({
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-5 sm:p-6 @2xl/card:justify-center">
-        <p className="flex flex-wrap items-center gap-2 text-xs font-medium">
-          <span className="inline-flex items-center rounded-full border border-ink-line/20 bg-bg px-2.5 py-1 text-ink">
-            {t(`categories.${project.category}`)}
-          </span>
-          {project.year ? (
-            <span className="inline-flex items-center rounded-full border border-ink-line/20 px-2.5 py-1 text-muted">
-              <BidiText text={project.year} />
-            </span>
-          ) : null}
-        </p>
-
-        <Heading className="font-[family-name:var(--font-display)] text-xl leading-snug font-semibold text-pretty text-ink sm:text-[1.375rem]">
-          <Link
-            href={href}
-            data-card-link
-            className="text-ink no-underline outline-hidden transition-colors after:absolute after:inset-0 after:z-[1] after:content-[''] group-hover/card:text-accent"
-          >
+      <div className="project-print-text mt-6 space-y-3">
+        <Heading className="project-print-title">
+          <Link href={href} data-card-link className="no-underline">
             {project.title}
           </Link>
         </Heading>
 
-        {project.summary ? <p className="leading-relaxed text-ink/85">{project.summary}</p> : null}
-
-        {project.outcomeHeadline ? (
-          <p className="flex gap-2 text-sm leading-relaxed text-muted">
-            <span
-              aria-hidden="true"
-              className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-accent"
-            />
-            <span>{project.outcomeHeadline}</span>
+        <div className="max-w-[60ch]">
+          {project.summary ? (
+            <p className="text-pretty text-lg leading-relaxed text-ink/90">
+              {project.summary}
+            </p>
+          ) : null}
+          {project.outcomeHeadline ? (
+            <p className="mt-3 leading-relaxed text-muted">{project.outcomeHeadline}</p>
+          ) : null}
+          {project.skills.length > 0 ? (
+            <ul className="mt-4 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-sm text-muted">
+              {project.skills.map((skill) => (
+                <li key={skill.slug}>
+                  <bdi>{skill.name}</bdi>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <p className="mt-5 flex flex-wrap items-baseline gap-x-5 gap-y-1">
+            <span className="project-print-cta">{t('readCaseStudy')}</span>
+            <span className="text-sm text-muted">{t(`categories.${project.category}`)}</span>
+            {project.year ? (
+              <span className="text-sm text-muted">
+                <BidiText text={project.year} />
+              </span>
+            ) : null}
           </p>
-        ) : null}
-
-        {project.skills.length > 0 ? (
-          <ul className="flex list-none flex-wrap gap-1.5 p-0">
-            {project.skills.map((skill) => (
-              <li
-                key={skill.slug}
-                className="rounded-md bg-ink/6 px-2 py-0.5 text-xs font-medium text-muted"
-              >
-                <bdi>{skill.name}</bdi>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-
-        <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-semibold text-accent">
-          <span className="underline-offset-4 group-hover/card:underline">{t('readCaseStudy')}</span>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 16 16"
-            width="15"
-            height="15"
-            className="shrink-0 transition-transform group-hover/card:translate-x-0.5 motion-reduce:transition-none rtl:rotate-180 rtl:group-hover/card:-translate-x-0.5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" />
-          </svg>
-        </span>
+        </div>
       </div>
     </article>
   )

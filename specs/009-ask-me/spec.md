@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: In verification
+**Status**: Implemented
 
 **Input**: `docs/rnd/00-decisions.md` row "Ask me": free, two-tier. **Tier 1** is an instant keyword search over Adham's FAQ (Arabic normalisation and Franco aliases). **No match → route straight to contact** (WhatsApp or the form, prefilled with the question). Tier 2 (an opt-in in-browser semantic model, ~118 MB) is not part of v1. Adham's mandate of 2026-12-23: finish every planned feature until the site is production ready.
 

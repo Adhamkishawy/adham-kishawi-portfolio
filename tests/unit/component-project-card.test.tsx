@@ -50,6 +50,7 @@ describe('ProjectCard', () => {
     expect(screen.queryByRole('img')).toBeNull()
     expect(screen.queryByRole('list')).toBeNull()
     expect(container.querySelector('bdi')).toBeNull()
-    expect(container.querySelector('.studio-paper-grain')!.getAttribute('aria-hidden')).toBe('true')
+    // The sketched stand-in for a missing cover is decoration.
+    expect(container.querySelector('.project-print-cover > div')!.getAttribute('aria-hidden')).toBe('true')
   })
 })

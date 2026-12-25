@@ -19,14 +19,6 @@ import {
   normalizeSeasonId,
   shouldRunAmbientParticles,
 } from '@/lib/seasons'
-import {
-  PERCH_IDS,
-  STUDIO_ASSET_MANIFEST,
-  STUDIO_SLOT_IDS,
-  isValidPerchId,
-  resolveStudioSlot,
-} from '@/lib/studio-assets'
-
 afterEach(() => {
   window.localStorage.clear()
   delete document.documentElement.dataset.ambientPaused
@@ -108,19 +100,6 @@ describe('shouldRunAmbientParticles state matrix (data-model §5)', () => {
         prefersReducedMotion: true,
       }),
     ).toBe(true)
-  })
-})
-
-describe('STUDIO_ASSET_MANIFEST & perches (T006)', () => {
-  it('registers every swappable slot with a valid canonical PerchId', () => {
-    for (const slotId of STUDIO_SLOT_IDS) {
-      const slot = resolveStudioSlot(slotId)
-      expect(slot).toBe(STUDIO_ASSET_MANIFEST[slotId])
-      expect(slot.altRole).toBe('decorative')
-      expect(isValidPerchId(slot.perchId)).toBe(true)
-    }
-    expect(PERCH_IDS).toHaveLength(10)
-    expect(isValidPerchId('unknown-perch')).toBe(false)
   })
 })
 

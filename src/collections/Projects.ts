@@ -6,6 +6,7 @@ import {
   combineTextValidations,
   normalizeSlug,
   trimToEmpty,
+  validateDecisionCount,
   validateAltPairOnPublish,
   validateAssetRef,
   validateHttpsUrl,
@@ -269,11 +270,12 @@ export const Projects: CollectionConfig = {
     }),
 
     // --- Optional narrative & visuals: hidden cleanly when empty (Q1) ---
-    // FR-007 part 4: at most 4 key decisions.
+    // FR-007 part 4: none, or 2 to 4 key decisions.
     {
       name: 'decisions',
       type: 'array',
       maxRows: 4,
+      validate: validateDecisionCount,
       labels: {
         singular: { en: 'Decision', ar: 'قرار' },
         plural: { en: 'Decisions', ar: 'القرارات' },

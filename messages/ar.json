@@ -77,7 +77,7 @@
   },
   "home": {
     "contactHeading": "كلّمني",
-    "contactFormLink": "ابعت رسالة من فورم التواصل",
+    "contactFormLink": "ابعتلي رسالة",
     "socialHeading": "حساباتي",
     "madeWithCoffee": "صُنع بالكثير من القهوة",
     "availability": {
@@ -86,10 +86,7 @@
       "unavailable": "مش واخد شغل جديد دلوقتي"
     },
     "featuredProjectsHeading": "أبرز المشاريع",
-    "featuredProjectsSubtitle": "نماذج مختارة في هندسة الويب والتجارب ثنائية اللغة",
     "exploreProject": "استكشف المشروع",
-    "prevProject": "المشروع السابق",
-    "nextProject": "المشروع التالي",
     "storyKicker": "وراء الكود",
     "storyHeading": "من ورق السكتش لقصة كل موقع ببنيه",
     "storyBody": "كل مشروع بيبدأ على مكتبي في القاهرة بالليل — رسم معماري، تجربة، وبناء واجهات طبيعية وسريعة بالعربي والإنجليزي.",
@@ -97,7 +94,7 @@
     "viewAllWork": "كل الشغل ({count})",
     "experienceHeading": "الخبرة",
     "experienceFullStory": "القصة كاملة",
-    "localTimeLabel": "القاهرة",
+    "localTimeLabel": "الساعة في القاهرة",
     "servicesHeading": "أقدر أساعدك إزاي",
     "viewAllServices": "شوف كل الخدمات",
     "testimonialsHeading": "العملاء بيقولوا إيه",
@@ -128,9 +125,11 @@
     "readCaseStudy": "اقرا دراسة الحالة"
   },
   "caseStudy": {
+    "nextProject": "المشروع التالي",
     "tldrHeading": "الزبدة",
     "clientLabel": "العميل",
     "ndaLabel": "العميل (بعقد سرية)",
+    "categoryLabel": "النوع",
     "yearLabel": "السنة",
     "durationLabel": "المدة",
     "roleLabel": "الدور",
@@ -150,9 +149,7 @@
     "learningsHeading": "اتعلمت إيه",
     "visualsHeading": "صور من المشروع",
     "previousProject": "المشروع السابق",
-    "nextProject": "المشروع التالي",
     "ctaHeading": "عايز نتايج زي دي؟",
-    "ctaBody": "احكيلي عن مشروعك، وهرد عليك خلال يومين شغل.",
     "backToWork": "ارجع لكل الشغل"
   },
   "about": {

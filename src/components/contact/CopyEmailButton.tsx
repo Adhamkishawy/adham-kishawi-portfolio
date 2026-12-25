@@ -90,7 +90,7 @@ export default function CopyEmailButton({
   const Icon = copied ? Check : Copy
 
   return (
-    <span className="inline-flex items-center">
+    <span className="print-hidden inline-flex items-center">
       <button type="button" onClick={copy} className={VARIANT_CLASS[variant]}>
         {variant === 'plain' ? null : <Icon aria-hidden="true" className="size-4 shrink-0" />}
         <span>{copied ? copiedLabel : label}</span>
