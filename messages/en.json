@@ -106,7 +106,8 @@
     "intentHeading": "What brings you here?",
     "intentHiring": "I'm hiring for a team",
     "intentClient": "I have a project in mind",
-    "intentBrowsing": "Just looking around"
+    "intentBrowsing": "Just looking around",
+    "intentLine": "Or start with <services>what I offer</services>, <story>my story</story> or <resume>the resume</resume>."
   },
   "work": {
     "title": "Work",
@@ -276,6 +277,13 @@
       "spring": "Spring",
       "summer": "Summer",
       "autumn": "Autumn"
+    },
+    "inCairo": {
+      "default": "Based in Cairo",
+      "winter": "Winter in Cairo",
+      "spring": "Spring in Cairo",
+      "summer": "Summer in Cairo",
+      "autumn": "Autumn in Cairo"
     }
   },
   "meta": {

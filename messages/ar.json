@@ -106,7 +106,8 @@
     "intentHeading": "إيه اللي جابك هنا؟",
     "intentHiring": "بادور على مطور لفريقي",
     "intentClient": "عندي مشروع في دماغي",
-    "intentBrowsing": "بستكشف وبس"
+    "intentBrowsing": "بستكشف وبس",
+    "intentLine": "أو ابدأ من <services>اللي بقدّمه</services>، أو <story>حكايتي</story>، أو <resume>السيرة الذاتية</resume>."
   },
   "work": {
     "title": "الأعمال",
@@ -276,6 +277,13 @@
       "spring": "الربيع",
       "summer": "الصيف",
       "autumn": "الخريف"
+    },
+    "inCairo": {
+      "default": "من القاهرة",
+      "winter": "الشتا في القاهرة",
+      "spring": "الربيع في القاهرة",
+      "summer": "الصيف في القاهرة",
+      "autumn": "الخريف في القاهرة"
     }
   },
   "meta": {
