@@ -160,6 +160,23 @@ describe('createFrostGlass engine', () => {
     e.instance.destroy()
   })
 
+  it('measures the canvas only when its size changes, never once per frame', () => {
+    let width = 300
+    const reads = vi.fn(() => width)
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: reads })
+    const e = engine({ sparkle: 1, growth: 0.4 })
+    run(100, 3000)
+    expect(e.calls.drawArrays.mock.calls.length).toBeGreaterThan(5)
+    expect(reads).toHaveBeenCalledOnce()
+
+    width = 420
+    env.ro[0]!.emit()
+    run(3100, 3400)
+    expect(reads).toHaveBeenCalledTimes(2)
+    expect(e.canvas.width).toBe(420 * Math.min(window.devicePixelRatio || 1, 2))
+    e.instance.destroy()
+  })
+
   it('melts under the pointer and refreezes', () => {
     const e = engine({ sparkle: 0, growth: 0.4, refreeze: 0.2 })
     run(100, 2000)
