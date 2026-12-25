@@ -154,7 +154,7 @@
     },
     {
       "slug": "git",
-      "name": { "en": "Git & GitHub", "ar": "Git وGitHub" },
+      "name": { "en": "Git & GitHub", "ar": "Git و GitHub" },
       "group": "platform",
       "sortOrder": 1
     }
