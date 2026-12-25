@@ -70,7 +70,7 @@ export function iscCover(iw: number, ih: number, fw: number, fh: number, z: numb
 }
 
 const ISC_CSS = `
-.isc-root { position: relative; width: 100%; overflow: hidden; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
+.isc-root { position: relative; width: 100%; overflow: hidden; }
 .isc-root *, .isc-root *::before, .isc-root *::after { box-sizing: border-box; }
 .isc-scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; }
 .isc-scroll::-webkit-scrollbar { display: none; }
@@ -79,7 +79,7 @@ const ISC_CSS = `
 .isc-grain { position: absolute; inset: 0; pointer-events: none; opacity: 0.35; background-image: radial-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px); background-size: 3px 3px; }
 .isc-header { position: absolute; inset-inline: 0; top: 0; height: 60px; display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding-inline: var(--isc-g); z-index: 60; }
 .isc-ch { font-size: 12px; letter-spacing: 0.06em; opacity: 0.88; font-weight: 600; transition: color 0.4s; }
-.isc-cta { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding-inline: 16px; border: 1.5px solid var(--accent); background: var(--accent); color: var(--on-accent); font-size: 13px; font-weight: 600; text-decoration: none; border-radius: 8px; box-shadow: 0 2px 10px color-mix(in srgb, var(--ink) 16%, transparent); transition: transform 0.25s cubic-bezier(.2,.8,.2,1), opacity 0.2s; }
+.isc-cta { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding-inline: 20px; border: 1.5px solid var(--accent); background: var(--accent); color: var(--on-accent); font-size: 13px; font-weight: 600; text-decoration: none; border-radius: 999px; transition: transform 0.25s cubic-bezier(.2,.8,.2,1), opacity 0.2s; }
 .isc-cta:hover, .isc-cta:focus-visible { transform: translateY(-1px); opacity: 0.94; }
 .isc-cta:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .isc-panel { position: absolute; left: 0; top: 0; transform-origin: 50% 0%; }
@@ -92,7 +92,7 @@ const ISC_CSS = `
 .isc-cap .isc-ghost { visibility: hidden; }
 .isc-caret { display: inline-block; width: 0.45em; height: 1em; margin-inline-start: 2px; vertical-align: -0.12em; background: var(--accent); animation: isc-blink 0.9s steps(1) infinite; }
 @keyframes isc-blink { 50% { opacity: 0; } }
-.isc-title { position: absolute; left: 0; top: 0; z-index: 5; margin: 0; font-family: var(--font-display); font-weight: 700; line-height: 1.04; letter-spacing: -0.02em; color: var(--surface); text-shadow: 0 2px 14px rgba(15, 20, 31, 0.55); white-space: nowrap; }
+.isc-title { position: absolute; left: 0; top: 0; z-index: 5; margin: 0; font-family: var(--font-display); font-weight: 700; line-height: 1.04; letter-spacing: -0.02em; color: #fffdf6; text-shadow: 0 2px 14px rgba(15, 20, 31, 0.55); white-space: nowrap; }
 .isc-title-ch { display: inline-block; }
 .isc-glow { position: absolute; left: 0; top: 0; border-radius: 9999px; background: radial-gradient(circle, color-mix(in srgb, var(--lamp) 42%, transparent) 0%, transparent 72%); pointer-events: none; }
 .isc-disc { position: absolute; left: 0; top: 0; border-radius: 50%; background: var(--accent); z-index: 40; pointer-events: none; }

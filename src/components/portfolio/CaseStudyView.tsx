@@ -18,6 +18,19 @@ type CaseStudyViewProps = {
 
 const SECTION_HEADING = 'ledger-heading'
 
+/** Keeps a hyphenated word ("multi-tenant") on one line wherever it has room. */
+function UnbrokenHyphens({ text }: { text: string }) {
+  return text.split(/([^\s-]+(?:-[^\s-]+)+)/).map((part, index) =>
+    index % 2 === 1 ? (
+      <span key={index} className="sm:whitespace-nowrap">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  )
+}
+
 /**
  * T036 (US1, FR-007): the fixed, skimmable 9-part case-study template.
  *
@@ -66,7 +79,7 @@ export default async function CaseStudyView({
   return (
     <article className="page-flow pt-10 sm:pt-16">
       <header>
-        <h1 className="case-title max-w-[18ch]">{study.title}</h1>
+        <h1 className="case-title max-w-[18ch]"><UnbrokenHyphens text={study.title} /></h1>
         <p className="mt-6 max-w-[48ch] text-xl leading-relaxed text-pretty text-muted sm:text-2xl sm:leading-relaxed">
           {study.outcomeHeadline}
         </p>
@@ -86,7 +99,7 @@ export default async function CaseStudyView({
               alt={study.coverImage.alt}
               decoding="async"
               fetchPriority="high"
-              className="aspect-[16/9] w-full sm:aspect-[2/1] object-cover object-top"
+              className="aspect-[16/10] w-full object-cover"
             />
           </div>
           {coverTwin?.caption ? (
@@ -100,7 +113,7 @@ export default async function CaseStudyView({
         <h2 id="case-tldr-heading" className="sr-only">
           {t('tldrHeading')}
         </h2>
-        <dl className="grid grid-cols-2 gap-x-10 gap-y-6 lg:grid-cols-[1.6fr_auto_1fr_1fr_1.2fr]">
+        <dl className="grid grid-cols-2 gap-x-10 gap-y-6 lg:grid-cols-3">
           {fact(t('categoryLabel'), tWork(`categories.${study.category}`))}
           {fact(study.isNda ? t('ndaLabel') : t('clientLabel'), study.clientOrContext)}
           {fact(t('yearLabel'), study.year)}

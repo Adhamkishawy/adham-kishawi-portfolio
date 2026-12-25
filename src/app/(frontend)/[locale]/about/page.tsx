@@ -123,6 +123,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
             </h2>
             <InkwellScrollComic
               locale={locale}
+              height="min(82svh, 760px, max(580px, 72vw))"
               name={s.owner.name}
               chapterPrefix={t('comic.chapterPrefix')}
               scrollHint={t('comic.scrollHint')}
@@ -196,14 +197,16 @@ export default async function AboutPage({ params }: AboutPageProps) {
           {/* "My bookshelf / مكتبتي": the real books Adham reads, as spines.
               Omitted entirely while no book is published. */}
           {books.length > 0 ? (
-            <section id="bookshelf" aria-labelledby="bookshelf-heading" data-reveal>
+            <section id="bookshelf" aria-labelledby="bookshelf-heading" className="ledger" data-reveal>
+              <div>
               <h2 id="bookshelf-heading" className="ledger-heading">
                 <SplitWords text={t('bookshelf.heading')} />
               </h2>
               <p data-reveal-lead className="mt-3 max-w-[56ch] text-lg leading-relaxed text-muted">
                 {t('bookshelf.subtitle')}
               </p>
-              <div data-reveal-lead className="mt-8">
+              </div>
+              <div data-reveal-lead>
                 <Bookshelf
                   books={books}
                   isRtl={locale === 'ar'}

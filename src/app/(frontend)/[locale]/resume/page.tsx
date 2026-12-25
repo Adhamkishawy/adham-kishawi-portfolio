@@ -99,7 +99,7 @@ export default async function ResumePage({ params }: ResumePageProps) {
               left out of the printed page. */}
           <PageIntro station="shelf" title={s.owner.name} lead={s.owner.role}>
             <p className="sr-only">{t('title')}</p>
-            <ul className="mt-4 flex list-none flex-wrap gap-x-5 gap-y-1 p-0 text-sm">
+            <ul className="mt-4 flex max-w-[30rem] list-none flex-wrap gap-x-5 p-0 text-sm">
               {s.contact.email ? (
                 <li>
                   <a

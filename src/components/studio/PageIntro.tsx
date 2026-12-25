@@ -22,7 +22,7 @@ interface PageIntroProps {
  */
 const CORNER: Record<Exclude<StationId, 'desk'>, { fx: number; fy: number; zoom: number }> = {
   monitor: { fx: 0.27, fy: 0.56, zoom: 1.3 },
-  shelf: { fx: 0.43, fy: 0.56, zoom: 1.3 },
+  shelf: { fx: 0.4, fy: 0.56, zoom: 1.3 },
   board: { fx: 0.56, fy: 0.5, zoom: 1.34 },
   frames: { fx: 0.69, fy: 0.5, zoom: 1.34 },
   door: { fx: 0.83, fy: 0.56, zoom: 1.3 },

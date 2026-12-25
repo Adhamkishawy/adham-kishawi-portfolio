@@ -2033,7 +2033,7 @@
 
   .page-intro-lead {
     margin-block-start: clamp(0.85rem, 1.6vw, 1.35rem);
-    max-inline-size: 44ch;
+    max-inline-size: 38ch;
     font-size: clamp(1.0625rem, 0.98rem + 0.4vw, 1.3rem);
     line-height: 1.55;
     color: var(--muted);
@@ -2104,11 +2104,11 @@
       inset: 0;
       background-image: linear-gradient(
         to var(--to),
-        var(--bg) 34%,
-        color-mix(in srgb, var(--bg) 90%, transparent) 42%,
-        color-mix(in srgb, var(--bg) 52%, transparent) 52%,
-        color-mix(in srgb, var(--bg) 16%, transparent) 62%,
-        transparent 70%
+        var(--bg) 38%,
+        color-mix(in srgb, var(--bg) 90%, transparent) 48%,
+        color-mix(in srgb, var(--bg) 52%, transparent) 56%,
+        color-mix(in srgb, var(--bg) 16%, transparent) 65%,
+        transparent 73%
       );
     }
   }
@@ -2238,10 +2238,6 @@
 
     .work-wall > :first-child:nth-last-child(odd) {
       grid-column: 1 / -1;
-    }
-
-    .work-wall > :first-child:nth-last-child(odd) .project-print-cover {
-      aspect-ratio: 16 / 9;
     }
 
     .work-wall > :first-child:nth-last-child(odd) .project-print-text {
@@ -2688,8 +2684,6 @@
     --back-seam: color-mix(in srgb, var(--brown) 9%, transparent);
     --plank-shadow: color-mix(in srgb, #2a1a0e 22%, transparent);
     position: relative;
-    max-inline-size: 54rem;
-    margin-inline: auto;
     border: 0.75rem solid var(--wood);
     border-block-end-width: 1rem;
     border-radius: 0.375rem;
