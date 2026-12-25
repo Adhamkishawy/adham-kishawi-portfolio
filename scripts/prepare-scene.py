@@ -191,3 +191,34 @@ if os.path.exists(f'{ART}outside-dawn.png'):
     up = np.flip(calm(tall[2:60], 0, HOUSE_TOP), 0)
     up[..., 3] = 255
     save(Image.fromarray(np.concatenate([up, tall], 0).clip(0, 255).astype(np.uint8), 'RGBA'), 'house', 2688)
+
+
+# The Home bookcase (feature 010 US2) is built from this same painting: its back
+# board, its plank and the cloth of one of its books, made to repeat.
+bk = Image.open(f'{ART}bookcase.png').convert('RGB')
+
+
+def mirrored(im, both=False):
+    w, h = im.size
+    out = Image.new('RGB', (w * 2, h * (2 if both else 1)))
+    for i in (0, 1):
+        for j in range(2 if both else 1):
+            c = im.transpose(Image.FLIP_LEFT_RIGHT) if i else im
+            out.paste(c.transpose(Image.FLIP_TOP_BOTTOM) if j else c, (i * w, j * h))
+    return out
+
+
+def even(im, keep=.45):
+    """Keep the paper grain, calm the large light changes so a repeat never shows."""
+    a = np.asarray(im).astype(np.float32)
+    low = np.asarray(im.filter(ImageFilter.GaussianBlur(24))).astype(np.float32)
+    return Image.fromarray(np.clip(a - low * (1 - keep) + a.mean((0, 1)) * (1 - keep), 0, 255).astype(np.uint8))
+
+
+back = even(bk.crop((386, 1014, 443, 1088)), .12)
+save(mirrored(back.resize((back.width * 3, back.height * 3), Image.LANCZOS), True), 'shelf-back', q=80)
+plank = bk.crop((206, 950, 426, 971))
+save(mirrored(plank.resize((plank.width * 3, plank.height * 3), Image.LANCZOS)), 'shelf-plank', q=84)
+cloth = np.asarray(bk.crop((213, 836, 236, 922)).convert('L').resize((92, 344), Image.LANCZOS)).astype(np.float32)
+cloth = np.clip(cloth / np.percentile(cloth, 92), 0, 1) * 255
+save(Image.fromarray(cloth.astype(np.uint8)).convert('RGB'), 'book-cloth', q=84)

@@ -6,7 +6,6 @@ import FeaturedWork from '@/components/studio/FeaturedWork'
 import FramesExperience from '@/components/studio/FramesExperience'
 import HomeProcessRow from '@/components/studio/HomeProcessRow'
 import HomeServices from '@/components/studio/HomeServices'
-import HomeSkills from '@/components/studio/HomeSkills'
 import InkFilters from '@/components/studio/InkFilters'
 import InkWords from '@/components/studio/InkWords'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
@@ -88,27 +87,6 @@ describe('FeaturedWork', () => {
     expect(screen.getByText('Summary one')).toBeTruthy()
     expect(container.querySelector('img')).toBeNull()
     expect(container.textContent).not.toContain('2025')
-  })
-})
-
-describe('HomeSkills', () => {
-  it('groups the skills and links each one to its work', () => {
-    render(
-      <HomeSkills
-        groups={
-          [
-            { slug: 'fe', name: 'Frontend', skills: [{ slug: 'react', name: 'React' }] },
-            { slug: 'be', name: 'Backend', skills: [{ slug: 'node', name: 'Node.js' }] },
-          ] as never
-        }
-      />,
-    )
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
-      'Frontend',
-      'Backend',
-    ])
-    expect(screen.getByRole('link', { name: 'React' }).getAttribute('href')).toBe('/work?skill=react')
-    expect(screen.getByRole('link', { name: 'Node.js' }).getAttribute('href')).toBe('/work?skill=node')
   })
 })
 

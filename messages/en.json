@@ -101,6 +101,84 @@
     "testimonialProjectLabel": "Related project:",
     "skillsHeading": "Skills",
     "welcomeHeading": "Come in, this is where I work",
+    "bookcase": {
+      "lead": "Every skill has its book, next to the ones I really read. Pick any and it opens in front of you.",
+      "skillsLabel": "Skills",
+      "booksLabel": "Books I read",
+      "usedIn": "I used it in",
+      "allWork": "All the work done with it",
+      "noWork": "No published project here uses it yet.",
+      "favorite": "One of my favourites",
+      "alsoByAuthor": "Also by this author on my shelf",
+      "fromShelf": "From the books on my shelf",
+      "published": "First published",
+      "noDemo": "This one shows in the work itself.",
+      "close": "Put the book back",
+      "demos": {
+        "pages": {
+          "title": "The same page, both languages",
+          "body": "Turn the paper: direction, text and buttons turn with it, not just the words."
+        },
+        "state": {
+          "title": "Only what changed is redrawn",
+          "body": "Press any cup: that one alone is drawn again, which is how a page stays quick.",
+          "cup": "Cup"
+        },
+        "types": {
+          "title": "Mistakes show before a visitor sees them",
+          "body": "The price has to be a number. Try something else.",
+          "free": "free",
+          "right": "Right: this is a number.",
+          "wrong": "Not a number, so the code won't pass."
+        },
+        "layout": {
+          "title": "One design for every screen",
+          "body": "From a phone to a wide desk screen, the same page arranges itself.",
+          "width": "Screen width"
+        },
+        "dashboard": {
+          "title": "Write it here, read it there",
+          "body": "The owner changes the words from the dashboard, with no developer.",
+          "field": "Page title",
+          "start": "Winter offer is on"
+        },
+        "server": {
+          "title": "A question goes in, an answer comes out",
+          "body": "The server takes the request, checks it and replies.",
+          "request": "I'd like to book a visit",
+          "answer": "Request {n} received",
+          "send": "Send the request"
+        },
+        "query": {
+          "title": "Ask the data directly",
+          "body": "This question looks through the projects published here.",
+          "all": "All",
+          "none": "No results"
+        },
+        "edge": {
+          "title": "Answered from the nearest place",
+          "body": "The site runs in many centres around the world, so each visitor gets the closest one.",
+          "answer": "Answered from {city}",
+          "cities": [
+            "London",
+            "Cairo",
+            "Tokyo",
+            "New York"
+          ]
+        },
+        "history": {
+          "title": "Every step is kept",
+          "body": "If something breaks, the version before it is back in a moment.",
+          "steps": [
+            "Layout",
+            "Colour",
+            "Final"
+          ],
+          "page": "The page",
+          "button": "Book"
+        }
+      }
+    },
     "intentHeading": "What brings you here?",
     "intentHiring": "I'm hiring for a team",
     "intentClient": "I have a project in mind",
@@ -165,11 +243,7 @@
     "bookshelf": {
       "heading": "My bookshelf",
       "subtitle": "I read a lot, mostly Arabic fiction, and Ahmed Khaled Tawfik above all. These are some of the books on my shelf.",
-      "shelfLabel": "Books on my shelf",
-      "hint": "Pick a book to take it off the shelf. On a keyboard, the arrow keys move along the shelf and Escape puts the book back.",
-      "favorite": "One of my favourites",
-      "published": "First published",
-      "close": "Put the book back"
+      "link": "Open the bookcase in the studio"
     },
     "comic": {
       "sectionHeading": "How a build unfolds",

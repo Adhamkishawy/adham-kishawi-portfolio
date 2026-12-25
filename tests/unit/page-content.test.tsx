@@ -63,7 +63,6 @@ vi.mock('@/components/studio/PageFinale', () => stubbed('finale'))
 vi.mock('@/components/ui/inkwell-scroll-comic', () => stubbed('comic'))
 vi.mock('@/components/contact/ContactForm', () => stubbed('form'))
 vi.mock('@/components/contact/ContactChannels', () => stubbed('channels'))
-vi.mock('@/components/portfolio/Bookshelf', () => stubbed('bookshelf'))
 vi.mock('@/components/portfolio/TimelineList', () => stubbed('timeline'))
 vi.mock('@/components/portfolio/SkillBadgeList', () => stubbed('skills'))
 vi.mock('@/components/portfolio/FaqSearch', () => stubbed('faqsearch'))
@@ -172,7 +171,7 @@ describe('about', () => {
     for (const id of ['story', 'values', 'languages', 'experience', 'education', 'bookshelf'])
       expect(container.querySelector(`#${id}-heading`), id).toBeTruthy()
     expect(stubProps(container, 'timeline')).toHaveLength(2)
-    expect(stubProps(container, 'bookshelf')[0].isRtl).toBe(true)
+    expect(container.querySelector('#bookshelf a')!.getAttribute('href')).toBe('/#skills')
   })
 
   it('skips empty profile blocks and an empty experience list', async () => {

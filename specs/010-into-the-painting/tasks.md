@@ -18,9 +18,9 @@
 
 ## Phase 3: User Story 2 - His bookcase (P2)
 
-- [ ] T011 [US2] Skill books: what the dashboard provides and the demos to try, in src/lib/bookcase.ts
-- [ ] T012 [US2] Bookcase section on Home in src/components/studio/HomeBookcase.tsx
-- [ ] T013 [US2] Unit and e2e tests; About links to the bookcase
+- [X] T011 [US2] Skill books: what the dashboard provides and the demos to try, in src/lib/bookcase.ts
+- [X] T012 [US2] Bookcase section on Home in src/components/studio/HomeBookcase.tsx
+- [X] T013 [US2] Unit and e2e tests; About links to the bookcase
 
 ## Phase 4: User Story 3 - Ink lettering (P2)
 

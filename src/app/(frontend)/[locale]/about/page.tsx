@@ -5,13 +5,13 @@ import { notFound } from 'next/navigation'
 
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
-import Bookshelf from '@/components/portfolio/Bookshelf'
 import Paragraphs from '@/components/portfolio/Paragraphs'
 import TimelineList from '@/components/portfolio/TimelineList'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import SplitWords from '@/components/studio/SplitWords'
 import InkwellScrollComic from '@/components/ui/inkwell-scroll-comic'
 import PageIntro from '@/components/studio/PageIntro'
+import { Link } from '@/i18n/navigation'
 import { routing } from '@/i18n/routing'
 import { getPublicAboutProfileSafe } from '@/lib/content/about'
 import { getPublishedBooksSafe } from '@/lib/content/books'
@@ -194,7 +194,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
             </section>
           ) : null}
 
-          {/* "My bookshelf / مكتبتي": the real books Adham reads, as spines.
+          {/* The bookcase itself stands in the Home studio (specs/010); this leads to it.
               Omitted entirely while no book is published. */}
           {books.length > 0 ? (
             <section id="bookshelf" aria-labelledby="bookshelf-heading" className="ledger" data-reveal>
@@ -206,19 +206,11 @@ export default async function AboutPage({ params }: AboutPageProps) {
                 {t('bookshelf.subtitle')}
               </p>
               </div>
-              <div data-reveal-lead>
-                <Bookshelf
-                  books={books}
-                  isRtl={locale === 'ar'}
-                  labels={{
-                    shelf: t('bookshelf.shelfLabel'),
-                    hint: t('bookshelf.hint'),
-                    favorite: t('bookshelf.favorite'),
-                    published: t('bookshelf.published'),
-                    close: t('bookshelf.close'),
-                  }}
-                />
-              </div>
+              <p data-reveal-lead className="self-end">
+                <Link href="/#skills" className="station-link text-lg">
+                  {t('bookshelf.link')}
+                </Link>
+              </p>
             </section>
           ) : null}
         </div>

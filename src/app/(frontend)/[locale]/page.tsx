@@ -16,11 +16,14 @@ import { routing } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import CairoClock from '@/components/CairoClock'
 import CopyEmailButton from '@/components/contact/CopyEmailButton'
+import type { BookcaseTexts } from '@/components/studio/bookcase-texts'
 import FramesExperience from '@/components/studio/FramesExperience'
+import HomeBookcase from '@/components/studio/HomeBookcase'
 import HomeProcessRow from '@/components/studio/HomeProcessRow'
 import HomeServices from '@/components/studio/HomeServices'
-import HomeSkills from '@/components/studio/HomeSkills'
+import { bookVolumes, shelfProjects, skillShelves } from '@/lib/bookcase'
 import { getPublicAboutProfileSafe } from '@/lib/content/about'
+import { getPublishedBooksSafe } from '@/lib/content/books'
 import { selectHomeExperience } from '@/lib/content/content-mappers'
 import { getFeaturedProjectsSafe, getPublishedProjectsSafe } from '@/lib/content/projects'
 import { getHomeServicesSafe, getPublishedProcessStepsSafe } from '@/lib/content/services'
@@ -44,7 +47,7 @@ type HomePageProps = {
  * inline-start side while the room and Adham stand on the other. Every
  * section after the welcome is a station of the room
  * (`data-station`), opened by its painted vista. In page order: featured work
- * → monitor (his screen shows the project being read), skills → shelf,
+ * → monitor (his screen shows the project being read), his bookcase (skills and books) → shelf,
  * services + process → board, experience + story → frames (the story teaser
  * alone while no experience is published), contact → door. The footer's links
  * stand on the painted floor.
@@ -85,6 +88,7 @@ export default async function HomePage({ params }: HomePageProps) {
     processSteps,
     skillGroups,
     timeline,
+    books,
   ] = await Promise.all([
     getPublicAboutProfileSafe(locale),
     getFeaturedProjectsSafe(locale),
@@ -93,6 +97,7 @@ export default async function HomePage({ params }: HomePageProps) {
     getPublishedProcessStepsSafe(locale),
     getPublishedSkillGroupsSafe(locale),
     getPublishedTimelineSafe(locale),
+    getPublishedBooksSafe(locale),
   ])
   // The frames station: the compact experience timeline when there is one,
   // otherwise the illustrated-story teaser alone.
@@ -199,8 +204,17 @@ export default async function HomePage({ params }: HomePageProps) {
                   <h2 id="skills-heading" className="station-heading">
                     <SplitWords text={t('skillsHeading')} />
                   </h2>
-                  <div className="mt-8 sm:mt-10">
-                    <HomeSkills groups={skillGroups} />
+                  <p data-reveal-lead className="mt-4 max-w-[46ch] text-pretty text-lg leading-relaxed text-muted">
+                    {t('bookcase.lead')}
+                  </p>
+                  <div data-reveal-item className="mt-7">
+                    <HomeBookcase
+                      shelves={skillShelves(skillGroups, allProjects)}
+                      books={bookVolumes(books)}
+                      projects={shelfProjects(allProjects)}
+                      locale={locale}
+                      texts={t.raw('bookcase') as BookcaseTexts}
+                    />
                   </div>
                 </section>
               </div>
