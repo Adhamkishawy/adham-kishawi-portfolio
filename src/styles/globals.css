@@ -2625,7 +2625,6 @@
 
   .open-book::backdrop {
     background: rgb(30 21 14 / 0.62);
-    animation: ink-in 320ms ease-out;
   }
 
   .bk {
@@ -2916,6 +2915,10 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .open-book::backdrop {
+      animation: ink-in 320ms ease-out;
+    }
+
     .demo-pop {
       animation: pop-up 620ms cubic-bezier(0.3, 1.2, 0.5, 1) 980ms backwards;
     }

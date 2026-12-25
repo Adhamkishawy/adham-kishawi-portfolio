@@ -70,7 +70,10 @@ for (const locale of ['en', 'ar'] as const) {
 
     await books(page).first().click()
     await expect(page.getByRole('dialog')).toBeVisible()
-    // A click beside the book puts it back too.
+    // A click beside the book puts it back too (once it has flown past the edge).
+    await page
+      .locator('dialog')
+      .evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)))
     await page.mouse.click(8, 450)
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await page.context().close()
