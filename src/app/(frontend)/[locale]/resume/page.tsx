@@ -7,6 +7,7 @@ import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
 import EmptyCollectionNotice from '@/components/portfolio/EmptyCollectionNotice'
 import Paragraphs from '@/components/portfolio/Paragraphs'
+import PrintCvButton from '@/components/portfolio/PrintCvButton'
 import SkillBadgeList from '@/components/portfolio/SkillBadgeList'
 import TimelineList from '@/components/portfolio/TimelineList'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
@@ -151,7 +152,10 @@ export default async function ResumePage({ params }: ResumePageProps) {
               ) : null}
             </ul>
 
-            <p className="mt-4 text-sm text-muted print-hidden">{t('printHint')}</p>
+            <div className="mt-5 print-hidden">
+              <PrintCvButton label={t('savePdf')} />
+              <p className="text-sm text-muted [html[data-js]_&]:hidden">{t('printHint')}</p>
+            </div>
 
             {/* Optional ATS-friendly PDFs (screen-only; the printed page IS the CV). */}
             {profile?.cvPdfEn || profile?.cvPdfAr ? (

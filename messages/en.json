@@ -212,7 +212,8 @@
     "skillsHeading": "Skills",
     "downloadEn": "Download CV (English)",
     "downloadAr": "Download CV (Arabic)",
-    "printHint": "Tip: use your browser's print dialog to save this page as a PDF."
+    "printHint": "Tip: use your browser's print dialog to save this page as a PDF.",
+    "savePdf": "Save as PDF"
   },
   "faq": {
     "title": "FAQ",
