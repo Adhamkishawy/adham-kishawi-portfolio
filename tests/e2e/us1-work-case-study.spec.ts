@@ -132,7 +132,7 @@ test.describe('Home overview', () => {
     // Up to 3 featured case studies, linked to their detail pages.
     await expect(page.locator('#featured-work article')).toHaveCount(3)
     for (const slug of ['case-alpha', 'case-beta', 'case-gamma']) {
-      await expect(page.locator(`#featured-work a[href="/en/work/${slug}"]`).first()).toBeVisible()
+      await expect(page.locator(`#featured-work a[href="/en/work/${slug}"]`)).toHaveCount(1)
     }
     await expect(
       page.locator('#featured-work a[href="/en/work"]', { hasText: /^All work \(\d+\)$/ }),

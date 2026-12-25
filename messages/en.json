@@ -179,6 +179,22 @@
         }
       }
     },
+    "board": {
+      "open": "Unfold it",
+      "close": "Pin it back",
+      "includes": "What you get",
+      "idealFor": "Good for",
+      "time": "Time",
+      "steps": "How we'll work",
+      "all": "All services",
+      "talk": "Talk to me about it"
+    },
+    "monitor": {
+      "open": "Explore the project",
+      "next": "Next project",
+      "previous": "Previous project",
+      "pick": "Choose a project"
+    },
     "intentHeading": "What brings you here?",
     "intentHiring": "I'm hiring for a team",
     "intentClient": "I have a project in mind",

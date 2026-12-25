@@ -153,7 +153,7 @@ test('film the companion', async ({ browser }) => {
   })
 
   await scene(browser, 'work-rtl', { width: 1280, height: 800 }, async (page) => {
-    await page.goto('/ar/work', { waitUntil: 'load', timeout: 120_000 })
+    await page.goto('/ar/services', { waitUntil: 'load', timeout: 120_000 })
     await page.waitForSelector('[data-companion-trigger]', { timeout: 60_000 })
     await page.waitForTimeout(20_000)
   })

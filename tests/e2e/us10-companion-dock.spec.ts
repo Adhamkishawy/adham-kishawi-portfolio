@@ -81,7 +81,7 @@ test.describe('Feature 007 v2 — Living painted companion & branching tour', ()
       expect(overflow).toBe(false)
     }
 
-    await page.goto(`/${locale}/work`, { waitUntil: 'load' })
+    await page.goto(`/${locale}/services`, { waitUntil: 'load' })
     const { trigger, dialog } = await openTourDialog(page)
     const spriteBox = trigger.locator('.mascot-sprite-box')
     await expect(spriteBox).toHaveAttribute('dir', 'ltr')
@@ -155,7 +155,7 @@ test.describe('Feature 007 v2 — Living painted companion & branching tour', ()
         failedWebps.push(`${res.status()} ${url}`)
       }
     })
-    await page.goto(`/${locale}/work`, { waitUntil: 'load' })
+    await page.goto(`/${locale}/services`, { waitUntil: 'load' })
     const trigger = await waitForMascotTrigger(page)
     // The dock mounts in the still corner and switches to living a moment later.
     await expect(page.locator('[data-companion-dock]')).toHaveAttribute('data-companion-mode', 'living')
@@ -326,7 +326,7 @@ test.describe('Feature 007 v2 — Living painted companion & branching tour', ()
     test(`axe: open tour dialog passes WCAG scan (${appearance})`, async ({ page }) => {
       const locale = localeOf(test.info().project.name)
       await page.addInitScript(seedStoredAppearance, appearance)
-      await page.goto(`/${locale}/work`, { waitUntil: 'load' })
+      await page.goto(`/${locale}/services`, { waitUntil: 'load' })
       await openTourDialog(page)
 
       const violations = await scanSeriousViolations(page)

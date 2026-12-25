@@ -279,3 +279,61 @@ export function project(point: Point3, camera: Point3, lens: number) {
   const scale = lens / Math.max(1, camera.z - point.z)
   return { x: (point.x - camera.x) * scale, y: (point.y - camera.y) * scale, scale }
 }
+
+// ---------------------------------------------------------------------------
+// Objects that carry the page's content (specs/012-room-objects)
+// ---------------------------------------------------------------------------
+
+export type RoomObjectId = 'screen' | 'board' | 'frames'
+
+/** Where an object hangs or stands: centre, width and depth, in world units. */
+export type RoomObject = Point3 & { w: number; h: number }
+
+export const ROOM_OBJECTS: Readonly<Record<RoomObjectId, RoomObject>> = {
+  /** The glass of the monitor on his desk. */
+  screen: {
+    x: FURNITURE.desk.x + (DESK_SCREEN.x + DESK_SCREEN.w / 2 - 0.5) * FURNITURE.desk.w,
+    y: FLOOR_Y - FURNITURE.desk.h * (1 - DESK_SCREEN.y - DESK_SCREEN.h / 2),
+    z: FURNITURE.desk.z,
+    w: DESK_SCREEN.w * FURNITURE.desk.w,
+    h: DESK_SCREEN.h * FURNITURE.desk.h,
+  },
+  /** The cork board and the frames on the wall, between the bookcase and the door. */
+  board: { x: 1846, y: 836, z: 3, w: 340, h: 250 },
+  frames: { x: 2222, y: 836, z: 3, w: 330, h: 270 },
+}
+
+/** An element's box on screen: centre in px from the frame's top left, and width. */
+export type ScreenBox = { cx: number; cy: number; w: number }
+
+/** The one camera from which `object` covers `box` exactly. */
+export function objectCamera(object: RoomObject, box: ScreenBox, fw: number, fh: number, lens: number): Point3 {
+  const scale = Math.max(1e-3, box.w / object.w)
+  return {
+    x: object.x - (box.cx - fw / 2) / scale,
+    y: object.y - (box.cy - fh / 2) / scale,
+    z: object.z + lens / scale,
+  }
+}
+
+/**
+ * What keeps an element on its object while the camera is elsewhere: move its
+ * centre by (x, y) px and scale it about that centre. Null when the object is
+ * behind the camera.
+ */
+export function objectShift(
+  object: RoomObject,
+  box: ScreenBox,
+  camera: Point3,
+  fw: number,
+  fh: number,
+  lens: number,
+): { x: number; y: number; scale: number } | null {
+  if (camera.z - object.z < 40) return null
+  const at = project(object, camera, lens)
+  return {
+    x: fw / 2 + at.x - box.cx,
+    y: fh / 2 + at.y - box.cy,
+    scale: (object.w * at.scale) / Math.max(1, box.w),
+  }
+}

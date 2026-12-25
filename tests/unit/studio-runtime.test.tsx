@@ -242,6 +242,64 @@ describe('startStage', () => {
     stop()
   })
 
+  it('comes in on an object until the page rests on it, then steps back', async () => {
+    const host = page()
+    const day = $('[data-studio-day]')
+    day.insertAdjacentHTML(
+      'beforeend',
+      '<section data-station="board" data-room-object="board"><h2>Services</h2><div data-room-anchor><a href="#x">note</a></div></section>',
+    )
+    const section = $('[data-room-object]')
+    const anchor = $('[data-room-anchor]')
+    const place = (node: HTMLElement, top: number, height: number) => {
+      node.getBoundingClientRect = () =>
+        ({ left: 100, width: 1000, top: top - window.scrollY, height, bottom: top + height - window.scrollY }) as DOMRect
+    }
+    // The board's vista is at 6000–6400; its section follows it.
+    place(section, 6450, 600)
+    place(anchor, 6550, 500)
+    const stop = await stage(host, ROUTE)
+    const painted = $('[data-stand-in="board"]')
+    const scrolled = vi.fn()
+    vi.stubGlobal('scrollTo', scrolled)
+
+    // At the station he still stands there and the painting shows the board.
+    go(5800)
+    expect(Number(section.style.opacity)).toBe(0)
+    expect(section.style.pointerEvents).toBe('none')
+    expect(Number(painted.style.opacity)).toBe(1)
+    const far = depth()
+
+    // Focus inside it from afar brings the page to it.
+    $('[data-room-anchor] a').dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    expect(scrolled).toHaveBeenCalledWith({ top: 6450 - 104 })
+
+    // On the way it is shifted onto its painted place.
+    go(6250)
+    expect(section.style.transform).toContain('scale(')
+
+    // At rest: no transform at all, the painted one is gone, and so is he.
+    go(6350)
+    expect(section.style.transform).toBe('')
+    expect(section.style.opacity).toBe('')
+    expect(section.style.pointerEvents).toBe('')
+    expect(Number(painted.style.opacity)).toBe(0)
+    expect(depth()).toBeGreaterThan(far)
+    expect(document.querySelectorAll('[data-scene-room] [data-shown="1"]')).toHaveLength(0)
+    expect(root.dataset.studioFigure).toBe('on')
+
+    // The page scrolls on: the camera pans with it, still without a transform.
+    const at = $('[data-scene-room]').style.transform
+    go(6370)
+    expect($('[data-scene-room]').style.transform).not.toBe(at)
+    expect(section.style.transform).toBe('')
+
+    go(7800)
+    expect(Number(section.style.opacity)).toBe(0)
+    stop()
+    expect(section.getAttribute('style') ?? '').toBe('')
+  })
+
   it('drops a pose whose art fails to load', async () => {
     const stop = await stage(page(), ROUTE)
     go(500)

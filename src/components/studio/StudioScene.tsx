@@ -8,6 +8,7 @@ import {
   FURNITURE,
   HOUSE,
   ROOM_DEPTH,
+  ROOM_OBJECTS,
   RUG,
   STREET_Z,
   WALL_PLATE,
@@ -35,15 +36,18 @@ type PlateProps = {
   res?: number
   className?: string
   art?: string
+  /** Painted stand-in of an object whose content lives in the page (specs/012). */
+  standIn?: string
   priority?: boolean
   children?: ReactNode
 }
 
-function Plate({ name, x, y, w, h, z, flat, res, className = '', art, priority, children }: PlateProps) {
+function Plate({ name, standIn, x, y, w, h, z, flat, res, className = '', art, priority, children }: PlateProps) {
   const style = { '--x': x, '--y': y, '--w': w, '--h': h, '--z': z, '--r': res } as CSSProperties
   return (
     <div
       data-plate={name}
+      data-stand-in={standIn}
       data-flat={flat ? '' : undefined}
       className={`scene-plate ${className}`.trim()}
       style={style}
@@ -122,6 +126,12 @@ export default function StudioScene() {
               <WallShadow key={id} of={id} art={id} x={thing.x} top={FLOOR_Y - thing.h} w={thing.w} h={thing.h} z={thing.z} />
             ))}
             <WallShadow of="figure" art="figure" x={WELCOME_X} top={welcome.top} w={welcome.w} h={welcome.h} z={FIGURE_Z} />
+            {(['board', 'frames'] as const).map((id) => {
+              const { x, y, z, w, h } = ROOM_OBJECTS[id]
+              return (
+                <Plate key={id} name={id} standIn={id} x={x - w / 2} y={y - h / 2} w={w} h={h} z={z} art={id} className="scene-hung" />
+              )
+            })}
             <Plate name="bookcase" x={bookcase.x - bookcase.w / 2} y={FLOOR_Y - bookcase.h} w={bookcase.w} h={bookcase.h} z={bookcase.z} art="bookcase" />
             <Plate name="desk" x={desk.x - desk.w / 2} y={FLOOR_Y - desk.h} w={desk.w} h={desk.h} z={desk.z} art="desk">
               <span

@@ -1347,7 +1347,7 @@
     --tall: calc(var(--adham) * 2.05);
     position: absolute;
     inset: 0 0 var(--floor);
-    background: url('/studio/scene/wall.webp') no-repeat;
+    background: url('/studio/scene/wall-hung.webp') no-repeat;
     background-size: auto var(--tall);
     background-position: calc(50vw - var(--tall) * 1.2) 100%;
   }
@@ -2104,7 +2104,8 @@
   .studio-stage {
     position: absolute;
     inset: 0 0 auto;
-    block-size: 100svh;
+    /* A little more than the view: the film starts just above the page. */
+    block-size: calc(100svh + 1.5rem);
     z-index: -1;
     pointer-events: none;
   }
@@ -3181,6 +3182,639 @@
     [dir='rtl'] .bk-cover {
       inset: -0.6rem -0.6rem -0.6rem 0; /* logical-css-ignore: the Arabic cover, on the other side */
     }
+  }
+
+  /*
+   * Sections that live on a thing in the room (specs/012-room-objects). The
+   * element sits in the page like any other; studio-day-runtime.ts keeps the
+   * camera on it, and while the camera travels it is shifted onto its painted
+   * place. No paper wash: the object is its own surface.
+   */
+  .scene-hung > img {
+    filter: drop-shadow(0 calc(3 * var(--u)) calc(4 * var(--u)) rgb(70 46 30 / 0.35));
+  }
+
+  html:root [data-studio-film] .station-section.room-object {
+    inline-size: 100%;
+    max-inline-size: 74rem;
+    margin-inline: auto;
+    padding-block: 0;
+  }
+
+  html:root [data-studio-film] .station-section.room-object::before {
+    content: none;
+  }
+
+  .room-object .station-heading {
+    margin-block-end: clamp(1.25rem, 3svh, 2.25rem);
+    text-align: center;
+  }
+
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    html[data-js] [data-studio-film] .station-section.room-object {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* ---- The cork board (ServiceBoard) ---- */
+  .cork {
+    --line: #2a1a10;
+    padding: 0.8rem;
+    border: 2px solid var(--line);
+    border-radius: 0.4rem 0.5rem 0.35rem 0.45rem;
+    background: #c08a56 url('/studio/scene/shelf-plank.webp') center / 28rem 100%;
+    box-shadow: 0 2rem 2.6rem -1.8rem rgb(42 26 16 / 0.6);
+    color: #221a14;
+  }
+
+  .cork-inside {
+    display: grid;
+    gap: clamp(1.75rem, 4svh, 3rem);
+    padding: clamp(1.5rem, 3.2vw, 2.75rem);
+    border: 2px solid var(--line);
+    background: #cf9f68 url('/studio/scene/cork.webp') 0 0 / 22rem auto;
+    box-shadow: inset 0 0.9rem 1.2rem -0.7rem rgb(42 26 16 / 0.55);
+  }
+
+  [data-appearance='night'] .cork {
+    filter: brightness(0.86) saturate(0.95);
+  }
+
+  .cork-notes,
+  .cork-steps {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cork-notes {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+    gap: 1.75rem 1.9rem;
+  }
+
+  .cork-notes > li,
+  .cork-steps > li {
+    position: relative;
+    rotate: var(--lean);
+  }
+
+  /* The pin. */
+  .cork-notes > li::before,
+  .cork-steps > li::before {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    inset-block-start: -0.45rem;
+    inset-inline-start: calc(50% - 0.5rem);
+    inline-size: 1rem;
+    block-size: 1rem;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #f3b0a0, #b8412b 60%);
+    box-shadow: 0.12rem 0.35rem 0.25rem rgb(42 26 16 / 0.4);
+    pointer-events: none;
+  }
+
+  .note {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    block-size: 100%;
+    padding: 1.7rem 1.35rem 1.15rem;
+    border: 2px solid var(--line);
+    border-radius: 0.15rem 0.3rem 0.2rem 0.4rem;
+    background: linear-gradient(168deg, #fffdf7, #f7efdd);
+    box-shadow: 0 0.9rem 0.9rem -0.6rem rgb(42 26 16 / 0.5);
+    color: inherit;
+    transform-origin: 50% 0;
+    transition: transform 420ms var(--ease-out-quint);
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    /* It swings a little on its pin. */
+    .note:hover {
+      transform: rotate(calc(var(--lean) * -1.4)) translateY(-2px);
+    }
+  }
+
+  .note:focus-visible {
+    outline: 3px solid #24409a;
+    outline-offset: 3px;
+  }
+
+  .note[data-out] {
+    visibility: hidden;
+  }
+
+  .note-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.7rem);
+    font-weight: 700;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .note-text {
+    color: #4a3e34;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .note-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-block-start: auto;
+    padding-block-start: 0.4rem;
+    color: #5d5045;
+    font-size: 0.95rem;
+  }
+
+  .note-open {
+    color: #24409a;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  .cork-heading {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem);
+    font-weight: 700;
+    line-height: 1.2;
+    color: #2a1a10;
+  }
+
+  .cork-steps {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 2rem 1.6rem;
+    margin-block-start: 1.5rem;
+  }
+
+  .cork-steps > li {
+    padding: 1.35rem 1.1rem 1rem;
+    border: 2px solid var(--line);
+    border-radius: 0.2rem 0.15rem 0.35rem 0.2rem;
+    background: #f3e6c4;
+    box-shadow: 0 0.7rem 0.7rem -0.5rem rgb(42 26 16 / 0.45);
+  }
+
+  .cork-steps > li:nth-child(even) {
+    background: #dfe7e2;
+  }
+
+  .step-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .step-text {
+    margin-block-start: 0.35rem;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: #4a3e34;
+  }
+
+  /* The string, sagging from one pin to the next in reading order. */
+  @media (min-width: 1024px) {
+    .cork-steps {
+      grid-auto-flow: column;
+      grid-template-columns: none;
+      grid-auto-columns: minmax(0, 1fr);
+    }
+
+    .cork-steps > li:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      inset-block-start: 0;
+      inset-inline-start: 50%;
+      inline-size: calc(100% + 1.6rem);
+      block-size: 1.5rem;
+      border-block-end: 2.5px solid #a8321f;
+      border-radius: 0 0 50% 50% / 0 0 100% 100%;
+      filter: drop-shadow(0 0.3rem 0.15rem rgb(42 26 16 / 0.35));
+      pointer-events: none;
+    }
+  }
+
+  /* ---- The monitor (ProjectMonitor) ---- */
+  .monitor {
+    padding: clamp(0.6rem, 1.4vw, 1.1rem);
+    border: 2px solid #0c0f18;
+    border-radius: clamp(0.7rem, 1.6vw, 1.3rem);
+    background: linear-gradient(170deg, #2b303c, #171a24 40%);
+    box-shadow: 0 2.4rem 3rem -1.8rem rgb(20 14 10 / 0.7);
+  }
+
+  .glass {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: clamp(0.25rem, 0.6vw, 0.5rem);
+    list-style: none;
+    background: #10131d;
+  }
+
+  .glass article {
+    position: relative;
+    display: grid;
+    block-size: 100%;
+    background: #f7f2e7;
+  }
+
+  .glass-cover {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: #d9dde4;
+  }
+
+  .glass-cover img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+    user-select: none;
+  }
+
+  .glass-card {
+    position: relative;
+    padding: 1.25rem 1.35rem 1.35rem;
+    background: #fdfaf3;
+    color: #1b1a22;
+    line-height: 1.6;
+  }
+
+  .glass-card h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 1rem + 1.4vw, 2.1rem);
+    font-weight: 700;
+    line-height: 1.22;
+    text-wrap: balance;
+  }
+
+  .glass-card h3 a {
+    color: #1b1a22;
+  }
+
+  .glass-card:hover h3 a {
+    color: #24409a;
+  }
+
+  .glass-card h3 a:focus-visible {
+    outline: none;
+  }
+
+  /* The title is the one link; the whole card takes the press. */
+  .glass-card h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .glass-card:has(a:focus-visible) {
+    outline: 3px solid #24409a;
+    outline-offset: -4px;
+  }
+
+  .glass-card > p {
+    margin-block-start: 0.5rem;
+    color: #4d4a55;
+  }
+
+  .glass-metric strong {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    color: #1b1a22;
+  }
+
+  .glass-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    font-size: 0.95rem;
+  }
+
+  .glass-foot > :first-child {
+    color: #24409a;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  /* With JavaScript the projects share the glass. */
+  html[data-js] .glass > li {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+
+  html[data-js] .glass > li[data-current] {
+    visibility: visible;
+  }
+
+  html[data-js] .glass[data-many] {
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  html[data-js] .glass[data-many]:active {
+    cursor: grabbing;
+  }
+
+  .glass-card,
+  .glass-card a {
+    cursor: pointer;
+  }
+
+  .glass > li[data-current] .glass-cover img {
+    transform: translate3d(calc(var(--pull, 0) * 100%), 0, 0);
+  }
+
+  .glass > li[data-current] .glass-card {
+    transform: translate3d(calc(var(--pull, 0) * 55%), 0, 0);
+    opacity: calc(1 - 1.3 * max(var(--pull, 0), -1 * var(--pull, 0)));
+  }
+
+  .glass[data-liquid] > li[data-current] .glass-cover {
+    filter: url('#liquid');
+  }
+
+  @media (min-width: 768px) {
+    .glass article {
+      aspect-ratio: 1.95;
+    }
+
+    .glass-cover {
+      position: absolute;
+      inset: 0;
+      aspect-ratio: auto;
+    }
+
+    .glass-card {
+      align-self: end;
+      inline-size: min(27rem, 46%);
+      margin: clamp(1rem, 2.4vw, 2rem);
+      border-radius: 0.4rem;
+      box-shadow: 0 1.2rem 2rem -1rem rgb(10 12 20 / 0.6);
+    }
+  }
+
+  .glass-names {
+    display: none;
+  }
+
+  html[data-js] .glass-names {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 0.6rem;
+    margin-block-start: 1.25rem;
+  }
+
+  .glass-names button {
+    min-block-size: 2.75rem;
+    padding-inline: 1rem;
+    border: 1.5px solid color-mix(in srgb, var(--ink) 28%, transparent);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .glass-names button[aria-pressed='true'] {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .glass-names .glass-step {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    padding: 0;
+  }
+
+  .glass-all {
+    display: grid;
+    justify-content: center;
+    margin-block-start: 0.75rem;
+  }
+
+  .glass-all .station-link {
+    padding-inline: 1.1rem;
+    border-radius: 999px;
+    background: var(--surface);
+  }
+
+  @media (max-width: 640px) {
+    .glass-names button:not(.glass-step) {
+      display: none;
+    }
+  }
+
+  /* ---- The frames on the wall (ExperienceFrames) ---- */
+  .gallery {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .gallery-roles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .framed {
+    display: block;
+    padding: 0.85rem;
+    border: 2px solid #2a1a10;
+    border-radius: 0.25rem 0.35rem 0.3rem 0.25rem;
+    background: #a9764a url('/studio/scene/shelf-plank.webp') center / 22rem 100%;
+    box-shadow: 0.35rem 1.1rem 1.3rem -0.6rem rgb(42 26 16 / 0.55);
+  }
+
+  .framed-mat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    block-size: 100%;
+    padding: clamp(1.4rem, 2.6vw, 2.3rem);
+    border: 2px solid #2a1a10;
+    background: #fdfaf2;
+    box-shadow: inset 0 0.5rem 0.7rem -0.4rem rgb(42 26 16 / 0.4);
+    color: #2a221b;
+    line-height: 1.65;
+  }
+
+  .framed-mat h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.1rem);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .framed-mat h3 bdi {
+    display: block;
+    font-size: 0.72em;
+    font-weight: 600;
+    color: #24409a;
+  }
+
+  .framed-time {
+    color: #5d5045;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .framed-mat a {
+    margin-block-start: auto;
+    padding-block-start: 0.5rem;
+    color: #24409a;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  .gallery-story {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    gap: 1.25rem;
+    border-radius: 0.4rem;
+  }
+
+  .gallery-story img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    border: 2px solid #2a1a10;
+  }
+
+  /* The little brass plate under a picture. */
+  .gallery-label {
+    grid-column: 1 / -1;
+    justify-self: center;
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.7rem 1.4rem;
+    border: 2px solid #2a1a10;
+    border-radius: 0.25rem;
+    background: linear-gradient(170deg, #ecd9a4, #cfae62);
+    color: #221a14;
+    text-align: center;
+  }
+
+  .gallery-label strong {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    line-height: 1.35;
+  }
+
+  .gallery-label span {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  [data-appearance='night'] .framed {
+    filter: brightness(0.88);
+  }
+
+  @media (min-width: 1024px) {
+    .gallery {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 2.75rem;
+    }
+  }
+
+  /* ---- A note, unfolded ---- */
+  .sheet {
+    position: relative;
+    inline-size: min(38rem, 100%);
+    perspective: 1600px;
+    transform-origin: 50% 0;
+  }
+
+  .sheet-part {
+    padding: 1.4rem 1.9rem;
+    border-inline: 2px solid #2a1a10;
+    background: linear-gradient(#fffdf7, #f8f1e1);
+    line-height: 1.6;
+  }
+
+  .sheet > .sheet-part {
+    padding-block-start: 2.2rem;
+    border-block-start: 2px solid #2a1a10;
+    border-start-start-radius: 0.3rem;
+    border-start-end-radius: 0.3rem;
+  }
+
+  .sheet-fold {
+    transform-origin: 50% 0;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    /* The crease. */
+    border-block-start: 1.5px solid rgb(42 26 16 / 0.28);
+  }
+
+  .sheet-end {
+    border-block-end: 2px solid #2a1a10;
+    border-end-start-radius: 0.3rem;
+    border-end-end-radius: 0.3rem;
+  }
+
+  .sheet-lead {
+    margin-block-start: 0.75rem;
+    font-size: 1.125rem;
+  }
+
+  .sheet h3 {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .sheet ul {
+    margin: 0.4rem 0 0;
+    padding-inline-start: 1.2rem;
+    list-style: disc;
+  }
+
+  .sheet-end p:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+  }
+
+  .sheet-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin-block-start: 0.5rem;
+  }
+
+  .sheet-links a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: #24409a;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
   }
 
   /* ---- The paper that stands up on the page ---- */

@@ -107,7 +107,7 @@ test.describe('navigation', () => {
         // aria-current inside the nav on Home).
         link: 'header:visible a[href="/en"]:not([hreflang])',
         url: '/en',
-        h1: 'bilingual websites',
+        h1: 'Adham Kishawi',
         inHeaderNav: false,
       },
     ]
@@ -262,8 +262,8 @@ test.describe('Services page and Home strip', () => {
     await page.goto('/en', { timeout: 90_000 })
 
     // Only svc-alpha is featuredOnHome (svc-beta and the draft are not).
-    await expect(page.locator('#services details')).toHaveCount(1)
-    await expect(page.locator('#services details')).toContainText('Landing page in two weeks')
+    await expect(page.locator('#services .note')).toHaveCount(1)
+    await expect(page.locator('#services .note')).toContainText('Landing page in two weeks')
     await expect(
       page.locator('#services a[href="/en/services"]', { hasText: 'View all services' }),
     ).toBeVisible()

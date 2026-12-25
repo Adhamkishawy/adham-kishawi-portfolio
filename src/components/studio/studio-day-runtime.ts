@@ -39,19 +39,24 @@ import {
   FIGURE_Z,
   LAMP,
   LENS,
+  ROOM_OBJECTS,
   STREET_Z,
   WINDOW,
+  betweenCameras,
   dawnLevel,
   entryCamera,
   figurePlate,
   figureX,
+  objectCamera,
+  objectShift,
   project,
   sashOpening,
-  sceneCameraAt,
   stationCamera,
   wallTransform,
   welcomeCamera,
   type Point3,
+  type RoomObjectId,
+  type ScreenBox,
 } from '@/lib/studio-scene'
 
 type Stop = () => void
@@ -121,6 +126,8 @@ const SCREEN_ON = 0.9
 /** The pointer swings the camera this far (world units), so near things pass in front of far ones. */
 const SWING = { x: 95, y: 42 }
 const FLAKES = 240
+/** The night picture is 6400 units wide (globals.css): its centre never leaves the view by more than this. */
+const LIGHT_REACH = 1300
 
 /**
  * Drives the scene inside `host` (StudioScene's markup) from scroll. Resolves
@@ -175,6 +182,25 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     w: num(node, '--w'),
   }))
   const foot = find('[data-plate="foot-figure"]')
+  // Sections that live on a thing in the room (specs/012-room-objects).
+  const objects = new Map<StationId, RoomSection>()
+  for (const id of route) {
+    const node = film.querySelector<HTMLElement>(`[data-room-object][data-station="${id}"]`)
+    const name = node?.dataset.roomObject as RoomObjectId | undefined
+    if (!node || !name || !(name in ROOM_OBJECTS)) continue
+    objects.set(id, {
+      node,
+      anchor: node.querySelector<HTMLElement>('[data-room-anchor]') ?? node,
+      painted: Array.from(host.querySelectorAll<HTMLElement>(`[data-stand-in="${name}"]`)),
+      object: ROOM_OBJECTS[name],
+      left: 0,
+      top: 0,
+      width: 1,
+      height: 1,
+      ownTop: 0,
+      ownHeight: 1,
+    })
+  }
   const snow = createSnow(find('[data-scene-snow]') as HTMLCanvasElement | null)
 
   // ---- Geometry (read once per refresh) ----------------------------------
@@ -183,8 +209,9 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
   let unit = 1
   let lens = LENS
   let start: Point3 = { x: WINDOW.x, y: WINDOW.y, z: STREET_Z + 2300 }
-  let cameras: Point3[] = [start]
-  /** Window 0 is the entry, window i the move to station i. */
+  /** Where the camera rests, in page order: the welcome, then every station and its object. */
+  let stops: CameraStop[] = [{ q: 0, camera: () => start }]
+  /** Window 0 is the entry, window i the move to stop i. */
   let windows: MoveWindow[] = []
 
   const measure = () => {
@@ -204,10 +231,9 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     const dir = root.dir === 'rtl' ? 'rtl' : 'ltr'
     const framing = (id: StationId) => responsiveCameraPose(STATIONS[id], fw, fh, dir)
     const side = dir === 'rtl' ? 1 - SPLIT_FRAMING.anchorLtr : SPLIT_FRAMING.anchorLtr
-    cameras = [
-      welcomeCamera(framing('desk'), fw >= SPLIT_MIN_WIDTH ? side : 0.5, fw, fh, lens),
-      ...route.map((id) => stationCamera(id, framing(id), fw, fh, lens)),
-    ]
+    const still = (q: number, camera: Point3): CameraStop => ({ q, camera: () => camera })
+    const welcomeStop = welcomeCamera(framing('desk'), fw >= SPLIT_MIN_WIDTH ? side : 0.5, fw, fh, lens)
+    stops = [still(0, welcomeStop)]
     // The room runs on under the footer: its links stand on the painted floor.
     const bottom = document.body.getBoundingClientRect().bottom
     const tail = bottom - film.getBoundingClientRect().bottom
@@ -218,16 +244,31 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     const hello = welcome?.getBoundingClientRect()
     const entryEnd = hello ? hello.top + scrollY + hello.height / 2 - fh / 2 : fh
     windows = [{ start: 0, end: Math.max(1, entryEnd) }]
-    for (const id of route) {
+    route.forEach((id, i) => {
+      const camera = stationCamera(id, framing(id), fw, fh, lens)
+      stops.push(still(i + 1, camera))
+      placeFigure(figures.get(id), figureX(id, camera, fw >= SPLIT_MIN_WIDTH), id)
       const vista = film.querySelector<HTMLElement>(`[data-station-vista="${id}"]`)
-      if (!vista) {
-        windows.push({ start: Number.POSITIVE_INFINITY, end: Number.POSITIVE_INFINITY })
-        continue
-      }
-      const rect = vista.getBoundingClientRect()
-      windows.push(moveWindowFor(rect.top + scrollY, rect.height, fh))
-    }
-    route.forEach((id, i) => placeFigure(figures.get(id), figureX(id, cameras[i + 1], fw >= SPLIT_MIN_WIDTH), id))
+      const rect = vista?.getBoundingClientRect()
+      const move = rect
+        ? moveWindowFor(rect.top + scrollY, rect.height, fh)
+        : { start: Number.POSITIVE_INFINITY, end: Number.POSITIVE_INFINITY }
+      // After an object the camera waits a little before it leaves: time to finish reading.
+      if (stops[stops.length - 2]?.section) move.start = Math.min(move.start + fh * DWELL, move.end - fh * 0.3)
+      windows.push(move)
+
+      const section = objects.get(id)
+      if (!section) return
+      measureSection(section, scrollY)
+      stops.push({
+        q: i + 1,
+        section,
+        // Solved from where the page has the element right now, so the room follows the scroll.
+        camera: (y) => objectCamera(section.object, boxOf(section, y), fw, fh, lens),
+      })
+      // Arrived when the object sits in the middle of the view, or under the header if it is taller.
+      windows.push({ start: move.end, end: Math.max(move.end + fh * 0.3, restingScroll(section, fh)) })
+    })
     // Stacked layout: from the door to the end of the page the camera steps
     // closer, so he sees the visitor off instead of leaving bare wall.
     const lastVista = film.querySelector<HTMLElement>('[data-station-vista="door"]')
@@ -238,10 +279,9 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
       const shift = scrollY - pageEnd
       const farewell = farewellPose(fw, fh, band.top + shift, band.bottom + shift)
       if (farewell) {
+        const door = stops[stops.length - 1].camera(scrollY)
         const closer = stationCamera('door', farewell, fw, fh, lens)
-        const door = cameras[cameras.length - 1]
-        const at = figureX('door', door)
-        cameras.push({ ...closer, x: at })
+        stops.push(still(route.length, { ...closer, x: figureX('door', door) }))
         windows.push({ start: arrived, end: pageEnd })
       }
     }
@@ -327,13 +367,26 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
 
   const render = () => {
     const p = proxy.p
-    if (window.scrollY > 0) hydratePoses()
+    const scroll = window.scrollY
+    if (scroll > 0) hydratePoses()
     const entry = clamp01(p)
-    const q = Math.max(0, p - 1)
-    const camera = p < 1 ? entryCamera(p, start, cameras[0]) : sceneCameraAt(q, cameras)
+    // Between which two stops, and how far; `q` counts stations only, for the day and his poses.
+    const at = Math.min(Math.max(0, p - 1), stops.length - 1)
+    const from = stops[Math.floor(at)]
+    const to = stops[Math.min(Math.floor(at) + 1, stops.length - 1)]
+    const along = at - Math.floor(at)
+    const q = lerp(from.q, to.q, along)
+    const camera =
+      p < 1
+        ? entryCamera(p, start, from.camera(scroll))
+        : along === 0
+          ? from.camera(scroll)
+          : betweenCameras(from.camera(scroll), to.camera(scroll), along)
+    const near = p < 1 ? 0 : closeness(stops, at)
     const copyShift = wallTransform(camera, start, lens)
     // The pointer swings the view, except while squeezing through the window.
-    const free = 1 - clamp01((entry - 0.34) / 0.16) + clamp01((entry - 0.64) / 0.16)
+    // It is still while an object is being read.
+    const free = (1 - clamp01((entry - 0.34) / 0.16) + clamp01((entry - 0.64) / 0.16)) * (1 - near)
     const seen = {
       x: camera.x + pointer.sx * SWING.x * free,
       y: camera.y + pointer.sy * SWING.y * free,
@@ -374,10 +427,16 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     light(lights.dusk, (weights.dusk ?? 0) * 0.62)
     light(lights.night, night)
     light(lights.lamp, lamp * 0.95)
-    const bulb = project(LAMP, seen, lens)
-    const at = `translate3d(${bulb.x.toFixed(1)}px,${bulb.y.toFixed(1)}px,0)`
-    if (night > 0) write(lights.night, 'transform', at)
-    if (lamp > 0) write(lights.lamp, 'transform', `${at} scale(${(0.18 + 0.82 * lamp).toFixed(4)})`)
+    // Close to the wall the lamp is beside or behind the camera: its light then
+    // comes from that side, never from further than the night reaches.
+    const ahead = Math.max(seen.z - LAMP.z, 700)
+    const bulb = project({ ...LAMP, z: seen.z - ahead }, seen, lens)
+    const reach = LIGHT_REACH * unit
+    bulb.x = Math.max(-reach, Math.min(reach, bulb.x))
+    bulb.y = Math.max(-reach, Math.min(reach, bulb.y))
+    const lit = `translate3d(${bulb.x.toFixed(1)}px,${bulb.y.toFixed(1)}px,0)`
+    if (night > 0) write(lights.night, 'transform', lit)
+    if (lamp > 0) write(lights.lamp, 'transform', `${lit} scale(${(0.18 + 0.82 * lamp).toFixed(4)})`)
     light(lights.glow, (1 - night) * lerp(0.25, 0.85, 1 - dawn) * (finePointer.matches ? 1 : 0))
     write(
       lights.glow,
@@ -391,15 +450,20 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     for (const [id, layer] of figures) {
       const weight = figureWeights[id] ?? 0
       strongest = Math.max(strongest, weight)
-      showFigure(layer, weight)
+      // Close to an object he has stepped out of the picture.
+      showFigure(layer, near > 0.5 ? 0 : weight)
       if (weight >= 0.5) followShadow(id)
     }
     for (const shadow of shadows) {
+      if (shadow.id === 'figure') write(shadow.node, 'opacity', near > 0.5 ? '0' : '')
       const x = shadow.x + shadow.z * (0.1 - (0.75 * pointer.sx - 0.09) * 0.42)
       const y = shadow.y - shadow.z * (0.05 + 0.06 * pointer.sy)
       write(shadow.node, 'transform', `translate3d(${(x * unit).toFixed(1)}px,${(y * unit).toFixed(1)}px,${(2 * unit).toFixed(1)}px)`)
     }
-    screen?.render(window.scrollY + fh / 2, q >= SCREEN_ON)
+    screen?.render(scroll + fh / 2, q >= SCREEN_ON)
+    stops.forEach(({ section }, i) => {
+      if (section) hangSection(section, scroll, seen, p < 1 ? 0 : handOver(at - i))
+    })
     publishFigure(stageActive && strongest > FIGURE_SHOWN_THRESHOLD)
     return { camera: seen, outside }
   }
@@ -440,6 +504,23 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
       dirty = true
     },
   })
+  /** Puts a section's element on its object: glued while the camera travels, untouched at rest. */
+  const hangSection = (section: RoomSection, scroll: number, camera: Point3, shown: number) => {
+    const { node, painted } = section
+    write(node, 'opacity', shown >= 1 ? '' : shown.toFixed(3))
+    const events = shown > 0.6 ? '' : 'none'
+    if (node.style.pointerEvents !== events) node.style.pointerEvents = events
+    for (const plate of painted) write(plate, 'opacity', (1 - clamp01((shown - 0.15) / 0.55)).toFixed(3))
+    if (shown <= 0) return
+    const shift = objectShift(section.object, boxOf(section, scroll), camera, fw, fh, lens)
+    const resting = !shift || (Math.abs(shift.scale - 1) < 5e-4 && Math.abs(shift.x) + Math.abs(shift.y) < 0.4)
+    write(
+      node,
+      'transform',
+      resting ? '' : `translate3d(${shift.x.toFixed(2)}px,${shift.y.toFixed(2)}px,0) scale(${shift.scale.toFixed(5)})`,
+    )
+  }
+
   const target = () => stationProgress(window.scrollY, windows)
   const update = () => {
     // With Lenis the scroll itself already glides: follow it 1:1. Without it
@@ -491,6 +572,15 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
   })
   resizeObserver.observe(film)
 
+  // Keyboard: whatever takes focus inside an object brings the camera to it.
+  const onObjectFocus = (event: FocusEvent) => {
+    for (const [, section] of objects) {
+      if (!section.node.contains(event.target as Node) || section.node.style.opacity === '') continue
+      window.scrollTo({ top: restingScroll(section, fh) })
+    }
+  }
+  film.addEventListener('focusin', onObjectFocus)
+
   // Keyboard: a link of the opening copy takes focus only where it can be seen.
   const onCopyFocus = () => {
     if (window.scrollY > fh * 0.5) window.scrollTo({ top: 0 })
@@ -505,6 +595,8 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     gsap.ticker.remove(tick)
     window.removeEventListener('pointermove', onPointer)
     copy?.removeEventListener('focusin', onCopyFocus)
+    film.removeEventListener('focusin', onObjectFocus)
+    for (const [, { node }] of objects) for (const prop of ['pointer-events', 'transform-origin']) node.style.removeProperty(prop)
     themeObserver.disconnect()
     resizeObserver.disconnect()
     window.clearTimeout(refreshTimer)
@@ -527,6 +619,80 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     }
     delete root.dataset.studioFigure
   }
+}
+
+/** A camera's resting place; `q` is the station it belongs to. */
+type CameraStop = { q: number; camera: (scroll: number) => Point3; section?: RoomSection }
+
+/** A page section that lives on a thing in the room, with its place in the page. */
+type RoomSection = {
+  node: HTMLElement
+  /** The part of the section that covers the painted object. */
+  anchor: HTMLElement
+  /** Its painted stand-ins in the scene. */
+  painted: HTMLElement[]
+  object: (typeof ROOM_OBJECTS)[RoomObjectId]
+  left: number
+  top: number
+  width: number
+  height: number
+  /** The whole section, its heading included. */
+  ownTop: number
+  ownHeight: number
+}
+
+/** How long the camera stays on an object that is wholly in view, in frame heights of scroll. */
+const DWELL = 0.22
+
+/** Room kept for the floating header above an object, px. */
+const HEADER_CLEAR = 104
+
+/** Reads the section's place with the camera's shift taken off. */
+function measureSection(section: RoomSection, scroll: number): void {
+  const { node, anchor } = section
+  const shifted = node.style.transform
+  node.style.transform = 'none'
+  const rect = anchor.getBoundingClientRect()
+  const own = node.getBoundingClientRect()
+  node.style.transform = shifted
+  section.left = rect.left
+  section.top = rect.top + scroll
+  section.width = rect.width || 1
+  section.height = rect.height || 1
+  section.ownTop = own.top + scroll
+  section.ownHeight = own.height || 1
+  node.style.transformOrigin = `${rect.left - own.left + rect.width / 2}px ${rect.top - own.top + rect.height / 2}px`
+}
+
+/** The section in the middle of the view, or its heading just under the header if it is taller. */
+function restingScroll(section: RoomSection, fh: number): number {
+  return section.ownTop - Math.max(HEADER_CLEAR, (fh - section.ownHeight) / 2)
+}
+
+function boxOf(section: RoomSection, scroll: number): ScreenBox {
+  return {
+    cx: section.left + section.width / 2,
+    cy: section.top - scroll + section.height / 2,
+    w: section.width,
+  }
+}
+
+/**
+ * How much of the page's element shows at `from` stops past its object: the
+ * painted one hands over on the way in, and takes back a little sooner on the
+ * way out.
+ */
+function handOver(from: number): number {
+  return from < 0 ? clamp01((from + 0.48) / 0.2) : clamp01((0.5 - from) / 0.2)
+}
+
+/** 0 at a station's own framing … 1 at its object. */
+function closeness(stops: readonly CameraStop[], at: number): number {
+  let near = 0
+  stops.forEach((stop, i) => {
+    if (stop.section) near = Math.max(near, 1 - Math.min(1, Math.abs(at - i)))
+  })
+  return near
 }
 
 /** A world-unit custom property of a plate. */
@@ -610,7 +776,9 @@ function createProjectScreen(film: HTMLElement, node: HTMLElement | null) {
     },
     render(middle: number, on: boolean) {
       let next = -1
-      if (on && frames.length) {
+      const shownOnPage = covers.findIndex((cover) => cover.closest('[data-current]'))
+      if (on && frames.length && shownOnPage >= 0) next = shownOnPage
+      else if (on && frames.length) {
         next = 0
         for (let i = 1; i < centres.length; i++) {
           if (Math.abs(centres[i] - middle) < Math.abs(centres[next] - middle)) next = i

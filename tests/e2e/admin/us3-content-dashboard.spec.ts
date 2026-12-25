@@ -131,7 +131,8 @@ test('a project picture is uploaded from the dashboard, made web-ready and serve
   expect(response.status()).toBe(200)
   const { src } = (await response.json()) as { src: string }
   expect(src).toMatch(/^\/media\/[0-9a-f]{40}\.webp$/)
-  await expect(page.locator('#field-visuals input[type="text"]').first()).toHaveValue(src)
+  await expect(page.locator(`#field-visuals input[value="${src}"]`)).toBeVisible()
+  await expect(page.locator(`#field-visuals img[src="${src}"]`)).toBeVisible()
 
   // …and visitors get a cached WebP; made-up names get nothing.
   const picture = await stranger.request.get(new URL(src, page.url()).href)

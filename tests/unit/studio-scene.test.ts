@@ -15,6 +15,7 @@ import {
   FURNITURE,
   HOUSE,
   LENS,
+  ROOM_OBJECTS,
   STREET_Z,
   WELCOME_X,
   WINDOW,
@@ -24,6 +25,8 @@ import {
   entryCamera,
   figurePlate,
   figureX,
+  objectCamera,
+  objectShift,
   project,
   sashOpening,
   sceneCameraAt,
@@ -188,5 +191,45 @@ describe('the entry', () => {
     expect(before.x * copy.scale + copy.x).toBeCloseTo(after.x, 4)
     expect(copy.y).toBeCloseTo(after.y, 4)
     expect(wallTransform({ ...START, z: STREET_Z }, START, lens)).toBeNull()
+  })
+})
+
+describe('objects that carry content', () => {
+  const [fw, fh, lens] = [1440, 900, 1500]
+  const box = { cx: 700, cy: 520, w: 1100 }
+
+  it.each(Object.entries(ROOM_OBJECTS))('%s: at its own camera the element needs no shift at all', (_id, object) => {
+    const camera = objectCamera(object, box, fw, fh, lens)
+    const shift = objectShift(object, box, camera, fw, fh, lens)!
+    expect(shift.x).toBeCloseTo(0, 6)
+    expect(shift.y).toBeCloseTo(0, 6)
+    expect(shift.scale).toBeCloseTo(1, 6)
+    expect(camera.z).toBeGreaterThan(object.z)
+  })
+
+  it('scrolling the page pans the camera along the wall, without zooming', () => {
+    const a = objectCamera(ROOM_OBJECTS.board, box, fw, fh, lens)
+    const b = objectCamera(ROOM_OBJECTS.board, { ...box, cy: box.cy - 200 }, fw, fh, lens)
+    expect(b.z).toBe(a.z)
+    expect(b.x).toBe(a.x)
+    expect(b.y).toBeGreaterThan(a.y)
+  })
+
+  it('from afar the element sits small on the wall, exactly where the object is', () => {
+    const far = { x: 1700, y: 900, z: 2200 }
+    const shift = objectShift(ROOM_OBJECTS.frames, box, far, fw, fh, lens)!
+    const at = project(ROOM_OBJECTS.frames, far, lens)
+    expect(box.cx + shift.x).toBeCloseTo(fw / 2 + at.x, 6)
+    expect(box.w * shift.scale).toBeCloseTo(ROOM_OBJECTS.frames.w * at.scale, 6)
+    expect(shift.scale).toBeLessThan(0.4)
+    expect(objectShift(ROOM_OBJECTS.frames, box, { ...far, z: 20 }, fw, fh, lens)).toBeNull()
+  })
+
+  it('hang on free wall: beside the bookcase, before the door, never over each other', () => {
+    const { bookcase } = FURNITURE
+    const { board, frames } = ROOM_OBJECTS
+    expect(board.x - board.w / 2).toBeGreaterThan(bookcase.x + bookcase.w / 2)
+    expect(frames.x - frames.w / 2).toBeGreaterThan(board.x + board.w / 2)
+    expect(frames.x + frames.w / 2).toBeLessThan(2430)
   })
 })

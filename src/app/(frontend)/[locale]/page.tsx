@@ -4,7 +4,6 @@ import { notFound } from 'next/navigation'
 
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
-import FeaturedWork from '@/components/studio/FeaturedWork'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import StoryTeaserBand from '@/components/studio/StoryTeaserBand'
 import SplitWords from '@/components/studio/SplitWords'
@@ -17,14 +16,14 @@ import { Link } from '@/i18n/navigation'
 import CairoClock from '@/components/CairoClock'
 import CopyEmailButton from '@/components/contact/CopyEmailButton'
 import type { BookcaseTexts } from '@/components/studio/bookcase-texts'
-import FramesExperience from '@/components/studio/FramesExperience'
+import ExperienceFrames from '@/components/studio/ExperienceFrames'
 import HomeBookcase from '@/components/studio/HomeBookcase'
-import HomeProcessRow from '@/components/studio/HomeProcessRow'
-import HomeServices from '@/components/studio/HomeServices'
+import ProjectMonitor, { type MonitorTexts } from '@/components/studio/ProjectMonitor'
+import ServiceBoard, { type BoardTexts } from '@/components/studio/ServiceBoard'
 import { bookVolumes, shelfProjects, skillShelves } from '@/lib/bookcase'
 import { getPublicAboutProfileSafe } from '@/lib/content/about'
 import { getPublishedBooksSafe } from '@/lib/content/books'
-import { selectHomeExperience } from '@/lib/content/content-mappers'
+import { selectHomeExperience, visibleStartingPrice } from '@/lib/content/content-mappers'
 import { getFeaturedProjectsSafe, getPublishedProjectsSafe } from '@/lib/content/projects'
 import { getHomeServicesSafe, getPublishedProcessStepsSafe } from '@/lib/content/services'
 import { getPublishedSkillGroupsSafe } from '@/lib/content/skills'
@@ -103,10 +102,9 @@ export default async function HomePage({ params }: HomePageProps) {
   // otherwise the illustrated-story teaser alone.
   const homeExperience = selectHomeExperience(timeline.experience)
 
-  const [t, tWork, tServices, tChannels] = await Promise.all([
+  const [t, tWork, tChannels] = await Promise.all([
     getTranslations('home'),
     getTranslations('work'),
-    getTranslations('services'),
     getTranslations('contact.channels'),
   ])
 
@@ -166,21 +164,27 @@ export default async function HomePage({ params }: HomePageProps) {
                 <section
                   id="featured-work"
                   aria-labelledby="featured-work-heading"
-                  data-reveal
                   data-station="monitor"
-                  className="station-section"
+                  data-room-object="screen"
+                  className="station-section room-object"
                 >
                   <h2 id="featured-work-heading" className="station-heading">
-                    <SplitWords text={t('featuredProjectsHeading')} />
+                    {t('featuredProjectsHeading')}
                   </h2>
-                  <div className="mt-8 sm:mt-10">
-                    <FeaturedWork
-                      projects={featuredProjects}
-                      exploreLabel={t('exploreProject')}
-                      categories={projectCategories}
-                    />
-                  </div>
-                  <p data-reveal-lead className="mt-12 sm:mt-14">
+                  <ProjectMonitor
+                    isRtl={locale === 'ar'}
+                    texts={t.raw('monitor') as MonitorTexts}
+                    projects={featuredProjects.map((project) => ({
+                      slug: project.slug,
+                      title: project.title,
+                      line: project.outcomeHeadline || project.summary,
+                      category: projectCategories[project.category] ?? project.category,
+                      year: project.year,
+                      metric: project.primaryMetric,
+                      cover: project.coverImage,
+                    }))}
+                  />
+                  <p className="glass-all">
                     <Link href="/work" className="station-link text-lg">
                       {t('viewAllWork', {
                         count: formatLocaleCount(allProjects.length, locale),
@@ -226,32 +230,31 @@ export default async function HomePage({ params }: HomePageProps) {
                 <section
                   id="services"
                   aria-labelledby="services-heading"
-                  data-reveal
                   data-station="board"
-                  className="station-section"
+                  data-room-object="board"
+                  className="station-section room-object"
                 >
                   <h2 id="services-heading" className="station-heading">
-                    <SplitWords text={t('servicesHeading')} />
+                    {t('servicesHeading')}
                   </h2>
-                  <div className="mt-8 sm:mt-10">
-                    <HomeServices
-                      services={homeServices}
-                      locale={locale}
-                      showPrice={s.showServicePrices}
-                    />
-                  </div>
-                  <p data-reveal-lead className="mt-5">
-                    <Link href="/services" className="station-link">
+                  <ServiceBoard
+                    offers={homeServices.map((service) => ({
+                      id: service.id,
+                      title: service.title,
+                      summary: service.summary,
+                      idealFor: service.idealFor,
+                      deliverables: service.deliverables,
+                      time: service.timelineEstimate,
+                      price: visibleStartingPrice(service, s.showServicePrices),
+                    }))}
+                    steps={processSteps}
+                    texts={t.raw('board') as BoardTexts}
+                  />
+                  <p className="glass-all">
+                    <Link href="/services" className="station-link text-lg">
                       {t('viewAllServices')}
                     </Link>
                   </p>
-
-                  {/* How we'll work: the dashboard's process steps (omitted when empty). */}
-                  <HomeProcessRow
-                    steps={processSteps}
-                    heading={tServices('processHeading')}
-                    locale={locale}
-                  />
                 </section>
               </div>
             ) : null}
@@ -259,7 +262,7 @@ export default async function HomePage({ params }: HomePageProps) {
             <div className="station-group">
               {vista('frames')}
               {homeExperience.length > 0 ? (
-                <FramesExperience
+                <ExperienceFrames
                   entries={homeExperience}
                   heading={t('experienceHeading')}
                   fullStoryLabel={t('experienceFullStory')}
