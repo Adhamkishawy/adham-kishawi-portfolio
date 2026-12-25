@@ -87,8 +87,8 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
         ambientEffects={s.ambientEffects}
       />
       <RouteViewTransition>
-        <main id="main" className="px-6 py-12 sm:py-16">
-        <div className="mx-auto flex w-full max-w-[60rem] flex-col gap-8 wrap-anywhere xl:max-w-[72rem]">
+        <main id="main" className="page-main">
+        <div className="page-flow">
           <PageIntro station="monitor" title={t('title')} lead={t('lead')} />
 
           {allProjects.length === 0 ? (
@@ -107,8 +107,8 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
               {projects.length === 0 ? (
                 /* FR-006: a filter combination with zero matches gets a clear
                    bilingual empty state and ONE reset action. */
-                <section aria-labelledby="empty-filter-heading" className="studio-card p-6">
-                  <h2 id="empty-filter-heading" className="font-medium">
+                <section aria-labelledby="empty-filter-heading" className="max-w-[40rem]">
+                  <h2 id="empty-filter-heading" className="ledger-heading">
                     {t('emptyFilterTitle')}
                   </h2>
                   <p className="mt-2 text-muted">{t('emptyFilterBody')}</p>
@@ -120,18 +120,10 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
                   </Link>
                 </section>
               ) : (
-                /* Balanced grid: 1 column on phones, 2 from md, 3 from xl.
-                   A lone last card (odd count at 2 columns, or 3n+1 at 3)
-                   spans the row and its @container switches it to a
-                   side-by-side layout instead of leaving a broken-looking
-                   orphan. */
-                <ul className="mt-4 grid list-none gap-6 p-0 md:grid-cols-2 lg:gap-7 xl:grid-cols-3">
+                <ul className="work-wall">
                   {projects.map((project, index) => (
-                    <li
-                      key={project.slug}
-                      className="@container/card md:max-xl:[&:nth-child(odd):last-child]:col-span-2 xl:[&:nth-child(3n+1):last-child]:col-span-3"
-                    >
-                      <ProjectCard project={project} locale={locale} eager={index < 3} />
+                    <li key={project.slug}>
+                      <ProjectCard project={project} locale={locale} eager={index === 0} />
                     </li>
                   ))}
                 </ul>

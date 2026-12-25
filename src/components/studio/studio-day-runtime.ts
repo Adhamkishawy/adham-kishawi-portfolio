@@ -115,6 +115,26 @@ function el<K extends keyof HTMLElementTagNameMap>(
 }
 
 /**
+ * The wall and floor running on past one end of the painting: per plate, that
+ * end's own columns stretched sideways (scripts/generate-wall-edges.py).
+ */
+function buildWall(plates: readonly PlateId[], side: 'left' | 'right') {
+  const node = el('div', `studio-stage-wall studio-stage-wall-${side}`)
+  const images = plates.map((id, i) => {
+    const img = el('img', 'studio-stage-plate')
+    img.dataset.plate = id
+    img.alt = ''
+    img.decoding = 'async'
+    img.draggable = false
+    img.src = `/studio/day/edge-${id}${side === 'left' ? '-left' : ''}.webp`
+    img.style.opacity = i === 0 ? '1' : '0'
+    node.appendChild(img)
+    return img
+  })
+  return { node, images }
+}
+
+/**
  * Builds the stage inside `host` (an empty, absolutely positioned layer
  * covering the stations container) and drives it from scroll. Resolves to a
  * stop function that removes every trace (DOM, triggers, observers).
@@ -149,20 +169,11 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     img.style.opacity = i === 0 ? '1' : '0'
     return img
   })
-  // Past the painting's right edge the wall and floor simply run on: each
-  // plate's last columns, stretched (public/studio/day/edge-*.webp). Arabic
-  // stands Adham on the left, so the door station looks beyond that edge.
-  const wall = el('div', 'studio-stage-wall')
-  const wallImages = plates.map((id, i) => {
-    const img = el('img', 'studio-stage-plate')
-    img.alt = ''
-    img.decoding = 'async'
-    img.draggable = false
-    img.src = `/studio/day/edge-${id}.webp`
-    img.style.opacity = i === 0 ? '1' : '0'
-    wall.appendChild(img)
-    return img
-  })
+  // Past the painting's ends the wall and floor simply run on (buildWall).
+  // Arabic stands Adham on the left, so the door station looks beyond the
+  // right end; English looks beyond the left one at the desk.
+  const wall = buildWall(plates, 'right')
+  const wallLeft = buildWall(plates, 'left')
   const night = el('div', 'studio-stage-night')
   const lamp = el('div', 'studio-stage-lamp')
   // Adham through the day (feature 006): one painted pose per station on
@@ -182,7 +193,7 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
   // `Element.append` overload into the DOM one.
   // His monitor shows the project being read (createProjectScreen).
   const screen = createProjectScreen(container)
-  for (const node of [...images, wall, ...(screen ? [screen.node] : []), night, lamp, ...figures.values()])
+  for (const node of [...images, wall.node, wallLeft.node, ...(screen ? [screen.node] : []), night, lamp, ...figures.values()])
     camera.appendChild(node)
   view.appendChild(camera)
   // The hero's paper scrim, mirrored here while the hero hands off.
@@ -253,6 +264,17 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     node.style[prop] = value
   }
 
+  // On a slow connection a pose can still be on its way when its station
+  // arrives: whoever stands in the room stays until the next one can paint.
+  const posesReady = new Set<StationId>(['desk'])
+  let standing: StationId = 'desk'
+  const holdPose = (weights: Partial<Record<StationId, number>>) => {
+    const next = fullRoute.find((id) => weights[id] === 1)
+    if (next === undefined) return weights
+    if (posesReady.has(next)) standing = next
+    return next === standing ? weights : { ...weights, [next]: 0, [standing]: 1 }
+  }
+
   let posesHydrated = false
   const hydratePoses = () => {
     if (posesHydrated) return
@@ -260,12 +282,20 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     screen?.hydrate()
     for (const [id, layer] of [...figures.entries()]) {
       if (id === 'desk') continue
-      hydrateFigure(layer, STATION_POSES[id], () => {
-        posesLive = posesLive.filter((live) => live !== id)
-        layer.remove()
-        figures.delete(id)
-        render(proxy.q)
-      })
+      hydrateFigure(
+        layer,
+        STATION_POSES[id],
+        () => {
+          posesLive = posesLive.filter((live) => live !== id)
+          layer.remove()
+          figures.delete(id)
+          render(proxy.q)
+        },
+        () => {
+          posesReady.add(id)
+          render(proxy.q)
+        },
+      )
     }
     hero?.hydrateNext()
   }
@@ -297,7 +327,7 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     let level = lampLevel(q, fullRoute, lampOn)
     // The visitor's "Ambient motion" switch off = Adham rests (feature 005 behaviour).
     const resting = document.documentElement.dataset.ambientPaused === 'true'
-    const figureWeights = poseWeights(q, fullRoute, posesLive, resting)
+    const figureWeights = holdPose(poseWeights(q, fullRoute, posesLive, resting))
     let presence = figureWeights.desk ?? 0
 
     // During the hero hand-off both pictures show the SAME blended shot (the
@@ -327,9 +357,14 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     images.forEach((img, i) =>
       write(img, `plate-${i}`, 'opacity', (opacities[plates[i]] ?? 0).toFixed(3)),
     )
-    wallImages.forEach((img, i) =>
-      write(img, `wall-${i}`, 'opacity', (opacities[plates[i]] ?? 0).toFixed(3)),
-    )
+    for (const [side, strip] of [['r', wall], ['l', wallLeft]] as const) {
+      strip.images.forEach((img, i) =>
+        write(img, `wall-${side}-${i}`, 'opacity', (opacities[plates[i]] ?? 0).toFixed(3)),
+      )
+    }
+    // The hero ends its painting in paper; the wall comes up as that paper
+    // (its scrim) leaves, and the hero draws the same (createHeroHandoff).
+    write(wallLeft.node, 'wall-l', 'opacity', (1 - scrim).toFixed(3))
     write(night, 'night', 'opacity', mix.overlay.toFixed(3))
     write(lamp, 'lamp-o', 'opacity', (level * 0.85).toFixed(3))
     write(
@@ -346,7 +381,7 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     screen?.render(window.scrollY + fh / 2, q >= SCREEN_ON)
     write(stageScrim, 'scrim', 'opacity', scrim.toFixed(3))
     const edges = edgeFeather(box, fw)
-    write(edgeLeft, 'edge-l-o', 'opacity', edges.left.toFixed(3))
+    write(edgeLeft, 'edge-l-o', 'opacity', (edges.left * scrim).toFixed(3))
     write(edgeLeft, 'edge-l-t', 'transform', `translate3d(${(box.x - 1).toFixed(2)}px,0,0)`)
 
     const viewOpacity = clamp01(window.scrollY / fadeEnd)
@@ -534,7 +569,12 @@ function buildFigure(pose: StationPose = STATION_POSES.desk, defer = false): HTM
  * Blink compositor bug where assigning `src` later onto an initially empty
  * `loading="lazy"` element can keep the decoded bitmap unpainted.
  */
-function hydrateFigure(layer: HTMLElement, pose: StationPose, onError?: () => void): void {
+function hydrateFigure(
+  layer: HTMLElement,
+  pose: StationPose,
+  onError?: () => void,
+  onReady?: () => void,
+): void {
   if (layer.dataset.poseLoaded === '1') return
   layer.dataset.poseLoaded = '1'
   const img = el('img', 'studio-figure-img')
@@ -544,6 +584,7 @@ function hydrateFigure(layer: HTMLElement, pose: StationPose, onError?: () => vo
   img.height = pose.height
   img.draggable = false
   if (onError) img.addEventListener('error', onError, { once: true })
+  if (onReady) img.addEventListener('load', onReady, { once: true })
   img.src = pose.src
   layer.insertBefore(img, layer.querySelector('.studio-figure-light'))
   const mask = `url(${pose.src})`
@@ -632,6 +673,12 @@ function createHeroHandoff(
     plateEls.set('noon', addedNoon)
   }
 
+  // The wall past the painting's left end, as on the stage: hidden while the
+  // page rests at the top, so the opening shot keeps its paper margin.
+  const wallLeft = buildWall([...plateEls.keys()], 'left')
+  wallLeft.node.style.opacity = '0'
+  room.appendChild(wallLeft.node)
+
   let frameDocTop = 0
   let frameLeft = 0
   let base = { x: 0, y: 0, w: 1, h: 1 }
@@ -675,6 +722,7 @@ function createHeroHandoff(
       node.style.removeProperty('opacity')
       node.style.removeProperty('transform')
     }
+    wallLeft.node.style.opacity = '0'
     if (figure) delete figure.dataset.shown
     if (nextLayer) showFigure(nextLayer, 0)
     last.clear()
@@ -752,6 +800,10 @@ function createHeroHandoff(
       const order = HERO_ORDER.filter((id) => plateEls.has(id))
       const opacities = layerOpacities(order, weights)
       for (const id of order) set(plateEls.get(id), 'opacity', opacities[id].toFixed(3))
+      for (const img of wallLeft.images) {
+        set(img, 'opacity', (opacities[img.dataset.plate as PlateId] ?? 0).toFixed(3))
+      }
+      set(wallLeft.node, 'opacity', h.toFixed(3))
 
       const level = lerp(lampOn ? 1 : 0, stage.lamp, h)
       set(lamp, 'opacity', (level * 0.85).toFixed(3))
@@ -771,7 +823,7 @@ function createHeroHandoff(
       // (the stage draws the same feathers, in viewport px).
       const edges = edgeFeather(box, window.innerWidth)
       const frameX = box.x - frameLeft
-      set(edgeLeft, 'opacity', edges.left.toFixed(3))
+      set(edgeLeft, 'opacity', (edges.left * (1 - h)).toFixed(3))
       set(edgeLeft, 'transform', `translate3d(${frameX.toFixed(2)}px,0,0)`)
       set(edgeRight, 'opacity', edges.right.toFixed(3))
       set(
@@ -784,6 +836,7 @@ function createHeroHandoff(
     stop() {
       reset()
       addedNoon?.remove()
+      wallLeft.node.remove()
       nextWrap?.remove()
     },
   }

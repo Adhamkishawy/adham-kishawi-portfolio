@@ -42,9 +42,9 @@ export default async function EmptyCollectionNotice({
   return (
     <section
       data-empty-collection={collection}
-      className={`studio-card p-6 sm:p-7 ${className}`.trim()}
+      className={`max-w-[40rem] ${className}`.trim()}
     >
-      <h2 className="font-[family-name:var(--font-display)] text-lg font-semibold text-ink">
+      <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold text-ink">
         {t(keys.title)}
       </h2>
       <p className="mt-2 text-muted">{t(keys.body)}</p>

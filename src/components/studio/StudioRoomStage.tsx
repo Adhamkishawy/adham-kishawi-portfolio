@@ -14,7 +14,7 @@ export default function StudioRoomStage({ season }: { season: SeasonId }) {
     <div
       data-room-stage
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 -z-[1] overflow-hidden [--room-floor-h:clamp(156px,18.5vh,168px)] max-sm:[--room-floor-h:clamp(200px,25vh,220px)] [--room-wainscot-h:clamp(22px,3vh,32px)]"
+      className="pointer-events-none absolute inset-0 -z-[1] overflow-hidden [--room-floor-h:clamp(156px,18.5vh,168px)] max-sm:[--room-floor-h:clamp(200px,25vh,220px)] [--room-wainscot-h:84px]"
       dangerouslySetInnerHTML={{ __html: STAGE_HTML[season] }}
     />
   )

@@ -11,7 +11,7 @@ import PrintCvButton from '@/components/portfolio/PrintCvButton'
 import SkillBadgeList from '@/components/portfolio/SkillBadgeList'
 import TimelineList from '@/components/portfolio/TimelineList'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
-import StudioPropFrame from '@/components/studio/StudioPropFrame'
+import PageIntro from '@/components/studio/PageIntro'
 import { routing } from '@/i18n/routing'
 import { getPublicAboutProfileSafe } from '@/lib/content/about'
 import { getPublishedTimelineSafe } from '@/lib/content/timeline'
@@ -83,8 +83,6 @@ export default async function ResumePage({ params }: ResumePageProps) {
 
   const website = siteOrigin()
 
-  const heading = 'font-[family-name:var(--font-display)] text-2xl font-medium'
-  const sectionGap = 'mt-4'
 
   return (
     <>
@@ -95,16 +93,12 @@ export default async function ResumePage({ params }: ResumePageProps) {
         ambientEffects={s.ambientEffects}
       />
       <RouteViewTransition>
-        <main id="main" className="px-6 py-12 sm:py-16">
-        <div className="mx-auto flex w-full max-w-[50rem] flex-col gap-10 wrap-anywhere">
-          {/* CV header block — a <section> on purpose: the print styles hide
-              <header>/<footer>, and this block must print. */}
-          <section>
+        <main id="main" className="page-main">
+        <div className="page-flow">
+          {/* The CV's own header: name, role, addresses. Only the painting is
+              left out of the printed page. */}
+          <PageIntro station="shelf" title={s.owner.name} lead={s.owner.role}>
             <p className="sr-only">{t('title')}</p>
-            <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">
-              {s.owner.name}
-            </h1>
-            <p className="mt-2 text-lg text-muted">{s.owner.role}</p>
             <ul className="mt-4 flex list-none flex-wrap gap-x-5 gap-y-1 p-0 text-sm">
               {s.contact.email ? (
                 <li>
@@ -178,58 +172,44 @@ export default async function ResumePage({ params }: ResumePageProps) {
                 ) : null}
               </p>
             ) : null}
-          </section>
+          </PageIntro>
 
           {hasResumeData ? (
             <>
               {summary ? (
-                <section aria-labelledby="summary-heading">
-                  <h2 id="summary-heading" className={heading}>
+                <section aria-labelledby="summary-heading" className="ledger">
+                  <h2 id="summary-heading" className="ledger-heading">
                     {t('summaryHeading')}
                   </h2>
-                  <Paragraphs text={summary} className={sectionGap} />
+                  <Paragraphs text={summary} className="ledger-body" />
                 </section>
               ) : null}
 
               {experience.length > 0 ? (
-                <section aria-labelledby="resume-experience-heading">
-                  <h2 id="resume-experience-heading" className={heading}>
+                <section aria-labelledby="resume-experience-heading" className="ledger">
+                  <h2 id="resume-experience-heading" className="ledger-heading">
                     {t('experienceHeading')}
                   </h2>
-                  <div className={sectionGap}>
-                    <TimelineList entries={experience} />
-                  </div>
+                  <TimelineList entries={experience} />
                 </section>
               ) : null}
 
               {education.length > 0 ? (
-                <section aria-labelledby="resume-education-heading">
-                  <h2 id="resume-education-heading" className={heading}>
+                <section aria-labelledby="resume-education-heading" className="ledger">
+                  <h2 id="resume-education-heading" className="ledger-heading">
                     {t('educationHeading')}
                   </h2>
-                  <div className={sectionGap}>
-                    <TimelineList entries={education} />
-                  </div>
+                  <TimelineList entries={education} />
                 </section>
               ) : null}
 
-              {/* T025 (US2): the skills-shelf prop frames the printed-CV skills
-                  block — its ornament carries `print-hidden`, so the shelf
-                  hides itself automatically in `@media print` (FR-015). */}
               {skillGroups.length > 0 ? (
-                <StudioPropFrame
-                  as="section"
-                  slot="prop-skills-shelf"
-                  aria-labelledby="resume-skills-heading"
-                  className="print-avoid-break"
-                >
-                  <h2 id="resume-skills-heading" className={heading}>
+                <section aria-labelledby="resume-skills-heading" className="ledger print-avoid-break">
+                  <h2 id="resume-skills-heading" className="ledger-heading">
                     {t('skillsHeading')}
                   </h2>
-                  <div className={sectionGap}>
-                    <SkillBadgeList groups={skillGroups} />
-                  </div>
-                </StudioPropFrame>
+                  <SkillBadgeList groups={skillGroups} />
+                </section>
               ) : null}
             </>
           ) : (

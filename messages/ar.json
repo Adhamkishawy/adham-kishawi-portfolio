@@ -125,9 +125,11 @@
     "readCaseStudy": "اقرا دراسة الحالة"
   },
   "caseStudy": {
+    "nextProject": "المشروع التالي",
     "tldrHeading": "الزبدة",
     "clientLabel": "العميل",
     "ndaLabel": "العميل (بعقد سرية)",
+    "categoryLabel": "النوع",
     "yearLabel": "السنة",
     "durationLabel": "المدة",
     "roleLabel": "الدور",
@@ -148,7 +150,6 @@
     "visualsHeading": "صور من المشروع",
     "previousProject": "المشروع السابق",
     "ctaHeading": "عايز نتايج زي دي؟",
-    "ctaBody": "احكيلي عن مشروعك، وهرد عليك خلال يومين شغل.",
     "backToWork": "ارجع لكل الشغل"
   },
   "about": {

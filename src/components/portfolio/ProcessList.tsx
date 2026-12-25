@@ -1,41 +1,35 @@
+import { formatLocaleCount, type SiteLocale } from '@/lib/locale-format'
 import type { PublicProcessStep } from '@/lib/content/content-mappers'
 
-import BidiText from './BidiText'
+import type { Locale } from '@/i18n/routing'
 
 type ProcessListProps = {
   steps: PublicProcessStep[]
+  locale: Locale
 }
 
 /**
  * T047 (US2, FR-011): the numbered "how we'll work" flow — a real `<ol>` so
- * the order is semantic, with the step number in a badge (`<BidiText>` keeps
- * digits upright inside Arabic prose, FR-023). Zero client JS; each step
- * stays whole when printed (`.print-avoid-break`).
+ * the order is semantic, with the step number set large in the page's own
+ * digits. Zero client JS; each step stays whole when printed.
  */
-export default function ProcessList({ steps }: ProcessListProps) {
+export default function ProcessList({ steps, locale }: ProcessListProps) {
   if (steps.length === 0) return null
 
   return (
-    <ol className="flex list-none flex-col gap-4 p-0">
+    <ol className="grid list-none gap-x-12 gap-y-12 p-0 sm:grid-cols-2">
       {steps.map((step) => (
-        <li
-          key={step.stepNumber}
-          className="studio-card flex flex-row items-start gap-4 p-5 print-avoid-break"
-        >
+        <li key={step.stepNumber} className="print-avoid-break">
           <span
             aria-hidden="true"
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-accent/35 bg-bg font-[family-name:var(--font-display)] text-sm font-semibold tabular-nums text-accent"
+            className="block font-[family-name:var(--font-display)] text-6xl leading-none font-semibold tabular-nums text-accent"
           >
-            <BidiText text={String(step.stepNumber)} />
+            {formatLocaleCount(step.stepNumber, locale)}
           </span>
-          <div>
-            <h3 className="font-[family-name:var(--font-display)] text-lg font-semibold text-ink">
-              {step.title}
-            </h3>
-            <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-ink/90">
-              {step.description}
-            </p>
-          </div>
+          <h3 className="mt-4 font-[family-name:var(--font-display)] text-2xl font-semibold text-ink">
+            {step.title}
+          </h3>
+          <p className="mt-2 max-w-[44ch] text-pretty leading-relaxed text-muted">{step.description}</p>
         </li>
       ))}
     </ol>

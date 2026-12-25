@@ -27,8 +27,8 @@ export default async function NotFoundContent() {
       {s ? (
         <SiteHeader locale={locale} name={s.owner.name} ambientEffects={s.ambientEffects} />
       ) : null}
-      <main id="main" className="flex min-h-[calc(100svh-12.75rem)] items-center px-6 py-12 sm:py-16">
-        <div className="mx-auto w-full max-w-[60rem] wrap-anywhere">
+      <main id="main" className="page-main">
+        <div className="page-flow">
           <PageIntro station="door" kicker="404" title={t('title')} lead={t('body')}>
             <Link
               href="/"

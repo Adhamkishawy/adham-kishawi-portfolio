@@ -125,9 +125,11 @@
     "readCaseStudy": "Read the case study"
   },
   "caseStudy": {
+    "nextProject": "Next project",
     "tldrHeading": "TL;DR",
     "clientLabel": "Client",
     "ndaLabel": "Client (under NDA)",
+    "categoryLabel": "Type",
     "yearLabel": "Year",
     "durationLabel": "Duration",
     "roleLabel": "Role",
@@ -148,7 +150,6 @@
     "visualsHeading": "Gallery",
     "previousProject": "Previous project",
     "ctaHeading": "Want results like this?",
-    "ctaBody": "Tell me about your project — I'll get back to you within two business days.",
     "backToWork": "Back to all work"
   },
   "about": {

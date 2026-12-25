@@ -8,7 +8,6 @@ import ContactForm, { type ContactFormLabels } from '@/components/contact/Contac
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
-import StudioPropFrame from '@/components/studio/StudioPropFrame'
 import PageIntro from '@/components/studio/PageIntro'
 import { routing } from '@/i18n/routing'
 import { clampPrefill, CONTACT_LIMITS, isContactIntent } from '@/lib/contact/schema'
@@ -111,29 +110,26 @@ export default async function ContactPage({ params, searchParams }: ContactPageP
         ambientEffects={s.ambientEffects}
       />
       <RouteViewTransition>
-        <main id="main" className="px-4 py-7 sm:px-6 sm:py-12">
-          <StudioPropFrame
-            as="section"
-            slot="prop-contact-desk"
-            id="contact"
-            className="mx-auto flex w-full max-w-[44rem] flex-col gap-6 wrap-anywhere"
-          >
+        <main id="main" className="page-main">
+          <section id="contact" className="page-flow">
             {/* The response promise: the same trust line the auto-reply carries. */}
             <PageIntro station="door" title={tContact('title')} lead={s.contact.responseTimePromise} />
 
-            <ContactForm
-              locale={locale}
-              responsePromise={s.contact.responseTimePromise}
-              labels={labels}
-              siteKey={process.env.TURNSTILE_SITE_KEY ?? ''}
-              initial={{
-                message: clampPrefill(message, CONTACT_LIMITS.message),
-                intent: isContactIntent(intent) ? intent : '',
-              }}
-            />
+            <div className="contact-columns">
+              <ContactForm
+                locale={locale}
+                responsePromise={s.contact.responseTimePromise}
+                labels={labels}
+                siteKey={process.env.TURNSTILE_SITE_KEY ?? ''}
+                initial={{
+                  message: clampPrefill(message, CONTACT_LIMITS.message),
+                  intent: isContactIntent(intent) ? intent : '',
+                }}
+              />
 
-            <ContactChannels contact={s.contact} social={s.social} />
-          </StudioPropFrame>
+              <ContactChannels contact={s.contact} social={s.social} />
+            </div>
+          </section>
         </main>
       </RouteViewTransition>
       <SiteFooter contact={s.contact} social={s.social} />

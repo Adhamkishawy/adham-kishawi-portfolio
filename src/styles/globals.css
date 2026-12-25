@@ -52,7 +52,12 @@
     scroll-margin-block-start: 5.5rem;
   }
 
-  [data-appearance='night'] main [data-reveal] {
+  .page-flow [data-reveal] {
+    border-top: 0;
+    padding-block-start: 0;
+  }
+
+  [data-appearance='night'] main:not(.page-main) [data-reveal] {
     border-top-color: color-mix(in srgb, var(--ink) 16%, transparent);
   }
 
@@ -69,63 +74,6 @@
     border-color: color-mix(in srgb, var(--ink) 18%, transparent);
     background-color: color-mix(in srgb, var(--surface) 92%, var(--ink) 8%);
     box-shadow: 0 8px 24px color-mix(in srgb, #000000 32%, transparent);
-  }
-
-  /* Delicate winter ice rim on cards: crisp crystalline sheen without murky inner fog. */
-  html[data-season='winter']:not([data-ambient-paused='true']) .studio-card {
-    border-color: color-mix(in srgb, #5ca6e2 48%, var(--ink-line) 22%);
-    box-shadow:
-      0 8px 22px -10px color-mix(in srgb, #2b5b84 16%, transparent),
-      inset 0 2px 0 rgba(255, 255, 255, 0.85),
-      inset 0 6px 14px -10px rgba(82, 162, 228, 0.28);
-  }
-
-  html[data-season='winter']:not([data-ambient-paused='true'])[data-appearance='night'] .studio-card {
-    border-color: color-mix(in srgb, #a9d4f8 42%, var(--ink) 16%);
-    box-shadow:
-      0 10px 26px color-mix(in srgb, #000000 42%, transparent),
-      inset 0 2px 0 rgba(215, 238, 255, 0.42),
-      inset 0 8px 16px -10px rgba(143, 180, 218, 0.24);
-  }
-
-  html[data-season='winter'] .studio-card:not([data-has-snowcap])::before {
-    content: '';
-    position: absolute;
-    top: -6px;
-    inset-inline: 10px;
-    height: 15px;
-    pointer-events: none;
-    z-index: 20;
-    opacity: 0;
-    transform: scaleY(0.05);
-    transform-origin: top center;
-    transition:
-      opacity 2000ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 2300ms cubic-bezier(0.22, 1, 0.36, 1);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 22' preserveAspectRatio='none'%3E%3Cpath d='M4 11 C 18 3, 42 4, 62 9 C 86 2, 118 2, 146 8 C 174 3, 212 3, 240 9 C 266 3, 296 3, 316 11 C 314 14, 310 15, 307 18 C 304 14, 298 12, 286 13 C 272 14, 260 11, 245 14 C 232 16, 224 12, 210 13 C 194 14, 180 11, 166 14 C 154 17, 148 12, 134 12 C 118 13, 102 11, 88 15 C 76 18, 70 12, 54 13 C 38 14, 24 12, 14 17 C 11 13, 7 13, 4 11 Z' fill='%23ffffff' stroke='%237cb0de' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-size: 100% 100%;
-  }
-
-  html[data-season='winter'][data-appearance='night'] .studio-card:not([data-has-snowcap])::before {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 22' preserveAspectRatio='none'%3E%3Cpath d='M4 11 C 18 3, 42 4, 62 9 C 86 2, 118 2, 146 8 C 174 3, 212 3, 240 9 C 266 3, 296 3, 316 11 C 314 14, 310 15, 307 18 C 304 14, 298 12, 286 13 C 272 14, 260 11, 245 14 C 232 16, 224 12, 210 13 C 194 14, 180 11, 166 14 C 154 17, 148 12, 134 12 C 118 13, 102 11, 88 15 C 76 18, 70 12, 54 13 C 38 14, 24 12, 14 17 C 11 13, 7 13, 4 11 Z' fill='%23dceeff' stroke='%236e96be' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E");
-  }
-
-  html[data-season='winter']:not([data-ambient-paused='true']) .studio-card:not([data-has-snowcap])::before {
-    opacity: 1;
-    transform: scaleY(1);
-    animation: snow-cap-accumulate 2.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  }
-
-  @keyframes snow-cap-accumulate {
-    from {
-      opacity: 0;
-      transform: scaleY(0.08);
-    }
-    to {
-      opacity: 1;
-      transform: scaleY(1);
-    }
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -1331,30 +1279,71 @@
   }
 
   /*
-   * Studio Room Floor & Wainscot (Footer resting on actual studio floorboards):
-   * preserves warm wood contrast in Night mode and softly frosts the wainscot
-   * rail during active Winter snow mode, plus paper chips for floor links and
-   * rising steam on the inert coffee signature.
+   * The foot of every page is the painting's own skirting and floorboards
+   * (scripts/generate-floor-tiles.py): one seamless tile each, day and night.
    */
-  [data-appearance='night'] .studio-room-floor {
-    background-color: color-mix(in srgb, var(--brown) 48%, var(--bg) 52%) !important;
-  }
-
-  [data-appearance='night'] .studio-room-wainscot {
-    border-top-color: color-mix(in srgb, var(--ink) 28%, var(--ink-line) 50%) !important;
+  .studio-room-floor {
+    --tile: url('/studio/floor/floor-day.webp');
+    background-color: #d3b083;
+    background-image: var(--tile);
+    background-position: 50% 0;
+    background-size: auto max(100%, 11rem);
+    background-repeat: repeat-x;
   }
 
   .studio-room-wainscot {
-    transition: border-color 1800ms ease, box-shadow 1800ms ease;
+    --tile: url('/studio/floor/wall-day.webp');
+    background-color: transparent;
+    background-image: var(--tile);
+    background-position: 50% 100%;
+    background-size: auto 100%;
+    background-repeat: repeat-x;
+    /* The plaster above the skirting melts into the page's paper. */
+    mask-image: linear-gradient(to bottom, transparent, #000 52%);
   }
 
-  html[data-season='winter']:not([data-ambient-paused='true']) .studio-room-wainscot {
-    border-top-color: color-mix(in srgb, #6baee8 65%, #ffffff 35%) !important;
-    box-shadow: inset 0 3px 10px -2px rgba(92, 166, 226, 0.35);
+  [data-appearance='night'] .studio-room-floor {
+    --tile: url('/studio/floor/floor-night.webp');
+    background-color: #5f4636;
+  }
+
+  [data-appearance='night'] .studio-room-wainscot {
+    --tile: url('/studio/floor/wall-night.webp');
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-appearance]) .studio-room-floor {
+      --tile: url('/studio/floor/floor-night.webp');
+      background-color: #5f4636;
+    }
+
+    :root:not([data-appearance]) .studio-room-wainscot {
+      --tile: url('/studio/floor/wall-night.webp');
+    }
   }
 
   .studio-floor-pill,
   .studio-coffee-coaster,
+  .site-footer {
+    max-inline-size: 60rem;
+    padding-inline: 1.25rem;
+  }
+
+  .site-footer-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .site-footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 0.625rem;
+  }
+
   .studio-footer-links a {
     border: 1.5px solid color-mix(in srgb, var(--ink-line) 36%, transparent);
     background: color-mix(in srgb, var(--surface) 92%, transparent);
@@ -1907,15 +1896,99 @@
   }
 
   /*
-   * Inner-page intro (PageIntro): a large title and one plain line beside a
-   * painted window onto the studio, cropped on the page's corner of the room.
-   * Phones: a slim band above the title. Tablets and up: a tall window beside it.
+   * Inner pages. One measure for everything (`.page-flow`), and the home
+   * page's own composition: calm paper on the inline-start side, the painted
+   * room on the other, no boxes around the copy.
    */
-  .page-intro {
+  .page-main {
+    padding-inline: 1.25rem;
+    /* Room for the skirting under the last line of the page. */
+    padding-block-end: clamp(7rem, 14vw, 11rem);
+  }
+
+  .page-flow {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(3.5rem, 7vw, 6.5rem);
+    inline-size: 100%;
+    max-inline-size: 66rem;
+    margin-inline: auto;
+    overflow-wrap: anywhere;
+  }
+
+  /* A titled block: the heading keeps the inline-start column and stays in
+     view while its content runs beside it. */
+  .ledger {
     display: grid;
-    gap: 1.25rem;
-    align-items: end;
-    padding-block-end: clamp(0.5rem, 2vw, 1.5rem);
+    gap: 1.25rem 3rem;
+  }
+
+  .ledger > * {
+    min-inline-size: 0;
+  }
+
+  .ledger-heading {
+    font-family: var(--font-display);
+    font-size: clamp(1.625rem, 1.3rem + 1.3vw, 2.375rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  .ledger-heading:lang(ar) {
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+
+  .ledger-body {
+    font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+    line-height: 1.7;
+  }
+
+  .ledger-body p {
+    max-inline-size: 64ch;
+  }
+
+  .rule-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .rule-list > li {
+    border-block-start: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+  }
+
+  .rule-list > li:last-child {
+    border-block-end: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+  }
+
+  @media (min-width: 1024px) {
+    .ledger {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    }
+
+    .ledger > :first-child {
+      align-self: start;
+      position: sticky;
+      inset-block-start: 7.5rem;
+    }
+  }
+
+  /* The opening of an inner page: the page's own corner of the studio, wall
+     to wall behind the floating header, dissolving into paper. */
+  .page-intro {
+    position: relative;
+    isolation: isolate;
+    margin-inline: calc(50% - 50vw);
+    margin-block-start: -6.5rem;
+    padding-inline: max(1.25rem, calc(50vw - 33rem));
+  }
+
+  .page-intro-copy {
+    position: relative;
+    margin-block-start: -2.5rem;
   }
 
   .page-intro-title {
@@ -1945,7 +2018,7 @@
   /* A case study's title: the page-intro voice, a step smaller for long names. */
   .case-title {
     font-family: var(--font-display);
-    font-size: clamp(2.2rem, 1.5rem + 3vw, 3.9rem);
+    font-size: clamp(2.4rem, 1.4rem + 4vw, 5rem);
     font-weight: 600;
     line-height: 1.02;
     letter-spacing: -0.024em;
@@ -1968,41 +2041,252 @@
   }
 
   .page-vista {
-    position: relative;
-    order: -1;
-    block-size: clamp(8.5rem, 34vw, 12rem);
+    --anchor: 0.5;
+    margin-inline: calc(-1 * max(1.25rem, calc(50vw - 33rem)));
+    block-size: clamp(19rem, 82vw, 27rem);
+    mask-image: linear-gradient(to bottom, #000 58%, rgb(0 0 0 / 0.55) 76%, transparent 96%);
   }
 
   .page-vista-frame {
-    --vz: var(--z-band);
+    --vz: var(--z-page);
     --img-w: calc(var(--vz) * max(100cqw, 100cqh * var(--ar)));
     --img-h: calc(var(--img-w) / var(--ar));
-    position: absolute;
-    inset: 0;
+    position: relative;
+    block-size: 100%;
     overflow: hidden;
     container-type: size;
-    border-radius: 1rem;
-    border: 1px solid color-mix(in srgb, var(--ink-line) 16%, transparent);
-    background-color: color-mix(in srgb, var(--khaki) 30%, var(--bg));
-    box-shadow: 0 22px 40px -30px color-mix(in srgb, var(--ink) 55%, transparent);
+  }
+
+  /* The corner stands at `--anchor`; past either end of the painting the wall
+     runs on (`.studio-stage-wall`), so nothing needs clamping sideways. */
+  .page-vista .station-vignette {
+    translate: calc(var(--anchor) * 100cqw - var(--fx) * var(--img-w))
+      clamp(100cqh - var(--img-h), 50cqh - var(--fy) * var(--img-h), 0px);
+  }
+
+  .page-vista .station-vignette img.studio-stage-plate {
+    position: absolute;
   }
 
   @media (min-width: 768px) {
     .page-intro {
-      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-      gap: clamp(2rem, 5vw, 4.5rem);
+      display: flex;
+      align-items: flex-end;
+      min-block-size: clamp(30rem, 78svh, 48rem);
+      padding-block: 9rem clamp(3.5rem, 9svh, 6rem);
+    }
+
+    .page-intro-copy {
+      margin-block-start: 0;
+      max-inline-size: min(34rem, 44vw);
     }
 
     .page-vista {
-      order: 0;
+      --anchor: 0.74;
+      --to: right;
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      margin: 0;
       block-size: auto;
-      aspect-ratio: 4 / 5;
-      max-block-size: 24rem;
+      mask-image: linear-gradient(to bottom, #000 64%, rgb(0 0 0 / 0.6) 80%, transparent 98%);
     }
 
+    [dir='rtl'] .page-vista {
+      --anchor: 0.26;
+      --to: left;
+    }
+
+    /* Paper under the copy, solid where there are words. */
+    .page-vista::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(
+        to var(--to),
+        var(--bg) 34%,
+        color-mix(in srgb, var(--bg) 90%, transparent) 42%,
+        color-mix(in srgb, var(--bg) 52%, transparent) 52%,
+        color-mix(in srgb, var(--bg) 16%, transparent) 62%,
+        transparent 70%
+      );
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
     .page-vista-frame {
-      --vz: var(--z-page);
-      border-radius: 1.5rem 1.5rem 0.5rem 0.5rem;
+      animation: page-vista-settle 1400ms var(--ease-out-quint) both;
+    }
+  }
+
+  @keyframes page-vista-settle {
+    from {
+      scale: 1.045;
+    }
+  }
+
+  .rule-list-dl > div {
+    display: grid;
+    gap: 0.25rem 2rem;
+    padding-block: 1.5rem;
+    border-block-start: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+  }
+
+  .rule-list-dl > div:first-child {
+    border-block-start: 0;
+    padding-block-start: 0;
+  }
+
+  .rule-list-dl dt {
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 1.15rem + 0.95vw, 1.875rem);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+
+  .rule-list-dl dd {
+    max-inline-size: 48ch;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .faq-question {
+    font-family: var(--font-display);
+    font-size: clamp(1.1875rem, 1.1rem + 0.45vw, 1.5rem);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ink);
+    transition: color 160ms ease;
+  }
+
+  /* His photo, hung like the frames in the painting. */
+  .about-portrait {
+    max-inline-size: 26rem;
+    overflow: hidden;
+    border: 0.7rem solid #8a6242;
+    border-radius: 0.25rem;
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.3),
+      0 34px 50px -30px color-mix(in srgb, #1e140a 75%, transparent);
+  }
+
+  .about-portrait img {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  .contact-columns {
+    display: grid;
+    gap: 4rem;
+  }
+
+  @media (min-width: 640px) {
+    .rule-list-dl > div {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      align-items: baseline;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .contact-columns {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 5rem;
+      align-items: start;
+    }
+  }
+
+  .case-step {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    max-inline-size: 30rem;
+    text-decoration: none;
+  }
+
+  .case-step-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.375rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    text-wrap: balance;
+    transition: color 160ms ease;
+  }
+
+  .case-step-title:lang(ar) {
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+
+  /* Work: the first project runs the full measure, the rest hang in pairs. */
+  .work-wall {
+    display: grid;
+    gap: clamp(3.5rem, 7vw, 6rem) clamp(1.5rem, 4vw, 3.5rem);
+    list-style: none;
+    padding: 0;
+  }
+
+  @media (min-width: 768px) {
+    .work-wall {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .work-wall > :first-child:nth-last-child(odd) {
+      grid-column: 1 / -1;
+    }
+
+    .work-wall > :first-child:nth-last-child(odd) .project-print-cover {
+      aspect-ratio: 16 / 9;
+    }
+
+    .work-wall > :first-child:nth-last-child(odd) .project-print-text {
+      margin-block-start: 2rem;
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 3rem;
+    }
+
+    .work-wall > :first-child:nth-last-child(odd) .project-print-title {
+      font-size: clamp(2rem, 1.2rem + 2.4vw, 3.25rem);
+      line-height: 1.05;
+    }
+
+    .work-wall > :first-child:nth-last-child(odd) .project-print-title:lang(ar) {
+      line-height: 1.3;
+    }
+  }
+
+  /* Filters are words, not boxes: the one in use is underlined. */
+  .filter-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: var(--muted);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.4em;
+    transition:
+      color 160ms ease,
+      text-decoration-color 160ms ease;
+  }
+
+  .filter-link[aria-current] {
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration-color: var(--accent);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .filter-link:hover,
+    .case-step:hover .case-step-title,
+    .offer-summary:hover .faq-question {
+      color: var(--accent);
     }
   }
 
@@ -2163,13 +2447,15 @@
       }
 
       /* Home's footer keeps to the copy's column, on the painted floor. */
-      html[data-js]:not([data-studio-stage='static']) main:has(.studio-day) ~ footer {
+      html[data-js]:not([data-studio-stage='static']) main:has([data-studio-day]) ~ .site-footer {
         max-inline-size: none;
         padding-inline: clamp(1.5rem, 5.5vw, 6.5rem) 52vw;
       }
 
-      html[data-js]:not([data-studio-stage='static']) main:has(.studio-day) ~ footer > div,
-      html[data-js]:not([data-studio-stage='static']) main:has(.studio-day) ~ footer > div > * {
+      html[data-js]:not([data-studio-stage='static'])
+        main:has([data-studio-day])
+        ~ .site-footer
+        :is(.site-footer-stack, .site-footer-row) {
         align-items: flex-start;
         justify-content: flex-start;
       }
@@ -2234,10 +2520,18 @@
   .studio-stage-wall {
     position: absolute;
     inset-block: 0;
-    left: 98%; /* logical-css-ignore: the painting is physical, never mirrored */
     inline-size: 75%;
-    /* Melts into the painting's own last strip of wall. */
+  }
+
+  /* Each strip melts into the painting's own last columns of wall. */
+  .studio-stage-wall-right {
+    left: 98%; /* logical-css-ignore: the painting is physical, never mirrored */
     mask-image: linear-gradient(to right, transparent, #000 2.6%); /* logical-css-ignore: physical painting edge */
+  }
+
+  .studio-stage-wall-left {
+    right: 98%; /* logical-css-ignore: the painting is physical, never mirrored */
+    mask-image: linear-gradient(to left, transparent, #000 2.6%); /* logical-css-ignore: physical painting edge */
   }
 
   .studio-stage-night {
@@ -3228,8 +3522,35 @@
     display: none !important;
   }
 
-  .studio-card::before {
-    display: none !important;
+  /* The CV opens with its name, not with the room's height. */
+  .page-main,
+  .page-intro {
+    min-block-size: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .page-intro-copy {
+    margin: 0;
+    max-inline-size: none;
+  }
+
+  .page-intro-title {
+    font-size: 26pt;
+  }
+
+  .page-flow {
+    gap: 18pt;
+    max-inline-size: none;
+  }
+
+  .ledger {
+    display: block;
+  }
+
+  .ledger-heading {
+    margin-block-end: 6pt;
+    font-size: 15pt;
   }
 
   /* Light-paper ink: black on white, at print-readable size and rhythm. */

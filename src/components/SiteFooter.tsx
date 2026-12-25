@@ -19,13 +19,13 @@ export default async function SiteFooter({ contact, social }: SiteFooterProps) {
   const [t, tNav] = await Promise.all([getTranslations('home'), getTranslations('nav')])
 
   return (
-    <footer className="relative mx-auto w-full max-w-[60rem] px-5 pt-5 pb-2 sm:px-6 sm:pt-5 sm:pb-3">
-      <div className="flex flex-col items-center justify-center gap-2.5">
+    <footer className="site-footer relative mx-auto w-full pt-5 pb-2 sm:pb-3">
+      <div className="site-footer-stack">
         <div className="studio-footer-links">
           <ContactLinks contact={contact} social={social} iconOnly />
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2">
+        <div className="site-footer-row">
           {/* Secondary pages kept out of the top bar: the FAQ, and the privacy
               policy the contact form's data disclosure relies on (Feature 004). */}
           <nav aria-label={tNav('footerLabel')}>

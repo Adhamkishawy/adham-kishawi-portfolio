@@ -212,7 +212,7 @@ export default function ContactForm({
 
   const fieldShell = 'flex flex-col gap-2'
   const inputShell =
-    'studio-input min-h-11 w-full rounded-md px-4 py-2.5 outline-none focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+    'studio-input min-h-13 w-full rounded-lg px-4 py-3 outline-none focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
   const errorId = (field: string) => `contact-error-${field}`
 
   // Terminal success: the form is replaced — no resubmission is possible
@@ -238,7 +238,7 @@ export default function ContactForm({
   }
 
   return (
-    <form ref={formRef} action={formAction} className="studio-card flex flex-col gap-5 p-6 sm:p-7" noValidate>
+    <form ref={formRef} action={formAction} className="flex flex-col gap-6" noValidate>
       <input type="hidden" name="locale" value={locale} />
       <p
         data-nojs-only
@@ -457,7 +457,7 @@ export default function ContactForm({
       <button
         type="submit"
         disabled={isPending}
-        className="me-auto inline-flex min-h-11 w-fit items-center justify-center rounded-md bg-accent px-5 font-medium text-on-accent underline-offset-4 hover:underline disabled:opacity-60"
+        className="me-auto inline-flex min-h-13 w-fit items-center justify-center rounded-full bg-accent px-8 text-lg font-medium text-on-accent transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98] disabled:translate-y-0 disabled:opacity-60"
       >
         {isPending ? labels.submitting : labels.submit}
       </button>
