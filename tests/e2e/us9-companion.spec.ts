@@ -112,19 +112,15 @@ test.describe('painted companion on the desktop stage', () => {
     })
   }
 
-  test('the stage pose breathes, slowly, only on the stage', async ({ browser }) => {
+  test('the stage pose breathes, slowly', async ({ browser }) => {
     const page = await open(browser, '/en')
     await waitForLiveStage(page)
     const [first] = await stations(page)
     await scrollToAndSettle(page, await arrivalScroll(page, first!))
     const stageAnim = await page
-      .locator(`.studio-stage [data-pose="${first}"]`)
+      .locator(`.studio-stage [data-pose="${first}"] img`)
       .evaluate((el) => [getComputedStyle(el).animationName, getComputedStyle(el).animationDuration])
     expect(stageAnim).toEqual(['figure-breathe', '6s'])
-    const heroAnim = await page
-      .locator('[data-studio-hero] [data-pose="desk"]')
-      .evaluate((el) => getComputedStyle(el).animationName)
-    expect(heroAnim).toBe('none')
     await page.context().close()
   })
 })
@@ -156,7 +152,7 @@ test.describe('"Ambient motion" off', () => {
         expect((await stageOpacities(page))[id], `${id} pose with the switch off`).toBeGreaterThanOrEqual(0.95)
       }
       const anim = await page
-        .locator('.studio-stage [data-pose="desk"]')
+        .locator('.studio-stage [data-pose="desk"] img')
         .evaluate((el) => getComputedStyle(el).animationName)
       expect(anim).toBe('none')
     }

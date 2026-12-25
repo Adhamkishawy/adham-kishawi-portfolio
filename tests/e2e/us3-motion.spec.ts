@@ -37,7 +37,7 @@ test.describe('motion layer (US3)', () => {
       await expect(header).not.toHaveAttribute('data-scrolled', 'true')
     })
 
-    test(`hero H1 keeps one unsplit accessible name over its word reveal (${locale})`, async ({
+    test(`hero H1 keeps one unsplit accessible name over its ink words (${locale})`, async ({
       page,
     }) => {
       await page.goto(`/${locale}`)
@@ -49,22 +49,22 @@ test.describe('motion layer (US3)', () => {
       await expect(page.getByRole('heading', { level: 1, name: fullText, exact: true })).toHaveCount(1)
       // … while the animated per-word copy is hidden from assistive tech and
       // reads back as the same words (never split links or controls).
-      const split = h1.locator('[data-split-words]')
+      const split = h1.locator('[data-ink]')
       await expect(split).toHaveAttribute('aria-hidden', 'true')
-      const words = await split.locator('.split-word').allTextContents()
+      const words = await split.locator('.ink-dry').allTextContents()
       expect(words.join(' ')).toBe(fullText.split(/\s+/).join(' '))
       await expect(h1.locator('a, button')).toHaveCount(0)
-      // The entrance is short (≤ 1.6 s): soon after load every word is settled.
+      // The ink dries within 2.6 s of the page: after that it is plain text.
       await expect
         .poll(
           () =>
-            split.locator('.split-word').evaluateAll((els) =>
+            split.locator('.ink-dry').evaluateAll((els) =>
               els.every((el) => {
                 const cs = getComputedStyle(el)
-                return cs.opacity === '1' && (cs.translate === 'none' || cs.translate === '0px')
+                return cs.opacity === '1' && cs.filter === 'none'
               }),
             ),
-          { timeout: 4000 },
+          { timeout: 10_000 },
         )
         .toBe(true)
     })
@@ -125,20 +125,18 @@ test.describe('motion layer (US3)', () => {
       const hero = document.querySelector('#studio-hero-heading')?.closest('section')
       if (!hero) return null
       const animated = Array.from(
-        hero.querySelectorAll('.split-word, .hero-enter, .hero-role-underline'),
+        hero.querySelectorAll('.ink-dry, .hero-enter'),
       )
       return {
         count: animated.length,
-        // Nothing in the hero runs — copy, plates, lamp, camera push or loops.
+        // Nothing in the hero runs.
         running: hero.getAnimations({ subtree: true }).length,
-        morning: getComputedStyle(hero.querySelector('img.hero-plate[data-plate="morning"]')!)
-          .opacity,
         allOpaque: animated.every((el) => getComputedStyle(el).opacity === '1'),
         noOffset: animated.every((el) => {
           const t = getComputedStyle(el).translate
           return t === 'none' || t === '0px'
         }),
-        underlineClip: getComputedStyle(hero.querySelector('.hero-role-underline')!).clipPath,
+        dry: animated.every((el) => getComputedStyle(el).filter === 'none'),
       }
     })
     expect(state).not.toBeNull()
@@ -146,30 +144,10 @@ test.describe('motion layer (US3)', () => {
     expect(state!.running).toBe(0)
     expect(state!.allOpaque).toBe(true)
     expect(state!.noOffset).toBe(true)
-    expect(state!.underlineClip).toBe('none')
-    expect(state!.morning).toBe('1')
+    expect(state!.dry).toBe(true)
     // CTAs are on screen and clickable from the first frame.
     await expect(page.locator('main section').first().locator('a').first()).toBeVisible()
     await context.close()
-  })
-
-  test('hero ambient loops run on screen, pause off-screen, never run in reduced motion', async ({
-    browser,
-  }) => {
-    const full = await browser.newContext({ reducedMotion: 'no-preference' })
-    const page = await full.newPage()
-    await page.goto('/en')
-    const scene = page.locator('[data-hero-art]')
-    await expect(scene).toHaveAttribute('data-loops', 'run')
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-    await expect(scene).toHaveAttribute('data-loops', 'rest')
-    await full.close()
-
-    const reduced = await browser.newContext({ reducedMotion: 'reduce' })
-    const still = await reduced.newPage()
-    await still.goto('/en')
-    await expect(still.locator('[data-hero-art]')).toHaveAttribute('data-loops', 'still')
-    await reduced.close()
   })
 
   test('full motion: gate is full and reveals end visible', async ({ page }) => {

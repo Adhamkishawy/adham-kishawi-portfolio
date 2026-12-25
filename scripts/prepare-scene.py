@@ -1,0 +1,193 @@
+"""Cut the painted pieces (magenta key) into transparent WebP plates + soft shadows.
+Feature 010 "Into the painting": public/studio/scene/<name>.webp and a small <name>-sm.webp.
+Run from the repo root: python scripts/prepare-scene.py"""
+import os
+import numpy as np
+from PIL import Image, ImageFilter, ImageDraw
+
+ART = 'art/010-into-the-painting/'
+OUT = 'public/studio/scene/'
+SMALL = .5                    # phones
+os.makedirs(OUT, exist_ok=True)
+
+
+def key(im, bg=None):
+    """Magenta -> alpha, with the spill pulled out of the edge pixels."""
+    a = np.asarray(im.convert('RGB')).astype(np.float32)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    m = np.minimum(r, b) - g                      # how magenta a pixel is
+    bg = np.array(bg, np.float32) if bg else np.median(np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3)]), axis=0)
+    top = max(60.0, float(min(bg[0], bg[2]) - bg[1]))
+    alpha = np.clip(1 - (m - 14) / (top * 0.82 - 14), 0, 1)
+    safe = np.maximum(alpha, 0.02)[..., None]
+    rgb = np.clip((a - bg * (1 - alpha[..., None])) / safe, 0, 255)
+    spill = np.clip(np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1], 0, None)
+    edge = (alpha < 0.98)[..., None]
+    fixed = rgb - np.stack([spill, np.zeros_like(spill), spill], -1)
+    rgb = np.where(edge, np.clip(fixed, 0, 255), a)
+    return Image.fromarray(np.dstack([rgb, alpha * 255]).astype(np.uint8), 'RGBA')
+
+
+def save(im, name, width=None, q=86):
+    if width and im.width != width:
+        im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+    im.save(f'{OUT}{name}.webp', quality=q, method=6)
+    im.resize((round(im.width * SMALL), round(im.height * SMALL)), Image.LANCZOS).save(f'{OUT}{name}-sm.webp', quality=q - 6, method=6)
+    print(name, im.size, os.path.getsize(f'{OUT}{name}.webp') // 1024, 'KB')
+
+
+def shadow(im, name):
+    w, h = im.size
+    pad = (round(w * .12), round(h * .12))
+    a = Image.new('L', (round(w * 1.24), round(h * 1.12)))
+    a.paste(im.getchannel('A'), pad)
+    a = a.resize((max(1, a.width // 4), max(1, a.height // 4))).filter(ImageFilter.GaussianBlur(a.width / 4 * .022))
+    s = Image.new('RGBA', a.size, (70, 46, 30, 0))
+    s.putalpha(a.point(lambda v: int(v * .5)))
+    s.save(f'{OUT}{name}-shadow.webp', quality=70)
+
+
+PAD_X, PAD_TOP = 504, 210      # painting pixels added around the wall (x3200/1344 = world units)
+
+
+def calm(strip, axis, length):
+    """A plain strip repeated (mirrored) to `length`, its blotches softened so the repeat never shows."""
+    s = np.asarray(strip).astype(np.float32)
+    s = s.mean(axis=axis, keepdims=True) * .75 + s * .25
+    pair = np.concatenate([s, np.flip(s, axis)], axis)
+    n = length // pair.shape[axis] + 1
+    out = np.concatenate([pair] * n, axis)
+    return np.take(out, range(length), axis)
+
+
+def extend(w):
+    """Carry the painted wall past its left, right and top edges."""
+    a = np.asarray(w).astype(np.float32)
+    left = np.flip(calm(a[:, 4:89], 1, PAD_X), 1)
+    right = calm(a[:, 4:89], 1, PAD_X)
+    cap = np.flip(a[309:346, 1254:1276], 1)        # the coat rack's own end, turned round to finish it
+    right[309:346, :cap.shape[1]] = cap
+    for i in range(24):                            # melt the joins
+        k = (i + 1) / 25
+        a[:, i] = a[:, i] * k + left[:, -1 - i] * (1 - k)
+    a = np.concatenate([left, a, right], 1)
+    top = np.flip(calm(a[2:26], 0, PAD_TOP), 0)
+    return Image.fromarray(np.concatenate([top, a], 0).clip(0, 255).astype(np.uint8))
+
+
+def unpink(im, hole):
+    """The key colour leaves a pink line on the window frame: give those pixels the frame's own warmth."""
+    a = np.asarray(im).astype(np.float32)
+    x0, y0, x1, y1 = hole
+    m = 14
+    near = np.zeros(a.shape[:2], bool)
+    near[y0 - m:y1 + m, x0 - m:x1 + m] = True
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    a[..., 0] = np.where(near, np.minimum(r, g * 1.16), r)
+    a[..., 2] = np.where(near, np.minimum(b, g * .92), b)
+    return Image.fromarray(a.astype(np.uint8), 'RGBA')
+
+
+HOUSE_TOP = 460
+BARS = (0, .265, .63)          # crossbars placed so none of them crosses Adham's face
+
+
+def sash(house):
+    """One casement sash joined from the window frame's own painted wood, with cold glass."""
+    k = 2
+    W, H = 178 * k, 426 * k                        # half the opening, in painting pixels
+    wood = house.convert('RGB')
+    post = wood.crop((424, 110, 462, 590))         # painted upright
+    beam = wood.crop((470, 84, 870, 121))          # painted crosspiece
+    out = Image.new('RGBA', (W, H), (214, 229, 242, 46))
+    d = ImageDraw.Draw(out)
+    t, thin = 21 * k, 9 * k
+    ink = (66, 48, 36, 255)
+
+    def upright(x, w, y0=0, y1=H):
+        out.paste(post.resize((w, y1 - y0), Image.LANCZOS), (x, y0))
+
+    def across(y, h, x0, x1):
+        out.paste(beam.resize((x1 - x0, h), Image.LANCZOS), (x0, y))
+
+    upright((W - thin) // 2, thin)
+    for i in (1, 2):
+        across(round(H * BARS[i]) - thin // 2, thin, t, W - t)
+    across(0, t, 0, W)
+    across(H - round(t * 1.3), round(t * 1.3), 0, W)
+    upright(0, t)
+    upright(W - t, t)
+    d.rectangle((1, 1, W - 2, H - 2), outline=ink, width=2)
+    # Snow and frost gathered in the lower corners of every pane.
+    frost = Image.new('L', (W, H), 0)
+    f = ImageDraw.Draw(frost)
+    cols = ((t, (W - thin) // 2), ((W + thin) // 2, W - t))
+    rows = [round(H * BARS[i]) + thin // 2 for i in range(3)] + [H - round(t * 1.3)]
+    rows[0] = t
+    for x0, x1 in cols:
+        for j in range(3):
+            base = (rows[j + 1] - thin) if j < 2 else rows[3]
+            w, hi = x1 - x0, 34 - 7 * j            # a drift: deep in the outer corner, thin at the other
+            curve = [(x0 + w * u / 12, base - 7 - hi * (1 - u / 12) ** 2.2) for u in range(13)]
+            f.polygon([(x0, base), *curve, (x1, base)], fill=235)
+    frost = frost.filter(ImageFilter.GaussianBlur(3))
+    glass = Image.new('L', (W, H), 0)
+    g = ImageDraw.Draw(glass)
+    for x0, x1 in cols:
+        for j in range(3):
+            g.rectangle((x0, rows[j], x1, (rows[j + 1] - thin) if j < 2 else rows[3]), fill=255)
+            g_y = (rows[j + 1] - thin) if j < 2 else rows[3]
+            d.rectangle((x0, rows[j], x1, g_y), outline=ink, width=2)
+    snow = Image.new('RGBA', (W, H), (248, 250, 253, 0))
+    snow.putalpha(Image.fromarray((np.asarray(frost).astype(np.uint16) * np.asarray(glass) // 255).astype(np.uint8)))
+    save(Image.alpha_composite(out, snow), 'sash')
+
+
+def piece(name, width):
+    p = f'{ART}{name}.png'
+    if not os.path.exists(p):
+        return print('missing', name)
+    im = key(Image.open(p))
+    im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
+    save(im, name, width)
+    shadow(im, name)
+
+
+for name, width in (('desk', 1500), ('chair', 700), ('bookcase', 900)):
+    piece(name, width)
+# Adham throws the same soft shadow in every pose; his pictures are public/studio/poses.
+shadow(Image.open('public/studio/adham-hero-figure.webp').convert('RGBA'), 'figure')
+
+# Where his monitor's glass is, in fractions of the desk plate (DESK_SCREEN in src/lib/studio-scene.ts).
+d = np.asarray(Image.open(f'{OUT}desk.webp').convert('RGBA')).astype(int)
+dark = (d[..., 3] > 250) & (d[..., :3].sum(-1) < 170) & (d[..., 2] > d[..., 0] + 8)
+ys, xs = np.where(dark)
+x0, x1, y0, y1 = np.percentile(xs, .5), np.percentile(xs, 99.5), np.percentile(ys, .5), np.percentile(ys, 99.5)
+print('DESK_SCREEN', [round(float(v), 4) for v in (x0 / d.shape[1], y0 / d.shape[0], (x1 - x0) / d.shape[1], (y1 - y0) / d.shape[0])])
+
+if os.path.exists(f'{ART}rug-top.png'):
+    im = key(Image.open(f'{ART}rug-top.png'))
+    save(im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()), 'rug', 1100)
+# The floor seen from above: the painting's own planks, unrolled and mirrored so they repeat.
+planks = Image.open(f'{ART}wall-empty-morning.png').convert('RGB').crop((40, 668, 1304, 752))
+planks = planks.resize((1200, 300), Image.LANCZOS)
+tile = Image.new('RGB', (2400, 600))
+for i in (0, 1):
+    for j in (0, 1):
+        c = planks.transpose(Image.FLIP_LEFT_RIGHT) if i else planks
+        tile.paste(c.transpose(Image.FLIP_TOP_BOTTOM) if j else c, (i * 1200, j * 300))
+save(tile, 'floor')
+if os.path.exists(f'{ART}wall-empty-morning.png'):
+    w = Image.open(f'{ART}wall-empty-morning.png').convert('RGB')
+    w = w.crop((0, 0, w.width, round(w.height * 1546 / 1800)))
+    save(extend(w), 'wall', 3763)
+if os.path.exists(f'{ART}outside-dawn.png'):
+    im = key(Image.open(f'{ART}outside-dawn.png'), (255, 0, 255))
+    hole = im.getchannel('A').point(lambda v: 255 if v < 90 else 0).getbbox()
+    print('WINDOW_BOX', [round(v, 4) for v in (hole[0] / im.width, hole[1] / im.height, (hole[2] - hole[0]) / im.width, (hole[3] - hole[1]) / im.height)])
+    im = unpink(im, hole)
+    sash(im)
+    tall = np.asarray(im).astype(np.float32)       # more wall above the window, for tall phone screens
+    up = np.flip(calm(tall[2:60], 0, HOUSE_TOP), 0)
+    up[..., 3] = 255
+    save(Image.fromarray(np.concatenate([up, tall], 0).clip(0, 255).astype(np.uint8), 'RGBA'), 'house', 2688)

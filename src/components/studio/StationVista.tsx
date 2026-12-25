@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 
-import { StudioFigure } from '@/components/studio/StudioHeroArt'
+import StudioFigure from '@/components/studio/StudioFigure'
 
 import {
   LAMP_FOCAL,

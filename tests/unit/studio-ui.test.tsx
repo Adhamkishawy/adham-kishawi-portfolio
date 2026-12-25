@@ -4,10 +4,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import FeaturedWork from '@/components/studio/FeaturedWork'
 import FramesExperience from '@/components/studio/FramesExperience'
-import HeroRoleUnderline from '@/components/studio/HeroRoleUnderline'
 import HomeProcessRow from '@/components/studio/HomeProcessRow'
 import HomeServices from '@/components/studio/HomeServices'
 import HomeSkills from '@/components/studio/HomeSkills'
+import InkFilters from '@/components/studio/InkFilters'
+import InkWords from '@/components/studio/InkWords'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import SplitWords from '@/components/studio/SplitWords'
 import StoryTeaserBand from '@/components/studio/StoryTeaserBand'
@@ -206,14 +207,23 @@ describe('small text pieces', () => {
     expect(hidden.textContent).toBe('Web developer building')
   })
 
-  it('HeroRoleUnderline draws a decorative, unfocusable stroke', () => {
-    const { container, rerender } = render(<HeroRoleUnderline text="Role" />)
-    const svg = container.querySelector('svg')!
-    expect(svg.getAttribute('aria-hidden')).toBe('true')
-    expect(svg.getAttribute('focusable')).toBe('false')
-    expect((container.firstChild as HTMLElement).className).toBe('relative')
-    rerender(<HeroRoleUnderline text="Role" className="x" />)
-    expect((container.firstChild as HTMLElement).className).toBe('relative x')
+  it('InkWords keeps one unsplit name and hides the drawn words', () => {
+    const { container } = render(
+      <h1>
+        <InkWords text="أدهم قيشاوي" />
+      </h1>,
+    )
+    expect(screen.getByRole('heading', { name: 'أدهم قيشاوي' })).toBeTruthy()
+    const drawn = container.querySelector('[data-ink]')!
+    expect(drawn.getAttribute('aria-hidden')).toBe('true')
+    // Whole words only: Arabic letters stay joined.
+    expect(Array.from(drawn.querySelectorAll('.ink-dry'), (w) => w.textContent)).toEqual(['أدهم', 'قيشاوي'])
+  })
+
+  it('InkFilters is decorative and holds every filter the styles ask for', () => {
+    const { container } = render(<InkFilters />)
+    expect(container.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true')
+    for (const id of ['ink-soak-0', 'ink-soak-1', 'ink-wet']) expect(container.querySelector(`#${id}`), id).toBeTruthy()
   })
 
   it('StoryTeaserBand links to the comic and hides the panels', () => {

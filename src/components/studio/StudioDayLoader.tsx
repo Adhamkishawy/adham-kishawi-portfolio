@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 
 import { motionEnvironment } from '@/lib/motion-gating'
 import { CINEMATIC_QUERY, type StationId } from '@/lib/studio-day'
@@ -16,29 +16,27 @@ type Runtime = typeof import('./studio-day-runtime')
 type Part = { stop?: () => void; starting: boolean; generation: number }
 
 /**
- * "A Day in the Studio" (specs/005-studio-immersion/studio-day.md §2): the
- * Home-only island that decides what runs, and the empty layer the desktop
- * stage is built into (`aria-hidden`, absolutely positioned — no layout).
+ * The Home-only island that decides what runs behind the page: the scene
+ * itself is server HTML (StudioScene, specs/010-into-the-painting).
  *
  * After `load` + idle, and only while the motion gate is full (no reduced
  * motion, no save-data):
- * - the stage, on all screen sizes (`CINEMATIC_QUERY`);
+ * - the scene's camera, on all screen sizes (`CINEMATIC_QUERY`);
  * - Lenis, on fine pointers only (touch keeps its native feel).
  * Both are torn down when the gate or the media queries change, and on
  * unmount. A hidden tab needs no teardown: rAF — and with it the GSAP ticker
  * that drives Lenis and the camera — simply stops.
  *
  * `data-studio-stage` on <html> tells the CSS what the cinematic layout
- * shows: `pending` (stage coming — windows stay quiet), `live` (painting
- * behind the content, content sheets on) or `static` (the gate said no:
- * every window shows its framed still instead).
+ * shows: `pending` (camera coming — windows stay quiet), `live` (the room
+ * follows the page) or `static` (the gate said no: the page opens on the
+ * still window and every section shows its framed still).
  */
 export default function StudioDayLoader({ route }: StudioDayLoaderProps) {
-  const hostRef = useRef<HTMLDivElement>(null)
   const routeKey = route.join(',')
 
   useEffect(() => {
-    const host = hostRef.current
+    const host = document.querySelector<HTMLElement>('[data-studio-stage-host]')
     if (!host) return
     const stations = routeKey ? (routeKey.split(',') as StationId[]) : []
     const root = document.documentElement
@@ -133,5 +131,5 @@ export default function StudioDayLoader({ route }: StudioDayLoaderProps) {
     }
   }, [routeKey])
 
-  return <div ref={hostRef} data-studio-stage-host aria-hidden="true" className="studio-stage" />
+  return null
 }

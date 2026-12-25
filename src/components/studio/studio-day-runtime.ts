@@ -1,59 +1,58 @@
 /**
- * "A Day in the Studio" — the browser half (specs/005-studio-immersion/studio-day.md §2).
+ * "Into the Painting" — the browser half of the Home scene
+ * (specs/010-into-the-painting; the pure half is src/lib/studio-scene.ts).
  * Loaded only by StudioDayLoader, with a dynamic import after load + idle and
  * only when the gates pass, so none of this is on the critical path.
  *
  * - `startLenis`: the site's one smooth-scroll engine (docs/rnd/00-decisions.md §4),
  *   driven by the GSAP ticker so the page keeps ONE rAF loop.
- * - `startStage`: the desktop stage — the wide painting fixed behind the
- *   stations, revealed only inside the stations container (clip-path), with a
- *   camera that travels from station to station as their vistas scroll by,
- *   light plates cross-fading with the day, and the lamp flood at the door.
- *   It also drives the Home hero's hand-off (`createHeroHandoff`): as the
- *   page leaves the top, the hero's own camera glides from its framing onto
- *   the stage's camera, so hero → stations reads as one continuous shot.
+ * - `startStage`: takes over the camera of the server-rendered scene
+ *   (StudioScene). It carries the visitor from the street through the window
+ *   to Adham, then from station to station as their vistas scroll by, and
+ *   moves the light, the shadows, his poses and the snow.
  *
  * Only transform and opacity change while scrolling; layout is read once per
  * refresh (resize, fonts, content) and never inside a frame.
  */
 import {
-  LAMP_FOCAL,
-  MONITOR_SCREEN,
+  SPLIT_FRAMING,
   SPLIT_MIN_WIDTH,
-  PAINTING,
-  PLATES,
-  PLATE_SIZES,
   STATIONS,
+  STATION_POSES,
   DAY_SEQUENCE,
   NIGHT_SHIFT_SEQUENCE,
-  availablePlates,
-  baseZoom,
-  cameraAt,
+  availablePoses,
   clamp01,
-  coverBox,
   dayProgress,
-  heroHandoff,
-  edgeFeather,
   farewellPose,
-  EDGE_FEATHER,
   lampLevel,
-  layerOpacities,
+  lerp,
   moveWindowFor,
   plateMix,
-  plateSrcSet,
-  lerp,
+  poseWeights,
   responsiveCameraPose,
   stationProgress,
-  STATION_POSES,
-  availablePoses,
-  poseWeights,
-  type CameraBox,
-  type CameraPose,
   type MoveWindow,
-  type PlateId,
   type StationId,
-  type StationPose,
 } from '@/lib/studio-day'
+import {
+  FIGURE_Z,
+  LAMP,
+  LENS,
+  STREET_Z,
+  WINDOW,
+  dawnLevel,
+  entryCamera,
+  figurePlate,
+  figureX,
+  project,
+  sashOpening,
+  sceneCameraAt,
+  stationCamera,
+  wallTransform,
+  welcomeCamera,
+  type Point3,
+} from '@/lib/studio-scene'
 
 type Stop = () => void
 
@@ -115,168 +114,165 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node
 }
 
-/**
- * The wall and floor running on past one end of the painting: per plate, that
- * end's own columns stretched sideways (scripts/generate-wall-edges.py).
- */
-function buildWall(plates: readonly PlateId[], side: 'left' | 'right') {
-  const node = el('div', `studio-stage-wall studio-stage-wall-${side}`)
-  const images = plates.map((id, i) => {
-    const img = el('img', 'studio-stage-plate')
-    img.dataset.plate = id
-    img.alt = ''
-    img.decoding = 'async'
-    img.draggable = false
-    img.src = `/studio/day/edge-${id}${side === 'left' ? '-left' : ''}.webp`
-    img.style.opacity = i === 0 ? '1' : '0'
-    node.appendChild(img)
-    return img
-  })
-  return { node, images }
-}
+/** Below this the big figure counts as gone. */
+const FIGURE_SHOWN_THRESHOLD = 0.08
+/** Station progress from which the monitor shows the projects. */
+const SCREEN_ON = 0.9
+/** The pointer swings the camera this far (world units), so near things pass in front of far ones. */
+const SWING = { x: 95, y: 42 }
+const FLAKES = 240
 
 /**
- * Builds the stage inside `host` (an empty, absolutely positioned layer
- * covering the stations container) and drives it from scroll. Resolves to a
- * stop function that removes every trace (DOM, triggers, observers).
+ * Drives the scene inside `host` (StudioScene's markup) from scroll. Resolves
+ * to a stop function that puts the server's opening frame back.
  */
 export async function startStage(host: HTMLElement, route: readonly StationId[]): Promise<Stop> {
   const { gsap, ScrollTrigger } = await loadGsap()
-  const container = host.closest<HTMLElement>('[data-studio-day]') ?? host.parentElement
-  if (!container || route.length === 0) return () => {}
+  const film = host.parentElement
+  const view = host.querySelector<HTMLElement>('[data-scene]')
+  const room = host.querySelector<HTMLElement>('[data-scene-room]')
+  if (!film || !view || !room || route.length === 0) return () => {}
 
-  const plates = availablePlates()
+  const root = document.documentElement
+  const find = (selector: string) => host.querySelector<HTMLElement>(selector)
+  const worlds = Array.from(host.querySelectorAll<HTMLElement>('[data-scene-world]'))
+  const roomStage = find('[data-scene-stage="room"]')
+  const street = find('[data-scene-stage="street"]')
+  const sashes = Array.from(host.querySelectorAll<HTMLElement>('.scene-sash'))
+  const lights = {
+    dawn: find('[data-light="dawn"]'),
+    golden: find('[data-light="golden"]'),
+    dusk: find('[data-light="dusk"]'),
+    night: find('[data-light="night"]'),
+    lamp: find('[data-light="lamp"]'),
+    glow: find('[data-light="glow"]'),
+  }
+  const copy = film.querySelector<HTMLElement>('[data-hero-copy]')
+  const welcome = film.querySelector<HTMLElement>('[data-hero-welcome]')
+  const deskFigure = find('[data-pose="desk"]')
+
+  // ---- Adham through the day (feature 006): one painted pose per station.
+  // The other poses load with the first scroll, so the first view fetches
+  // only the one behind the window (FR-011 / SC-002).
   const fullRoute: StationId[] = ['desk', ...route]
-  let poses: CameraPose[] = fullRoute.map((id) => STATIONS[id])
-  let maxZoom = Math.max(...poses.map((pose) => pose.zoom))
-
-  // ---- DOM (decorative, never mirrored) ----------------------------------
-  const view = el('div', 'studio-stage-view')
-  view.dir = 'ltr'
-  const camera = el('div', 'studio-stage-camera')
-  camera.style.setProperty('--lx', String(LAMP_FOCAL.fx))
-  camera.style.setProperty('--ly', String(LAMP_FOCAL.fy))
-  const images = plates.map((id, i) => {
-    const img = el('img', 'studio-stage-plate')
-    img.alt = ''
-    img.decoding = 'async'
-    img.loading = i === 0 ? 'eager' : 'lazy'
-    img.width = PAINTING.width
-    img.height = PAINTING.height
-    img.draggable = false
-    img.srcset = plateSrcSet(id)
-    img.sizes = PLATE_SIZES
-    img.src = PLATES[id].src
-    img.style.opacity = i === 0 ? '1' : '0'
-    return img
-  })
-  // Past the painting's ends the wall and floor simply run on (buildWall).
-  // Arabic stands Adham on the left, so the door station looks beyond the
-  // right end; English looks beyond the left one at the desk.
-  const wall = buildWall(plates, 'right')
-  const wallLeft = buildWall(plates, 'left')
-  const night = el('div', 'studio-stage-night')
-  const lamp = el('div', 'studio-stage-lamp')
-  // Adham through the day (feature 006): one painted pose per station on
-  // this page, in room order. The camera decides which one shows
-  // (poseWeights); the desk pose is the hero's, so the two pictures match.
-  // Non-desk pose assets defer until the first scroll so the first view
-  // fetches only the hero figure (FR-011 / SC-002).
   const poseIds = availablePoses().filter((id) => fullRoute.includes(id))
   let posesLive: StationId[] = [...poseIds]
   const figures = new Map<StationId, HTMLElement>()
+  if (deskFigure) figures.set('desk', deskFigure)
   for (const id of poseIds) {
-    const layer = buildFigure(STATION_POSES[id], id !== 'desk')
-    layer.style.opacity = '0'
+    if (id === 'desk') continue
+    const layer = buildFigure(id)
     figures.set(id, layer)
+    room.appendChild(layer)
   }
-  // appendChild, not append(): the Workers types merge an HTMLRewriter
-  // `Element.append` overload into the DOM one.
-  // His monitor shows the project being read (createProjectScreen).
-  const screen = createProjectScreen(container)
-  for (const node of [...images, wall.node, wallLeft.node, ...(screen ? [screen.node] : []), night, lamp, ...figures.values()])
-    camera.appendChild(node)
-  view.appendChild(camera)
-  // The hero's paper scrim, mirrored here while the hero hands off.
-  const stageScrim = el('div', 'hero-scrim studio-stage-scrim')
-  stageScrim.style.opacity = '0'
-  view.appendChild(stageScrim)
-  // A paper feather over the painting's left edge while it is in view.
-  const edgeLeft = el('div', 'studio-edge studio-edge-left')
-  view.appendChild(edgeLeft)
-  host.appendChild(view)
+  const screen = createProjectScreen(film, find('[data-scene-screen]'))
+  const shadows = Array.from(host.querySelectorAll<HTMLElement>('[data-shadow]')).map((node) => ({
+    node,
+    id: node.dataset.shadow ?? '',
+    z: Number(node.dataset.depthZ) || 0,
+    x: num(node, '--x'),
+    y: num(node, '--y'),
+    w: num(node, '--w'),
+  }))
+  const foot = find('[data-plate="foot-figure"]')
+  const snow = createSnow(find('[data-scene-snow]') as HTMLCanvasElement | null)
 
   // ---- Geometry (read once per refresh) ----------------------------------
   let fw = 1
   let fh = 1
-  let baseW = 1
+  let unit = 1
+  let lens = LENS
+  let start: Point3 = { x: WINDOW.x, y: WINDOW.y, z: STREET_Z + 2300 }
+  let cameras: Point3[] = [start]
+  /** Window 0 is the entry, window i the move to station i. */
   let windows: MoveWindow[] = []
-  let fadeEnd = 1
-  // The hero still shows the top of the room while the first station
-  // settles, so it carries that station's pose too (same weight as here).
-  const firstPose = fullRoute[1] && poseIds.includes(fullRoute[1]) ? STATION_POSES[fullRoute[1]] : undefined
-  const hero = createHeroHandoff(plates, firstPose)
 
   const measure = () => {
     fw = view.clientWidth || window.innerWidth
     fh = view.clientHeight || window.innerHeight
-    const dir = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'
-    poses = fullRoute.map((id) => responsiveCameraPose(STATIONS[id], fw, fh, dir))
-    maxZoom = Math.max(...poses.map((pose) => pose.zoom))
-    const bz = baseZoom(PAINTING.width, PAINTING.height, fw, fh, maxZoom)
-    const base = coverBox(PAINTING.width, PAINTING.height, fw, fh, bz, 0.5, 0.5)
-    baseW = base.w
-    camera.style.width = `${base.w}px`
-    camera.style.height = `${base.h}px`
+    const styles = getComputedStyle(view)
+    // `--u` in px: the perspective of a stage is LENS × --u.
+    const perspective = roomStage ? parseFloat(getComputedStyle(roomStage).perspective) : NaN
+    lens = perspective > 0 ? perspective : LENS * Math.max(fh / 900, fw / 1600)
+    unit = lens / LENS
+    const from = (name: string, fallback: number) => parseFloat(styles.getPropertyValue(name)) || fallback
+    start = {
+      x: from('--cam-x', WINDOW.x),
+      y: from('--cam-y', WINDOW.y),
+      z: from('--cam-z', STREET_Z + 2300),
+    }
+    const dir = root.dir === 'rtl' ? 'rtl' : 'ltr'
+    const framing = (id: StationId) => responsiveCameraPose(STATIONS[id], fw, fh, dir)
+    const side = dir === 'rtl' ? 1 - SPLIT_FRAMING.anchorLtr : SPLIT_FRAMING.anchorLtr
+    cameras = [
+      welcomeCamera(framing('desk'), fw >= SPLIT_MIN_WIDTH ? side : 0.5, fw, fh, lens),
+      ...route.map((id) => stationCamera(id, framing(id), fw, fh, lens)),
+    ]
     // The room runs on under the footer: its links stand on the painted floor.
-    const tail =
-      document.body.getBoundingClientRect().bottom - container.getBoundingClientRect().bottom
+    const bottom = document.body.getBoundingClientRect().bottom
+    const tail = bottom - film.getBoundingClientRect().bottom
     host.style.setProperty('--stage-tail', `${Math.max(0, Math.ceil(tail))}px`)
     const scrollY = window.scrollY
     screen?.measure(scrollY)
-    windows = route.map((id) => {
-      const vista = container.querySelector<HTMLElement>(`[data-station-vista="${id}"]`)
-      if (!vista) return { start: Number.POSITIVE_INFINITY, end: Number.POSITIVE_INFINITY }
+
+    const hello = welcome?.getBoundingClientRect()
+    const entryEnd = hello ? hello.top + scrollY + hello.height / 2 - fh / 2 : fh
+    windows = [{ start: 0, end: Math.max(1, entryEnd) }]
+    for (const id of route) {
+      const vista = film.querySelector<HTMLElement>(`[data-station-vista="${id}"]`)
+      if (!vista) {
+        windows.push({ start: Number.POSITIVE_INFINITY, end: Number.POSITIVE_INFINITY })
+        continue
+      }
       const rect = vista.getBoundingClientRect()
-      return moveWindowFor(rect.top + scrollY, rect.height, fh)
-    })
+      windows.push(moveWindowFor(rect.top + scrollY, rect.height, fh))
+    }
+    route.forEach((id, i) => placeFigure(figures.get(id), figureX(id, cameras[i + 1], fw >= SPLIT_MIN_WIDTH), id))
     // Stacked layout: from the door to the end of the page the camera steps
     // closer, so he sees the visitor off instead of leaving bare wall.
-    const lastVista = container.querySelector<HTMLElement>('[data-station-vista="door"]')
+    const lastVista = film.querySelector<HTMLElement>('[data-station-vista="door"]')
     const arrived = windows[windows.length - 1]?.end ?? 0
-    const pageEnd = document.body.getBoundingClientRect().bottom + scrollY - fh
+    const pageEnd = bottom + scrollY - fh
     if (lastVista && route[route.length - 1] === 'door' && pageEnd > arrived) {
       const band = lastVista.getBoundingClientRect()
       const shift = scrollY - pageEnd
       const farewell = farewellPose(fw, fh, band.top + shift, band.bottom + shift)
       if (farewell) {
-        poses.push(farewell)
+        const closer = stationCamera('door', farewell, fw, fh, lens)
+        const door = cameras[cameras.length - 1]
+        const at = figureX('door', door)
+        cameras.push({ ...closer, x: at })
         windows.push({ start: arrived, end: pageEnd })
       }
     }
-    // The painting fades in with the first scroll only: at the top of the
-    // page it is fully transparent, so it never competes with the hero's
-    // LCP plate — and its paint lands after the first input. With the desktop
-    // hero handing off, it is opaque by the time the seam can show.
-    hero?.measure()
-    fadeEnd = hero && fw >= SPLIT_MIN_WIDTH ? 1 : Math.max(1, (windows[0]?.end ?? fh) * 0.8)
+    snow.resize(fw, fh)
+    placed = undefined
   }
 
   // ---- Frame (transform + opacity only) ----------------------------------
-  const last: Record<string, string> = {}
+  const last = new Map<HTMLElement, Record<string, string>>()
+  const write = (node: HTMLElement | null, prop: 'opacity' | 'transform' | 'visibility', value: string) => {
+    if (!node) return
+    const seen = last.get(node) ?? {}
+    if (seen[prop] === value) return
+    seen[prop] = value
+    last.set(node, seen)
+    node.style[prop] = value
+  }
+  /** A light at zero leaves the compositor. */
+  const light = (node: HTMLElement | null, level: number) => {
+    write(node, 'visibility', level > 0.004 ? 'visible' : 'hidden')
+    write(node, 'opacity', level.toFixed(3))
+  }
+
   // Feature 007: publish whether the big painted Adham is visible, so the small
   // companion steps away (decisions §3). Written only when it flips.
   let stageActive = true
-  let figureShown = false
+  let figureShown: boolean | undefined
   const publishFigure = (shown: boolean) => {
     if (shown === figureShown) return
     figureShown = shown
-    document.documentElement.dataset.studioFigure = shown ? 'on' : 'off'
-  }
-  const write = (node: HTMLElement, key: string, prop: 'opacity' | 'transform', value: string) => {
-    if (last[key] === value) return
-    last[key] = value
-    node.style[prop] = value
+    root.dataset.studioFigure = shown ? 'on' : 'off'
   }
 
   // On a slow connection a pose can still be on its way when its station
@@ -289,7 +285,6 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     if (posesReady.has(next)) standing = next
     return next === standing ? weights : { ...weights, [next]: 0, [standing]: 1 }
   }
-
   let posesHydrated = false
   const hydratePoses = () => {
     if (posesHydrated) return
@@ -299,163 +294,194 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
       if (id === 'desk') continue
       hydrateFigure(
         layer,
-        STATION_POSES[id],
+        id,
         () => {
           posesLive = posesLive.filter((live) => live !== id)
           layer.remove()
           figures.delete(id)
-          render(proxy.q)
+          dirty = true
         },
         () => {
           posesReady.add(id)
-          render(proxy.q)
+          dirty = true
         },
       )
     }
-    hero?.hydrateNext()
   }
 
-  const render = (q: number) => {
-    // At scrollY === 0 the stage view is transparent (opacity: 0), so even when
-    // a tall mobile viewport puts station 1 inside windows[0].start (q > 0), keep
-    // non-desk poses unrequested until the visitor actually scrolls (FR-011).
+  /** The station whose pose the shadows currently follow. */
+  let placed: StationId | undefined
+  const followShadow = (id: StationId) => {
+    if (placed === id) return
+    placed = id
+    const layer = figures.get(id)
+    if (!layer) return
+    const centre = num(layer, '--x') + num(layer, '--w') / 2
+    for (const shadow of shadows) if (shadow.id === 'figure') shadow.x = centre - shadow.w / 2
+    foot?.style.setProperty('--x', String(centre - num(foot, '--w') / 2))
+  }
+
+  const proxy = { p: 0 }
+  const pointer = { x: 0, y: 0, sx: 0, sy: 0 }
+  let dirty = true
+
+  const render = () => {
+    const p = proxy.p
     if (window.scrollY > 0) hydratePoses()
-    const pose = cameraAt(q, poses)
-    let box = coverBox(
-      PAINTING.width,
-      PAINTING.height,
-      fw,
-      fh,
-      pose.zoom,
-      pose.fx,
-      pose.fy,
-      fw >= SPLIT_MIN_WIDTH,
-    )
+    const entry = clamp01(p)
+    const q = Math.max(0, p - 1)
+    const camera = p < 1 ? entryCamera(p, start, cameras[0]) : sceneCameraAt(q, cameras)
+    const copyShift = wallTransform(camera, start, lens)
+    // The pointer swings the view, except while squeezing through the window.
+    const free = 1 - clamp01((entry - 0.34) / 0.16) + clamp01((entry - 0.64) / 0.16)
+    const seen = {
+      x: camera.x + pointer.sx * SWING.x * free,
+      y: camera.y + pointer.sy * SWING.y * free,
+      z: camera.z,
+    }
+    const move = `translate3d(${(-seen.x * unit).toFixed(2)}px,${(-seen.y * unit).toFixed(2)}px,${((LENS - seen.z) * unit).toFixed(2)}px)`
+    for (const world of worlds) write(world, 'transform', move)
 
+    // The street, and the copy written on its wall.
+    const outside = p < 1 && seen.z > STREET_Z + 60
+    write(street, 'visibility', outside ? 'visible' : 'hidden')
+    if (outside) {
+      const open = sashOpening(entry).toFixed(4)
+      for (const sash of sashes) {
+        if (sash.dataset.open === open) continue
+        sash.dataset.open = open
+        sash.style.setProperty('--open', open)
+      }
+    }
+    if (copy) {
+      const near = copyShift ? clamp01((camera.z - STREET_Z - 420) / 700) : 0
+      write(copy, 'opacity', near.toFixed(3))
+      if (copyShift && near > 0) {
+        write(copy, 'transform', p <= 0 ? 'none' : `translate3d(${copyShift.x.toFixed(2)}px,${copyShift.y.toFixed(2)}px,0) scale(${copyShift.scale.toFixed(4)})`)
+      }
+      const reachable = near > 0.6 ? 'auto' : 'none'
+      if (copy.style.pointerEvents !== reachable) copy.style.pointerEvents = reachable
+    }
+
+    // Light: warm dawn behind the window, then the hours of the day.
     const lampOn = isLampOn()
-    const mix = plateMix(
-      dayProgress(q, route.length),
-      lampOn ? NIGHT_SHIFT_SEQUENCE : DAY_SEQUENCE,
-      plates,
+    const dawn = dawnLevel(entry)
+    const { weights } = plateMix(dayProgress(q, route.length), lampOn ? NIGHT_SHIFT_SEQUENCE : DAY_SEQUENCE)
+    const night = (weights.night ?? 0) * (1 - dawn)
+    const lamp = lampLevel(q, fullRoute, lampOn) * (1 - dawn)
+    light(lights.dawn, dawn * 0.72)
+    light(lights.golden, (weights.golden ?? 0) * 0.62)
+    light(lights.dusk, (weights.dusk ?? 0) * 0.62)
+    light(lights.night, night)
+    light(lights.lamp, lamp * 0.95)
+    const bulb = project(LAMP, seen, lens)
+    const at = `translate3d(${bulb.x.toFixed(1)}px,${bulb.y.toFixed(1)}px,0)`
+    if (night > 0) write(lights.night, 'transform', at)
+    if (lamp > 0) write(lights.lamp, 'transform', `${at} scale(${(0.18 + 0.82 * lamp).toFixed(4)})`)
+    light(lights.glow, (1 - night) * lerp(0.25, 0.85, 1 - dawn) * (finePointer.matches ? 1 : 0))
+    write(
+      lights.glow,
+      'transform',
+      `translate3d(${((pointer.sx * fw) / 2).toFixed(1)}px,${((pointer.sy * fh) / 2).toFixed(1)}px,0)`,
     )
-    let weights = mix.weights
-    let level = lampLevel(q, fullRoute, lampOn)
+
+    // Adham, and the shadows that lean away from the light.
     const figureWeights = holdPose(poseWeights(q, fullRoute, posesLive))
-    let presence = figureWeights.desk ?? 0
-
-    // During the hero hand-off both pictures show the SAME blended shot (the
-    // hero's framing gliding onto the stage camera), so the hero's bottom
-    // edge never shows a seam as it scrolls up over the stage.
-    const shot = hero?.render(
-      { box, weights, lamp: level, presence, poses: figureWeights },
-      lampOn,
-    )
-    let scrim = 0
-    if (shot) {
-      box = shot.box
-      weights = shot.weights
-      level = shot.lamp
-      presence = shot.presence
-      scrim = shot.scrim
-    }
-
-    const scale = box.w / baseW
-    write(
-      camera,
-      'camera',
-      'transform',
-      `translate3d(${box.x.toFixed(2)}px,${box.y.toFixed(2)}px,0) scale(${scale.toFixed(5)})`,
-    )
-    const opacities = layerOpacities(plates, weights)
-    images.forEach((img, i) =>
-      write(img, `plate-${i}`, 'opacity', (opacities[plates[i]] ?? 0).toFixed(3)),
-    )
-    for (const [side, strip] of [['r', wall], ['l', wallLeft]] as const) {
-      strip.images.forEach((img, i) =>
-        write(img, `wall-${side}-${i}`, 'opacity', (opacities[plates[i]] ?? 0).toFixed(3)),
-      )
-    }
-    // The hero ends its painting in paper; the wall comes up as that paper
-    // (its scrim) leaves, and the hero draws the same (createHeroHandoff).
-    write(wallLeft.node, 'wall-l', 'opacity', (1 - scrim).toFixed(3))
-    write(night, 'night', 'opacity', mix.overlay.toFixed(3))
-    write(lamp, 'lamp-o', 'opacity', (level * 0.85).toFixed(3))
-    write(
-      lamp,
-      'lamp-t',
-      'transform',
-      `translate(-50%,-50%) scale(${(0.18 + 0.82 * level).toFixed(4)})`,
-    )
+    let strongest = 0
     for (const [id, layer] of figures) {
-      showFigure(layer, id === 'desk' ? presence : (figureWeights[id] ?? 0))
+      const weight = figureWeights[id] ?? 0
+      strongest = Math.max(strongest, weight)
+      showFigure(layer, weight)
+      if (weight >= 0.5) followShadow(id)
     }
-    // The code on the hero's monitor leaves first; the project comes up once
-    // the camera has arrived.
+    for (const shadow of shadows) {
+      const x = shadow.x + shadow.z * (0.1 - (0.75 * pointer.sx - 0.09) * 0.42)
+      const y = shadow.y - shadow.z * (0.05 + 0.06 * pointer.sy)
+      write(shadow.node, 'transform', `translate3d(${(x * unit).toFixed(1)}px,${(y * unit).toFixed(1)}px,${(2 * unit).toFixed(1)}px)`)
+    }
     screen?.render(window.scrollY + fh / 2, q >= SCREEN_ON)
-    write(stageScrim, 'scrim', 'opacity', scrim.toFixed(3))
-    const edges = edgeFeather(box, fw)
-    write(edgeLeft, 'edge-l-o', 'opacity', (edges.left * scrim).toFixed(3))
-    write(edgeLeft, 'edge-l-t', 'transform', `translate3d(${(box.x - 1).toFixed(2)}px,0,0)`)
+    publishFigure(stageActive && strongest > FIGURE_SHOWN_THRESHOLD)
+    return { camera: seen, outside }
+  }
 
-    const viewOpacity = clamp01(window.scrollY / fadeEnd)
-    write(view, 'view', 'opacity', viewOpacity.toFixed(3))
+  // ---- One loop: the GSAP ticker -------------------------------------------
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)')
+  const onPointer = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse') return
+    pointer.x = clamp01(event.clientX / Math.max(1, window.innerWidth)) * 2 - 1
+    pointer.y = clamp01(event.clientY / Math.max(1, window.innerHeight)) * 2 - 1
+  }
+  window.addEventListener('pointermove', onPointer, { passive: true })
 
-    let strongest = presence
-    for (const [id] of figures) if (id !== 'desk') strongest = Math.max(strongest, figureWeights[id] ?? 0)
-    publishFigure(stageActive && viewOpacity * strongest > FIGURE_SHOWN_THRESHOLD)
+  let frame = { camera: start, outside: true }
+  const tick = (_time: number, delta: number) => {
+    if (!stageActive) return
+    const dt = Math.min(0.05, Math.max(0, delta / 1000))
+    const ease = 1 - Math.exp(-dt * 3.5)
+    const dx = pointer.x - pointer.sx
+    const dy = pointer.y - pointer.sy
+    if (Math.abs(dx) + Math.abs(dy) > 0.002) {
+      pointer.sx += dx * ease
+      pointer.sy += dy * ease
+      dirty = true
+    }
+    if (dirty) {
+      dirty = false
+      frame = render()
+    }
+    snow.draw(dt, frame.outside, frame.camera, lens)
   }
 
   // ---- Scroll wiring -------------------------------------------------------
-  const proxy = { q: 0 }
-  const follow = gsap.quickTo(proxy, 'q', {
+  const follow = gsap.quickTo(proxy, 'p', {
     duration: 0.7,
     ease: 'power2.out',
-    onUpdate: () => render(proxy.q),
+    onUpdate: () => {
+      dirty = true
+    },
   })
   const target = () => stationProgress(window.scrollY, windows)
   const update = () => {
     // With Lenis the scroll itself already glides: follow it 1:1. Without it
-    // (coarse/other pointers) native wheel steps get a short glide here.
-    if (document.documentElement.classList.contains('lenis')) {
+    // (coarse/other pointers) native scroll steps get a short glide here.
+    if (root.classList.contains('lenis')) {
       follow.tween.pause()
-      proxy.q = target()
-      render(proxy.q)
+      proxy.p = target()
+      dirty = true
     } else {
       follow(target())
     }
   }
-
-  measure()
-  proxy.q = target()
-  render(proxy.q)
+  const refresh = () => {
+    measure()
+    proxy.p = target()
+    frame = render()
+  }
 
   const trigger = ScrollTrigger.create({
-    trigger: container,
+    trigger: film,
     start: 'top bottom',
     end: 'bottom top',
     onUpdate: update,
-    onRefresh: () => {
-      measure()
-      proxy.q = target()
-      render(proxy.q)
-    },
-    // Off-screen: the stage leaves the compositor entirely.
+    onRefresh: refresh,
+    // Off-screen: the scene leaves the compositor entirely.
     onToggle: (self) => {
       view.style.visibility = self.isActive ? 'visible' : 'hidden'
       stageActive = self.isActive
+      dirty = true
       if (!self.isActive) publishFigure(false)
     },
   })
-  view.style.visibility = trigger.isActive ? 'visible' : 'hidden'
   stageActive = trigger.isActive
-  if (!stageActive) publishFigure(false)
+  view.style.visibility = stageActive ? 'visible' : 'hidden'
+  refresh()
+  gsap.ticker.add(tick)
 
   // Theme flips re-light the room at once (night shift ⇄ day).
-  const themeObserver = new MutationObserver(() => render(proxy.q))
-  themeObserver.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-appearance'],
+  const themeObserver = new MutationObserver(() => {
+    dirty = true
   })
+  themeObserver.observe(root, { attributes: true, attributeFilter: ['data-appearance'] })
 
   // Late layout (web fonts, images above) moves the vistas: re-measure.
   let refreshTimer: number | undefined
@@ -463,64 +489,107 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     window.clearTimeout(refreshTimer)
     refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 150)
   })
-  resizeObserver.observe(container)
+  resizeObserver.observe(film)
 
-  // Mark the page live once the first plate can paint (sheets + windows switch on).
-  let stopped = false
-  const first = images[0]
-  const markLive = () => {
-    if (!stopped) document.documentElement.dataset.studioStage = 'live'
+  // Keyboard: a link of the opening copy takes focus only where it can be seen.
+  const onCopyFocus = () => {
+    if (window.scrollY > fh * 0.5) window.scrollTo({ top: 0 })
   }
-  if (first) first.decode().then(markLive, markLive)
-  else markLive()
+  copy?.addEventListener('focusin', onCopyFocus)
+
+  root.dataset.studioStage = 'live'
 
   return () => {
-    stopped = true
     trigger.kill()
     follow.tween.kill()
+    gsap.ticker.remove(tick)
+    window.removeEventListener('pointermove', onPointer)
+    copy?.removeEventListener('focusin', onCopyFocus)
     themeObserver.disconnect()
     resizeObserver.disconnect()
     window.clearTimeout(refreshTimer)
-    hero?.stop()
+    snow.stop()
+    screen?.stop()
     host.style.removeProperty('--stage-tail')
-    view.remove()
-    delete document.documentElement.dataset.studioFigure
+    for (const [id, layer] of figures) if (id !== 'desk') layer.remove()
+    for (const node of last.keys()) {
+      for (const prop of ['opacity', 'transform', 'visibility']) node.style.removeProperty(prop)
+    }
+    view.style.removeProperty('visibility')
+    copy?.style.removeProperty('pointer-events')
+    if (deskFigure) {
+      deskFigure.dataset.shown = '1'
+      deskFigure.style.removeProperty('opacity')
+    }
+    for (const sash of sashes) {
+      sash.style.removeProperty('--open')
+      delete sash.dataset.open
+    }
+    delete root.dataset.studioFigure
   }
 }
 
-/** Below this (view opacity × strongest pose weight) the big figure counts as gone. */
-const FIGURE_SHOWN_THRESHOLD = 0.08
-
-/** Station progress from which the monitor shows the projects. */
-const SCREEN_ON = 0.9
+/** A world-unit custom property of a plate. */
+function num(node: HTMLElement, name: string): number {
+  return parseFloat(node.style.getPropertyValue(name)) || 0
+}
 
 /** Shows or hides a figure layer; the timed dissolve is CSS (`[data-shown]`). */
 function showFigure(node: HTMLElement, weight: number): void {
   const shown = weight >= 0.5 ? '1' : '0'
   if (node.dataset.shown === shown) return
   node.dataset.shown = shown
-  node.style.opacity = shown
+}
+
+/** An empty pose plate — same markup as the welcome pose in StudioScene. */
+function buildFigure(id: StationId): HTMLElement {
+  const figure = el('div', 'scene-plate scene-figure')
+  figure.dataset.figure = ''
+  figure.dataset.pose = id
+  figure.dataset.shown = '0'
+  const { w, h, top } = figurePlate(id)
+  for (const [name, value] of Object.entries({ '--w': w, '--h': h, '--y': top, '--z': FIGURE_Z, '--x': 0 })) {
+    figure.style.setProperty(name, String(value))
+  }
+  return figure
+}
+
+function placeFigure(layer: HTMLElement | undefined, centre: number, id: StationId): void {
+  layer?.style.setProperty('--x', String(centre - figurePlate(id).w / 2))
+}
+
+/**
+ * Creates the pose's eager `<img>` once the visitor scrolls (FR-011).
+ * Inserting it with `src` already set avoids a Blink compositor bug where
+ * assigning `src` later can keep the decoded bitmap unpainted.
+ */
+function hydrateFigure(layer: HTMLElement, id: StationId, onError: () => void, onReady: () => void): void {
+  const pose = STATION_POSES[id]
+  const img = el('img', '')
+  img.alt = ''
+  img.decoding = 'async'
+  img.width = pose.width
+  img.height = pose.height
+  img.draggable = false
+  img.addEventListener('error', onError, { once: true })
+  img.addEventListener('load', onReady, { once: true })
+  img.src = pose.src
+  layer.appendChild(img)
 }
 
 /**
  * The painted monitor on his desk shows the featured project in the middle of
- * the viewport: the same covers the page lists (`[data-project-cover]`), laid
- * over MONITOR_SCREEN. Decorative — the page beside it carries the content.
- * Null when no project on the page has a cover.
+ * the viewport: the same covers the page lists (`[data-project-cover]`).
+ * Decorative — the page beside it carries the content. Null when no project
+ * on the page has a cover.
  */
-function createProjectScreen(container: HTMLElement) {
-  const covers = Array.from(container.querySelectorAll<HTMLImageElement>('img[data-project-cover]'))
-  if (covers.length === 0) return null
-  const node = el('div', 'studio-stage-screen')
-  node.style.setProperty('--scr-x', String(MONITOR_SCREEN.x))
-  node.style.setProperty('--scr-y', String(MONITOR_SCREEN.y))
-  node.style.setProperty('--scr-w', String(MONITOR_SCREEN.w))
-  node.style.setProperty('--scr-h', String(MONITOR_SCREEN.h))
+function createProjectScreen(film: HTMLElement, node: HTMLElement | null) {
+  const covers = Array.from(film.querySelectorAll<HTMLImageElement>('img[data-project-cover]'))
+  if (!node || covers.length === 0) return null
   let centres: number[] = []
   let frames: HTMLImageElement[] = []
   let shown = -1
   return {
-    node,
     measure(scrollY: number) {
       centres = covers.map((cover) => {
         const rect = cover.getBoundingClientRect()
@@ -530,7 +599,7 @@ function createProjectScreen(container: HTMLElement) {
     hydrate() {
       if (frames.length) return
       frames = covers.map((cover) => {
-        const img = el('img', 'studio-stage-screen-cover')
+        const img = el('img', 'scene-screen-cover')
         img.alt = ''
         img.decoding = 'async'
         img.draggable = false
@@ -554,302 +623,79 @@ function createProjectScreen(container: HTMLElement) {
         img.dataset.on = i === next ? '1' : '0'
       })
     },
-  }
-}
-
-/** Adham's figure for the stage camera — same markup and classes as StudioFigure (StudioHeroArt.tsx). */
-function buildFigure(pose: StationPose = STATION_POSES.desk, defer = false): HTMLElement {
-  const figure = el('div', 'studio-figure')
-  figure.dataset.figure = ''
-  figure.dataset.pose = pose.station
-  const { box } = pose
-  figure.style.setProperty('--fig-x', String(box.x))
-  figure.style.setProperty('--fig-y', String(box.y))
-  figure.style.setProperty('--fig-w', String(box.w))
-  figure.style.setProperty('--fig-h', String(box.h))
-  const shadow = el('span', 'studio-figure-shadow')
-  const warm = el('span', 'studio-figure-light studio-figure-warm')
-  const shade = el('span', 'studio-figure-light studio-figure-shade')
-  for (const node of [shadow, warm, shade]) figure.appendChild(node)
-  if (!defer) hydrateFigure(figure, pose)
-  return figure
-}
-
-/**
- * Creates a fresh eager pose `<img>` and attaches its night-light masks once the
- * visitor scrolls (FR-011). Inserting `<img>` with `src` already set avoids a
- * Blink compositor bug where assigning `src` later onto an initially empty
- * `loading="lazy"` element can keep the decoded bitmap unpainted.
- */
-function hydrateFigure(
-  layer: HTMLElement,
-  pose: StationPose,
-  onError?: () => void,
-  onReady?: () => void,
-): void {
-  if (layer.dataset.poseLoaded === '1') return
-  layer.dataset.poseLoaded = '1'
-  const img = el('img', 'studio-figure-img')
-  img.alt = ''
-  img.decoding = 'async'
-  img.width = pose.width
-  img.height = pose.height
-  img.draggable = false
-  if (onError) img.addEventListener('error', onError, { once: true })
-  if (onReady) img.addEventListener('load', onReady, { once: true })
-  img.src = pose.src
-  layer.insertBefore(img, layer.querySelector('.studio-figure-light'))
-  const mask = `url(${pose.src})`
-  for (const light of layer.querySelectorAll<HTMLElement>('.studio-figure-light')) {
-    light.style.setProperty('mask-image', mask)
-    light.style.setProperty('-webkit-mask-image', mask)
-  }
-}
-
-/** The hero's plates the hand-off blends, bottom → top (noon is added here). */
-const HERO_ORDER: readonly PlateId[] = ['morning', 'noon', 'dusk', 'night']
-
-type Shot = {
-  /** Camera box in viewport px. */
-  box: CameraBox
-  weights: Partial<Record<PlateId, number>>
-  lamp: number
-  presence: number
-  /** Pose weights of the stage (feature 006), so the hero shows the same Adham. */
-  poses?: Partial<Record<StationId, number>>
-}
-
-type HeroHandoff = {
-  /** Re-reads the hero geometry (once per refresh, never inside a frame). */
-  measure(): void
-  /** Populates the first station's pose image once the visitor starts scrolling. */
-  hydrateNext(): void
-  /**
-   * One frame: blends the hero's own framing with the stage's `shot` by the
-   * hand-off weight, writes it onto the hero, and returns it for the stage
-   * to draw too (null at the top of the page: the CSS framing rules).
-   */
-  render(shot: Shot, lampOn: boolean): (Shot & { scrim: number }) | null
-  stop(): void
-}
-
-/**
- * The hero → stage hand-off (StudioHero, "the studio wakes up"). Over the
- * first ~45 % of the hero's height of scroll, the camera glides (calm ease)
- * from the hero's own framing (which scrolls with the page) onto the stage
- * camera (fixed to the viewport). The hero AND the stage draw that same
- * blended shot — light, lamp and Adham included — so the hero's bottom edge
- * passes over the stage without a seam, and from then on the stage simply
- * continues to the first station. Meanwhile the copy lifts and fades and the
- * opening-shot details (sun beam, code, steam, paper scrim) fade out. At the
- * top of the page nothing is touched: the CSS framing rules. Transform and
- * opacity only.
- */
-function createHeroHandoff(
-  plates: readonly PlateId[],
-  nextPose?: StationPose,
-): HeroHandoff | null {
-  const root = document.querySelector<HTMLElement>('[data-studio-hero]')
-  const frame = root?.querySelector<HTMLElement>('[data-hero-frame]')
-  const rig = root?.querySelector<HTMLElement>('[data-hero-rig]')
-  const camera = root?.querySelector<HTMLElement>('[data-hero-camera]')
-  const room = camera?.querySelector<HTMLElement>('[data-depth="room"]')
-  if (!root || !frame || !rig || !camera || !room) return null
-  const lamp = root.querySelector<HTMLElement>('[data-hero-lamp]')
-  const figure = root.querySelector<HTMLElement>('[data-depth="figure"]')
-  const details = root.querySelector<HTMLElement>('[data-hero-details]')
-  const scrimEl = root.querySelector<HTMLElement>('[data-hero-scrim]')
-  const copy = root.querySelector<HTMLElement>('[data-hero-copy]')
-  const edgeLeft = root.querySelector<HTMLElement>('[data-hero-edge="left"]')
-  const edgeRight = root.querySelector<HTMLElement>('[data-hero-edge="right"]')
-
-  // The stage's noon plate joins the hero (it is already loading for the stage).
-  const plateEls = new Map<PlateId, HTMLElement>()
-  for (const img of camera.querySelectorAll<HTMLElement>('img.hero-plate')) {
-    plateEls.set(img.dataset.plate as PlateId, img)
-  }
-  let addedNoon: HTMLImageElement | null = null
-  if (!plateEls.has('noon') && plates.includes('noon')) {
-    addedNoon = el('img', 'hero-plate')
-    addedNoon.dataset.plate = 'noon'
-    addedNoon.alt = ''
-    addedNoon.decoding = 'async'
-    addedNoon.width = PAINTING.width
-    addedNoon.height = PAINTING.height
-    addedNoon.draggable = false
-    addedNoon.src = PLATES.noon.src
-    const morning = plateEls.get('morning')
-    // insertBefore, not after(): the Workers types merge HTMLRewriter overloads into the DOM ones.
-    if (morning) morning.parentNode?.insertBefore(addedNoon, morning.nextSibling)
-    else room.insertBefore(addedNoon, room.firstChild)
-    plateEls.set('noon', addedNoon)
-  }
-
-  // The wall past the painting's left end, as on the stage: hidden while the
-  // page rests at the top, so the opening shot keeps its paper margin.
-  const wallLeft = buildWall([...plateEls.keys()], 'left')
-  wallLeft.node.style.opacity = '0'
-  room.appendChild(wallLeft.node)
-
-  let frameDocTop = 0
-  let frameLeft = 0
-  let base = { x: 0, y: 0, w: 1, h: 1 }
-  let span = 1
-  let active = false
-  const last = new Map<HTMLElement, string>()
-  const set = (node: HTMLElement | null | undefined, prop: 'opacity' | 'transform', value: string) => {
-    if (!node) return
-    const key = `${prop}:${value}`
-    if (last.get(node) === key && node.style[prop] === value) return
-    last.set(node, key)
-    node.style[prop] = value
-  }
-  // The first station's pose, waiting in the hero's room until the hand-off
-  // shows it (kept out of `touched`: its resting state is hidden, not CSS).
-  let nextWrap: HTMLElement | null = null
-  let nextLayer: HTMLElement | null = null
-  if (nextPose) {
-    nextWrap = el('div', 'hero-depth')
-    nextWrap.dataset.depth = 'pose'
-    nextLayer = buildFigure(nextPose, true)
-    nextLayer.style.opacity = '0'
-    nextWrap.appendChild(nextLayer)
-    camera.appendChild(nextWrap)
-  }
-  const touched = () => [
-    rig,
-    lamp,
-    figure,
-    details,
-    scrimEl,
-    copy,
-    edgeLeft,
-    edgeRight,
-    ...plateEls.values(),
-  ]
-
-  const reset = () => {
-    for (const node of touched()) {
-      if (!node) continue
-      node.style.removeProperty('opacity')
-      node.style.removeProperty('transform')
-    }
-    wallLeft.node.style.opacity = '0'
-    if (figure) delete figure.dataset.shown
-    if (nextLayer) showFigure(nextLayer, 0)
-    last.clear()
-    delete root.dataset.heroHandoff
-    active = false
-  }
-
-  return {
-    measure() {
-      const rect = frame.getBoundingClientRect()
-      frameDocTop = rect.top + window.scrollY
-      frameLeft = rect.left
-      const [tx = '0', ty = '0'] = getComputedStyle(camera).translate.split(' ')
-      base = {
-        x: parseFloat(tx) || 0,
-        y: parseFloat(ty) || 0,
-        w: camera.offsetWidth || 1,
-        h: camera.offsetHeight || 1,
-      }
-      span = Math.max(1, root.offsetHeight * 0.45)
-    },
-    hydrateNext() {
-      if (nextLayer && nextPose) hydrateFigure(nextLayer, nextPose)
-    },
-    render(stage, lampOn) {
-      if (window.innerWidth < SPLIT_MIN_WIDTH) {
-        if (active) reset()
-        return null
-      }
-      const scroll = window.scrollY
-      const h = heroHandoff(scroll, span)
-      if (h <= 0) {
-        if (active) reset()
-        return null
-      }
-      if (!active) {
-        active = true
-        root.dataset.heroHandoff = ''
-        // Scrolling ends the intro (StudioHeroLive): the CSS keyframes step
-        // aside so these inline values are what shows.
-        root.dataset.heroIntro = 'done'
-      }
-
-      // Camera: the hero's own box (it scrolls with the page) glides onto the
-      // stage's box (fixed to the viewport); both in viewport px.
-      const frameTop = frameDocTop - scroll
-      const box: CameraBox = {
-        x: lerp(base.x + frameLeft, stage.box.x, h),
-        y: lerp(base.y + frameTop, stage.box.y, h),
-        w: lerp(base.w, stage.box.w, h),
-        h: lerp(base.h, stage.box.h, h),
-      }
-      // The painting never lifts off the bottom of the viewport: from the
-      // first pixels of scroll its lower edge holds (a slower, parallax-like
-      // drift) instead of uncovering the page under the room.
-      box.y = Math.min(0, Math.max(box.y, window.innerHeight - box.h))
-      const k = box.w / base.w
-      set(
-        rig,
-        'transform',
-        `translate3d(${(box.x - frameLeft - base.x * k).toFixed(2)}px,${(box.y - frameTop - base.y * k).toFixed(2)}px,0) scale(${k.toFixed(5)})`,
-      )
-
-      // Light: the hero's settled plate blends into the stage's mix.
-      const settled: Partial<Record<PlateId, number>> = lampOn ? { night: 1 } : { morning: 1 }
-      const weights: Partial<Record<PlateId, number>> = {}
-      for (const [id, weight] of Object.entries(stage.weights) as [PlateId, number][]) {
-        // Golden never shows this early; fold it into noon if it ever does.
-        const into: PlateId = plateEls.has(id) ? id : 'noon'
-        weights[into] = (weights[into] ?? 0) + weight * h
-      }
-      for (const [id, weight] of Object.entries(settled) as [PlateId, number][]) {
-        weights[id] = (weights[id] ?? 0) + weight * (1 - h)
-      }
-      const order = HERO_ORDER.filter((id) => plateEls.has(id))
-      const opacities = layerOpacities(order, weights)
-      for (const id of order) set(plateEls.get(id), 'opacity', opacities[id].toFixed(3))
-      for (const img of wallLeft.images) {
-        set(img, 'opacity', (opacities[img.dataset.plate as PlateId] ?? 0).toFixed(3))
-      }
-      set(wallLeft.node, 'opacity', h.toFixed(3))
-
-      const level = lerp(lampOn ? 1 : 0, stage.lamp, h)
-      set(lamp, 'opacity', (level * 0.85).toFixed(3))
-      set(lamp, 'transform', `translate(-50%,-50%) scale(${(0.18 + 0.82 * level).toFixed(4)})`)
-      const presence = stage.presence
-      if (figure) showFigure(figure, presence)
-      if (nextLayer && nextPose) showFigure(nextLayer, stage.poses?.[nextPose.station] ?? 0)
-
-      // The opening shot's own layers leave; the copy lifts away.
-      const scrim = 1 - h
-      set(details, 'opacity', (1 - h).toFixed(3))
-      set(scrimEl, 'opacity', scrim.toFixed(3))
-      set(copy, 'opacity', clamp01(1 - h * 1.25).toFixed(3))
-      set(copy, 'transform', `translate3d(0,${(-48 * h).toFixed(1)}px,0)`)
-
-      // Soften the painting's side edges while they are inside the frame
-      // (the stage draws the same feathers, in viewport px).
-      const edges = edgeFeather(box, window.innerWidth)
-      const frameX = box.x - frameLeft
-      set(edgeLeft, 'opacity', (edges.left * (1 - h)).toFixed(3))
-      set(edgeLeft, 'transform', `translate3d(${frameX.toFixed(2)}px,0,0)`)
-      set(edgeRight, 'opacity', edges.right.toFixed(3))
-      set(
-        edgeRight,
-        'transform',
-        `translate3d(${(frameX + box.w - EDGE_FEATHER).toFixed(2)}px,0,0)`,
-      )
-      return { box, weights, lamp: level, presence, scrim }
-    },
     stop() {
-      reset()
-      addedNoon?.remove()
-      wallLeft.node.remove()
-      nextWrap?.remove()
+      for (const img of frames) img.remove()
+      frames = []
+      delete node.dataset.on
     },
+  }
+}
+
+/**
+ * Snow between the street and the visitor, in the scene's own space, so it
+ * streams past as the camera moves in. Winter only, and still (gone) while
+ * "Ambient motion" is off.
+ */
+function createSnow(canvas: HTMLCanvasElement | null) {
+  const ctx = canvas?.getContext('2d') ?? null
+  const root = document.documentElement
+  const flakes = Array.from({ length: FLAKES }, () => ({
+    x: WINDOW.x + (Math.random() - 0.5) * 5200,
+    y: Math.random() * 3400 - 1200,
+    z: STREET_Z + 40 + Math.random() * 2100,
+    r: 3 + Math.random() * 7,
+    v: 70 + Math.random() * 110,
+    phase: Math.random() * Math.PI * 2,
+  }))
+  let fw = 0
+  let fh = 0
+  let time = 0
+  let clean = true
+  const clear = () => {
+    if (clean || !ctx) return
+    ctx.clearRect(0, 0, fw, fh)
+    clean = true
+  }
+  return {
+    resize(width: number, height: number) {
+      if (!canvas || !ctx) return
+      fw = width
+      fh = height
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      canvas.width = Math.round(width * dpr)
+      canvas.height = Math.round(height * dpr)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      clean = true
+    },
+    draw(dt: number, outside: boolean, camera: Point3, lens: number) {
+      if (!ctx) return
+      const falling = root.dataset.season === 'winter' && root.dataset.ambientPaused !== 'true'
+      if (!outside || !falling) {
+        clear()
+        return
+      }
+      time += dt
+      ctx.clearRect(0, 0, fw, fh)
+      clean = false
+      ctx.fillStyle = '#fff'
+      for (const flake of flakes) {
+        flake.y += flake.v * dt
+        flake.x += Math.sin(time / 1.4 + flake.phase) * 14 * dt
+        if (flake.y > 2300) flake.y = -1200
+        const distance = camera.z - flake.z
+        if (distance < 60) continue
+        const { x, y, scale } = project(flake, camera, lens)
+        const r = Math.min(flake.r * scale * 0.5, 26)
+        const sx = fw / 2 + x
+        const sy = fh / 2 + y
+        if (sx < -30 || sx > fw + 30 || sy < -30 || sy > fh + 30) continue
+        ctx.globalAlpha = clamp01((distance - 60) / 260) * (r > 9 ? 0.5 : 0.88)
+        ctx.beginPath()
+        ctx.arc(sx, sy, r, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      ctx.globalAlpha = 1
+    },
+    stop: clear,
   }
 }

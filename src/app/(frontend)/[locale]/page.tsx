@@ -11,6 +11,7 @@ import SplitWords from '@/components/studio/SplitWords'
 import StationVista from '@/components/studio/StationVista'
 import StudioDayLoader from '@/components/studio/StudioDayLoader'
 import StudioHero from '@/components/studio/StudioHero'
+import StudioScene from '@/components/studio/StudioScene'
 import { routing } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import CairoClock from '@/components/CairoClock'
@@ -38,9 +39,10 @@ type HomePageProps = {
 /**
  * Home — "A Day in the Studio" (specs/005-studio-immersion/studio-day.md §2).
  *
- * One composition, carried from the hero to the last line: the copy sits on
- * calm paper on the inline-start side, the painted room and Adham stand on the
- * other. Every section after the hero is a station of the room
+ * One scene, carried from the street to the last line (specs/010): through
+ * the snowy window into the studio, then the copy sits on calm paper on the
+ * inline-start side while the room and Adham stand on the other. Every
+ * section after the welcome is a station of the room
  * (`data-station`), opened by its painted vista. In page order: featured work
  * → monitor (his screen shows the project being read), skills → shelf,
  * services + process → board, experience + story → frames (the story teaser
@@ -138,17 +140,17 @@ export default async function HomePage({ params }: HomePageProps) {
       <SiteHeader locale={locale} name={s.owner.name} ambientEffects={s.ambientEffects} />
       <RouteViewTransition>
         <main id="main">
+          {/* One painted room behind the whole page, street to door (StudioScene). */}
+          <div data-studio-film className="studio-film">
+          <StudioScene />
           <StudioHero
             s={s}
             profile={profile}
-            activeSeason={s.activeSeason}
             locale={locale}
             hasFeaturedProjects={featuredProjects.length > 0}
           />
 
-          {/* The stations: the desktop stage lives behind them (StudioDayLoader).
-              On the cinematic layout they start flush under the hero, so the
-              hero's camera hands off straight into the stage. */}
+          {/* The stations: the scene's camera travels behind them (StudioDayLoader). */}
           <div className="studio-home-flow px-4 sm:px-6">
           <div data-studio-day className="studio-day">
             <StudioDayLoader route={route} />
@@ -321,6 +323,7 @@ export default async function HomePage({ params }: HomePageProps) {
                 />
               </section>
             </div>
+          </div>
           </div>
           </div>
         </main>

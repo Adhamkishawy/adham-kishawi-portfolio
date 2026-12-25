@@ -7,10 +7,7 @@ import {
   CINEMATIC_QUERY,
   DAY_SEQUENCE,
   HERO_FIGURE,
-  HERO_FRAMING,
   LAMP_FOCAL,
-  MONITOR_SCREEN,
-  MUG_FOCAL,
   NIGHT_SHIFT_SEQUENCE,
   PAINTING,
   PAINTING_SM,
@@ -21,24 +18,13 @@ import {
   STATIONS,
   STATION_ORDER,
   availablePlates,
-  baseZoom,
-  calmEase,
-  cameraAt,
-  coverBox,
   dominantPlate,
-  heroCamera,
-  heroHandoff,
-  edgeFeather,
   poseWeights,
   farewellPose,
   responsiveCameraPose,
   availablePoses,
   STATION_POSES,
-  POSE_FLOOR,
-  EDGE_FEATHER,
-  interpolateStation,
   lampLevel,
-  layerOpacities,
   moveWindowFor,
   plateMix,
   plateSrcSet,
@@ -72,6 +58,20 @@ function webpSize(path: string): { width: number; height: number } {
 
 /** The two placeholder plates the engine first shipped with: exercises the stand-in logic. */
 const SPIKE: PlateId[] = ['morning', 'golden']
+
+/** The still pictures' cover-and-focus crop, as globals.css does it (`.station-vignette`). */
+function coverBox(iw: number, ih: number, fw: number, fh: number, zoom: number, fx: number, fy: number, freeX = false) {
+  const s = Math.max(fw / iw, fh / ih) * Math.max(1, zoom)
+  const w = iw * s
+  const h = ih * s
+  const x = fw / 2 - fx * w
+  return {
+    x: freeX ? x : Math.min(0, Math.max(fw - w, x)),
+    y: Math.min(0, Math.max(fh - h, fh / 2 - fy * h)),
+    w,
+    h,
+  }
+}
 
 describe('station table (studio-day.md §3)', () => {
   it('covers every station id with focal points inside the painting', () => {
@@ -133,50 +133,6 @@ describe('plate files (studio-day.md §4)', () => {
   it('keeps the cinematic media query identical in CSS and JS', () => {
     const css = readFileSync(join(ROOT, 'src', 'styles', 'globals.css'), 'utf8')
     expect(css).toContain(`@media ${CINEMATIC_QUERY}`)
-  })
-})
-
-describe('coverBox (cover-and-focus camera)', () => {
-  it('covers the frame at zoom 1 and centres the focal point when there is room', () => {
-    const box = coverBox(1600, 900, 800, 450, 2, 0.5, 0.5)
-    expect(box.w).toBeCloseTo(1600)
-    expect(box.h).toBeCloseTo(900)
-    expect(box.x).toBeCloseTo(400 - 800)
-    expect(box.y).toBeCloseTo(225 - 450)
-  })
-
-  it('never lets an edge of the painting into the frame', () => {
-    for (const [fx, fy] of [
-      [0, 0],
-      [1, 1],
-      [0.02, 0.98],
-      [0.98, 0.02],
-    ]) {
-      for (const z of [1, 1.7, 2.6]) {
-        const box = coverBox(1344, 756, 1440, 900, z, fx, fy)
-        expect(box.x).toBeLessThanOrEqual(0)
-        expect(box.y).toBeLessThanOrEqual(0)
-        expect(box.x + box.w).toBeGreaterThanOrEqual(1440 - 1e-6)
-        expect(box.y + box.h).toBeGreaterThanOrEqual(900 - 1e-6)
-      }
-    }
-  })
-
-  it('pins the left edge for a focal point near the left (clamped, not centred)', () => {
-    const box = coverBox(1344, 756, 1440, 900, 1, 0.05, 0.5)
-    expect(box.x).toBe(0)
-  })
-
-  it('covers a frame taller than the painting by height', () => {
-    const box = coverBox(1344, 756, 390, 844, 1, 0.5, 0.5)
-    expect(box.h).toBeCloseTo(844)
-    expect(box.w).toBeGreaterThan(390)
-  })
-
-  it('never zooms out below cover', () => {
-    const a = coverBox(1344, 756, 1440, 900, 0.5, 0.5, 0.5)
-    const b = coverBox(1344, 756, 1440, 900, 1, 0.5, 0.5)
-    expect(a).toEqual(b)
   })
 })
 
@@ -294,42 +250,6 @@ describe('responsiveCameraPose', () => {
   })
 })
 
-describe('interpolateStation', () => {
-  const a = { fx: STATIONS.monitor.fx, fy: STATIONS.monitor.fy, zoom: STATIONS.monitor.zoom }
-  const b = { fx: STATIONS.door.fx, fy: STATIONS.door.fy, zoom: STATIONS.door.zoom }
-
-  it('starts exactly at a and ends exactly at b', () => {
-    expect(interpolateStation(a, b, 0)).toEqual(a)
-    expect(interpolateStation(a, b, 1)).toEqual(b)
-    expect(interpolateStation(a, b, -3)).toEqual(a)
-    expect(interpolateStation(a, b, 7)).toEqual(b)
-  })
-
-  it('moves monotonically along the room without overshoot', () => {
-    let previous = a.fx
-    for (let t = 0.05; t <= 1; t += 0.05) {
-      const pose = interpolateStation(a, b, t)
-      expect(pose.fx).toBeGreaterThanOrEqual(previous - 1e-9)
-      expect(pose.fx).toBeLessThanOrEqual(b.fx + 1e-9)
-      expect(pose.zoom).toBeGreaterThanOrEqual(1)
-      previous = pose.fx
-    }
-  })
-
-  it('pulls back mid-way on a far move, never below zoom 1', () => {
-    const mid = interpolateStation(a, b, 0.5)
-    expect(mid.zoom).toBeLessThan(Math.min(a.zoom, b.zoom))
-    expect(mid.zoom).toBeGreaterThanOrEqual(1)
-  })
-
-  it('uses a soft ease that is still at both ends', () => {
-    expect(calmEase(0)).toBe(0)
-    expect(calmEase(1)).toBe(1)
-    expect(calmEase(0.5)).toBeCloseTo(0.5)
-    expect(calmEase(0.02)).toBeLessThan(0.002)
-  })
-})
-
 describe('scroll → station progress', () => {
   const vh = 900
   const windows = [
@@ -374,21 +294,6 @@ describe('scroll → station progress', () => {
     expect(stationProgress(800, tight)).toBe(2)
   })
 
-  it('walks the camera along the route', () => {
-    const route = [STATIONS.desk, STATIONS.monitor, STATIONS.board]
-    expect(cameraAt(0, route)).toMatchObject({ fx: 0.2, zoom: 1 })
-    expect(cameraAt(1, route)).toMatchObject({ fx: 0.24, zoom: 2.6 })
-    expect(cameraAt(2, route)).toMatchObject({ fx: 0.57, zoom: 2.1 })
-    expect(cameraAt(9, route)).toMatchObject({ fx: 0.57, zoom: 2.1 })
-  })
-
-  it('lays the camera out no larger than the painting', () => {
-    // Spike painting is smaller than a 1440 cover: layout at cover.
-    expect(baseZoom(1344, 756, 1440, 900, 2.6)).toBe(1)
-    // A 3200 px final plate gets rasterised at up to its own width.
-    expect(baseZoom(3200, 1800, 1440, 900, 2.6)).toBeCloseTo(2)
-    expect(baseZoom(9000, 5062, 1440, 900, 2.6)).toBe(2.6)
-  })
 })
 
 describe('plate cross-fade', () => {
@@ -460,24 +365,6 @@ describe('plate cross-fade', () => {
     }
   })
 
-  it('stacks layers so the composite equals the weights', () => {
-    const order: PlateId[] = ['morning', 'golden']
-    expect(layerOpacities(order, { morning: 1 })).toEqual({ morning: 1, golden: 0 })
-    expect(layerOpacities(order, { golden: 1 })).toEqual({ morning: 0, golden: 1 })
-    expect(layerOpacities(order, { morning: 0.25, golden: 0.75 })).toEqual({
-      morning: 1,
-      golden: 0.75,
-    })
-    const three = layerOpacities(['morning', 'noon', 'golden'], {
-      morning: 0.2,
-      noon: 0.3,
-      golden: 0.5,
-    })
-    // Composite share of the bottom layer = 1 · (1 − 0.6) · (1 − 0.5) = 0.2.
-    expect(three.morning * (1 - three.noon) * (1 - three.golden)).toBeCloseTo(0.2)
-    expect(three.noon * (1 - three.golden)).toBeCloseTo(0.3)
-  })
-
   it('picks the dominant plate for a static vignette', () => {
     expect(dominantPlate({ weights: { morning: 0.3, golden: 0.7 }, overlay: 0 })).toBe('golden')
   })
@@ -524,134 +411,6 @@ describe('lamp and static station looks', () => {
   })
 })
 
-describe('hero framing ("the studio wakes up")', () => {
-  const FRAMES = [
-    [1440, 900],
-    [1920, 1080],
-    [1280, 720],
-    [1024, 768],
-    [2560, 1080],
-  ] as const
-  const figureOnScreen = (box: { x: number; w: number }) => ({
-    left: box.x + HERO_FIGURE.box.x * box.w,
-    right: box.x + (HERO_FIGURE.box.x + HERO_FIGURE.box.w) * box.w,
-  })
-
-  it('keeps the measured props inside the painting', () => {
-    for (const rect of [HERO_FIGURE.box, MONITOR_SCREEN]) {
-      expect(rect.x).toBeGreaterThan(0)
-      expect(rect.y).toBeGreaterThan(0)
-      expect(rect.x + rect.w).toBeLessThan(1)
-      expect(rect.y + rect.h).toBeLessThan(1)
-    }
-    expect(MUG_FOCAL.fx).toBeGreaterThan(MONITOR_SCREEN.x + MONITOR_SCREEN.w)
-    expect(webpSize(join(ROOT, 'public', HERO_FIGURE.src))).toEqual({
-      width: HERO_FIGURE.width,
-      height: HERO_FIGURE.height,
-    })
-  })
-
-  it('stands Adham at a believable scale, feet on the floor', () => {
-    // Head-to-feet ≈ 0.54 of the painting (door ≈ 0.57 at the wall).
-    const feet = HERO_FIGURE.box.y + (1136 / HERO_FIGURE.height) * HERO_FIGURE.box.h
-    const head = HERO_FIGURE.box.y + (7 / HERO_FIGURE.height) * HERO_FIGURE.box.h
-    expect(feet - head).toBeGreaterThan(0.5)
-    expect(feet - head).toBeLessThan(0.56)
-    expect(feet).toBeGreaterThan(0.88) // below the shelf foot / skirting
-    expect(feet).toBeLessThan(0.96)
-  })
-
-  it('desktop: covers the frame vertically and on the art side, Adham clear of the text column', () => {
-    for (const [fw, fh] of FRAMES) {
-      for (const dir of ['ltr', 'rtl'] as const) {
-        const box = heroCamera(fw, fh, dir, 'desktop')
-        expect(box.y).toBeLessThanOrEqual(0)
-        expect(box.y + box.h).toBeGreaterThanOrEqual(fh - 1e-6)
-        expect(box.x + box.w).toBeGreaterThanOrEqual(fw - 1e-6)
-        if (dir === 'rtl') expect(box.x).toBeLessThanOrEqual(0)
-        const fig = figureOnScreen(box)
-        expect(fig.left).toBeGreaterThanOrEqual(0)
-        expect(fig.right).toBeLessThanOrEqual(fw)
-        // The text column takes ~45 % of the frame on the inline-start side.
-        if (dir === 'ltr') expect(fig.left).toBeGreaterThan(fw * 0.46)
-        else expect(fig.right).toBeLessThan(fw * 0.54)
-      }
-    }
-  })
-
-  it('desktop: the same painting in both directions — only the camera moves, never a flip', () => {
-    const ltr = heroCamera(1440, 900, 'ltr', 'desktop')
-    const rtl = heroCamera(1440, 900, 'rtl', 'desktop')
-    expect(rtl.w).toBeCloseTo(ltr.w)
-    expect(rtl.h).toBeCloseTo(ltr.h)
-    expect(rtl.w).toBeGreaterThan(0)
-    // Mirrored placement: the scene centre sits at anchor and 1 − anchor.
-    const centre = (box: { x: number; w: number }) => box.x + HERO_FRAMING.desktop.sceneFx * box.w
-    expect(centre(ltr) / 1440 + centre(rtl) / 1440).toBeCloseTo(1, 2)
-  })
-
-  it('the push-in never shows an edge of the painting', () => {
-    const { from, fy } = HERO_FRAMING.push
-    for (const [fw, fh] of FRAMES) {
-      const box = heroCamera(fw, fh, 'rtl', 'desktop')
-      const oy = box.y + fy * box.h
-      expect(oy + (box.y - oy) * from).toBeLessThanOrEqual(0)
-      expect(oy + (box.y + box.h - oy) * from).toBeGreaterThanOrEqual(fh)
-    }
-  })
-
-  it('mobile: covers the frame and keeps desk and figure in shot', () => {
-    for (const [fw, fh] of [
-      [390, 380],
-      [360, 320],
-      [768, 460],
-      [900, 416],
-      [1020, 416],
-    ] as const) {
-      const box = heroCamera(fw, fh, 'ltr', 'mobile')
-      expect(box.x).toBeLessThanOrEqual(0)
-      expect(box.y).toBeLessThanOrEqual(0)
-      expect(box.x + box.w).toBeGreaterThanOrEqual(fw - 1e-6)
-      expect(box.y + box.h).toBeGreaterThanOrEqual(fh - 1e-6)
-      const fig = figureOnScreen(box)
-      expect(fig.left).toBeGreaterThan(0)
-      expect(fig.right).toBeLessThanOrEqual(fw)
-      expect(box.y + HERO_FIGURE.box.y * box.h, `hero figure top on ${fw}x${fh}`).toBeGreaterThanOrEqual(0)
-      expect(box.x + MONITOR_SCREEN.x * box.w).toBeGreaterThan(0)
-      expect(heroCamera(fw, fh, 'rtl', 'mobile')).toEqual(box)
-    }
-  })
-
-  it('hands off calmly from the hero to the stage', () => {
-    expect(heroHandoff(0, 400)).toBe(0)
-    expect(heroHandoff(200, 400)).toBeCloseTo(0.5)
-    expect(heroHandoff(400, 400)).toBe(1)
-    expect(heroHandoff(900, 400)).toBe(1)
-  })
-})
-
-describe('edgeFeather (T043: no hard painting edge during the hand-off)', () => {
-  it('is off when the painting covers the view (the stage framing)', () => {
-    expect(edgeFeather({ x: -40, w: 2000 }, 1440)).toEqual({ left: 0, right: 0 })
-    expect(edgeFeather({ x: 0, w: 1440 }, 1440)).toEqual({ left: 0, right: 0 })
-  })
-
-  it('grows with how far an edge sits inside the view, capped at full', () => {
-    expect(edgeFeather({ x: EDGE_FEATHER / 2, w: 2000 }, 1440).left).toBeCloseTo(0.5)
-    expect(edgeFeather({ x: 313, w: 2000 }, 1440).left).toBe(1)
-  })
-
-  it('handles the far edge too (the painting sits left in RTL)', () => {
-    const f = edgeFeather({ x: -700, w: 1800 }, 1440)
-    expect(f.left).toBe(0)
-    expect(f.right).toBe(1)
-  })
-
-  it('is continuous at the border, so the stage take-over never pops', () => {
-    expect(edgeFeather({ x: 1, w: 2000 }, 1440).left).toBeLessThan(0.01)
-  })
-})
-
 describe('painted companion poses (006)', () => {
   const ALL = availablePoses()
   const ROUTE = ['desk', 'monitor', 'shelf', 'board', 'frames', 'door'] as const
@@ -661,7 +420,7 @@ describe('painted companion poses (006)', () => {
     const heroScale = hero.box.h / hero.height
     for (const id of STATION_ORDER) {
       const pose = STATION_POSES[id]
-      expect(pose.box.y + pose.box.h).toBeCloseTo(POSE_FLOOR, 2)
+      expect(pose.box.y + pose.box.h).toBeCloseTo((HERO_FIGURE.box.y + HERO_FIGURE.box.h), 2)
       expect(Math.abs(pose.box.h / pose.height / heroScale - 1)).toBeLessThan(0.05)
       // width follows the image aspect on the 16:9 painting
       expect(pose.box.w).toBeCloseTo((pose.width / pose.height) * pose.box.h * (1800 / 3200), 3)

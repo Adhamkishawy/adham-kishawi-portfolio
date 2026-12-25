@@ -18,9 +18,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 //
 // T040 (Feature 003): on Home the width matrix also proves the header's new
 // AmbientEffectsToggle never overlaps its neighbours when visible, and that
-// the Studio hero stage ([data-perch="hero-stage"], mobile scene below `lg`,
-// desktop scene from `lg` up) stays inside the viewport width and clear of the
-// header and footer.
+// the scene stays inside the viewport width and its copy clear of the header.
 
 const WIDTHS = [320, 768, 1280, 1920] as const
 const LOCALES = ['en', 'ar'] as const
@@ -124,16 +122,13 @@ for (const locale of LOCALES) {
       expect(below(header, h1)).toBe(true)
       expect(below(h1, footer)).toBe(true)
 
-      // T040 (Feature 003): the Studio hero stage never breaks the viewport
-      // horizontally (mobile scene below `lg`, desktop scene from `lg` up —
-      // both live inside the one hero-stage perch) and never runs over the
-      // header or the footer.
-      const heroStage = await box(page.locator('[data-perch="hero-stage"]'))
+      // Feature 010: the scene spans the viewport exactly, behind the header;
+      // the copy written on its wall stays clear of the header.
+      const scene = await box(page.locator('[data-scene]'))
       const viewportWidth = await page.evaluate(() => document.documentElement.clientWidth)
-      expect(heroStage.x).toBeGreaterThanOrEqual(-EPS)
-      expect(heroStage.x + heroStage.width).toBeLessThanOrEqual(viewportWidth + EPS)
-      expect(intersects(heroStage, header)).toBe(false)
-      expect(intersects(heroStage, footer)).toBe(false)
+      expect(scene.x).toBeGreaterThanOrEqual(-EPS)
+      expect(scene.x + scene.width).toBeLessThanOrEqual(viewportWidth + EPS)
+      expect(intersects(await box(page.locator('.hero-wall-copy')), header)).toBe(false)
 
       // T028 (Feature 005), amended 2026-12-16: the room's gutter FURNITURE
       // (window/gallery/bookcase/door) used to be checked for text collisions

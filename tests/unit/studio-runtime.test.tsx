@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
+import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { startLenis, startStage } from '@/components/studio/studio-day-runtime'
+import StudioScene from '@/components/studio/StudioScene'
 import type { StationId } from '@/lib/studio-day'
 
 import { installBrowserFakes } from './helpers/studio-dom'
@@ -16,7 +18,7 @@ const fake = vi.hoisted(() => {
   const state = {
     trigger: undefined as unknown,
     quickUpdate: () => {},
-    proxy: { q: 0 },
+    proxy: { p: 0 },
     active: true,
     lenis: [] as Array<Record<string, ReturnType<typeof vi.fn>> & { options: unknown }>,
   }
@@ -24,12 +26,12 @@ const fake = vi.hoisted(() => {
   const gsap = {
     registerPlugin: vi.fn(),
     ticker: { add: vi.fn(), remove: vi.fn(), lagSmoothing: vi.fn() },
-    quickTo: vi.fn((proxy: { q: number }, _prop: string, options: { onUpdate: () => void }) => {
+    quickTo: vi.fn((proxy: { p: number }, _prop: string, options: { onUpdate: () => void }) => {
       state.proxy = proxy
       state.quickUpdate = options.onUpdate
       // Arrives at once, like a finished tween.
       const follow = (value: number) => {
-        proxy.q = value
+        proxy.p = value
         options.onUpdate()
       }
       follow.tween = { pause: kill.pause, kill: kill.tween }
@@ -78,43 +80,37 @@ function setView(width: number, height = 800) {
 }
 const scrollTo = (y: number) => Object.defineProperty(window, 'scrollY', { configurable: true, value: y })
 
-/** Hero (optional) + stations container; vista i sits at 1000 + i * 1000 px. */
-function page({ hero = false, route = ROUTE, withNoon = false } = {}) {
+/** The server's scene, the hero and the stations; vista i sits at 4000 + i * 1000 px. */
+function page({ route = ROUTE } = {}) {
   const vistas = route.map((id) => `<div data-station-vista="${id}"></div>`).join('')
-  document.body.innerHTML = `
-    ${
-      hero
-        ? `<section data-studio-hero>
-            <div data-hero-frame><div data-hero-rig><div data-hero-camera><div data-depth="room">
-              <img class="hero-plate" data-plate="morning"><img class="hero-plate" data-plate="dusk">
-              <img class="hero-plate" data-plate="night">${withNoon ? '<img class="hero-plate" data-plate="noon">' : ''}
-              <div data-hero-details></div><span data-hero-lamp></span>
-            </div><div data-depth="figure"></div></div></div>
-            <span data-hero-edge="left"></span><span data-hero-edge="right"></span><div data-hero-scrim></div></div>
-            <div data-hero-copy></div>
-          </section>`
-        : ''
-    }
-    <div data-studio-day><div id="host"></div>${vistas}</div>`
-  route.forEach((id, i) => {
-    document.querySelector<HTMLElement>(`[data-station-vista="${id}"]`)!.getBoundingClientRect = () =>
-      ({ top: 1000 + i * 1000 - window.scrollY, bottom: 1400 + i * 1000 - window.scrollY, height: 400 }) as DOMRect
-  })
-  if (hero) {
-    const section = document.querySelector<HTMLElement>('[data-studio-hero]')!
-    Object.defineProperty(section, 'offsetHeight', { value: 800 })
-    section.querySelector<HTMLElement>('[data-hero-frame]')!.getBoundingClientRect = () =>
-      ({ top: -window.scrollY, left: 0 }) as DOMRect
-    const camera = section.querySelector<HTMLElement>('[data-hero-camera]')!
-    Object.defineProperty(camera, 'offsetWidth', { value: 1600 })
-    Object.defineProperty(camera, 'offsetHeight', { value: 900 })
+  document.body.innerHTML = `<div data-studio-film>${renderToStaticMarkup(<StudioScene />)}
+    <section data-studio-hero><div data-hero-copy><a href="#x">x</a></div><div data-hero-welcome></div></section>
+    <div data-studio-day><img data-project-cover src="/a.webp"><img data-project-cover src="/b.webp">${vistas}</div></div>`
+  const at = (selector: string, top: number, height: number) => {
+    document.querySelector<HTMLElement>(selector)!.getBoundingClientRect = () =>
+      ({ top: top - window.scrollY, bottom: top + height - window.scrollY, height }) as DOMRect
   }
-  return document.getElementById('host')!
+  at('[data-hero-welcome]', 2400, 800)
+  route.forEach((id, i) => at(`[data-station-vista="${id}"]`, 4000 + i * 1000, 400))
+  return document.querySelector<HTMLElement>('[data-studio-stage-host]')!
 }
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!
-const stageView = () => $('.studio-stage-view')
-const pose = (id: string) => $(`.studio-stage-camera [data-pose="${id}"]`)
+const stageView = () => $('[data-scene]')
+const pose = (id: string) => $(`[data-scene-room] [data-pose="${id}"]`)
+const light = (id: string) => Number($(`[data-light="${id}"]`).style.opacity)
+/** Camera z of the scene, from the world's transform. */
+const depth = () => Number(/,(-?[\d.]+)px\)$/.exec($('[data-scene-room]').style.transform)![1])
+/** One frame of the page's loop: the tick startStage put on the GSAP ticker. */
+const frame = () => {
+  const ticks = fake.gsap.ticker.add.mock.calls
+  ;(ticks[ticks.length - 1]![0] as (time: number, delta: number) => void)(0, 16)
+}
+const go = (y: number) => {
+  scrollTo(y)
+  trigger().onUpdate()
+  frame()
+}
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -159,77 +155,96 @@ describe('startLenis', () => {
 })
 
 describe('startStage', () => {
-  it('does nothing for an empty route or a detached host', async () => {
+  it('does nothing for an empty route or without the scene', async () => {
     const host = page()
     ;(await stage(host, []))()
     ;(await stage(document.createElement('div'), ROUTE))()
-    expect(document.querySelector('.studio-stage-view')).toBeNull()
     expect(fake.ScrollTrigger.create).not.toHaveBeenCalled()
   })
 
-  it('builds a decorative, never-mirrored stage and marks it live after decode', async () => {
+  it('takes over the decorative, never-mirrored scene and requests only the welcome pose', async () => {
     const stop = await stage(page(), ROUTE)
     expect(stageView().dir).toBe('ltr')
-    const plates = Array.from(document.querySelectorAll<HTMLImageElement>('.studio-stage-plate'))
-    expect(plates.length).toBeGreaterThan(1)
-    for (const img of plates) expect(img.alt).toBe('')
-    expect(plates[0]!.loading).toBe('eager')
-    await Promise.resolve()
+    for (const img of stageView().querySelectorAll('img')) expect(img.alt).toBe('')
     expect(root.dataset.studioStage).toBe('live')
-    // At the top: transparent, and only the desk pose has been requested.
-    expect(Number(stageView().style.opacity)).toBe(0)
+    expect(root.dataset.studioFigure).toBe('on')
     expect(pose('desk').querySelector('img')).toBeTruthy()
     expect(pose('door').querySelector('img')).toBeNull()
+    expect(light('dawn')).toBeCloseTo(0.72)
+    expect($('[data-hero-copy]').style.transform).toBe('none')
+    stop()
+  })
+
+  it('goes in through the window: sashes open, the copy leaves with the wall, morning comes', async () => {
+    const stop = await stage(page(), ROUTE)
+    const outside = depth()
+    go(700)
+    expect(depth()).toBeGreaterThan(outside)
+    expect(Number($('.scene-sash').style.getPropertyValue('--open'))).toBeGreaterThan(0)
+    expect($('[data-hero-copy]').style.transform).toContain('scale(')
+    go(1700)
+    expect($('[data-scene-stage="street"]').style.visibility).toBe('hidden')
+    expect(Number($('[data-hero-copy]').style.opacity)).toBe(0)
+    expect($('[data-hero-copy]').style.pointerEvents).toBe('none')
+    go(2400)
+    expect(light('dawn')).toBe(0)
+    expect(pose('desk').dataset.shown).toBe('1')
     stop()
   })
 
   it('travels with scroll, hydrates poses once and publishes the figure', async () => {
     const stop = await stage(page(), ROUTE)
-    const camera = $('.studio-stage-camera')
-    const before = camera.style.transform
-    scrollTo(1800)
-    trigger().onUpdate()
-    trigger().onUpdate()
-    expect(camera.style.transform).not.toBe(before)
-    expect(Number(stageView().style.opacity)).toBe(1)
+    go(4800)
+    go(4800)
     expect(pose('door').querySelectorAll('img')).toHaveLength(1)
-    expect((pose('door').querySelector('.studio-figure-warm') as HTMLElement).style.maskImage).toContain('door')
     // He changes places only once the next pose can paint.
-    expect(Number(pose('shelf').style.opacity)).toBe(0)
+    expect(pose('shelf').dataset.shown).toBe('0')
     pose('shelf').querySelector('img')!.dispatchEvent(new Event('load'))
-    expect(Number(pose('shelf').style.opacity)).toBe(1)
+    frame()
+    expect(pose('shelf').dataset.shown).toBe('1')
+    expect(pose('desk').dataset.shown).toBe('0')
     expect(root.dataset.studioFigure).toBe('on')
 
     trigger().onToggle({ isActive: false })
     expect(stageView().style.visibility).toBe('hidden')
     expect(root.dataset.studioFigure).toBe('off')
     trigger().onToggle({ isActive: true })
+    frame()
     expect(stageView().style.visibility).toBe('visible')
+    expect(root.dataset.studioFigure).toBe('on')
     stop()
+  })
+
+  it('shows the project being read on his monitor', async () => {
+    const stop = await stage(page(), ROUTE)
+    const screen = $('[data-scene-screen]')
+    go(3800)
+    expect(screen.dataset.on).toBe('1')
+    expect(screen.querySelectorAll('img')).toHaveLength(2)
+    expect(screen.querySelectorAll('img[data-on="1"]')).toHaveLength(1)
+    stop()
+    expect(screen.querySelectorAll('img')).toHaveLength(0)
   })
 
   it('on a phone the camera steps closer between the door and the end of the page', async () => {
     setView(390, 844)
     const stop = await stage(page(), ROUTE)
-    // The page ends 1 100 px after the door's vista (5000–5400).
+    // The page ends 1 100 px after the door's vista (8000–8400).
     const body = vi
       .spyOn(document.body, 'getBoundingClientRect')
-      .mockImplementation(() => ({ bottom: 5950 - window.scrollY }) as DOMRect)
-    const scale = () => Number(/scale\(([\d.]+)\)/.exec($('.studio-stage-camera').style.transform)![1])
-    scrollTo(4778)
+      .mockImplementation(() => ({ bottom: 8950 - window.scrollY }) as DOMRect)
+    scrollTo(7778)
     trigger().onRefresh()
-    const atTheDoor = scale()
-    scrollTo(5950 - 844)
-    trigger().onUpdate()
-    expect(scale()).toBeGreaterThan(atTheDoor * 1.2)
+    const atTheDoor = depth()
+    go(8950 - 844)
+    expect(depth()).toBeGreaterThan(atTheDoor)
     body.mockRestore()
     stop()
   })
 
   it('drops a pose whose art fails to load', async () => {
     const stop = await stage(page(), ROUTE)
-    scrollTo(500)
-    trigger().onUpdate()
+    go(500)
     pose('shelf').querySelector('img')!.dispatchEvent(new Event('error'))
     expect(document.querySelector('[data-pose="shelf"]')).toBeNull()
     stop()
@@ -238,25 +253,25 @@ describe('startStage', () => {
   it('with Lenis follows the scroll 1:1 instead of tweening', async () => {
     const stop = await stage(page(), ROUTE)
     root.classList.add('lenis')
-    scrollTo(1800)
-    trigger().onUpdate()
+    go(1800)
     expect(fake.kill.pause).toHaveBeenCalled()
-    expect(fake.state.proxy.q).toBeGreaterThan(0)
+    expect(fake.state.proxy.p).toBeGreaterThan(0)
     stop()
   })
 
-  it('re-lights on appearance change and re-measures after layout shifts', async () => {
+  it('day ends at the door with the lamp on; Lamp-on is night everywhere', async () => {
     vi.useFakeTimers()
     const stop = await stage(page(), ROUTE)
-    const night = () => $('.studio-stage-lamp').style.opacity
-    scrollTo(5200)
-    trigger().onRefresh()
     root.dataset.appearance = 'day'
-    await Promise.resolve()
-    const day = night()
+    go(3800)
+    expect(light('lamp')).toBe(0)
+    go(7800)
+    expect(light('lamp')).toBeGreaterThan(0.5)
+    expect(light('night')).toBeGreaterThan(0.9)
     root.dataset.appearance = 'night'
-    await Promise.resolve()
-    expect(Number(night())).toBeGreaterThanOrEqual(Number(day))
+    go(3800)
+    expect(light('lamp')).toBeGreaterThan(0.5)
+    expect(light('night')).toBeGreaterThan(0.9)
     env.ro[0]!.emit()
     env.ro[0]!.emit()
     vi.advanceTimersByTime(150)
@@ -264,72 +279,48 @@ describe('startStage', () => {
     stop()
   })
 
-  it('stop removes every trace and never marks a stopped stage live', async () => {
-    fake.state.active = false
-    let decoded!: () => void
-    HTMLImageElement.prototype.decode = () => new Promise<void>((r) => (decoded = r))
-    const stop = await stage(page({ route: ['monitor'] }), ['monitor', 'door'])
-    expect(stageView().style.visibility).toBe('hidden')
-    scrollTo(700)
-    trigger().onUpdate()
+  it('the pointer swings the view and leans the shadows', async () => {
+    const stop = await stage(page(), ROUTE)
+    go(2400)
+    const before = $('[data-scene-room]').style.transform
+    const shadow = $('[data-shadow="desk"]').style.transform
+    const event = new MouseEvent('pointermove', { clientX: 1200, clientY: 100 })
+    Object.defineProperty(event, 'pointerType', { value: 'mouse' })
+    window.dispatchEvent(event)
+    for (let i = 0; i < 20; i++) frame()
+    expect($('[data-scene-room]').style.transform).not.toBe(before)
+    expect($('[data-shadow="desk"]').style.transform).not.toBe(shadow)
     stop()
-    decoded()
-    await Promise.resolve()
-    expect(root.dataset.studioStage).toBeUndefined()
-    expect(root.dataset.studioFigure).toBeUndefined()
-    expect(document.querySelector('.studio-stage-view')).toBeNull()
-    expect(fake.kill.trigger).toHaveBeenCalled()
-    expect(fake.kill.tween).toHaveBeenCalled()
-    expect(env.ro[0]!.disconnected).toBe(true)
   })
 
-  describe('hero hand-off', () => {
-    it('glides the hero onto the stage shot on desktop and restores it at the top', async () => {
-      const stop = await stage(page({ hero: true }), ROUTE)
-      const hero = $('[data-studio-hero]')
-      const rig = $('[data-hero-rig]')
-      expect(document.querySelector('[data-plate="noon"]')).toBeTruthy()
-      expect(rig.style.transform).toBe('')
+  it("focus on the opening copy from further down brings the visitor back to it", async () => {
+    const scroll = vi.fn()
+    vi.stubGlobal('scrollTo', scroll)
+    const stop = await stage(page(), ROUTE)
+    go(3000)
+    $('[data-hero-copy] a').dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    expect(scroll).toHaveBeenCalledWith({ top: 0 })
+    stop()
+  })
 
-      scrollTo(180)
-      trigger().onUpdate()
-      expect(hero.dataset.heroHandoff).toBe('')
-      expect(hero.dataset.heroIntro).toBe('done')
-      expect(rig.style.transform).toContain('scale(')
-      const copy = Number($('[data-hero-copy]').style.opacity)
-      expect(copy).toBeGreaterThan(0)
-      expect(copy).toBeLessThan(1)
-      expect($('[data-depth="pose"] img')).toBeTruthy()
-
-      root.dataset.appearance = 'night'
-      scrollTo(600)
-      trigger().onUpdate()
-      expect(Number($('[data-hero-copy]').style.opacity)).toBe(0)
-      expect(Number($('[data-hero-scrim]').style.opacity)).toBe(0)
-
-      scrollTo(0)
-      trigger().onUpdate()
-      expect(rig.style.transform).toBe('')
-      expect($('[data-hero-copy]').style.opacity).toBe('')
-      expect(hero.dataset.heroHandoff).toBeUndefined()
-
-      stop()
-      expect(document.querySelector('[data-plate="noon"]')).toBeNull()
-      expect(document.querySelector('[data-depth="pose"]')).toBeNull()
-    })
-
-    it('leaves the hero to CSS below the desktop breakpoint, also after a resize', async () => {
-      const stop = await stage(page({ hero: true, withNoon: true }), ROUTE)
-      scrollTo(200)
-      trigger().onUpdate()
-      expect($('[data-hero-rig]').style.transform).not.toBe('')
-      setView(800)
-      trigger().onRefresh()
-      expect($('[data-hero-rig]').style.transform).toBe('')
-      expect($('[data-studio-hero]').dataset.heroHandoff).toBeUndefined()
-      stop()
-      // A noon plate the hero already had is not removed.
-      expect(document.querySelector('[data-plate="noon"]')).toBeTruthy()
-    })
+  it('stop puts the opening frame back', async () => {
+    const host = page({ route: ['monitor'] })
+    const before = host.innerHTML
+    fake.state.active = false
+    const stop = await stage(host, ['monitor', 'door'])
+    expect(stageView().style.visibility).toBe('hidden')
+    go(700)
+    trigger().onToggle({ isActive: true })
+    go(700)
+    stop()
+    expect(root.dataset.studioFigure).toBeUndefined()
+    expect(document.querySelectorAll('[data-scene-room] [data-pose]')).toHaveLength(1)
+    expect($('[data-scene-room]').style.transform).toBe('')
+    expect($('[data-hero-copy]').style.opacity).toBe('')
+    expect(host.querySelectorAll('.scene-plate')).toHaveLength((before.match(/scene-plate/g) ?? []).length)
+    expect(fake.kill.trigger).toHaveBeenCalled()
+    expect(fake.kill.tween).toHaveBeenCalled()
+    expect(fake.gsap.ticker.remove).toHaveBeenCalled()
+    expect(env.ro[0]!.disconnected).toBe(true)
   })
 })

@@ -54,9 +54,6 @@ export const STATIONS: Readonly<Record<StationId, Station>> = {
 /** The desk lamp head: origin of the lamp flood at the door station. */
 export const LAMP_FOCAL: FocalPoint = { fx: 0.29, fy: 0.53 }
 
-/** The mailbox beside the door (reserved for the door station's detail). */
-export const MAILBOX_FOCAL: FocalPoint = { fx: 0.72, fy: 0.63 }
-
 /** Stations in the order they stand in the room, left to right. */
 export const STATION_ORDER: readonly StationId[] = [
   'desk',
@@ -66,10 +63,6 @@ export const STATION_ORDER: readonly StationId[] = [
   'frames',
   'door',
 ]
-
-export function isStationId(value: unknown): value is StationId {
-  return typeof value === 'string' && (STATION_ORDER as readonly string[]).includes(value)
-}
 
 // ---------------------------------------------------------------------------
 // Light plates (§4)
@@ -251,69 +244,9 @@ export function dominantPlate(mix: PlateMix): PlateId {
   return best ?? 'morning'
 }
 
-/**
- * Opacities for stacked plate layers (bottom → top in `order`) so that their
- * composite equals the weighted mix: the lowest layer in play is opaque and
- * each layer above it covers its share of what lies below.
- */
-export function layerOpacities(
-  order: readonly PlateId[],
-  weights: Partial<Record<PlateId, number>>,
-): Record<string, number> {
-  const out: Record<string, number> = {}
-  let below = 0
-  for (const id of order) {
-    const weight = weights[id] ?? 0
-    const total = below + weight
-    out[id] = total > 0 ? weight / total : 0
-    below = total
-  }
-  return out
-}
-
 // ---------------------------------------------------------------------------
 // Camera
 // ---------------------------------------------------------------------------
-
-export type CameraBox = {
-  /** Offset of the painting's top-left corner inside the frame, px. */
-  x: number
-  y: number
-  /** Rendered painting size, px. */
-  w: number
-  h: number
-}
-
-/**
- * Cover-and-focus (same contract as `iscCover` in inkwell-scroll-comic.tsx):
- * scale an `iw × ih` image to cover an `fw × fh` frame, zoom by `z` (≥ 1),
- * and put the focal point (fx, fy) at the frame centre — clamped so the
- * painting's edges never come inside the frame.
- */
-export function coverBox(
-  iw: number,
-  ih: number,
-  fw: number,
-  fh: number,
-  z: number,
-  fx: number,
-  fy: number,
-  freeX = false,
-): CameraBox {
-  const s = Math.max(fw / iw, fh / ih) * Math.max(1, z)
-  const w = iw * s
-  const h = ih * s
-  const x = fw / 2 - fx * w
-  return {
-    // `freeX`: the painting may end inside the frame (the runtime feathers
-    // that edge into paper), so a station near the room's end can still stand
-    // on the side the content leaves free.
-    x: freeX ? x : clamp(x, fw - w, 0),
-    y: clamp(fh / 2 - fy * h, fh - h, 0),
-    w,
-    h,
-  }
-}
 
 /** From this width up the page is split: copy on paper, the room beside it. */
 export const SPLIT_MIN_WIDTH = 1024
@@ -459,37 +392,6 @@ export function calmEase(t: number): number {
 
 export type CameraPose = FocalPoint & { zoom: number }
 
-/** Longest pull-back of a far move, as a fraction of the zoom (keeps the room legible mid-move). */
-export const MAX_PULL_BACK = 0.3
-
-/**
- * Camera pose between stations `a` and `b` at progress `t` (0…1): eased with
- * `calmEase`, zoom interpolated geometrically (constant perceived speed), and
- * a gentle pull-back in the middle of far moves — the camera eases out to
- * show where it is going, then settles in. Never below zoom 1, no overshoot:
- * t = 0 is exactly `a`, t = 1 exactly `b`.
- */
-export function interpolateStation(a: CameraPose, b: CameraPose, t: number): CameraPose {
-  if (t <= 0) return { fx: a.fx, fy: a.fy, zoom: a.zoom }
-  if (t >= 1) return { fx: b.fx, fy: b.fy, zoom: b.zoom }
-  const e = calmEase(t)
-  const distance = Math.hypot(b.fx - a.fx, b.fy - a.fy)
-  const pull = Math.min(MAX_PULL_BACK, distance * 0.6) * Math.sin(Math.PI * e)
-  const zoom = Math.exp(lerp(Math.log(a.zoom), Math.log(b.zoom), e)) * (1 - pull)
-  return { fx: lerp(a.fx, b.fx, e), fy: lerp(a.fy, b.fy, e), zoom: Math.max(1, zoom) }
-}
-
-/**
- * Layout zoom of the camera wrapper. The wrapper is laid out once per resize
- * at this zoom and only `transform: scale()` changes while scrolling (no
- * layout per frame). It never exceeds the painting's own pixel width, so a
- * large final plate is rasterised sharply without wasting GPU memory.
- */
-export function baseZoom(iw: number, ih: number, fw: number, fh: number, maxZoom: number): number {
-  const coverWidth = iw * Math.max(fw / iw, fh / ih)
-  return clamp(iw / coverWidth, 1, Math.max(1, maxZoom))
-}
-
 // ---------------------------------------------------------------------------
 // Scroll → station progress
 // ---------------------------------------------------------------------------
@@ -538,19 +440,6 @@ export function stationProgress(scroll: number, windows: readonly MoveWindow[]):
     break
   }
   return q
-}
-
-/**
- * The camera pose at station progress `q` along a route (route[0] is the
- * opening shot, route[i] the i-th station on stage).
- */
-export function cameraAt(q: number, route: readonly CameraPose[]): CameraPose {
-  if (route.length === 0) return { ...STATIONS.desk }
-  const last = route.length - 1
-  const clamped = clamp(q, 0, last)
-  const i = Math.min(Math.floor(clamped), Math.max(0, last - 1))
-  if (last === 0) return { fx: route[0].fx, fy: route[0].fy, zoom: route[0].zoom }
-  return interpolateStation(route[i], route[i + 1], clamped - i)
 }
 
 /** Global day progress 0…1 for station progress `q` on a route of `stops` stations after the opening shot. */
@@ -633,75 +522,6 @@ export const HERO_FIGURE = {
   box: { x: 0.3415, y: 0.3802, w: 0.12645, h: 0.5683 } satisfies PlateRect,
 } as const
 
-/** The monitor's dark screen (measured on the wide plates): the code overlay sits here. */
-export const MONITOR_SCREEN: PlateRect = { x: 0.1496, y: 0.504, w: 0.1057, h: 0.107 }
-
-/** The rim of the coffee mug on the desk: where the steam starts. */
-export const MUG_FOCAL: FocalPoint = { fx: 0.2805, fy: 0.627 }
-
-/**
- * The hero framing ("desk wide" pose), as numbers the CSS reads (custom
- * properties on the hero) and `heroCamera` reproduces for the tests.
- *
- * Desktop (≥ 1024 px): the painting is sized from the frame HEIGHT
- * (`height` × frame, never narrower than the frame) with the row `floorRow`
- * on the frame's bottom edge, and
- * the scene (window → shelf, with Adham) is centred on `sceneFx`, placed at
- * `anchor` × frame width. The anchor flips with the reading direction so the
- * text column always sits on calm paper on the inline-start side — the ART is
- * never mirrored, only where the camera stands. In RTL the painting's left
- * edge never comes inside the frame.
- *
- * Mobile (< 1024 px): cover-and-focus (same contract as `coverBox`) on desk +
- * figure: the painting is `1 / widthShare` frames wide, focal (fx, fy) centred.
- *
- * `push`: the intro opens the camera this much wider and settles at 1,
- * scaling about (sceneFx, pushFy) — a slow push-in towards the desk.
- */
-export const HERO_FRAMING = {
-  desktop: { height: 1.06, floorRow: 0.99, sceneFx: 0.29, anchorLtr: 0.7125 },
-  mobile: { fx: 0.28, fy: 0.54, widthShare: 0.54 },
-  push: { from: 0.955, fy: 0.9 },
-} as const
-
-export type HeroLayout = 'desktop' | 'mobile'
-
-/**
- * The hero's camera box inside an `fw × fh` frame (the CSS in globals.css →
- * "The studio wakes up" computes the same box in container-query units).
- */
-export function heroCamera(
-  fw: number,
-  fh: number,
-  dir: 'ltr' | 'rtl',
-  layout: HeroLayout,
-): CameraBox {
-  const ar = PAINTING.width / PAINTING.height
-  if (layout === 'mobile') {
-    const { fx, fy, widthShare } = HERO_FRAMING.mobile
-    const w = Math.max(fw / widthShare, fh * ar)
-    const h = w / ar
-    return {
-      x: clamp(fw / 2 - fx * w, fw - w, 0),
-      y: clamp(fh / 2 - fy * h, fh - h, 0),
-      w,
-      h,
-    }
-  }
-  const { height, floorRow, sceneFx, anchorLtr } = HERO_FRAMING.desktop
-  // Never narrower than the frame (very wide screens crop a little more height).
-  const w = Math.max(fh * height * ar, fw)
-  const h = w / ar
-  const anchor = dir === 'rtl' ? 1 - anchorLtr : anchorLtr
-  const xMax = dir === 'rtl' ? 0 : fw
-  return {
-    x: Math.max(fw - w, Math.min(anchor * fw - sceneFx * w, xMax)),
-    y: clamp(fh - floorRow * h, fh - h, 0),
-    w,
-    h,
-  }
-}
-
 // ---------------------------------------------------------------------------
 // The painted companion (feature 006): one pose of Adham per station
 // ---------------------------------------------------------------------------
@@ -718,9 +538,6 @@ export type StationPose = {
   /** Whether the art ships. The desk pose (the hero figure) always does. */
   available: boolean
 }
-
-/** The floor line the poses stand on (the hero figure's feet). */
-export const POSE_FLOOR = HERO_FIGURE.box.y + HERO_FIGURE.box.h
 
 /**
  * The day's poses, station by station (art: art/006-poses/, cut-outs in
@@ -816,38 +633,6 @@ export function poseWeights(
   const weights: Partial<Record<StationId, number>> = {}
   for (const id of fullRoute) weights[id] = id === here && has(id) ? 1 : 0
   return weights
-}
-
-/**
- * Hand-off weight 0…1 of the hero camera towards the stage camera after
- * `scroll` px, over the first `distance` px of scroll (calm ease).
- */
-export function heroHandoff(scroll: number, distance: number): number {
-  return distance > 0 ? calmEase(clamp01(scroll / distance)) : 1
-}
-
-/** Width in px of the paper feather laid over a painting edge inside the view. */
-export const EDGE_FEATHER = 280
-
-/**
- * Strength 0…1 of the paper feather on each side edge of the painting `box`
- * (viewport px) in a `viewWidth`-wide view. While the hero hands off, the
- * painting's edge can sit inside the view and would read as a hard cut;
- * the feather softens it, and it fades to nothing as the edge reaches the
- * view's border, so the cover-framed stage (edges always outside) never
- * shows it and nothing pops when the hand-off ends. Left/right are physical:
- * the painting is never mirrored.
- */
-export function edgeFeather(
-  box: { x: number; w: number },
-  viewWidth: number,
-  feather: number = EDGE_FEATHER,
-): { left: number; right: number } {
-  if (feather <= 0) return { left: 0, right: 0 }
-  return {
-    left: clamp01(box.x / feather),
-    right: clamp01((viewWidth - (box.x + box.w)) / feather),
-  }
 }
 
 // ---------------------------------------------------------------------------

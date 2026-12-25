@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { cleanup, render } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { preload } from 'react-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import StationVista from '@/components/studio/StationVista'
 import StudioHero from '@/components/studio/StudioHero'
-import StudioHeroArt, { StudioFigure } from '@/components/studio/StudioHeroArt'
+import StudioFigure from '@/components/studio/StudioFigure'
+import StudioScene from '@/components/studio/StudioScene'
 import {
   StudioRoomCeilingLine,
   StudioRoomFloorBand,
@@ -19,11 +19,6 @@ import { STATION_POSES, stationLook, type StationId } from '@/lib/studio-day'
 
 vi.mock('@/i18n/navigation', async () => (await import('./helpers/render-pages')).navigationMock())
 vi.mock('next-intl/server', async () => (await import('./helpers/render-pages')).intlServerMock())
-vi.mock('react-dom', async (original) => ({
-  ...(await original<typeof import('react-dom')>()),
-  preload: vi.fn(),
-}))
-vi.mock('@/components/studio/StudioHeroLive', () => ({ default: () => null }))
 vi.mock('@/components/portfolio/AvailabilityBadge', async () =>
   (await import('./helpers/render-pages')).stub('availability'),
 )
@@ -67,22 +62,18 @@ describe('room', () => {
   })
 })
 
-describe('StudioHeroArt / StudioFigure', () => {
-  it('is aria-hidden, ltr, with three plates and empty alts', () => {
-    const { container } = render(<StudioHeroArt ambient="off" />)
-    const art = container.firstChild as HTMLElement
-    expect(art.getAttribute('aria-hidden')).toBe('true')
-    expect(art.getAttribute('dir')).toBe('ltr')
-    expect(art.dataset.ambient).toBe('off')
-    expect(art.dataset.loops).toBe('still')
-    expect(Array.from(art.querySelectorAll('img.hero-plate'), (i) => (i as HTMLElement).dataset.plate)).toEqual([
-      'morning',
-      'dusk',
-      'night',
-    ])
-    for (const img of art.querySelectorAll('img')) expect(img.getAttribute('alt')).toBe('')
-    expect(art.querySelectorAll('[data-typed]')).toHaveLength(4)
-    expect(art.querySelectorAll('.hero-dust-mote')).toHaveLength(9)
+describe('StudioScene / StudioFigure', () => {
+  it('the Home scene is decorative, ltr, and complete in the server markup', () => {
+    const { container } = render(<StudioScene />)
+    const host = container.firstChild as HTMLElement
+    expect(host.getAttribute('aria-hidden')).toBe('true')
+    expect(host.querySelector('[data-scene]')!.getAttribute('dir')).toBe('ltr')
+    for (const img of host.querySelectorAll('img')) expect(img.getAttribute('alt')).toBe('')
+    for (const plate of ['wall', 'floor', 'bookcase', 'desk', 'chair', 'house', 'sash-left', 'sash-right'])
+      expect(host.querySelector(`[data-plate="${plate}"]`), plate).toBeTruthy()
+    // One Adham, waiting inside; phones can take the small art.
+    expect(host.querySelectorAll('[data-figure]')).toHaveLength(1)
+    expect(host.querySelector('[data-plate="house"] img')!.getAttribute('srcset')).toContain('house-sm.webp')
   })
 
   it('places a pose with lit masks and lazy loading only on request', () => {
@@ -129,7 +120,6 @@ describe('StudioHero', () => {
       await StudioHero({
         s: settings,
         profile: null,
-        activeSeason: 'winter',
         locale: 'en',
         hasFeaturedProjects: true,
         ...props,
@@ -144,21 +134,19 @@ describe('StudioHero', () => {
     expect(container.querySelector('a[href="#contact"]')).toBeTruthy()
     for (const href of ['/services', '/about#studio-story', '/resume'])
       expect(container.querySelector(`a[href="${href}"]`), href).toBeTruthy()
-    expect(container.querySelector('[data-hero-art]')!.getAttribute('data-ambient')).toBe('on')
-    expect(preload).toHaveBeenCalledTimes(3)
+    // His role stands under the name until the dashboard has a headline.
+    expect(container.querySelector('.hero-does')!.textContent).toBe('Developer')
   })
 
-  it('uses dashboard copy, links to /work without projects and stills art when ambient is off', async () => {
+  it('uses dashboard copy, and links to /work without projects', async () => {
     const { container } = await renderHero({
-      s: { ...(settings as object), ambientEffects: 'off' },
       profile: { heroHeadline: 'Headline', primaryCtaHiring: 'Hire me', primaryCtaClient: 'Client me' },
       hasFeaturedProjects: false,
       locale: 'ar',
     })
-    expect(container.querySelector('h1 .sr-only')!.textContent).toBe('Headline')
+    expect(container.querySelector('h1 .sr-only')!.textContent).toBe('Adham')
+    expect(container.querySelector('.hero-does')!.textContent).toBe('Headline')
     expect(container.querySelector('a[href="/work"]')!.textContent).toContain('Hire me')
     expect(container.querySelector('a[href="#contact"]')!.textContent).toBe('Client me')
-    expect(container.querySelector('[data-hero-art]')!.getAttribute('data-ambient')).toBe('off')
-    expect(container.querySelector('[data-hero-art]')!.getAttribute('dir')).toBe('ltr')
   })
 })

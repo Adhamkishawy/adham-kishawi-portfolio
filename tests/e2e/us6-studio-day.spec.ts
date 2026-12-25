@@ -61,7 +61,7 @@ const stations = (page: Page) =>
 
 test.describe('studio day stage (desktop, full motion)', () => {
   for (const locale of ['en', 'ar'] as const) {
-    test(`stage is decorative, live, and invisible at the top (${locale})`, async ({ browser }) => {
+    test(`stage is decorative, live, from the street to the door (${locale})`, async ({ browser }) => {
       const page = await open(browser, `/${locale}`)
       const host = page.locator('[data-studio-stage-host]')
       await expect(host).toHaveCount(1)
@@ -77,8 +77,6 @@ test.describe('studio day stage (desktop, full motion)', () => {
         .evaluateAll((imgs) => imgs.map((img) => img.getAttribute('alt')))) {
         expect(alt).toBe('')
       }
-      // LCP guard: at the top of the page the painting is fully transparent.
-      expect(await view.evaluate((el) => getComputedStyle(el).opacity)).toBe('0')
       // Lenis (fine pointer, full motion) is the one smooth-scroll engine.
       await expect(page.locator('html')).toHaveClass(/(^|\s)lenis(\s|$)/)
 
@@ -95,9 +93,9 @@ test.describe('studio day stage (desktop, full motion)', () => {
 
       // Scrolling to the door brings the painting in and switches the lamp on.
       await scrollToAndSettle(page, await arrivalScroll(page, 'door'))
-      expect(Number(await view.evaluate((el) => getComputedStyle(el).opacity))).toBe(1)
+      await expect(view).toHaveCSS('visibility', 'visible')
       const lamp = Number(
-        await host.locator('.studio-stage-lamp').evaluate((el) => getComputedStyle(el).opacity),
+        await host.locator('[data-light="lamp"]').evaluate((el) => getComputedStyle(el).opacity),
       )
       expect(lamp).toBeGreaterThan(0.5)
       await page.context().close()
@@ -112,16 +110,18 @@ test.describe('studio day stage (desktop, full motion)', () => {
       await waitForLiveStage(page)
       const first = (await stations(page))[0]
       await scrollToAndSettle(page, await arrivalScroll(page, first))
-      const camera = page.locator('.studio-stage-camera')
-      const transform = await camera.evaluate((el) => getComputedStyle(el).transform)
+      const world = page.locator('[data-scene-room]')
+      const m = await world.evaluate((el) => {
+        const { m11, m22 } = new DOMMatrix(getComputedStyle(el).transform)
+        return { a: m11, d: m22 }
+      })
       const figure = await page.locator(`.studio-stage [data-pose="${first}"]`).boundingBox()
       await page.context().close()
-      const [a, , , d] = /matrix\(([^)]+)\)/.exec(transform)![1]!.split(',').map(Number)
-      return { a: a!, d: d!, centre: (figure!.x + figure!.width / 2) / DESKTOP.width }
+      return { ...m, centre: (figure!.x + figure!.width / 2) / DESKTOP.width }
     }
     const en = await cameraAt('en')
     const ar = await cameraAt('ar')
-    // matrix(a, b, c, d, e, f): a > 0 means no horizontal flip.
+    // A positive x scale means no horizontal flip.
     expect(ar.a).toBeGreaterThan(0)
     expect(ar.a).toBeCloseTo(en.a, 4)
     expect(ar.d).toBeCloseTo(en.d, 4)
@@ -192,13 +192,15 @@ test.describe('studio day stage (desktop, full motion)', () => {
 })
 
 test.describe('studio day static fallbacks', () => {
-  test('reduced motion: no stage, no Lenis, static vignette bands', async ({ browser }) => {
+  test('reduced motion: a still scene, no Lenis, static vignette bands', async ({ browser }) => {
     const page = await open(browser, '/en', {
       viewport: { width: 1280, height: 800 },
       reducedMotion: 'reduce',
     })
     await page.waitForTimeout(3000) // past load + idle: nothing may boot
-    await expect(page.locator('.studio-stage-view')).toHaveCount(0)
+    const scene = page.locator('.studio-stage-view')
+    await expect(scene).toHaveCSS('position', 'absolute')
+    expect(await scene.locator('[data-scene-room]').getAttribute('style')).toBeNull()
     await expect(page.locator('html')).not.toHaveClass(/(^|\s)lenis(\s|$)/)
     await expect(page.locator('html')).not.toHaveAttribute('data-studio-stage', /.*/)
     await expectStaticBands(page)
@@ -223,9 +225,9 @@ test.describe('studio day static fallbacks', () => {
       await expect(page.locator('html')).not.toHaveClass(/(^|\s)lenis(\s|$)/)
 
       await scrollToAndSettle(page, await arrivalScroll(page, 'door'))
-      expect(Number(await view.evaluate((el) => getComputedStyle(el).opacity))).toBe(1)
+      await expect(view).toHaveCSS('visibility', 'visible')
       const lamp = Number(
-        await host.locator('.studio-stage-lamp').evaluate((el) => getComputedStyle(el).opacity),
+        await host.locator('[data-light="lamp"]').evaluate((el) => getComputedStyle(el).opacity),
       )
       expect(lamp).toBeGreaterThan(0.5)
       await page.context().close()
