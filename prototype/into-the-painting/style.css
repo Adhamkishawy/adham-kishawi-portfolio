@@ -1,0 +1,44 @@
+/* Prototype: "Into the painting". Throwaway page, not the site's CSS. */
+@import url('https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap');
+
+:root {
+  --ink: #141824;
+  --paper: #f7f3ec;
+  --dawn: #c0ccda;
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--dawn); }
+body { font-family: 'Baloo Bhaijaan 2', system-ui, sans-serif; color: var(--ink); overflow-x: hidden; }
+
+#track { height: 640vh; }
+#view { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #e9dfce; }
+
+.stage { position: absolute; inset: 0; perspective-origin: 50% 50%; overflow: hidden; }
+.world { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
+
+/* Every painted thing is a flat plate placed in the room (world units). */
+.plate { position: absolute; left: 0; top: 0; transform-origin: 0 0; backface-visibility: hidden; background-size: 100% 100%; background-repeat: no-repeat; }
+.plate img { display: block; width: 100%; height: 100%; }
+.shadow { pointer-events: none; }
+
+/* Light laid over the finished room picture. */
+#dawn { position: absolute; inset: 0; background: radial-gradient(circle at 34% 42%, #ffdca6 0%, #f0a95c 34%, #a75c33 72%, #6f3f2c 100%); mix-blend-mode: multiply; pointer-events: none; }
+#glow { position: absolute; inset: -20%; mix-blend-mode: soft-light; pointer-events: none; background: radial-gradient(closest-side, rgb(255 236 196 / .95), rgb(255 214 150 / .35) 45%, transparent 75%); width: 110vh; height: 110vh; }
+
+#snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.ink { font-weight: 800; line-height: 1.02; color: var(--ink); white-space: nowrap; }
+.ink .word { display: inline-block; position: relative; padding: .12em .16em .3em; margin: -.12em -.16em -.3em; }
+.ink .wet { visibility: hidden; position: absolute; inset: 0; padding: inherit; -webkit-mask-image: radial-gradient(circle .9em at var(--mx, -9em) var(--my, -9em), #000 20%, transparent 100%); mask-image: radial-gradient(circle .9em at var(--mx, -9em) var(--my, -9em), #000 20%, transparent 100%); }
+.ink .word:hover .wet { visibility: visible; }
+.ink .wet > span { display: inline-block; filter: url(#wet); }
+
+#name { font-size: 380px; }
+#role { font-size: 68px; font-weight: 500; white-space: nowrap; }
+#hello { font-size: 200px; }
+#hello2 { font-size: 80px; font-weight: 500; white-space: nowrap; }
+
+#hint { position: absolute; inset-inline: 0; bottom: 3.2vh; text-align: center; font-size: 1.05rem; font-weight: 500; transition: opacity .4s; }
+
+@media (prefers-reduced-motion: reduce) { #hint::after { content: ' (الحركة مقللة من إعدادات جهازك)'; } }
+@media (max-aspect-ratio: 4/5) { #name { font-size: 450px; } #role { font-size: 80px; } #hello { font-size: 160px; } #hello2 { font-size: 66px; } }
