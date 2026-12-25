@@ -16,8 +16,7 @@ import { ROOM_LAYERS, parallaxDisplacementPx } from '@/lib/studio-room'
  *    - section reveals (`revealChoreography` below): every
  *      `main [data-reveal]` / `main [data-choreo]` section enters once on
  *      scroll. Sections that opt into choreography (Home) reveal their
- *      split headings word by word, then leads/cards in short staggers, and
- *      the featured carousel stage with its cards fanning out; any other
+ *      split headings word by word, then leads and items in short staggers; any other
  *      `data-reveal` section (inner pages) keeps the whole-section fade/rise.
  *      Progressive: everything is visible by default, so no-JS and pre-boot
  *      views are identical — and anything already on screen when the runtime
@@ -148,8 +147,6 @@ const REVEAL_CLEAR = 'transform,opacity,transition'
  * - `[data-split-words]` (SplitWords) — heading words rise from their masks;
  * - `[data-reveal-lead]` / `[data-reveal-item]` — subtitles, links, cards and
  *   list items fade/rise in scroll-batched, short staggers;
- * - `[data-reveal-stage]` — a composed stage (the featured carousel) rises,
- *   and its `[data-reveal-fan]` cards fan out from behind the centre card.
  *
  * Every element animates once (ScrollTrigger `once`), transform/opacity only.
  * Hidden states use opacity 0.001, never `visibility: hidden` (autoAlpha):
@@ -173,18 +170,15 @@ function revealChoreography(
   const plain: HTMLElement[] = []
   const headings: HTMLElement[] = []
   const singles: HTMLElement[] = []
-  const stages: HTMLElement[] = []
   for (const section of sections) {
     const groups = section.querySelectorAll<HTMLElement>('[data-split-words]')
     const parts = section.querySelectorAll<HTMLElement>('[data-reveal-lead], [data-reveal-item]')
-    const stageEls = section.querySelectorAll<HTMLElement>('[data-reveal-stage]')
-    if (!groups.length && !parts.length && !stageEls.length) {
+    if (!groups.length && !parts.length) {
       if (section.hasAttribute('data-reveal') && belowFold(section)) plain.push(section)
       continue
     }
     groups.forEach((el) => belowFold(el) && headings.push(el))
     parts.forEach((el) => belowFold(el) && singles.push(el))
-    stageEls.forEach((el) => belowFold(el) && stages.push(el))
   }
 
   // WRITE pass.
@@ -217,32 +211,6 @@ function revealChoreography(
         scrollTrigger: { trigger: group, start: 'top 90%', once: true },
       },
     )
-  }
-
-  for (const stage of stages) {
-    const fans = Array.from(stage.querySelectorAll<HTMLElement>('[data-reveal-fan]')).filter(
-      (el) => Number(el.dataset.revealFan) !== 0,
-    )
-    const timeline = gsap.timeline({
-      defaults: { ease: REVEAL_EASE },
-      scrollTrigger: { trigger: stage, start: 'top 86%', once: true },
-    })
-    timeline.fromTo(
-      stage,
-      { opacity: 0.001, y: 40 },
-      { opacity: 1, y: 0, duration: 1.1, clearProps: REVEAL_CLEAR },
-      0,
-    )
-    if (fans.length) {
-      // The individual `translate` property composes with the cards' own
-      // inline `transform` (their fan position), so React's state stays intact.
-      timeline.fromTo(
-        fans,
-        { translate: (_i: number, el: HTMLElement) => `${-Number(el.dataset.revealFan) * 0.7}% 0px` },
-        { translate: '0% 0px', duration: 1.3, clearProps: 'translate' },
-        0.12,
-      )
-    }
   }
 
   if (singles.length) {

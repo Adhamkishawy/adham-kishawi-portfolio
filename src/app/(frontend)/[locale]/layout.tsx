@@ -114,7 +114,7 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
             remains the no-SVG wall fallback. Without settings (data store
             down) the season falls back like every other surface on <html>. */}
         {/* Clipped, so a section's paper wash can never lengthen the page. */}
-        <div className="relative overflow-clip pb-2">
+        <div className="site-shell relative overflow-clip pb-2">
           <StudioRoomStage season={settings?.activeSeason ?? 'default'} />
           <NextIntlClientProvider messages={clientMessages}>
             {children}

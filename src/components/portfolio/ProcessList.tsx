@@ -1,4 +1,4 @@
-import { formatLocaleCount, type SiteLocale } from '@/lib/locale-format'
+import { formatLocaleCount } from '@/lib/locale-format'
 import type { PublicProcessStep } from '@/lib/content/content-mappers'
 
 import type { Locale } from '@/i18n/routing'
@@ -17,16 +17,16 @@ export default function ProcessList({ steps, locale }: ProcessListProps) {
   if (steps.length === 0) return null
 
   return (
-    <ol className="grid list-none gap-x-12 gap-y-12 p-0 sm:grid-cols-2">
+    <ol className="grid list-none gap-x-12 gap-y-10 p-0 sm:gap-y-12 sm:grid-cols-2">
       {steps.map((step) => (
-        <li key={step.stepNumber} className="print-avoid-break">
+        <li key={step.stepNumber} className="print-avoid-break grid grid-cols-[3.25rem_minmax(0,1fr)] sm:block">
           <span
             aria-hidden="true"
-            className="block font-[family-name:var(--font-display)] text-6xl leading-none font-semibold tabular-nums text-accent"
+            className="row-span-2 block font-[family-name:var(--font-display)] text-5xl leading-none font-semibold tabular-nums text-accent sm:text-6xl"
           >
             {formatLocaleCount(step.stepNumber, locale)}
           </span>
-          <h3 className="mt-4 font-[family-name:var(--font-display)] text-2xl font-semibold text-ink">
+          <h3 className="mt-1 font-[family-name:var(--font-display)] text-2xl leading-snug font-semibold text-ink sm:mt-4">
             {step.title}
           </h3>
           <p className="mt-2 max-w-[44ch] text-pretty leading-relaxed text-muted">{step.description}</p>

@@ -333,6 +333,8 @@ export const SPLIT_MIN_WIDTH = 1024
 export const SPLIT_FRAMING = {
   anchorLtr: 0.765,
   headY: 0.165,
+  /** Px he keeps from the window's side edges (narrow 4:3 windows). */
+  sideGap: 16,
   /** The painting is never wider than this many frames (tall, narrow windows). */
   maxWidth: 1.8,
   stations: {
@@ -346,7 +348,7 @@ export const SPLIT_FRAMING = {
 } as const
 
 function splitCameraPose(id: StationId, fw: number, fh: number, dir: 'ltr' | 'rtl'): CameraPose {
-  const { anchorLtr, headY, maxWidth, stations } = SPLIT_FRAMING
+  const { anchorLtr, headY, maxWidth, sideGap, stations } = SPLIT_FRAMING
   const ar = PAINTING.width / PAINTING.height
   const cover = Math.max(fw, fh * ar)
   const zoom = Math.max(1, Math.min(stations[id].height * fh * ar, maxWidth * fw) / cover)
@@ -354,8 +356,13 @@ function splitCameraPose(id: StationId, fw: number, fh: number, dir: 'ltr' | 'rt
   const h = w / ar
   const anchor = dir === 'rtl' ? 1 - anchorLtr : anchorLtr
   const y = clamp(headY * fh - STATION_POSES[id].box.y * h, fh - h, 0)
+  let x = anchor * fw - stations[id].fx * w
+  if (id !== 'desk') {
+    const { box } = STATION_POSES[id]
+    x = clamp(x, sideGap - box.x * w, fw - sideGap - (box.x + box.w) * w)
+  }
   return {
-    fx: stations[id].fx + ((0.5 - anchor) * fw) / w,
+    fx: (fw / 2 - x) / w,
     fy: (fh / 2 - y) / h,
     zoom,
   }

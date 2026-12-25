@@ -73,9 +73,9 @@ test.describe('honest empty states (unseeded collections)', () => {
         )
       }
       await expect(optionalBands).toHaveCount(0)
-      // Zero empty section headings: hero, story teaser, and closing contact
-      // band remain as direct <section> children of <main>.
-      await expect(page.locator('main > section')).toHaveCount(3)
+      // Zero empty section headings: only the hero, the story teaser and the
+      // closing contact section remain.
+      await expect(page.locator('main section')).toHaveCount(3)
     }
   })
 })

@@ -9,6 +9,7 @@ import {
   subscribeCompanionHidden,
   writeCompanionHidden,
 } from '@/lib/companion-dock'
+import { callCompanion, isCompanionAside } from '@/lib/companion-words'
 
 /**
  * Free-floating show/hide control for the studio companion (2026-12-18,
@@ -24,7 +25,9 @@ export default function CompanionToggle() {
   const hidden = useSyncExternalStore(subscribeCompanionHidden, readCompanionHidden, () => false)
 
   const handleClick = useCallback(() => {
-    writeCompanionHidden(!hidden)
+    // Aside because of the words under him: the first press calls him over.
+    if (!hidden && isCompanionAside()) callCompanion()
+    else writeCompanionHidden(!hidden)
   }, [hidden])
 
   return (

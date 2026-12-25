@@ -9,7 +9,7 @@ import { cleanup, renderIntl } from './helpers/render-intl'
 afterEach(cleanup)
 
 describe('ProcessList', () => {
-  it('renders an ordered list with decorative numbers in the page's digits', () => {
+  it('renders an ordered list with decorative numbers in the digits of the page', () => {
     renderIntl(
       <ProcessList steps={[{ stepNumber: 1, title: 'Talk', description: 'D' }, { stepNumber: 2, title: 'Build', description: 'E' }]} locale="ar" />,
       { locale: 'ar' },

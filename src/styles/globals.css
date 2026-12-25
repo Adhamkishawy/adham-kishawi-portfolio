@@ -1246,33 +1246,7 @@
     }
   }
 
-  /*
-   * Plant sway (FR-013): the hero succulent and the skills-shelf prop sprig
-   * lean a degree or two from their stem. Transform-only on an SVG group; the pivot is
-   * the stem attachment (bottom center of the leaf group's own box).
-   */
-  .studio-plant-sway {
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-  }
-
-  html[data-motion-active='true']:not([data-ambient-paused='true']) .studio-plant-sway {
-    animation: plant-sway 5.5s ease-in-out infinite;
-  }
-
-  @keyframes plant-sway {
-    0%,
-    100% {
-      transform: rotate(-1.6deg);
-    }
-
-    50% {
-      transform: rotate(2deg);
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .studio-plant-sway,
     .studio-coffee-steam {
       animation: none !important;
     }
@@ -1322,11 +1296,27 @@
     }
   }
 
-  .studio-floor-pill,
-  .studio-coffee-coaster,
   .site-footer {
     max-inline-size: 60rem;
     padding-inline: 1.25rem;
+  }
+
+  /* The page always reaches the bottom of the window: on a short page the
+     floor (and the footer on it) moves down, never a bare strip under it. */
+  .site-shell {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100svh;
+  }
+
+  .site-shell > main {
+    flex: 1 0 auto;
+    inline-size: 100%;
+  }
+
+  .site-shell > header,
+  .site-shell > .site-footer {
+    flex: none;
   }
 
   .site-footer-stack {
@@ -1344,6 +1334,8 @@
     gap: 0.5rem 0.625rem;
   }
 
+  .studio-floor-pill,
+  .studio-coffee-coaster,
   .studio-footer-links a {
     border: 1.5px solid color-mix(in srgb, var(--ink-line) 36%, transparent);
     background: color-mix(in srgb, var(--surface) 92%, transparent);
@@ -1477,6 +1469,8 @@
      padding so the stations start flush under the hero. */
   .studio-home-flow {
     padding-block-start: 3.5rem;
+    /* Room for the skirting under the last line (as .page-main). */
+    padding-block-end: clamp(7rem, 14vw, 11rem);
   }
 
   .studio-day {
@@ -1772,7 +1766,7 @@
     inline-size: 100%;
     max-inline-size: 46rem;
     margin-inline: auto;
-    block-size: clamp(6.5rem, 26vw, 8.5rem);
+    block-size: clamp(10rem, 46vw, 21rem);
   }
 
   /* Each vignette carries both looks; the visitor's appearance picks one. */
@@ -2317,6 +2311,7 @@
   @media (prefers-reduced-motion: no-preference) {
     html[data-js] .studio-home-flow {
       padding-block-start: 1.5rem;
+      padding-block-end: 0;
       /* The paper washes reach the window's edges, never past them. */
       overflow-x: clip;
     }
@@ -2354,6 +2349,10 @@
     html[data-js][data-studio-stage='static'] .station-vista-frame {
       display: block;
       opacity: 1;
+    }
+
+    html[data-js][data-studio-stage='static'] .studio-home-flow {
+      padding-block-end: clamp(7rem, 14vw, 11rem);
     }
 
     html[data-js] [data-studio-day] .station-section {
@@ -3501,7 +3500,6 @@
   header,
   footer,
   .print-hidden,
-  .studio-prop-ornament,
   [data-room-stage],
   [data-studio-stage-host],
   [data-station-vista],
@@ -3558,6 +3556,40 @@
   a {
     color: #000;
     text-decoration: underline;
+  }
+
+  /* Home: no paper wash and no painted buttons on real paper. */
+  [data-studio-day] .station-section::before {
+    display: none !important;
+  }
+
+  .studio-home-flow,
+  [data-studio-day] .station-section {
+    max-inline-size: none !important;
+    inline-size: auto !important;
+    margin-inline: 0 !important;
+    padding-block: 0 !important;
+    min-block-size: 0 !important;
+  }
+
+  main a,
+  main button {
+    background: none !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    padding-inline: 0 !important;
+  }
+
+  /* Closed answers and offers are printed open. */
+  details::details-content {
+    content-visibility: visible;
+    block-size: auto;
+    opacity: 1;
+  }
+
+  .site-shell {
+    display: block;
+    min-block-size: 0;
   }
 
   /* Use the full sheet width. */

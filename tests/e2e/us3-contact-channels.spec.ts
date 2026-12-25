@@ -66,8 +66,11 @@ test.describe('US3: alternative contact channels', () => {
     page,
   }) => {
     await page.goto('/en')
-    const bandLink = page.locator('main').getByRole('link', { name: /contact|تواصل/i }).first()
-    await expect(bandLink).toHaveAttribute('href', '/en/contact')
+    await expect(page.locator('#contact').getByRole('link', { name: 'Send a message' })).toHaveAttribute(
+      'href',
+      '/en/contact',
+    )
+    await expect(page.locator('main form')).toHaveCount(0)
   })
 
   test('a dashboard channel edit propagates to the public page within 60 seconds', async ({

@@ -25,17 +25,15 @@ const fake = vi.hoisted(() => {
     context: vi.fn(),
     to: vi.fn(),
     fromTo: vi.fn(),
-    timeline: vi.fn(),
     utils: { toArray: (s: string) => Array.from(document.querySelectorAll(s)) },
   }
-  const timeline = { fromTo: vi.fn() }
   const ScrollTrigger = { batch: vi.fn() }
   const reverts: ReturnType<typeof vi.fn>[] = []
   const stopStage = vi.fn()
   const stopLenis = vi.fn()
   const startStage = vi.fn(async () => stopStage)
   const startLenis = vi.fn(async () => stopLenis)
-  return { quick, gsap, timeline, ScrollTrigger, reverts, stopStage, stopLenis, startStage, startLenis }
+  return { quick, gsap, ScrollTrigger, reverts, stopStage, stopLenis, startStage, startLenis }
 })
 
 vi.mock('gsap', () => ({ gsap: fake.gsap }))
@@ -62,7 +60,6 @@ beforeEach(() => {
     fn()
     return { revert, add: (f: () => void) => f() }
   })
-  fake.gsap.timeline.mockImplementation(() => fake.timeline)
   env = installBrowserFakes({ [CINEMATIC_QUERY]: true, [FINE]: true, [FINE_DESKTOP]: true })
   idles = []
   vi.stubGlobal('requestIdleCallback', (cb: () => void) => idles.push(cb))
@@ -335,7 +332,6 @@ describe('StudioMotionLoader', () => {
         <section data-choreo>
           <h2 data-split-words><span class="split-word">a</span></h2>
           <p data-reveal-lead>lead</p>
-          <div data-reveal-stage><i data-reveal-fan="0"></i><i id="fan" data-reveal-fan="56"></i></div>
         </section>
       </main>`
     place(5000)
@@ -358,13 +354,6 @@ describe('StudioMotionLoader', () => {
     expect(fake.gsap.context).toHaveBeenCalledOnce()
     // plain section + split heading
     expect(fake.gsap.fromTo).toHaveBeenCalledTimes(2)
-    // stage rise + fanned cards (the centre card is excluded)
-    expect(fake.timeline.fromTo).toHaveBeenCalledTimes(2)
-    const [fans, from] = fake.timeline.fromTo.mock.calls[1]!
-    expect((fans as HTMLElement[]).map((f) => f.id)).toEqual(['fan'])
-    expect((from as { translate: (i: number, el: unknown) => string }).translate(0, (fans as unknown[])[0])).toBe(
-      `${-56 * 0.7}% 0px`,
-    )
     expect(fake.ScrollTrigger.batch).toHaveBeenCalledOnce()
     const [, options] = fake.ScrollTrigger.batch.mock.calls[0]!
     ;(options as { onEnter: (b: unknown[]) => void }).onEnter([])
@@ -380,7 +369,6 @@ describe('StudioMotionLoader', () => {
     render(<StudioMotionLoader />)
     await boot()
     expect(fake.gsap.fromTo).not.toHaveBeenCalled()
-    expect(fake.gsap.timeline).not.toHaveBeenCalled()
     expect(fake.ScrollTrigger.batch).not.toHaveBeenCalled()
   })
 

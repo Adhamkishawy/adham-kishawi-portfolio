@@ -214,7 +214,9 @@ for (const locale of LOCALES) {
           const channels = await box(page.locator('section[aria-labelledby="contact-channels-heading"]'))
           expect(intersects(header, form)).toBe(false)
           expect(intersects(header, channels)).toBe(false)
-          expect(below(form, channels)).toBe(true)
+          // Side by side from 1024 px, stacked below it: never on each other.
+          expect(intersects(form, channels)).toBe(false)
+          expect(below(form, footer)).toBe(true)
           expect(below(channels, footer)).toBe(true)
         }
       })

@@ -104,7 +104,7 @@ test.describe('studio day stage (desktop, full motion)', () => {
     })
   }
 
-  test('the painting is never mirrored in Arabic (same camera at the same station)', async ({
+  test('in Arabic the camera moves to the other side and the painting is never mirrored', async ({
     browser,
   }) => {
     const cameraAt = async (locale: 'en' | 'ar') => {
@@ -114,17 +114,20 @@ test.describe('studio day stage (desktop, full motion)', () => {
       await scrollToAndSettle(page, await arrivalScroll(page, first))
       const camera = page.locator('.studio-stage-camera')
       const transform = await camera.evaluate((el) => getComputedStyle(el).transform)
-      const box = await camera.boundingBox()
+      const figure = await page.locator(`.studio-stage [data-pose="${first}"]`).boundingBox()
       await page.context().close()
-      return { transform, box }
+      const [a, , , d] = /matrix\(([^)]+)\)/.exec(transform)![1]!.split(',').map(Number)
+      return { a: a!, d: d!, centre: (figure!.x + figure!.width / 2) / DESKTOP.width }
     }
     const en = await cameraAt('en')
     const ar = await cameraAt('ar')
     // matrix(a, b, c, d, e, f): a > 0 means no horizontal flip.
-    const a = Number(/matrix\(([^,]+)/.exec(ar.transform)?.[1])
-    expect(a).toBeGreaterThan(0)
-    expect(ar.transform).toBe(en.transform)
-    expect(ar.box?.x).toBeCloseTo(en.box?.x ?? Number.NaN, 0)
+    expect(ar.a).toBeGreaterThan(0)
+    expect(ar.a).toBeCloseTo(en.a, 4)
+    expect(ar.d).toBeCloseTo(en.d, 4)
+    // Adham stands beside the copy: right of it in English, left in Arabic.
+    expect(en.centre).toBeGreaterThan(0.55)
+    expect(ar.centre).toBeLessThan(0.45)
   })
 
   test('anchor links and keyboard scrolling still work with Lenis', async ({ browser }) => {

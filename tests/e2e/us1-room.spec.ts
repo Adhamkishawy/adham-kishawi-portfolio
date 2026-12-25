@@ -140,8 +140,8 @@ test.describe('US1: the room stage behind every public page', () => {
     for (const layerId of ['wainscot', 'floor'] as const) {
       const background = await page
         .locator(`[data-room-layer="${layerId}"]`)
-        .evaluate((el) => getComputedStyle(el).backgroundColor)
-      expect(background).not.toBe('rgba(0, 0, 0, 0)')
+        .evaluate((el) => getComputedStyle(el).backgroundImage)
+      expect(background).toContain('/studio/floor/')
     }
 
     // The ceiling trim stays a full-bleed band at the very top of the room.
@@ -282,13 +282,13 @@ test.describe('US1: the room with JavaScript disabled', () => {
       // Mood/season are pure CSS: the bands stay painted with JS off.
       const background = await page
         .locator('[data-room-layer="wainscot"]')
-        .evaluate((el) => getComputedStyle(el).backgroundColor)
-      expect(background).not.toBe('rgba(0, 0, 0, 0)')
+        .evaluate((el) => getComputedStyle(el).backgroundImage)
+      expect(background).toContain('/studio/floor/wall-')
       // The floorboards stay painted with JS off too.
       const floor = await page
         .locator('[data-room-layer="floor"]')
-        .evaluate((el) => getComputedStyle(el).backgroundColor)
-      expect(floor).not.toBe('rgba(0, 0, 0, 0)')
+        .evaluate((el) => getComputedStyle(el).backgroundImage)
+      expect(floor).toContain('/studio/floor/floor-')
     }
   })
 })

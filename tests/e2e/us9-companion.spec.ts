@@ -97,22 +97,17 @@ test.describe('painted companion on the desktop stage', () => {
         }
       }
 
-      // Along the move between the first two stations the poses dissolve:
-      // never two strong poses at once, and the hand-over passes through a
-      // moment where neither stands at full strength (no hard cut).
+      // Wherever the visitor stops between two stations he is whole: one
+      // figure in full, never a see-through double.
       if (route.length >= 2) {
         const a = await arrivalScroll(page, route[0]!)
         const b = await arrivalScroll(page, route[1]!)
-        let sawDissolve = false
         for (let i = 1; i < 8; i++) {
           await scrollToAndSettle(page, Math.round(a + ((b - a) * i) / 8))
-          const ops = await stageOpacities(page)
-          const from = ops[route[0]!] ?? 0
-          const to = ops[route[1]!] ?? 0
-          expect(Math.min(from, to), `two strong poses at step ${i}`).toBeLessThan(0.6)
-          if (from < 0.95 && to < 0.95) sawDissolve = true
+          const strong = Object.values(await stageOpacities(page)).filter((v) => v > 0.05)
+          expect(strong, `one figure at step ${i}`).toHaveLength(1)
+          expect(strong[0], `whole at step ${i}`).toBeGreaterThanOrEqual(0.95)
         }
-        expect(sawDissolve, 'a dissolve, not a hard cut').toBe(true)
       }
 
       const overflow = await page.evaluate(
