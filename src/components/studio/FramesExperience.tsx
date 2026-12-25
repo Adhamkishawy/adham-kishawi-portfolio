@@ -73,7 +73,7 @@ export default function FramesExperience({
             // eslint-disable-next-line @next/next/no-img-element -- static art, sized by CSS
             <img
               key={panel}
-              src={`/studio/comic/panel-${panel}.jpg`}
+              src={`/studio/comic/panel-${panel}.webp`}
               alt=""
               width={640}
               height={426}

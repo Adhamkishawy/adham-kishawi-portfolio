@@ -557,7 +557,7 @@ export function InkwellScrollComic({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     className="isc-img"
-                    src={`${assets}panel-desk.jpg`}
+                    src={`${assets}panel-desk.webp`}
                     alt=""
                     style={{ maxWidth: 'none', left: 0, top: 0 }}
                   />
@@ -570,7 +570,7 @@ export function InkwellScrollComic({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   className="isc-img"
-                  src={`${assets}inset-sketch.jpg`}
+                  src={`${assets}inset-sketch.webp`}
                   alt=""
                   style={{ maxWidth: 'none', left: 0, top: 0 }}
                 />
@@ -586,7 +586,7 @@ export function InkwellScrollComic({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     className="isc-img"
-                    src={`${assets}panel-portrait.jpg`}
+                    src={`${assets}panel-portrait.webp`}
                     alt=""
                     style={{ maxWidth: 'none', left: 0, top: 0 }}
                   />
@@ -604,7 +604,7 @@ export function InkwellScrollComic({
                   <img
                     className="isc-img"
                     data-isc-steps=""
-                    src={`${assets}panel-night.jpg`}
+                    src={`${assets}panel-night.webp`}
                     alt=""
                     style={{ maxWidth: 'none', left: 0, top: 0 }}
                   />
@@ -615,7 +615,7 @@ export function InkwellScrollComic({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   className="isc-img"
-                  src={`${assets}inset-keyboard.jpg`}
+                  src={`${assets}inset-keyboard.webp`}
                   alt=""
                   style={{ maxWidth: 'none', left: 0, top: 0 }}
                 />

@@ -1762,10 +1762,6 @@
   }
 
   /* The plain menu below `lg` when JavaScript is off (SiteHeader's noscript). */
-  html:not([data-js]) [data-mobile-menu-toggle] {
-    display: none;
-  }
-
   .nojs-nav {
     display: flex;
     flex-wrap: wrap;

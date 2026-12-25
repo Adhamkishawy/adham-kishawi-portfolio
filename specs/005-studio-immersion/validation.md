@@ -138,3 +138,12 @@ Owner-approved deploy and starter-content release (`cloudflare.yml` run `5009134
 - **Preview LHCI & real-browser diagnostics (1 run/URL, host CPU warning present)**:
   - Throttled LHCI recorded `/en` Perf `0.18` (LCP `17.8 s` on cold TTFB `4.9 s`, CLS `0.295`, TBT `21.6 s`) and `/ar` Perf `0.32` (LCP `9.0 s`, CLS `0.002`, TBT `21.5 s`).
   - Unthrottled Playwright diagnostics traced the TBT/long-task saturation to `FrostGlass` WebGL shader work (`SeasonalFrostFrame`, chunk `8222`) in headless software rendering (`ltCount` dropped from `26` / `3035 ms` with mascot resting + ambient active to `4` / `1056 ms` with ambient paused) and the `0.154` CLS to `DIV.studio-hero-copy` (present with mascot resting). Scoped as a post-006 perf follow-up.
+
+## Visual review (2026-12-25, `feat/visual-review`)
+
+Covers Amendment B here and the repairs of the same day in features 001 to 009.
+
+- **How it was looked at:** a temporary CI job photographed every page in eleven setups (phone, tablet, laptop, desktop and wide; English and Arabic; day and night; reduced motion; without JavaScript on desktop and phone; print) and walked Home station by station. The job and its script were removed before the merge.
+- **Found and fixed:** the companion covering text on phones; a bare strip under short pages; the footer overlapping the contact section under reduced motion; faded print pages; thin still paintings; bare wall at the end of Home on phones; story pictures of 3.1 MB in total, now 390 KB.
+- **CI, run [51802890602](https://github.com/Adhamkishawy/adham-kishawi-portfolio/actions/runs/51802890602) (`3f4c385`):** types, lint, parity, unit, integration, dashboard e2e and the companion film passed. Public e2e: 817 passed, 3 passed on retry, 8 failed. All eight were the new test for the menu without JavaScript, which found that the dead menu button was still visible. That is fixed in the next commit.
+- **Not measured:** performance in the field, which needs a deploy.

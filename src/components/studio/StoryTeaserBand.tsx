@@ -79,7 +79,7 @@ export default function StoryTeaserBand({
           <div className="absolute start-3 top-4 w-[52%] -rotate-6 overflow-hidden rounded-xl border-[2px] border-ink-line bg-surface shadow-[4px_6px_0_rgba(24,32,48,0.16)] transition-transform duration-300 group-hover:-translate-x-2 group-hover:-rotate-9 motion-reduce:transition-none">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/studio/comic/panel-desk.jpg"
+              src="/studio/comic/panel-desk.webp"
               alt=""
               width={640}
               height={426}
@@ -93,7 +93,7 @@ export default function StoryTeaserBand({
           <div className="absolute end-3 top-5 w-[52%] rotate-6 overflow-hidden rounded-xl border-[2px] border-ink-line bg-surface shadow-[4px_6px_0_rgba(24,32,48,0.16)] transition-transform duration-300 group-hover:translate-x-2 group-hover:rotate-9 motion-reduce:transition-none">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/studio/comic/panel-night.jpg"
+              src="/studio/comic/panel-night.webp"
               alt=""
               width={640}
               height={426}
@@ -107,7 +107,7 @@ export default function StoryTeaserBand({
           <div className="relative z-10 w-[56%] overflow-hidden rounded-2xl border-[2.5px] border-ink-line bg-surface shadow-[0_14px_30px_-10px_rgba(15,20,31,0.34)] transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:scale-[1.03] motion-reduce:transition-none">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/studio/comic/panel-portrait.jpg"
+              src="/studio/comic/panel-portrait.webp"
               alt=""
               width={512}
               height={640}

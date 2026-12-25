@@ -259,7 +259,7 @@ export function FloatingMobileMenuButton({
       aria-label={open ? menuCloseLabel : menuOpenLabel}
       title={open ? menuCloseLabel : menuOpenLabel}
       onClick={() => setOpen((prev) => !prev)}
-      className="studio-nav-icon-btn inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-ink lg:hidden"
+      className="studio-nav-icon-btn inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-ink lg:hidden [html:not([data-js])_&]:hidden"
     >
       <svg
         aria-hidden="true"

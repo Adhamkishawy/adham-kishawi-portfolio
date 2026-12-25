@@ -73,6 +73,6 @@ Cut-out normalization, anchor geometry, and byte budgets: `art/007-mascot-sheet/
 | File | Source | Tool | Date |
 | --- | --- | --- | --- |
 | `/images/adham-portrait.webp` (served from `public/images/`) | `art/005-portrait/adham-portrait-photo.png` (864 × 1080) | Generated with Antigravity's image generator (Gemini image model, "Nano Banana") from the owner's own reference photos, with his consent; the owner chose this photo-like version (2026-12-16); converted to WebP | 2026-12-16 |
-| `comic/panel-desk.jpg`, `comic/panel-night.jpg`, `comic/panel-portrait.jpg`, `comic/inset-keyboard.jpg`, `comic/inset-sketch.jpg` | Illustrated-story panels for the About scroll comic | Added by the owner with his own redesign (commit `11fa271`); the generating tool and prompts were not recorded in the repo — **owner to confirm the source** | 2026-12-16 |
+| `comic/panel-desk.webp`, `comic/panel-night.webp`, `comic/panel-portrait.webp`, `comic/inset-keyboard.webp`, `comic/inset-sketch.webp` | Illustrated-story panels for the About scroll comic | Added by the owner with his own redesign (commit `11fa271`); converted from JPEG to WebP on 2026-12-25 (the originals are in the git history); the generating tool and prompts were not recorded in the repo — **owner to confirm the source** | 2026-12-16 |
 
 Prompts and tries for the portrait: `art/005-portrait/NOTES.md`.
