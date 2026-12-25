@@ -279,7 +279,7 @@ test.describe('Case Study detail', () => {
     await expect(page.locator('main h1')).toContainText('Beta — bilingual docs platform')
 
     // 1. TL;DR card: facts, stack, links, metrics.
-    const tldr = page.locator('aside')
+    const tldr = page.locator('aside[aria-labelledby="case-tldr-heading"]')
     await expect(tldr).toBeVisible()
     await expect(tldr).toContainText('Beta Labs (e2e fixture)')
     await expect(tldr).toContainText('10 weeks')
@@ -309,7 +309,9 @@ test.describe('Case Study detail', () => {
     await expect(page.locator('h2', { hasText: 'What I learned' })).toBeVisible()
 
     // 8. Annotated visuals: an image and a muted controls video.
-    await expect(page.locator('img[src="/images/e2e/beta-home.png"]')).toBeVisible()
+    await expect(
+      page.locator('section[aria-labelledby="case-visuals-heading"] img[src="/images/e2e/beta-home.png"]'),
+    ).toBeVisible()
     await expect(
       page.locator('video[controls][muted][playsinline][src="/videos/e2e/beta-rtl.mp4"]'),
     ).toBeVisible()
@@ -327,7 +329,7 @@ test.describe('Case Study detail', () => {
     await expect(page.locator('main h1')).toContainText('بيتا — منصة توثيق بلغتين')
 
     // Mixed-direction metric values stay LTR inside the Arabic page.
-    await expect(page.locator('aside bdi[dir="ltr"]', { hasText: '4.1s' })).toContainText(
+    await expect(page.locator('aside[aria-labelledby="case-tldr-heading"] bdi[dir="ltr"]', { hasText: '4.1s' })).toContainText(
       '4.1s → 1.3s',
     )
     // Code stays LTR and untranslated.
