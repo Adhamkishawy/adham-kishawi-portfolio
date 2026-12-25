@@ -120,7 +120,12 @@ export default async function FaqPage({ params, searchParams }: FaqPageProps) {
             /* T025 (US2): the spiral-notebook prop frames the search bar and
                the WHOLE populated groups container (keeps the parent's
                vertical rhythm) — exactly one `faq-notebook` perch per page. */
-            <StudioPropFrame as="div" slot="prop-faq-notebook" className="flex flex-col gap-10">
+            <StudioPropFrame
+              as="div"
+              slot="prop-faq-notebook"
+              ornamentClassName="relative z-[1] -mb-8 ms-auto w-16 rotate-[-4deg]"
+              className="flex flex-col gap-10"
+            >
               <FaqSearch
                 groups={searchGroups}
                 labels={searchLabels}
