@@ -1,0 +1,21 @@
+You are the art producer for a hand-painted web portfolio. Paint in-between animation frames with your image generator (the `image-generator` subagent / `generate_image`, Nano Banana) and save the accepted ones. Do not touch any file outside `art/007b-frames/sources/inbetween/`. Do not run git. Do not use anything in `references/`. No code changes. Do not write notes files.
+
+WHO: the same painted man in every frame: short jet-black curly hair, clean-shaven with light stubble, open beige bomber jacket over a white henley, sunglasses hanging from the collar, dark brown trousers, black shoes. Dark-brown ink outline, soft gouache shading.
+
+HOW: each frame is an EDIT that sits exactly BETWEEN two existing frames. Pass both frames as references: the first is where he comes from, the second is where he goes. Keep the same face, clothes, colours, outline weight, light, body size and camera as those two pictures. Only the pose changes, half-way between them. Full body in frame, one figure only, plain flat light background exactly like the reference frames, no shadow on the ground, no text. Mature, natural, calm movement of a real adult: no cartoon stretch.
+
+Frames (3:4 portrait), in this order. Maximum 2 tries each. Look at each result yourself: reject it if the face, clothes, body proportions or size differ from the references, or if there are extra limbs. Save each accepted one at once as JPG or PNG under its name.
+
+1. `waveUp1`: from `public/studio/mascot/idle.webp` to `public/studio/mascot/wave.webp`. The waving arm has just left his side: elbow slightly bent, hand at hip height, palm turning forward. Everything else as in idle.
+2. `waveUp2`: same two references. The waving hand is at chest height, elbow bent, palm open to us, a hint of a smile.
+3. `sitCard00`: from `public/studio/mascot/idle.webp` to `public/studio/mascot/sitCard01.webp`. Knees a little bent, hips starting to go back, arms just beginning to come forward for balance.
+4. `sitCard02b`: from `public/studio/mascot/sitCard02.webp` to `public/studio/mascot/sitCard03.webp`. Hips have landed on an invisible bench, back still leaning forward, hands coming down to his knees.
+5. `sitFloor00`: from `public/studio/mascot/idle.webp` to `public/studio/mascot/sitFloor01.webp`. Half-way down into the squat, hands coming off his sides towards the knees.
+6. `sitFloor01b`: from `public/studio/mascot/sitFloor01.webp` to `public/studio/mascot/sitFloor02.webp`. Hips almost on the ground, one hand reaching back to the floor behind him.
+7. `sitFloor02b`: from `public/studio/mascot/sitFloor02.webp` to `public/studio/mascot/sitFloor03.webp`. Sitting, one leg already folded in, the other folding, hand leaving the floor.
+8. `jump00`: from `public/studio/mascot/idle.webp` to `public/studio/mascot/jump01.webp`. Knees bending, arms starting to swing back, eyes ahead.
+9. `jump05b`: from `public/studio/mascot/jump05.webp` to `public/studio/mascot/idle.webp`. Rising out of the landing, knees nearly straight, arms falling back to his sides.
+
+If the generator reports a quota or rate limit, stop, keep what you have, and say so. If some of these files already exist in art/007b-frames/sources/inbetween/, keep them and only make the missing ones.
+
+REPORT: for each file, saved or not, pixel size, tries, and honest visible defects.

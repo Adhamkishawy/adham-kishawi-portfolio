@@ -415,6 +415,9 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
       if (copyShift && near > 0) {
         write(copy, 'transform', p <= 0 ? 'none' : `translate3d(${copyShift.x.toFixed(2)}px,${copyShift.y.toFixed(2)}px,0) scale(${copyShift.scale.toFixed(4)})`)
       }
+      // Its own layer only while it travels: scaling huge type anew each frame is slow, at rest it stays sharp.
+      const layer = p > 0 && near > 0 ? 'transform' : ''
+      if (copy.style.willChange !== layer) copy.style.willChange = layer
       const reachable = near > 0.6 ? 'auto' : 'none'
       if (copy.style.pointerEvents !== reachable) copy.style.pointerEvents = reachable
     }
@@ -612,6 +615,7 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     }
     view.style.removeProperty('visibility')
     copy?.style.removeProperty('pointer-events')
+    copy?.style.removeProperty('will-change')
     if (deskFigure) {
       deskFigure.dataset.shown = '1'
       deskFigure.style.removeProperty('opacity')

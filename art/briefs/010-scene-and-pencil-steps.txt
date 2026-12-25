@@ -1,0 +1,27 @@
+You are the art producer for a hand-painted web portfolio. Generate illustrations with your image generator (the `image-generator` subagent / `generate_image`, Nano Banana) and save the accepted ones as PNG. Do not touch any file outside `art/010-into-the-painting/`. Do not run git. Do not use anything in `references/`. No code changes.
+
+STYLE LOCK for every image: `art/005-spike/studio-wide-morning.png` and `art/style-reference/hero-studio-day.jpg`: hand-drawn warm dark-brown ink outlines, soft gouache/watercolour washes, light paper texture, muted palette, calm editorial storybook look. Not 3D render, not photo, not flat vector, not anime. No text, letters, numbers, logos, people or animals.
+
+GOAL: we are cutting the room painting into depth layers for a camera that flies through a window into the room. So each piece must be clean, straight-on, and easy to cut out.
+
+KEY COLOUR: where I ask for a key background, paint it as one perfectly flat pure magenta (#FF00FF): no shadow, no texture, no gradient and no glow on it. No magenta or pink anywhere on the object.
+
+Make these images, in this order. Save each one the moment it is accepted. Maximum 2 tries each.
+
+3. `sash.png` (2:3). ONE tall casement window sash alone, straight-on, warm-white painted wood, 2 columns by 3 rows of panes, small brass handle on the right stile halfway up. Every pane AND the background around the sash is flat key magenta.
+
+4. `branch-snow.png` (16:9). A bare dark-brown winter tree branch with a few twigs, soft snow lying on top, entering from the upper LEFT corner and reaching to about the middle of the picture, drooping slightly. Slightly soft close-to-camera look. Everything else flat key magenta.
+
+5. `step-1.png`, `step-2.png`, `step-3.png`, `step-4.png` (4:3 each). Four PENCIL drawings of one set, for these image files only the style changes: loose, confident graphite pencil lines on a perfectly flat pure WHITE (#FFFFFF) background, light hatching for shade, no colour at all, no ink, no paper texture, no frame, no shadow on the background. Objects only, drawn from slightly above, generous empty margin on every side, same line weight and scale in all four.
+   - step-1: an open notebook with a few blank ruled lines, a pencil lying on it, and a mobile phone beside it (a first call).
+   - step-2: two sheets of paper held by a paper clip, with blank lines and an empty signature line, and a fountain pen (a written agreement).
+   - step-3: an open laptop showing a simple page layout made of empty boxes, and a small desk calendar with blank days (weekly progress).
+   - step-4: a door key with a ring and a blank tag, lying beside a small open box with a ribbon (handing over).
+
+Do not write any notes file.
+
+If the generator reports a quota or rate limit, stop, keep what you have, and say so.
+
+REPORT: for each file, saved or not, pixel size, tries, and honest visible defects (for image 1: did anything that should stay move?).
+
+If some of these files already exist in art/010-into-the-painting/, keep them and only make the missing ones.
