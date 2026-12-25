@@ -30,6 +30,7 @@ import {
   heroHandoff,
   edgeFeather,
   poseWeights,
+  farewellPose,
   responsiveCameraPose,
   availablePoses,
   STATION_POSES,
@@ -228,6 +229,31 @@ describe('responsiveCameraPose', () => {
         expect(top, `${at} headroom`).toBeGreaterThanOrEqual(fh * SPLIT_FRAMING.headY - 1)
       }
     }
+  })
+
+  it('farewell: his face stands in the open band at the end of a stacked page', () => {
+    for (const [fw, fh, open] of [
+      [360, 640, 220],
+      [390, 844, 260],
+      [820, 1180, 650],
+    ] as const) {
+      const pose = farewellPose(fw, fh, open)!
+      const cover = Math.max((fw * PAINTING.height) / PAINTING.width, fh)
+      const h = cover * pose.zoom
+      const y = fh / 2 - pose.fy * h
+      const head = y + STATION_POSES.door.box.y * h
+      expect(head).toBeGreaterThanOrEqual(88)
+      // Hair to chin (about 0.09 of the painting) inside the band.
+      expect(head + 0.09 * h).toBeLessThanOrEqual(open)
+      // No gap above or below the painting.
+      expect(y).toBeLessThanOrEqual(0)
+      expect(y + h).toBeGreaterThanOrEqual(fh - 0.5)
+    }
+  })
+
+  it('farewell: none beside the copy, nor in a band too short for a face', () => {
+    expect(farewellPose(1280, 800, 400)).toBeNull()
+    expect(farewellPose(390, 844, 120)).toBeNull()
   })
 
   it('split framing starts exactly at 1024 px', () => {

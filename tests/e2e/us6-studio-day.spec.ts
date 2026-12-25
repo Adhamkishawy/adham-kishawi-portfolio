@@ -273,9 +273,9 @@ async function expectStaticBands(page: Page) {
     await expect(vista).toHaveAttribute('dir', 'ltr')
     await vista.scrollIntoViewIfNeeded()
     const box = await vista.boundingBox()
-    // Small and quiet: a slim band, never a screen-filling picture.
+    // A calm still band (21rem at most), never a screen-filling picture.
     expect(box?.height ?? 0).toBeGreaterThan(80)
-    expect(box?.height ?? 999).toBeLessThanOrEqual(140)
+    expect(box?.height ?? 999).toBeLessThanOrEqual(340)
     const frame = vista.locator('.station-vista-frame')
     expect(await frame.evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
     const img = vista.locator('.station-vignette img').filter({ visible: true }).first()

@@ -101,7 +101,8 @@ describe('CaseStudyView', () => {
     expect(screen.getByText(t.clientLabel)).toBeTruthy()
     expect(screen.queryByRole('link', { name: t.liveLink })).toBeNull()
     expect(container.querySelector('img, video, pre')).toBeNull()
-    expect(screen.getByRole('navigation').querySelectorAll('a')).toHaveLength(0)
+    // An only project: one way back, never two of the same link.
+    expect(screen.getAllByRole('link', { name: t.backToWork })).toHaveLength(1)
   })
 
   it('handles single-sided optional data', async () => {

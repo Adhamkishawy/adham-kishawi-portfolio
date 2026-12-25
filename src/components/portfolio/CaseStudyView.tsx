@@ -366,11 +366,11 @@ export default async function CaseStudyView({
             <span className="text-muted">{t('nextProject')}</span>
             <span className="case-step-title">{study.next.title}</span>
           </Link>
-        ) : (
+        ) : study.prev ? (
           <Link href="/work" className="station-link text-lg sm:ms-auto">
             {t('backToWork')}
           </Link>
-        )}
+        ) : null}
       </nav>
 
       <PageFinale

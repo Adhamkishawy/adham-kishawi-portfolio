@@ -34,6 +34,7 @@ import {
   dayProgress,
   heroHandoff,
   edgeFeather,
+  farewellPose,
   EDGE_FEATHER,
   lampLevel,
   layerOpacities,
@@ -239,6 +240,18 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
       const rect = vista.getBoundingClientRect()
       return moveWindowFor(rect.top + scrollY, rect.height, fh)
     })
+    // Stacked layout: from the door to the end of the page the camera steps
+    // closer, so he sees the visitor off instead of leaving bare wall.
+    const lastVista = container.querySelector<HTMLElement>('[data-station-vista="door"]')
+    const arrived = windows[windows.length - 1]?.end ?? 0
+    const pageEnd = document.body.getBoundingClientRect().bottom + scrollY - fh
+    if (lastVista && route[route.length - 1] === 'door' && pageEnd > arrived) {
+      const farewell = farewellPose(fw, fh, lastVista.getBoundingClientRect().bottom + scrollY - pageEnd)
+      if (farewell) {
+        poses.push(farewell)
+        windows.push({ start: arrived, end: pageEnd })
+      }
+    }
     // The painting fades in with the first scroll only: at the top of the
     // page it is fully transparent, so it never competes with the hero's
     // LCP plate — and its paint lands after the first input. With the desktop
