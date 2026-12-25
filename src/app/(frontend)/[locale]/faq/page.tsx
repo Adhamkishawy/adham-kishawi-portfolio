@@ -75,14 +75,17 @@ export default async function FaqPage({ params, searchParams }: FaqPageProps) {
   ])
 
   // Batch 7: search labels resolve on the server and travel as props, so the
-  // client island loads no extra i18n namespaces. `t.raw` keeps `{count}` a
-  // plain placeholder for the client-side replace instead of an ICU argument.
+  // client island loads no extra i18n namespaces. The match count is plural
+  // (Arabic has six forms), so every possible count is formatted here once.
+  const totalEntries = groups.reduce((total, group) => total + group.entries.length, 0)
   const searchLabels: FaqSearchLabels = {
     searchLabel: t('searchLabel'),
     placeholder: t('searchPlaceholder'),
     clearLabel: t('clearSearch'),
     submitLabel: t('searchSubmit'),
-    resultsCount: t.raw('resultsCount') as string,
+    resultsCount: Array.from({ length: totalEntries + 1 }, (_, count) =>
+      t('resultsCount', { count }),
+    ),
     noMatches: t('noMatches'),
     askDirectHint: t('askDirectHint'),
     askDirect: t('askDirect'),

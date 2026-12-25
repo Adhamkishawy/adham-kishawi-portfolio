@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { filterFaqEntries, MAX_FAQ_QUERY, normalizeFaqText, readFaqQuery } from '@/lib/faq-search'
+import {
+  filterFaqEntries,
+  MAX_FAQ_QUERY,
+  normalizeFaqText,
+  rankFaqGroups,
+  readFaqQuery,
+} from '@/lib/faq-search'
 
 type TestEntry = { id: string; question: string; answer: string }
 
@@ -182,5 +188,47 @@ describe('Ask me against the real seed wording', () => {
   it('treats "how much" and "website" as asking about a project price', () => {
     expect(filterFaqEntries(en, 'how much does a website cost?').map((e) => e.id)).toEqual(['price'])
     expect(filterFaqEntries(ar, 'الموقع بكام؟').map((e) => e.id)).toEqual(['price'])
+  })
+})
+
+describe('rankFaqGroups', () => {
+  const groups = [
+    {
+      topicKey: 'freelance',
+      entries: [
+        {
+          id: 'start',
+          question: 'How do we start a project together?',
+          answer: 'A short call about the website, then a written scope and price.',
+        },
+      ],
+    },
+    { topicKey: 'tech', entries: [{ id: 'stack', question: 'Which stack?', answer: 'Next.js.' }] },
+    {
+      topicKey: 'pricing',
+      entries: [
+        {
+          id: 'price',
+          question: 'How much does a website cost?',
+          answer: 'It depends on the scope.',
+        },
+      ],
+    },
+  ]
+
+  it('puts the topic with the best answer first and drops empty topics', () => {
+    const ranked = rankFaqGroups(groups, 'how much does a website cost')
+    expect(ranked.map((g) => g.topicKey)).toEqual(['pricing', 'freelance'])
+    expect(ranked[0]?.entries.map((e) => e.id)).toEqual(['price'])
+  })
+
+  it('keeps the original topic order when scores tie', () => {
+    const twin = (topicKey: string, id: string) => ({
+      topicKey,
+      entries: [{ id, question: 'Do you write tests?', answer: 'Yes, unit and e2e.' }],
+    })
+    const ranked = rankFaqGroups([twin('b', 'b1'), twin('a', 'a1')], 'tests')
+    expect(ranked.map((g) => g.topicKey)).toEqual(['b', 'a'])
+    expect(rankFaqGroups(groups, 'zzzqqq')).toEqual([])
   })
 })

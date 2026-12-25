@@ -225,7 +225,7 @@
     "askDirectHint": "Didn't find your answer?",
     "askDirect": "Ask Adham directly",
     "askWhatsApp": "Or ask on WhatsApp",
-    "resultsCount": "{count} matching answers",
+    "resultsCount": "{count, plural, =0 {No matching answers} one {# matching answer} other {# matching answers}}",
     "noMatches": "No questions matched your search. Try a shorter keyword or clear the search.",
     "topics": {
       "hiring": "Hiring",

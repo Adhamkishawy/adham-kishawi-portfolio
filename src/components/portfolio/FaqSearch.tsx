@@ -4,7 +4,7 @@ import { Search, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 import type { PublicFaqEntry } from '@/lib/content/content-mappers'
-import { filterFaqEntries, MAX_FAQ_QUERY, normalizeFaqText } from '@/lib/faq-search'
+import { MAX_FAQ_QUERY, normalizeFaqText, rankFaqGroups } from '@/lib/faq-search'
 import { buildWhatsAppUrl } from '@/lib/whatsapp'
 
 import FaqList from './FaqList'
@@ -20,7 +20,8 @@ export type FaqSearchLabels = {
   placeholder: string
   clearLabel: string
   submitLabel: string
-  resultsCount: string
+  /** Formatted "N matching answers", indexed by N (0..total entries). */
+  resultsCount: string[]
   noMatches: string
   askDirectHint: string
   askDirect: string
@@ -67,11 +68,9 @@ export default function FaqSearch({
 
   const isFiltering = normalizeFaqText(query) !== ''
 
-  const visibleGroups = isFiltering
-    ? groups
-        .map((group) => ({ ...group, entries: filterFaqEntries(group.entries, query) }))
-        .filter((group) => group.entries.length > 0)
-    : groups
+  // While searching, the topic holding the best answer comes first ("how
+  // much is a website?" opens on Pricing, not on the first topic in the list).
+  const visibleGroups = isFiltering ? rankFaqGroups(groups, query) : groups
 
   const totalMatches = isFiltering
     ? visibleGroups.reduce((total, group) => total + group.entries.length, 0)
@@ -133,7 +132,9 @@ export default function FaqSearch({
         {/* Always mounted so the first count is announced too: screen readers
             often skip a live region that is inserted already filled. */}
         <p role="status" aria-live="polite" className="mt-2 min-h-5 text-sm text-muted">
-          {isFiltering ? labels.resultsCount.replace('{count}', String(totalMatches)) : ''}
+          {isFiltering
+            ? (labels.resultsCount[totalMatches] ?? labels.resultsCount.at(-1) ?? '')
+            : ''}
         </p>
       </form>
 

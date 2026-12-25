@@ -25,7 +25,7 @@ const labels: FaqSearchLabels = {
   placeholder: 'Ask…',
   clearLabel: 'Clear search',
   submitLabel: 'Search',
-  resultsCount: '{count} results',
+  resultsCount: ['0 results', '1 result', '2 results'],
   noMatches: 'No matches',
   askDirectHint: 'Did not find it?',
   askDirect: 'Ask Adham directly',
@@ -57,7 +57,7 @@ describe('FaqSearch', () => {
     mount({ whatsappPhone: '+201000000000' })
     type('website price')
     expect(headings()).toEqual(['Money'])
-    expect(screen.getByRole('status').textContent).toBe('1 results')
+    expect(screen.getByRole('status').textContent).toBe('1 result')
     expect(screen.getByRole('status').getAttribute('aria-live')).toBe('polite')
     expect(screen.getByRole('link', { name: 'Ask Adham directly' }).getAttribute('href')).toBe(
       '/en/contact?intent=other&message=website%20price',

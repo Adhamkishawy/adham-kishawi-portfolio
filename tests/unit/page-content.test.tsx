@@ -224,7 +224,9 @@ describe('faq', () => {
     const search = stubProps(await show(faq, 'ar', { q: 'price' }), 'faqsearch')[0]
     expect(search).toMatchObject({ initialQuery: 'price', faqPath: '/ar/faq', contactPath: '/ar/contact' })
     expect(search.groups[0].heading).toBe(MESSAGES.ar.faq.topics.hiring)
-    expect(search.labels.resultsCount).toContain('{count}')
+    // One formatted plural per possible count (0..entries): Arabic "two" form.
+    expect(search.labels.resultsCount).toHaveLength(2)
+    expect(search.labels.resultsCount[1]).not.toContain('{count')
   })
 })
 
