@@ -12,3 +12,22 @@
    XState v5 `companionDockMachine` + pure physics helpers (`stepMascotPhysics`, `pickPageActivity`, `selectBestPerch`, `rectsOverlap`, `resolveRouteHint`, hide/show `localStorage` pub/sub) paired with `companion-motion.ts` (fixed `1/60s` accumulator math, `stepWalkVelocity`, crisp 4-beat `computeWalkGait` without onion-skin ghosting, `stepSquashSpring`, collar-pivot `stepCollarPendulum`, `computeContactShadow`, `computeAliveIdle`, and `stepMascotParticle`).
 4. **Idle-Deferred UI & Controls (`CompanionDockLoader.tsx`, `CompanionDock.tsx`, `CompanionToggle.tsx`, `globals.css`):**
    Dynamic-imported after `load` + `requestIdleCallback({ timeout: 1200 })`. Zero React re-renders and zero DOM layout queries inside the single continuous `requestAnimationFrame` loop; pre-allocated 14-slot particle pool for dust puffs & coffee steam. `CompanionToggle` is a free corner button rendered by the loader at once (not idle-gated), so the visitor can always bring Adham back. The dock steps away while the big painted figure shows: in-flow figures via IntersectionObserver, the fixed studio stage via `data-studio-figure` published by `studio-day-runtime.ts`.
+
+## Amendment: keeping off the words (2026-12-25)
+
+`src/lib/companion-words.ts` compares his box with the lines of text, controls and pictures of the page (decoration does not count). `CompanionDock` asks 220 ms after scrolling or resizing settles, and every 700 ms while he is visible. Nothing runs per frame. The dock publishes `data-companion-aside` on `<html>`; `CompanionToggle` reads it to decide between "call him" and "hide him".
+
+Alternatives rejected: reserving a margin for him (phones have none to give), and fading him to half opacity (text under him stays unreadable).
+
+## Constitution check
+
+| Principle | Check | Status |
+|---|---|---|
+| I. Content first | Loads after idle, steps aside for text, persistent hide button | PASS |
+| II. Bilingual parity | Every line in English and Arabic; never mirrored | PASS |
+| III. Dashboard-driven | Tour and reactions in the `companion-tour` global | PASS |
+| IV. Zero cost | XState only, open source | PASS |
+| V. Accessibility | Keyboard, focus return, reduced-motion still, axe on the open tour | PASS |
+| VI. Performance | One loop, paused when hidden; field numbers wait for a deploy | PASS, not measured in the field |
+| VII. Honesty | Copy written and edited by Adham | PASS |
+| VIII. Simplicity | Hand-written physics, no engine | PASS |

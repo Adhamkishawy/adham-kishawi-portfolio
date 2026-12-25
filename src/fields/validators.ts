@@ -1,4 +1,5 @@
-import type { FieldHook, TextFieldSingleValidation } from 'payload'
+import type { ArrayFieldValidation, FieldHook, TextFieldSingleValidation } from 'payload'
+import { array as validateArray } from 'payload/shared'
 
 /**
  * SiteSettings format validators and save hooks (T041, FR-012 / FR-014).
@@ -14,7 +15,7 @@ type ValidationArgs = Parameters<TextFieldSingleValidation>[1]
 type Message = { en: string; ar: string }
 
 /** Admin UI language of the current save ('en' when the local API has no request i18n). */
-const uiLanguage = (args?: ValidationArgs): 'en' | 'ar' =>
+const uiLanguage = (args?: Pick<ValidationArgs, 'req'>): 'en' | 'ar' =>
   args?.req?.i18n?.language === 'ar' ? 'ar' : 'en'
 
 const say = (message: Message, lang: 'en' | 'ar'): string =>
@@ -175,6 +176,10 @@ const UNSAFE_CHAR_RE = /[\s\u0000-\u001f\u007f]/
 const RELATIVE_ASSET_RE = /^\/[^\s?#]*$/
 
 const CONTENT_MESSAGES = {
+  decisionCount: {
+    en: 'Add a second decision before publishing, or remove this one.',
+    ar: 'ضيف قرار تاني قبل النشر، أو امسح القرار ده.',
+  },
   slugRequired: {
     en: 'Add a slug.',
     ar: 'لازم تكتب الـ slug.',
@@ -273,6 +278,19 @@ export function validateRequiredOnPublish(message: Message): TextFieldSingleVali
     }
     return isEmpty(value) ? say(message, uiLanguage(args)) : true
   }
+}
+
+/**
+ * Case study decisions (spec 002 FR-007 part 4): the section is optional, but one
+ * lone decision reads as an accident — publishing needs none, or 2 to 4. Payload's
+ * own row rules run first; the admin form passes a row count instead of the rows.
+ */
+export const validateDecisionCount: ArrayFieldValidation = (value, args) => {
+  const base = validateArray(value, args)
+  if (base !== true) return base
+  if ((args?.data as Record<string, unknown> | undefined)?.status !== 'published') return true
+  const count = Array.isArray(value) ? value.length : Number(value ?? 0)
+  return count === 1 ? say(CONTENT_MESSAGES.decisionCount, uiLanguage(args)) : true
 }
 
 export type AltPairOptions = {

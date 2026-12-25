@@ -246,7 +246,9 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     const arrived = windows[windows.length - 1]?.end ?? 0
     const pageEnd = document.body.getBoundingClientRect().bottom + scrollY - fh
     if (lastVista && route[route.length - 1] === 'door' && pageEnd > arrived) {
-      const farewell = farewellPose(fw, fh, lastVista.getBoundingClientRect().bottom + scrollY - pageEnd)
+      const band = lastVista.getBoundingClientRect()
+      const shift = scrollY - pageEnd
+      const farewell = farewellPose(fw, fh, band.top + shift, band.bottom + shift)
       if (farewell) {
         poses.push(farewell)
         windows.push({ start: arrived, end: pageEnd })

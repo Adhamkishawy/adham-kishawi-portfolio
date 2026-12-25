@@ -14,3 +14,10 @@
 - [X] T012 Header buttons review (Adham, 2026-12-18): the snow/ambient switch no longer sends the companion to the still corner (story gate only); the snow canvas moves to `z-30` so it falls in front of the Home painting and cards; the show/hide toggle moves out of the nav into a free corner button rendered by the loader
 - [x] T013 Commit on `007-companion-dock` (`fbf7353`); merged to `master` (`d11781e`) and pushed with Adham's approval; preview deployed by `cloudflare.yml` run `50415226514` (migration applied). Live smoke: `/en`, `/ar`, inner pages and sprites 200; `us10-companion-dock` against the preview 29/30, the one drag-test flake then 6/6 on repeat.
 - [X] T014 (007b) Alive in motion: see `mesh-warp-plan.md` §9–§10
+
+## Phase: never on the words (2026-12-25)
+
+- [X] T015 Step aside below 1280 px while page text or a control is under him (`src/lib/companion-words.ts`, `CompanionDock.tsx`), with unit tests [cf60e80]
+- [X] T016 The corner button calls him back when he is aside (`CompanionToggle.tsx`) [cf60e80]
+- [X] T017 Teach `us10-companion-dock.spec.ts` to call him on narrow screens [c58f0b2]
+- [X] T018 Write the missing plan sections, `validation.md`, checklist and contract

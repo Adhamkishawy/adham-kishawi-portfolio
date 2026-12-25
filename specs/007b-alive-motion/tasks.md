@@ -45,3 +45,7 @@ The tasks were reconstructed on 2026-12-23 from the branch history. The commit f
 - [X] T029 Harden e2e: mobile menu toggle hook, End key after PageDown settles [5b65d24, ac124d2]
 - [X] T021 All CI gates green on the branch; record the evidence in `validation.md`
 - [X] T022 Merge into `master` and push. The deploy stays with Adham (`cloudflare.yml`).
+
+## Phase 6: Spec Kit close (2026-12-25)
+
+- [X] T030 Write `plan.md` and `checklists/requirements.md`; refresh `validation.md`

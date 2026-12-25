@@ -312,3 +312,10 @@ T036 [P] [US1] src/components/portfolio/CaseStudyView.tsx
 - `[US#]` maps every story task back to [spec.md](spec.md).
 - Keep `pnpm lint` (including `scripts/check-logical-css.ts`), `pnpm check:parity`, and `pnpm typecheck` green after every phase.
 - Never commit secrets or push/deploy without Adham's explicit approval.
+
+## Polish and repairs (2026-12-25, `feat/visual-review`)
+
+- [X] T076 Rebuild the inner pages in the Home language: painted intros, two-column sections, ruled lists [745edb9, 37ba1ef]
+- [X] T077 Plain menu for phones without JavaScript in `src/components/SiteHeader.tsx`, with an e2e test in `us1-work-case-study.spec.ts`
+- [X] T078 Refuse to publish a single key decision: `validateDecisionCount` in `src/fields/validators.ts`, with unit tests
+- [X] T079 Show one way back, not two, on an only case study in `CaseStudyView.tsx` [c58f0b2]

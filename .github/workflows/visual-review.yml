@@ -28,6 +28,7 @@ jobs:
           - wide-ar-day 1920x1080 light ar
           - reduced-en 1440x900 light en reduced
           - nojs-en 1440x900 light en nojs
+          - nojsphone-ar 390x844m light ar nojs
           - print-en 794x1123 light en print
     steps:
       - uses: actions/checkout@v7

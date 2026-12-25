@@ -219,3 +219,12 @@ Each story lands green on its own gates (quickstart §4) before the next starts;
 - [X] T050 Document Amendment A in `plan.md` (Lenis, light plates + srcset, story/decoration gates, hero intro + hand-off, schema changes) and `data-model.md` (Station, Light Plate, Book, `showServicePrices`) per plan: technical context (partial)
 - [X] T051 Remove the unused served assets `adham-hero-wave.png`, `adham-hero-shades.png`, `hero-studio-day.jpg`, `hero-studio-night.jpg` (and the dead extraction script references), or record why they stay, per FR-029 (unrequested)
 - [X] T052 Start the hero H1 word reveal within 150 ms of first paint so the headline is readable at once per FR-003 (partial)
+
+## Polish and repairs (2026-12-25, `feat/visual-review`)
+
+- [X] T053 Split framing for every station, in both directions, with unit tests in `studio-day.test.ts` [74db5b0]
+- [X] T054 Live project cover on the painted monitor [74db5b0]
+- [X] T055 Large prints instead of the carousel in `FeaturedWork` [74db5b0]
+- [X] T056 Painted page intros and floorboards; `scripts/generate-wall-edges.py` and `generate-floor-tiles.py` [745edb9]
+- [X] T057 Farewell close-up at the end of Home on phones and tablets (`farewellPose`) [c58f0b2]
+- [X] T058 Credit the wall edges and floor tiles in `public/studio/CREDITS.md`

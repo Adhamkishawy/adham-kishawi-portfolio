@@ -206,3 +206,8 @@ Task: "T015 [US1] Bilingual React Email templates in src/emails/"
 - `GLM-REPORT.md` is tracked: commit batch rows with the work they describe.
 - Free-tier ledger while verifying: KV writes belong to deploys (003 lesson); Resend adds 2 emails per accepted submit — budget one deploy + one full verification pass per UTC day.
 - Keep the form one client island on `/contact` only; `CLIENT_NAMESPACES` stays `['unavailable']`.
+
+## Polish and repairs (2026-12-25, `feat/visual-review`)
+
+- [X] T036 Five-minute rate buckets, field checks before sending, Turnstile reset after a failure [83e4dd1]
+- [X] T037 Contact page with form and channels side by side; Home links to it [745edb9]

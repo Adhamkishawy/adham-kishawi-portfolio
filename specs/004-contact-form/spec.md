@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Feature 004 (contact stack): interactive contact form with email notifications, spam protection, and a dashboard message inbox — form submissions are saved in the dashboard and emailed via the locked stack (Resend + Turnstile + honeypot + Zod validation), with WhatsApp deep-link and email fallback channels."
 
@@ -146,3 +146,10 @@ The form is protected by layered, invisible defenses: a privacy-friendly human-v
 - **Cal.com stays dropped** per the decisions doc.
 - **The verification challenge and rate limits are free services/local records**; their free-tier limits get documented alongside Resend's in the feature plan (constitution IV), applying the KV-limit lesson from Feature 003.
 - **Scope decisions confirmed by Adham (2026-12-12)**: the dedicated `/contact` page hosts the full form (the Home contact band links to it — option A), and the field set is name + email + **optional company/team** + intent + message (option A).
+
+## Amendments
+
+- **2026-12-25, FR-007:** the hourly limit counts in five-minute buckets, and the "try again" time comes from the server as a full date, so it is right in every time zone.
+- **2026-12-25, FR-016:** Home's contact section shows the channels and a "Send a message" link to the contact page. The contact page puts the form and the channels side by side.
+- **2026-12-25:** the form checks its fields before sending, and the Turnstile challenge resets after a failed attempt.
+- **Open, FR-013:** the privacy text lives in the dashboard. It still has to name Resend, the language cookie and how long the rate-limit counters live. Adham approves the wording.

@@ -232,17 +232,18 @@ describe('responsiveCameraPose', () => {
   })
 
   it('farewell: his face stands in the open band at the end of a stacked page', () => {
-    for (const [fw, fh, open] of [
-      [360, 640, 220],
-      [390, 844, 260],
-      [820, 1180, 650],
+    for (const [fw, fh, top, open] of [
+      [360, 640, -200, 220],
+      [390, 844, -160, 260],
+      [820, 1180, 136, 650],
     ] as const) {
-      const pose = farewellPose(fw, fh, open)!
+      const pose = farewellPose(fw, fh, top, open)!
       const cover = Math.max((fw * PAINTING.height) / PAINTING.width, fh)
       const h = cover * pose.zoom
       const y = fh / 2 - pose.fy * h
       const head = y + STATION_POSES.door.box.y * h
-      expect(head).toBeGreaterThanOrEqual(88)
+      // Clear of the header, and of the paper above when the band starts lower.
+      expect(head).toBeGreaterThanOrEqual(Math.max(88, top + 60))
       // Hair to chin (about 0.09 of the painting) inside the band.
       expect(head + 0.09 * h).toBeLessThanOrEqual(open)
       // No gap above or below the painting.
@@ -252,8 +253,8 @@ describe('responsiveCameraPose', () => {
   })
 
   it('farewell: none beside the copy, nor in a band too short for a face', () => {
-    expect(farewellPose(1280, 800, 400)).toBeNull()
-    expect(farewellPose(390, 844, 120)).toBeNull()
+    expect(farewellPose(1280, 800, 0, 400)).toBeNull()
+    expect(farewellPose(390, 844, 0, 120)).toBeNull()
   })
 
   it('split framing starts exactly at 1024 px', () => {

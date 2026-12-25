@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-18
 
-**Status**: In verification (approved via `/grill-me` on 2026-12-18)
+**Status**: Implemented (approved via `/grill-me` on 2026-12-18), amended 2026-12-25
 
 **Input**: User request to ship the small living full-body Adham companion with natural 60fps physics, page activities, pointer drag/throw reactions, header hide/show toggle, and Payload-editable branching tour.
 
@@ -35,3 +35,27 @@ Grabbing and dragging Adham suspends him from his jacket collar (`transform-orig
 ### User Story 4 - Dashboard-driven tour & reaction copy (Priority: P2)
 
 All tour greeting text, route hints, three intent branches, CTAs, and physics reaction lines (`nightHint`, `askTeaser`, `throwAngry`, `dustOff`) live in Payload CMS global `companion-tour` (`src/globals/CompanionTour.ts`) with bilingual EN + Egyptian Arabic fields, D1 migration, starter seed, and `revalidateTag('companion-tour')`.
+
+## Requirements
+
+- **FR-001:** The companion MUST load after the page has loaded and gone idle, and never be needed to read or use the page.
+- **FR-002:** He MUST never be on screen together with the big painted figure.
+- **FR-003:** From 640 px with motion allowed he moves (walk, sit, jump, react). Below 640 px, under reduced motion and with save-data he MUST be a still in the corner.
+- **FR-004:** Clicking him, or pressing Enter on him, MUST open the tour. Escape, Close and a page change close it and return the focus.
+- **FR-005:** The tour MUST offer three branches (hiring, a project, just looking), with every line editable in both languages in the dashboard.
+- **FR-006:** A corner button MUST show or hide him on every page. The choice survives reloads and language changes.
+- **FR-007 (2026-12-25):** Below 1280 px he MUST step aside while text or a control is under him. The corner button then calls him over, and he stays until the visitor scrolls on. He never steps aside while his dialog is open, while he is dragged or while he holds the focus.
+- **FR-008:** He MUST be hidden in print and never mirrored in Arabic.
+
+## Success criteria
+
+- **SC-001:** `tests/e2e/us10-companion-dock.spec.ts` passes in English, Arabic, on a 360 px phone and with reduced motion.
+- **SC-002:** The open tour has no serious accessibility findings, by day and by night.
+- **SC-003:** The first sprite set stays under 200 KB in total.
+- **SC-004:** On a phone, no page text stays covered by him for more than a second after scrolling stops.
+
+## Edge cases
+
+- Art that fails to load: he does not appear, and the page is unaffected.
+- Dropped outside the window, or the window is resized: he lands back inside it.
+- Private browsing without storage: the show/hide choice lasts for the visit only.

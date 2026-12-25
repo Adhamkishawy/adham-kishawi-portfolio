@@ -46,5 +46,5 @@ The diagnostic film (CI artifact `companion-film`, 4 scenes) was compared before
 
 ## Known limits
 
-- Voice lines: the player is ready, but no lines are listed yet. Adham chose AI cloning of his voice on 2026-12-25; the clips follow on a separate step.
+- Voice lines: shipped with feature 008 the same day, in an open voice (see `specs/008-audio/validation.md`).
 - Lighthouse budgets are measured after a deploy with `lighthouse.yml`, which needs the deployed origin.

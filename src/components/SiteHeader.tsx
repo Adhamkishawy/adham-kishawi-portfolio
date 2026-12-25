@@ -197,6 +197,18 @@ export default async function SiteHeader({
           contactItem={contactItem}
         />
       </FloatingNavProvider>
+
+      {/* Without JavaScript the menu button cannot open: the same links, plainly
+          (spec 002 FR-003). From `lg` up the bar already shows them. */}
+      <noscript>
+        <nav aria-label={tNav('label')} className="nojs-nav">
+          {[...navItems, contactItem].map(({ href, label }) => (
+            <Link key={href} href={href} aria-current={currentPath === href ? 'page' : undefined}>
+              {label}
+            </Link>
+          ))}
+        </nav>
+      </noscript>
     </header>
   )
 }

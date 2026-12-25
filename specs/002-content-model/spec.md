@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-10
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Feature 002: bilingual portfolio content model in the private dashboard (Projects and Case Studies, Skill Groups, Experience and Education, Services and Process, Testimonials, About and Resume, Privacy Policy, and FAQ entries) plus clean semantic HTML public pages for Home overview, Work, Case Study detail, About, Services, Resume, FAQ, and Privacy."
 
@@ -221,3 +221,9 @@ When setting up a fresh environment, an initial setup command populates baseline
 - Each Case Study uses a single language-neutral URL slug shared between English and Arabic so language switching always resolves directly to the matching project without drift.
 - Media assets (project screenshots, diagrams, real photo) and downloadable English/Arabic CV PDFs may use either site-hosted relative paths (starting with `/`) or verified `https://` links at zero cost rather than a paid object store; every published image requires bilingual alt text.
 - Real personal media, verified case studies, testimonials, and CV PDFs will be populated by Adham in the dashboard as he prepares them; the site enforces draft isolation and honest conditional rendering so no unverified placeholder ever appears publicly.
+
+## Amendments
+
+- **2026-12-25, FR-003:** below the `lg` breakpoint the menu needed JavaScript. The header now carries the same five links in a plain menu for visitors without it.
+- **2026-12-25, FR-007:** publishing a case study with a single key decision is refused (none, or two to four). Linked skills stay optional: a study without them hides the row.
+- **2026-12-25, FR-024:** the featured-work carousel is gone, and its keyboard and RTL arrow rules with it. Featured projects are large prints in the page flow.

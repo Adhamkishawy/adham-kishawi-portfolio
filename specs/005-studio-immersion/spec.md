@@ -225,3 +225,15 @@ A visitor who pauses ambient effects (the header's weather/snow control) still g
 - The mascot, its rig, and its interactions stay OUT of this feature (only the coffee anchor contract is prepared); the mascot feature follows separately per `docs/rnd/00-decisions.md` v1 plan.
 - The existing section props, season infrastructure, ambient pause control, and dashboard-driven content model are reused as-is. *(Amendment A adds two schema changes: the `books` collection and the `showServicePrices` settings toggle, each with a forward D1 migration that must run on the remote D1 before deploy.)*
 - Dummy DEMO content currently seeding the preview deploy is unrelated to this feature and removable at any time via its own chore script.
+
+## Amendment B: split framing (2026-12-25)
+
+Adham asked for a bolder look: "many things look ordinary, not wow". The Home panels covered the painting and the figure, so they are gone.
+
+- **From 1024 px:** the copy sits on calm paper on the inline-start side; the painted room and Adham, whole, hold the other side at every station (`SPLIT_FRAMING` in `src/lib/studio-day.ts`). In Arabic the camera moves to the other side; the art is never mirrored.
+- **Below 1024 px:** each section opens with a window onto the room, then the copy. After the last window the camera steps closer, so his face stands above "Get in touch" at the end of the page (`farewellPose`).
+- **Live monitor:** the painted screen on his desk shows the cover of the project being read.
+- **Featured work:** large prints replace the fan carousel.
+- **Inner pages:** each opens on a wall-to-wall crop of the room, and the footer stands on its painted floorboards.
+- **Reduced motion, no JavaScript, save-data:** still paintings, up to 21rem high.
+- **Known limits (FR-016, SC-005, SC-008):** field performance is measured after a deploy. Local and CI runs use software rendering, which cannot prove it.

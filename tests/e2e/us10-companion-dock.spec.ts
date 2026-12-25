@@ -16,7 +16,7 @@ async function waitForMascotTrigger(page: Page) {
   await expect(page.locator('[data-companion-dock]')).toBeAttached({ timeout: 25_000 })
   if ((page.viewportSize()?.width ?? 1280) < 1280) {
     await page.waitForTimeout(1_500)
-    if ((await page.locator('html').getAttribute('data-companion-aside')) !== null) {
+    if ((await page.locator('html').getAttribute('data-companion-aside')) === 'true') {
       await page.locator('[data-companion-toggle]').click()
     }
   }

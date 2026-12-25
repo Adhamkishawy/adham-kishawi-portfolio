@@ -6,6 +6,7 @@ import {
   combineTextValidations,
   normalizeSlug,
   validateAltPairOnPublish,
+  validateDecisionCount,
   validateAssetRef,
   validateHttpsUrl,
   validateRequiredOnPublish,
@@ -188,6 +189,27 @@ describe('validateRequiredOnPublish (data-model.md §1.2)', () => {
 
   it('says the message in the dashboard language', () => {
     expect(run(validate, '  ', args({ status: 'published' }, undefined, 'ar'))).toBe('لازم تكتب السنة.')
+  })
+})
+
+describe('validateDecisionCount (spec 002 FR-007)', () => {
+  const run = (value: unknown, status: string) =>
+    validateDecisionCount(
+      value as never,
+      { data: { status }, maxRows: 4, req: { t: (key: string) => key, i18n: { language: 'en' } } } as never,
+    )
+
+  it('publishes with none or with two to four, never with one', () => {
+    expect(run([], 'published')).toBe(true)
+    expect(run(undefined, 'published')).toBe(true)
+    expect(run([{}, {}], 'published')).toBe(true)
+    expect(run([{}], 'published')).toMatch(/second decision/)
+    expect(run(1, 'published')).toMatch(/second decision/)
+  })
+
+  it('lets a draft hold one, and keeps the four-row limit', () => {
+    expect(run([{}], 'draft')).toBe(true)
+    expect(run([{}, {}, {}, {}, {}], 'draft')).not.toBe(true)
   })
 })
 

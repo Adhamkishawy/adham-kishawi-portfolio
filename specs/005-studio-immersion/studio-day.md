@@ -1,5 +1,9 @@
 # 005 completion: "A Day in the Studio" — build plan and art contract
 
+> **Superseded in part (2026-12-25).** The art contract below still holds. The layout does not: panels, pinned
+> timelines and the phone vignettes of §2 were replaced by the split framing. See Amendment B in
+> [spec.md](./spec.md).
+
 Direction: [docs/rnd/05-studio-day-direction.md](../../docs/rnd/05-studio-day-direction.md) (tone §4b wins over everything
 here). This file is the **contract between the code and the art**: the code is built first against the
 spike art (`art/005-spike/`), and the final art only has to match the file names, sizes and focal points

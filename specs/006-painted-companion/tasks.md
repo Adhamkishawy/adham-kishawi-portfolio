@@ -115,3 +115,9 @@ description: "Task list for feature 006 — Painted Companion"
 2. Add US2 (fallbacks) — required before merge (P1).
 3. Add US3 (rest) — required by Principle I before merge.
 4. Add US4 (breathing) last; drop it if it ever reads as cartoonish.
+
+## Polish and repairs (2026-12-25, `feat/visual-review`)
+
+- [X] T024 One whole figure at any scroll position; timed swap instead of a scrubbed dissolve [74db5b0]
+- [X] T025 Hold the current pose until the next one has loaded [74db5b0]
+- [X] T026 Update `us9-companion.spec.ts` to the whole-figure rule [cf60e80]

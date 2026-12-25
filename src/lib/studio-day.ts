@@ -418,27 +418,36 @@ export function responsiveCameraPose(
 export const FAREWELL_MAX_HEIGHT = 1.5
 /** Clear of the floating header (px): his hair starts here at the farewell. */
 const FAREWELL_HEAD_Y = 92
+/** The section above fades into the band over about this many px. */
+const FAREWELL_FADE = 72
 /** His hair to his shoulders, as a fraction of the painting's height. */
 const HEAD_AND_SHOULDERS = 0.14
 
 /**
  * Where the camera ends on the stacked layout (below SPLIT_MIN_WIDTH). There
- * the last section's paper covers the middle of the screen and only a band of
- * `openHeight` px stays open above it — bare wall, at the door's framing. The
+ * the last section's paper covers the middle of the screen and only the band
+ * from `openTop` to `openBottom` (viewport px) stays open above it — bare
+ * wall, at the door's framing. The
  * camera steps closer instead, until his face and shoulders stand in that
  * band. Null when the band is too short for a face, or on the split framing
  * (he already stands beside the copy).
  */
-export function farewellPose(fw: number, fh: number, openHeight: number): CameraPose | null {
-  const band = openHeight - FAREWELL_HEAD_Y
+export function farewellPose(
+  fw: number,
+  fh: number,
+  openTop: number,
+  openBottom: number,
+): CameraPose | null {
+  const headY = Math.max(FAREWELL_HEAD_Y, openTop + FAREWELL_FADE)
+  const band = openBottom - headY
   if (fw >= SPLIT_MIN_WIDTH || fh <= 0 || band < 72 || !STATION_POSES.door.available) return null
   const { box } = STATION_POSES.door
   const ar = PAINTING.width / PAINTING.height
   const cover = Math.max(fw / ar, fh)
   // Tall enough that the floor still reaches the bottom of the frame.
-  const reach = (fh - FAREWELL_HEAD_Y) / (1 - box.y)
+  const reach = (fh - headY) / (1 - box.y)
   const h = clamp(Math.max(band / HEAD_AND_SHOULDERS, reach), cover, Math.max(cover, FAREWELL_MAX_HEIGHT * fh))
-  const y = clamp(FAREWELL_HEAD_Y - box.y * h, fh - h, 0)
+  const y = clamp(headY - box.y * h, fh - h, 0)
   return { fx: box.x + box.w / 2, fy: (fh / 2 - y) / h, zoom: h / cover }
 }
 

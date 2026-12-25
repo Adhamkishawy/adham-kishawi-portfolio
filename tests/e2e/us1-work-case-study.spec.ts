@@ -234,6 +234,25 @@ test.describe('Work filters without JavaScript', () => {
   })
 })
 
+test.describe('site menu without JavaScript', () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
+
+  for (const locale of ['en', 'ar'] as const) {
+    test(`a phone still reaches every page (FR-003, ${locale})`, async ({ page }) => {
+      await page.goto(`/${locale}`)
+      await expect(page.locator('[data-mobile-menu-toggle]')).toBeHidden()
+      const links = page.locator('header .nojs-nav a')
+      await expect(links).toHaveCount(5)
+      for (const path of ['work', 'about', 'services', 'resume', 'contact']) {
+        await expect(page.locator(`header .nojs-nav a[href="/${locale}/${path}"]`)).toBeVisible()
+      }
+      expect((await links.first().boundingBox())!.height).toBeGreaterThanOrEqual(44)
+      await links.first().click()
+      await expect(page).toHaveURL(`/${locale}/work`)
+    })
+  }
+})
+
 // ---------------------------------------------------------------------------
 // 3. Skill chips navigate to /work pre-filtered (FR-016).
 // ---------------------------------------------------------------------------
