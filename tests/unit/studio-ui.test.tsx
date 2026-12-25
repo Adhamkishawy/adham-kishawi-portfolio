@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import InkFilters from '@/components/studio/InkFilters'
@@ -7,36 +7,11 @@ import InkWords from '@/components/studio/InkWords'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import SplitWords from '@/components/studio/SplitWords'
 import StoryTeaserBand from '@/components/studio/StoryTeaserBand'
-import type { PublicServiceOffer } from '@/lib/content/content-mappers'
-import type { PublicProjectCard } from '@/lib/content/projects-mapper'
 
 vi.mock('next-intl/server', async () => (await import('./helpers/render-pages')).intlServerMock())
 vi.mock('@/i18n/navigation', async () => (await import('./helpers/render-pages')).navigationMock())
 
 afterEach(cleanup)
-
-const project = (slug: string, extra: Partial<PublicProjectCard> = {}) =>
-  ({
-    slug,
-    title: `Title ${slug}`,
-    category: 'web',
-    year: '2025',
-    summary: `Summary ${slug}`,
-    outcomeHeadline: '',
-    coverImage: null,
-    primaryMetric: null,
-    skills: [
-      { slug: 'a', name: 'React' },
-      { slug: 'b', name: 'Node' },
-      { slug: 'c', name: 'Third' },
-    ],
-    ...extra,
-  }) as unknown as PublicProjectCard
-
-const featured = (projects: PublicProjectCard[]) =>
-  render(
-    <FeaturedWork projects={projects} exploreLabel="Explore" categories={{ web: 'Web apps' }} />,
-  )
 
 describe('small text pieces', () => {
   it('SplitWords keeps one accessible string and hides the per-word copy', () => {

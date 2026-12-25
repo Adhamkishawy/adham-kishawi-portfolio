@@ -2,6 +2,8 @@
 
 import { useActionState, useEffect, useRef, useState, type FormEvent } from 'react'
 
+import SentLetter from './SentLetter'
+
 import { submitContactMessage, type ContactActionResult } from '@/lib/contact/action'
 import {
   CONTACT_LIMITS,
@@ -264,11 +266,10 @@ export default function ContactForm({
   // (edge cases: double submit, reload-after-success).
   if (state.ok) {
     return (
-      <div
-        role="status"
-        className="flex flex-col gap-3 rounded-lg border border-muted/30 bg-surface p-6"
-      >
-        <p className="text-lg font-medium">{labels.states.success}</p>
+      <div className="grid items-center gap-6 sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] sm:gap-10">
+      <SentLetter message={values.message} dir={locale === 'ar' ? 'rtl' : 'ltr'} />
+      <div role="status" className="flex flex-col gap-3">
+        <p className="font-[family-name:var(--font-display)] text-2xl font-semibold text-balance sm:text-3xl">{labels.states.success}</p>
         <p className="text-muted">{responsePromise}</p>
         {state.deliveryStatus === 'not_delivered' ? (
           <p>
@@ -278,6 +279,7 @@ export default function ContactForm({
             </a>
           </p>
         ) : null}
+      </div>
       </div>
     )
   }

@@ -3740,6 +3740,186 @@
     }
   }
 
+  /* ---- A sent message drops into the mailbox (SentLetter) ---- */
+  .sent {
+    --run: 3.4s;
+    position: relative;
+    inline-size: min(17rem, 80vw);
+    margin-inline: auto;
+    padding-block-start: 15.5rem;
+  }
+
+  .sent-box {
+    display: block;
+    inline-size: 72%;
+    block-size: auto;
+    margin-inline: auto;
+  }
+
+  .sent-lid {
+    position: absolute;
+    inset-inline: 14%;
+    inset-block-end: 0;
+    clip-path: inset(24.6% 0 0);
+  }
+
+  .sent-flight {
+    position: absolute;
+    inset-block-start: 4.5rem;
+    inset-inline: 0;
+    display: grid;
+    justify-items: center;
+    /* At rest it is in the box, one corner still out. */
+    transform: translateY(8.2rem) rotate(-3deg) scale(0.5);
+  }
+
+  .sent-envelope {
+    position: relative;
+    inline-size: 15rem;
+    block-size: 9.4rem;
+  }
+
+  .sent-back,
+  .sent-front,
+  .sent-flap {
+    position: absolute;
+    inset: 0;
+    border: 2px solid #2a1a10;
+    border-radius: 0.3rem;
+    background: #e9d9b8;
+  }
+
+  .sent-front {
+    background: linear-gradient(170deg, #f7ebd0, #eadab6);
+    clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .sent-flap {
+    transform-origin: 50% 0;
+    background: #f1e2c1;
+    clip-path: polygon(0 0, 100% 0, 50% 58%);
+  }
+
+  .sent-seal {
+    position: absolute;
+    inset-block-start: 46%;
+    inset-inline-start: calc(50% - 0.95rem);
+    inline-size: 1.9rem;
+    block-size: 1.9rem;
+    border: 2px solid #2a1a10;
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 30%, #e58d78, #a8321f 62%);
+  }
+
+  .sent-sheet {
+    position: absolute;
+    inset: 0.35rem 0.6rem;
+    overflow: hidden;
+    padding: 1rem 1.1rem;
+    border: 2px solid #2a1a10;
+    border-radius: 0.2rem;
+    background: #fffdf7;
+    color: #2a221b;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sent-flight {
+      animation: letter-flight var(--run) both;
+    }
+
+    .sent-sheet {
+      animation: letter-fold var(--run) both;
+    }
+
+    .sent-flap {
+      animation: letter-close var(--run) both;
+    }
+
+    .sent-seal {
+      animation: letter-seal var(--run) both;
+    }
+
+    .sent-box {
+      transform-origin: 50% 100%;
+      animation: box-takes-it 460ms var(--ease-out-quint) calc(var(--run) * 0.93);
+    }
+  }
+
+  @keyframes letter-fold {
+    0%,
+    14% {
+      transform: translateY(-5.2rem) scale(1.06);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+    }
+
+    34% {
+      transform: translateY(-5.2rem) scale(0.96, 0.72);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+    }
+
+    48%,
+    100% {
+      transform: none;
+    }
+  }
+
+  @keyframes letter-close {
+    0%,
+    46% {
+      transform: rotateX(180deg);
+      z-index: 0;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+    }
+
+    58%,
+    100% {
+      transform: none;
+    }
+  }
+
+  @keyframes letter-seal {
+    0%,
+    57% {
+      opacity: 0;
+      transform: scale(1.8);
+      animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+    }
+
+    63%,
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes letter-flight {
+    0%,
+    66% {
+      transform: translateY(1rem);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+    }
+
+    80% {
+      transform: translateY(-0.6rem) rotate(2deg) scale(0.62);
+      animation-timing-function: cubic-bezier(0.55, 0, 0.7, 0.4);
+    }
+
+    94%,
+    100% {
+      transform: translateY(8.2rem) rotate(-3deg) scale(0.5);
+    }
+  }
+
+  @keyframes box-takes-it {
+    30% {
+      transform: scale(1.02, 0.97);
+    }
+  }
+
   /* ---- A note, unfolded ---- */
   .sheet {
     position: relative;

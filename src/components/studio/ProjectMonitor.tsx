@@ -1,7 +1,7 @@
 'use client'
 
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from 'react'
 
 import { Link } from '@/i18n/navigation'
 
@@ -23,6 +23,11 @@ interface ProjectMonitorProps {
   texts: MonitorTexts
 }
 
+/** True once React runs in the browser; the server markup keeps every project reachable. */
+const never = () => () => {}
+const inBrowser = () => true
+const onServer = () => false
+
 /** Past this part of the screen's width a project let go is pulled away. */
 const LET_GO = 0.16
 
@@ -39,7 +44,7 @@ const LET_GO = 0.16
 export default function ProjectMonitor({ projects, isRtl, texts }: ProjectMonitorProps) {
   const count = projects.length
   const [current, setCurrent] = useState(0)
-  const [ready, setReady] = useState(false)
+  const ready = useSyncExternalStore(never, inBrowser, onServer)
   const glass = useRef<HTMLUListElement>(null)
   const flow = useRef<SVGFEDisplacementMapElement>(null)
   const pull = useRef<{ x: number; dx: number; moved: boolean } | null>(null)
@@ -47,7 +52,6 @@ export default function ProjectMonitor({ projects, isRtl, texts }: ProjectMonito
   const still = useRef(false)
 
   useEffect(() => {
-    setReady(true)
     still.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     return () => cancelAnimationFrame(settle.current)
   }, [])

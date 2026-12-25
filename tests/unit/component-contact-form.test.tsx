@@ -187,6 +187,10 @@ describe('ContactForm', () => {
     expect(screen.getByRole('status').textContent).toBe('Sent!Within 24h')
     expect(screen.queryByRole('button')).toBeNull()
     expect(screen.queryByRole('link')).toBeNull()
+    // The visitor's own words go into the mailbox, for the eye only.
+    const letter = document.querySelector('.sent')!
+    expect(letter.getAttribute('aria-hidden')).toBe('true')
+    expect(letter.querySelector('.sent-sheet')!.textContent).toBeTruthy()
   })
 
   it('offers WhatsApp when the email was not delivered', async () => {

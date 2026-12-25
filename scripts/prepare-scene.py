@@ -302,3 +302,12 @@ for box, x, y, w in FRAMES:
     im = wall.crop(box)
     hung.paste(im.resize((w * K, round(im.height * w * K / im.width)), Image.LANCZOS), (x * K, y * K))
 save(hung, 'frames', 990, q=82)
+
+# The mailbox by the door, cut out of the wall (feature 012 US4: the sent letter).
+MAIL = (936, 436, 1012, 524)
+box = wall.crop(MAIL).resize((76 * 6, 88 * 6), Image.LANCZOS)
+outline = [(945, 445), (970, 442), (995, 444), (995, 456), (1003, 467), (1002, 471), (1000, 471), (1000, 516), (999, 518), (953, 518), (945, 512), (945, 460), (944, 457)]
+m = Image.new('L', box.size, 0)
+ImageDraw.Draw(m).polygon([((x - MAIL[0]) * 6, (y - MAIL[1]) * 6) for x, y in outline], fill=255)
+box.putalpha(m.filter(ImageFilter.GaussianBlur(1.6)))
+save(box, 'mailbox', 456, q=84)
