@@ -106,10 +106,12 @@
     "intentHeading": "What brings you here?",
     "intentHiring": "I'm hiring for a team",
     "intentClient": "I have a project in mind",
-    "intentBrowsing": "Just looking around"
+    "intentBrowsing": "Just looking around",
+    "intentLine": "Or start with <services>what I offer</services>, <story>my story</story> or <resume>the resume</resume>."
   },
   "work": {
     "title": "Work",
+    "lead": "Client work, products and open source: each one with the problem, the decisions and what actually shipped.",
     "description": "Projects and case studies by Adham Kishawi, web developer — filterable by category and skill.",
     "allCategories": "All categories",
     "allSkills": "All skills",
@@ -128,7 +130,7 @@
   "caseStudy": {
     "tldrHeading": "TL;DR",
     "clientLabel": "Client",
-    "ndaLabel": "Confidential (NDA)",
+    "ndaLabel": "Client (under NDA)",
     "yearLabel": "Year",
     "durationLabel": "Duration",
     "roleLabel": "Role",
@@ -155,6 +157,7 @@
   },
   "about": {
     "title": "About",
+    "lead": "Who I am, how I work, and the long way from blank sketchbook pages to production software.",
     "description": "About Adham Kishawi — the story, the values, the languages, the experience and the education.",
     "storyHeading": "My story",
     "valuesHeading": "My values",
@@ -190,6 +193,7 @@
   },
   "services": {
     "title": "Services",
+    "lead": "Ways we can work together: what you get, how long it takes, and who each one suits.",
     "description": "Web development services by Adham Kishawi — offers, process and common questions.",
     "offersHeading": "What I offer",
     "idealForLabel": "Ideal for",
@@ -212,6 +216,7 @@
   },
   "faq": {
     "title": "FAQ",
+    "lead": "Straight answers about timelines, prices, languages and what happens after launch.",
     "description": "Answers about hiring Adham, freelance work, pricing and the technical side.",
     "searchLabel": "Search questions",
     "searchPlaceholder": "Search pricing, timeline, tech stack...",
@@ -232,6 +237,7 @@
   },
   "privacy": {
     "title": "Privacy",
+    "lead": "What this site collects, why it needs it, and how long it keeps it.",
     "description": "Privacy policy — what this site collects and why.",
     "lastUpdatedLabel": "Last updated",
     "emptyBody": "The full policy text is on its way. Have a question about data or privacy right now? Contact me directly."
@@ -271,6 +277,13 @@
       "spring": "Spring",
       "summer": "Summer",
       "autumn": "Autumn"
+    },
+    "inCairo": {
+      "default": "Based in Cairo",
+      "winter": "Winter in Cairo",
+      "spring": "Spring in Cairo",
+      "summer": "Summer in Cairo",
+      "autumn": "Autumn in Cairo"
     }
   },
   "meta": {

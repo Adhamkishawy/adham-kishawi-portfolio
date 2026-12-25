@@ -72,11 +72,27 @@ export default async function CaseStudyView({
             </span>
           ) : null}
         </p>
-        <h1 className="font-[family-name:var(--font-display)] text-balance text-3xl font-medium sm:text-4xl">
-          {study.title}
-        </h1>
-        <p className="text-lg text-muted">{study.outcomeHeadline}</p>
+        <h1 className="case-title">{study.title}</h1>
+        <p className="text-lg text-pretty text-muted sm:text-xl">{study.outcomeHeadline}</p>
       </header>
+
+      {/* The project's painted cover, large: the first thing a visitor sees of
+          the work itself (the same art as its card). Never mirrored in RTL. */}
+      {study.coverImage ? (
+        <figure
+          dir="ltr"
+          className="-mt-4 overflow-hidden rounded-[1.25rem] border border-ink-line/12 bg-bg shadow-[0_30px_60px_-42px_rgb(20_24_36/0.6)]"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- CMS media URL, sized by CSS */}
+          <img
+            src={study.coverImage.src}
+            alt={study.coverImage.alt}
+            decoding="async"
+            fetchPriority="high"
+            className="aspect-[16/9] w-full object-cover object-top"
+          />
+        </figure>
+      ) : null}
 
       {/* 1. Above-the-fold TL;DR card */}
       <aside aria-labelledby="case-tldr-heading" className="studio-card p-6 sm:p-7">

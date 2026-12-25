@@ -64,13 +64,15 @@ test('a role change in both languages shows on /en and /ar within 60 s', async (
   await saveGlobal(page)
 
   await expect(async () => {
+    // The hero now leads with the headline and his name; the role lives in
+    // the page title (and on /resume), so that is where the change must land.
     await page.goto('/en')
-    await expect(page.locator('main')).toContainText(roleEn)
+    await expect(page).toHaveTitle(new RegExp(roleEn))
   }).toPass({ timeout: 60_000 })
 
   await expect(async () => {
     await page.goto('/ar')
-    await expect(page.locator('main')).toContainText(roleAr)
+    await expect(page).toHaveTitle(new RegExp(roleAr))
   }).toPass({ timeout: 60_000 })
 })
 

@@ -9,6 +9,7 @@ import EmptyCollectionNotice from '@/components/portfolio/EmptyCollectionNotice'
 import FaqSearch, { type FaqSearchGroup, type FaqSearchLabels } from '@/components/portfolio/FaqSearch'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import StudioPropFrame from '@/components/studio/StudioPropFrame'
+import PageIntro from '@/components/studio/PageIntro'
 import { routing } from '@/i18n/routing'
 import { getPublishedFaqGroupsSafe } from '@/lib/content/faq'
 import { readFaqQuery } from '@/lib/faq-search'
@@ -105,9 +106,7 @@ export default async function FaqPage({ params, searchParams }: FaqPageProps) {
       <RouteViewTransition>
         <main id="main" className="px-6 py-12 sm:py-16">
         <div className="mx-auto flex w-full max-w-[50rem] flex-col gap-10 wrap-anywhere">
-          <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">
-            {t('title')}
-          </h1>
+          <PageIntro station="shelf" title={t('title')} lead={t('lead')} />
 
           {groups.length === 0 ? (
             /* Zero published FAQs (FR-021 / T063): the honest bilingual notice. */
@@ -121,7 +120,12 @@ export default async function FaqPage({ params, searchParams }: FaqPageProps) {
             /* T025 (US2): the spiral-notebook prop frames the search bar and
                the WHOLE populated groups container (keeps the parent's
                vertical rhythm) — exactly one `faq-notebook` perch per page. */
-            <StudioPropFrame as="div" slot="prop-faq-notebook" className="flex flex-col gap-10">
+            <StudioPropFrame
+              as="div"
+              slot="prop-faq-notebook"
+              ornamentClassName="relative z-[1] -mb-8 ms-auto w-16 rotate-[-4deg]"
+              className="flex flex-col gap-10"
+            >
               <FaqSearch
                 groups={searchGroups}
                 labels={searchLabels}

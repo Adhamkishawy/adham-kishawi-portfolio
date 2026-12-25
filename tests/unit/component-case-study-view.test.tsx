@@ -111,3 +111,27 @@ describe('CaseStudyView', () => {
     expect(screen.getByRole('link', { name: t.repoLink })).toBeTruthy()
   })
 })
+
+describe('CaseStudyView cover', () => {
+  it('shows the painted cover large under the title, never mirrored', async () => {
+    await renderServer(
+      <CaseStudyView
+        study={{ ...minimal, coverImage: { src: '/cover.webp', alt: 'Painted cover' } }}
+        locale="ar"
+        contact={{} as never}
+        social={{} as never}
+      />,
+      { locale: 'ar' },
+    )
+    const img = screen.getByRole('img', { name: 'Painted cover' })
+    expect(img.getAttribute('src')).toBe('/cover.webp')
+    expect(img.closest('figure')?.getAttribute('dir')).toBe('ltr')
+  })
+
+  it('shows no cover frame when the project has none', async () => {
+    const { container } = await renderServer(
+      <CaseStudyView study={minimal} locale="en" contact={{} as never} social={{} as never} />,
+    )
+    expect(container.querySelector('figure img[fetchpriority="high"]')).toBeNull()
+  })
+})

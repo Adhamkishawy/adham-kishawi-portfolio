@@ -50,10 +50,9 @@ export default async function StudioHero({
   locale,
   hasFeaturedProjects,
 }: StudioHeroProps) {
-  const [tHome, tSeason, tNav] = await Promise.all([
+  const [tHome, tSeason] = await Promise.all([
     getTranslations({ locale, namespace: 'home' }),
     getTranslations({ locale, namespace: 'season' }),
-    getTranslations({ locale, namespace: 'nav' }),
   ])
 
   // The hero plates are the LCP. Morning is Daylight's final frame, night is
@@ -79,7 +78,7 @@ export default async function StudioHero({
   const ctaSecondary =
     'inline-flex min-h-11 items-center justify-center rounded-full border-[1.5px] border-ink-line/35 bg-surface/90 px-5 text-sm font-medium text-ink shadow-[2px_3px_0_color-mix(in_srgb,var(--ink-line)_14%,transparent)] transition-all duration-150 hover:-translate-y-0.5 hover:border-accent hover:text-accent sm:px-6 sm:text-base'
   const intentLink =
-    'inline-flex min-h-11 items-center text-sm font-medium text-muted underline-offset-4 transition-colors duration-150 hover:text-accent hover:underline'
+    'font-medium text-ink underline decoration-accent/50 underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent'
 
   const hiringCtaLabel = profile?.primaryCtaHiring || tHome('intentHiring')
   const enter = (ms: number) => ({ '--enter-delay': `${ms}ms` }) as CSSProperties
@@ -99,7 +98,7 @@ export default async function StudioHero({
             <AvailabilityBadge availability={s.availability} locale={locale} />
             <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-ink-line/20 bg-surface/85 px-3 py-1 text-xs font-medium text-muted">
               <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-season" />
-              <span>{tSeason(`names.${preset.id}`)}</span>
+              <span>{tSeason(`inCairo.${preset.id}`)}</span>
             </span>
           </div>
 
@@ -111,7 +110,12 @@ export default async function StudioHero({
           </h1>
 
           <p style={enter(950)} className="hero-enter mt-3 text-lg sm:text-[1.35rem] lg:mt-5">
-            <HeroRoleUnderline text={s.owner.role} className="inline-block font-semibold text-accent" />
+            {/* The headline already says what he does: under it, who he is. With no
+                headline the H1 is his name, so this line carries the role. */}
+            <HeroRoleUnderline
+              text={profile?.heroHeadline ? s.owner.name : s.owner.role}
+              className="inline-block font-semibold text-accent"
+            />
           </p>
 
           <p
@@ -147,29 +151,25 @@ export default async function StudioHero({
             className="hero-enter mt-1.5 lg:mt-2.5"
           >
             <h2 className="sr-only">{tHome('intentHeading')}</h2>
-            <ul className="flex list-none flex-wrap items-center gap-x-2.5 gap-y-0.5 p-0">
-              <li>
-                <Link href="/services" className={intentLink}>
-                  {tNav('services')}
-                </Link>
-              </li>
-              <li aria-hidden="true" className="text-muted/40">
-                ·
-              </li>
-              <li>
-                <Link href="/about#studio-story" className={intentLink}>
-                  {tHome('intentBrowsing')}
-                </Link>
-              </li>
-              <li aria-hidden="true" className="text-muted/40">
-                ·
-              </li>
-              <li>
-                <Link href="/resume" className={intentLink}>
-                  {tSeason('heroResumeCta')}
-                </Link>
-              </li>
-            </ul>
+            <p className="text-sm leading-8 text-muted">
+              {tHome.rich('intentLine', {
+                services: (chunks) => (
+                  <Link href="/services" className={intentLink}>
+                    {chunks}
+                  </Link>
+                ),
+                story: (chunks) => (
+                  <Link href="/about#studio-story" className={intentLink}>
+                    {chunks}
+                  </Link>
+                ),
+                resume: (chunks) => (
+                  <Link href="/resume" className={intentLink}>
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </p>
           </nav>
         </div>
       </div>
