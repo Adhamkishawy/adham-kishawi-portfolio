@@ -670,7 +670,7 @@ describe('painted companion poses (006)', () => {
 
   it('shows exactly one pose at each settled station', () => {
     for (let q = 0; q < ROUTE.length; q++) {
-      const w = poseWeights(q, ROUTE, ALL, false)
+      const w = poseWeights(q, ROUTE, ALL)
       const full = Object.entries(w).filter(([, v]) => (v ?? 0) >= 0.999)
       expect(full.map(([id]) => id)).toEqual([ROUTE[q]])
       expect(Object.values(w).reduce((a, v) => a + (v ?? 0), 0)).toBeCloseTo(1, 3)
@@ -679,45 +679,44 @@ describe('painted companion poses (006)', () => {
 
   it('shows one whole figure at every point of a move: never a see-through double', () => {
     for (let q = 0; q <= ROUTE.length - 1; q += 0.01) {
-      const values = Object.values(poseWeights(q, ROUTE, ALL, false))
+      const values = Object.values(poseWeights(q, ROUTE, ALL))
       expect(values.filter((v) => v === 1), `q=${q.toFixed(2)}`).toHaveLength(1)
       expect(values.every((v) => v === 0 || v === 1), `q=${q.toFixed(2)}`).toBe(true)
     }
     // He changes place half-way, while the camera travels.
-    expect(poseWeights(1.49, ROUTE, ALL, false).monitor).toBe(1)
-    expect(poseWeights(1.5, ROUTE, ALL, false).shelf).toBe(1)
+    expect(poseWeights(1.49, ROUTE, ALL).monitor).toBe(1)
+    expect(poseWeights(1.5, ROUTE, ALL).shelf).toBe(1)
   })
 
   it('is a pure function of q (reverses with the scroll)', () => {
-    expect(poseWeights(2.37, ROUTE, ALL, false)).toEqual(poseWeights(2.37, ROUTE, ALL, false))
+    expect(poseWeights(2.37, ROUTE, ALL)).toEqual(poseWeights(2.37, ROUTE, ALL))
   })
 
   it('leaves a station empty when its pose is missing', () => {
     const noShelf = ALL.filter((id) => id !== 'shelf')
-    expect(poseWeights(2, ROUTE, noShelf, false).shelf).toBe(0)
+    expect(poseWeights(2, ROUTE, noShelf).shelf).toBe(0)
   })
 
   it('leaves the desk half-way even when the next pose is missing', () => {
     const noMonitor = ALL.filter((id) => id !== 'monitor')
-    expect(poseWeights(0.4, ROUTE, noMonitor, false).desk).toBe(1)
-    expect(poseWeights(0.7, ROUTE, noMonitor, false).desk).toBe(0)
+    expect(poseWeights(0.4, ROUTE, noMonitor).desk).toBe(1)
+    expect(poseWeights(0.7, ROUTE, noMonitor).desk).toBe(0)
   })
 
-  it('resting (or with no other pose) he only stands at the desk', () => {
+  it('with no other pose he only stands at the desk', () => {
     for (const [q, desk] of [[0, 1], [0.4, 1], [0.6, 0], [3.4, 0], [5, 0]] as const) {
-      expect(poseWeights(q, ROUTE, ALL, true)).toEqual({ desk })
-      expect(poseWeights(q, ROUTE, ['desk'], false)).toEqual({ desk })
+      expect(poseWeights(q, ROUTE, ['desk'])).toEqual({ desk })
     }
   })
 
   it('survives a scroll value that is not a number', () => {
-    expect(poseWeights(Number.NaN, ROUTE, ALL, false).desk).toBe(1)
+    expect(poseWeights(Number.NaN, ROUTE, ALL).desk).toBe(1)
   })
 
   it('works on short routes (no featured work or skills)', () => {
     const short = ['desk', 'board', 'frames', 'door'] as const
-    expect(poseWeights(1, short, ALL, false).board).toBe(1)
-    expect(poseWeights(3, short, ALL, false).door).toBe(1)
-    expect(poseWeights(9, short, ALL, false).door).toBe(1)
+    expect(poseWeights(1, short, ALL).board).toBe(1)
+    expect(poseWeights(3, short, ALL).door).toBe(1)
+    expect(poseWeights(9, short, ALL).door).toBe(1)
   })
 })

@@ -794,22 +794,22 @@ const POSE_SWAP = 0.5
  * a state, not a scrub — CSS plays a short, timed dissolve when it flips
  * (globals.css → `.studio-figure[data-shown]`), so wherever the visitor stops
  * scrolling he is either fully there or not there, never a half-transparent
- * double. A station without its pose shows nobody. Resting (the visitor's
- * "Ambient motion" switch off) or no pose beyond the desk → the desk pose
- * alone, gone once the camera has left the desk.
+ * double. A station without its pose shows nobody. With no pose beyond the
+ * desk, the desk pose stands alone and is gone once the camera has left it.
+ * The "Ambient motion" switch never changes who stands here (owner,
+ * 2026-12-25): it stills decoration only.
  * Pure function of `q`, so it reverses with the scroll.
  */
 export function poseWeights(
   q: number,
   fullRoute: readonly StationId[],
   available: readonly StationId[],
-  resting: boolean,
 ): Partial<Record<StationId, number>> {
   const has = (id: StationId | undefined): id is StationId =>
     id !== undefined && (id === 'desk' || available.includes(id))
   const at = clamp(Number.isFinite(q) ? q : 0, 0, Math.max(0, fullRoute.length - 1))
   const beyondDesk = fullRoute.slice(1).some((id) => has(id))
-  if (resting || fullRoute.length === 0 || !beyondDesk) {
+  if (fullRoute.length === 0 || !beyondDesk) {
     return { desk: at < POSE_SWAP ? 1 : 0 }
   }
   const here = fullRoute[Math.floor(at + 1 - POSE_SWAP)]

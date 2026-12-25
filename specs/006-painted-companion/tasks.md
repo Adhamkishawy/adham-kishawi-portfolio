@@ -121,3 +121,4 @@ description: "Task list for feature 006 — Painted Companion"
 - [X] T024 One whole figure at any scroll position; timed swap instead of a scrubbed dissolve [74db5b0]
 - [X] T025 Hold the current pose until the next one has loaded [74db5b0]
 - [X] T026 Update `us9-companion.spec.ts` to the whole-figure rule [cf60e80]
+- [X] T027 "Ambient motion" stills decoration only; the station poses stay (`poseWeights`, `us9-companion.spec.ts`)

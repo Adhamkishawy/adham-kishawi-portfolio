@@ -52,6 +52,11 @@ A visitor on a phone, a visitor who prefers reduced motion or saves data, and a 
 
 ### User Story 3 - I can let Adham rest (Priority: P2)
 
+> **Amended 2026-12-25 (Adham).** The "Ambient motion" switch stills decoration only: snow and his
+> breathing. He keeps his station poses while the camera travels, and he never disappears because of
+> the switch (before, hiding him also made the small companion of feature 007 step in). This replaces
+> scenarios 1 and 3 below and FR-006 where they say that poses stop.
+
 A visitor who finds the moving figure distracting switches off the existing "Ambient motion" control in the header. Adham then rests: he stops breathing, stops changing poses, and the room behaves as it did before this feature (the hero pose at the desk that fades out as the camera moves on). The choice is remembered on later visits and across languages. Switching it on again brings him back.
 
 **Why this priority**: Principle I requires a persistent hide/rest choice for the mascot; reusing the existing, already-persisted decoration control keeps the header uncluttered.

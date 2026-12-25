@@ -340,9 +340,7 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     )
     let weights = mix.weights
     let level = lampLevel(q, fullRoute, lampOn)
-    // The visitor's "Ambient motion" switch off = Adham rests (feature 005 behaviour).
-    const resting = document.documentElement.dataset.ambientPaused === 'true'
-    const figureWeights = holdPose(poseWeights(q, fullRoute, posesLive, resting))
+    const figureWeights = holdPose(poseWeights(q, fullRoute, posesLive))
     let presence = figureWeights.desk ?? 0
 
     // During the hero hand-off both pictures show the SAME blended shot (the
@@ -452,12 +450,11 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
   stageActive = trigger.isActive
   if (!stageActive) publishFigure(false)
 
-  // Theme flips re-light the room at once (night shift ⇄ day); the
-  // "Ambient motion" switch sends Adham to rest or calls him back at once.
+  // Theme flips re-light the room at once (night shift ⇄ day).
   const themeObserver = new MutationObserver(() => render(proxy.q))
   themeObserver.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['data-appearance', 'data-ambient-paused'],
+    attributeFilter: ['data-appearance'],
   })
 
   // Late layout (web fonts, images above) moves the vistas: re-measure.
