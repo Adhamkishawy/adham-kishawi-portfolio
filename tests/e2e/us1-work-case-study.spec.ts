@@ -308,10 +308,10 @@ test.describe('Case Study detail', () => {
     await expect(page.locator('h2', { hasText: 'Outcome' }).first()).toBeVisible()
     await expect(page.locator('h2', { hasText: 'What I learned' })).toBeVisible()
 
-    // 8. Annotated visuals: an image and a muted controls video.
-    await expect(
-      page.locator('section[aria-labelledby="case-visuals-heading"] img[src="/images/e2e/beta-home.png"]'),
-    ).toBeVisible()
+    // 8. Annotated visuals: the image doubles as the cover, so it shows once
+    // (up top); the muted controls video stays in the visuals section.
+    await expect(page.locator('main img[src="/images/e2e/beta-home.png"]')).toHaveCount(1)
+    await expect(page.locator('main img[src="/images/e2e/beta-home.png"]')).toBeVisible()
     await expect(
       page.locator('video[controls][muted][playsinline][src="/videos/e2e/beta-rtl.mp4"]'),
     ).toBeVisible()

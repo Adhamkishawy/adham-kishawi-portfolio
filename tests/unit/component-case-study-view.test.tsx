@@ -125,7 +125,50 @@ describe('CaseStudyView cover', () => {
     )
     const img = screen.getByRole('img', { name: 'Painted cover' })
     expect(img.getAttribute('src')).toBe('/cover.webp')
-    expect(img.closest('figure')?.getAttribute('dir')).toBe('ltr')
+    expect(img.closest('[dir]')?.getAttribute('dir')).toBe('ltr')
+  })
+
+  it('shows art shared by the cover and a visual once, with its caption under the cover', async () => {
+    const { container } = await renderServer(
+      <CaseStudyView
+        study={{
+          ...minimal,
+          coverImage: { src: '/cover.webp', alt: 'Painted cover' },
+          visuals: [
+            { kind: 'image', src: '/cover.webp', alt: 'Same art', caption: 'Painted, not a screenshot' },
+            { kind: 'video', src: '/demo.mp4' },
+          ],
+        } as never}
+        locale="en"
+        contact={{} as never}
+        social={{} as never}
+      />,
+    )
+    expect(container.querySelectorAll('img[src="/cover.webp"]')).toHaveLength(1)
+    const cover = container.querySelector('img[fetchpriority="high"]')!
+    expect(cover.closest('figure')?.querySelector('figcaption')?.textContent).toBe(
+      'Painted, not a screenshot',
+    )
+    // The rest of the visuals still render in their own section.
+    expect(container.querySelector('#case-visuals-heading')).not.toBeNull()
+    expect(container.querySelector('video[src="/demo.mp4"]')).not.toBeNull()
+  })
+
+  it('drops the visuals section when the cover was its only image', async () => {
+    const { container } = await renderServer(
+      <CaseStudyView
+        study={{
+          ...minimal,
+          coverImage: { src: '/cover.webp', alt: 'Painted cover' },
+          visuals: [{ kind: 'image', src: '/cover.webp', alt: 'Same art' }],
+        } as never}
+        locale="en"
+        contact={{} as never}
+        social={{} as never}
+      />,
+    )
+    expect(container.querySelector('#case-visuals-heading')).toBeNull()
+    expect(container.querySelectorAll('img[src="/cover.webp"]')).toHaveLength(1)
   })
 
   it('shows no cover frame when the project has none', async () => {

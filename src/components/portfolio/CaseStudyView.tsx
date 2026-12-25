@@ -50,7 +50,14 @@ export default async function CaseStudyView({
 
   const hasApproach = study.decisions.length > 0 || study.diagram !== undefined
   const hasHardPart = Boolean(study.hardPart) || Boolean(study.hardPartSnippet)
-  const hasVisuals = study.visuals.length > 0
+  // The cover is often the same art as one of the visuals: show it once, up
+  // top, and carry that visual's caption under the cover instead.
+  const coverSrc = study.coverImage?.src
+  const coverTwin = coverSrc
+    ? study.visuals.find((visual) => visual.kind !== 'video' && visual.src === coverSrc)
+    : undefined
+  const visuals = coverTwin ? study.visuals.filter((visual) => visual !== coverTwin) : study.visuals
+  const hasVisuals = visuals.length > 0
 
   const fact = (label: string, value: string) => (
     <div className="flex flex-col gap-0.5">
@@ -79,18 +86,23 @@ export default async function CaseStudyView({
       {/* The project's painted cover, large: the first thing a visitor sees of
           the work itself (the same art as its card). Never mirrored in RTL. */}
       {study.coverImage ? (
-        <figure
-          dir="ltr"
-          className="-mt-4 overflow-hidden rounded-[1.25rem] border border-ink-line/12 bg-bg shadow-[0_30px_60px_-42px_rgb(20_24_36/0.6)]"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element -- CMS media URL, sized by CSS */}
-          <img
-            src={study.coverImage.src}
-            alt={study.coverImage.alt}
-            decoding="async"
-            fetchPriority="high"
-            className="aspect-[16/9] w-full object-cover object-top"
-          />
+        <figure className="-mt-4">
+          <div
+            dir="ltr"
+            className="overflow-hidden rounded-[1.25rem] border border-ink-line/12 bg-bg shadow-[0_30px_60px_-42px_rgb(20_24_36/0.6)]"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- CMS media URL, sized by CSS */}
+            <img
+              src={study.coverImage.src}
+              alt={study.coverImage.alt}
+              decoding="async"
+              fetchPriority="high"
+              className="aspect-[16/9] w-full object-cover object-top"
+            />
+          </div>
+          {coverTwin?.caption ? (
+            <figcaption className="mt-2 text-sm text-muted">{coverTwin.caption}</figcaption>
+          ) : null}
         </figure>
       ) : null}
 
@@ -280,7 +292,7 @@ export default async function CaseStudyView({
             {t('visualsHeading')}
           </h2>
           <ul className="mt-4 flex list-none flex-col gap-6 p-0">
-            {study.visuals.map((visual, index) => (
+            {visuals.map((visual, index) => (
               <li
                 key={index}
                 className={

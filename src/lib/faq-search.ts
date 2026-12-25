@@ -198,3 +198,31 @@ export function filterFaqEntries<T extends { id: string; question: string; answe
     .sort((a, b) => b.score - a.score || a.index - b.index)
     .map((s) => s.entry)
 }
+
+/**
+ * Filters every topic group and orders the groups by their best answer: the
+ * topic holding the globally best-ranked entry comes first, ties keep the
+ * original topic order. Groups with no match are dropped.
+ */
+export function rankFaqGroups<
+  E extends { id: string; question: string; answer: string },
+  G extends { entries: readonly E[] },
+>(groups: readonly G[], query: string): Array<G & { entries: E[] }> {
+  const rank = new Map<string, number>()
+  filterFaqEntries(
+    groups.flatMap((group) => group.entries),
+    query,
+  ).forEach((entry, position) => rank.set(entry.id, position))
+
+  const best = (entries: readonly E[]) =>
+    Math.min(...entries.map((entry) => rank.get(entry.id) ?? Number.POSITIVE_INFINITY))
+
+  return groups
+    .map((group, index) => {
+      const entries = filterFaqEntries(group.entries, query)
+      return { group: { ...group, entries }, index, best: best(entries) }
+    })
+    .filter((item) => item.group.entries.length > 0)
+    .sort((a, b) => a.best - b.best || a.index - b.index)
+    .map((item) => item.group)
+}
