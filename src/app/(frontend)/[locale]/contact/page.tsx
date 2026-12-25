@@ -9,6 +9,7 @@ import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import StudioPropFrame from '@/components/studio/StudioPropFrame'
+import PageIntro from '@/components/studio/PageIntro'
 import { routing } from '@/i18n/routing'
 import { clampPrefill, CONTACT_LIMITS, isContactIntent } from '@/lib/contact/schema'
 import { buildPageMetadata } from '@/lib/metadata'
@@ -117,13 +118,8 @@ export default async function ContactPage({ params, searchParams }: ContactPageP
             id="contact"
             className="mx-auto flex w-full max-w-[44rem] flex-col gap-6 wrap-anywhere"
           >
-            <div className="flex flex-col gap-3">
-              <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">
-                {tContact('title')}
-              </h1>
-              {/* The response promise: the same trust line the auto-reply carries. */}
-              <p className="text-lg text-muted">{s.contact.responseTimePromise}</p>
-            </div>
+            {/* The response promise: the same trust line the auto-reply carries. */}
+            <PageIntro station="door" title={tContact('title')} lead={s.contact.responseTimePromise} />
 
             <ContactForm
               locale={locale}

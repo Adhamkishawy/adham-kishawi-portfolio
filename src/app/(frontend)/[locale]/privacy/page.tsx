@@ -8,6 +8,7 @@ import SiteHeader from '@/components/SiteHeader'
 import BidiText from '@/components/portfolio/BidiText'
 import Paragraphs from '@/components/portfolio/Paragraphs'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
+import PageIntro from '@/components/studio/PageIntro'
 import { routing } from '@/i18n/routing'
 import { getPublicPrivacyPolicySafe } from '@/lib/content/privacy'
 import { buildPageMetadata } from '@/lib/metadata'
@@ -77,9 +78,7 @@ export default async function PrivacyPage({ params }: PrivacyPageProps) {
       <RouteViewTransition>
         <main id="main" className="px-6 py-12 sm:py-16">
         <div className="mx-auto flex w-full max-w-[50rem] flex-col gap-10 wrap-anywhere">
-          <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">
-            {t('title')}
-          </h1>
+          <PageIntro station="door" title={t('title')} lead={t('lead')} />
 
           {policy ? (
             <>

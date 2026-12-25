@@ -84,16 +84,19 @@ export default function StationVista({ station, index, route }: StationVistaProp
   )
 }
 
-function Vignette({
+export function Vignette({
   look,
   nightLook,
   pose,
   className = '',
+  eager = false,
 }: {
   look: StationLook
   nightLook: StationLook
   pose?: StationPose
   className?: string
+  /** Above the fold (inner-page intros): load with the page, not on scroll. */
+  eager?: boolean
 }) {
   const style = {
     '--overlay-day': look.overlay,
@@ -111,9 +114,9 @@ function Vignette({
         alt=""
         width={PAINTING.width}
         height={PAINTING.height}
-        loading="lazy"
+        loading={eager ? undefined : 'lazy'}
         decoding="async"
-        fetchPriority="low"
+        fetchPriority={eager ? 'auto' : 'low'}
         draggable={false}
       />
       <span className="station-vignette-night" />

@@ -111,7 +111,12 @@ export default async function StudioHero({
           </h1>
 
           <p style={enter(950)} className="hero-enter mt-3 text-lg sm:text-[1.35rem] lg:mt-5">
-            <HeroRoleUnderline text={s.owner.role} className="inline-block font-semibold text-accent" />
+            {/* The headline already says what he does: under it, who he is. With no
+                headline the H1 is his name, so this line carries the role. */}
+            <HeroRoleUnderline
+              text={profile?.heroHeadline ? s.owner.name : s.owner.role}
+              className="inline-block font-semibold text-accent"
+            />
           </p>
 
           <p

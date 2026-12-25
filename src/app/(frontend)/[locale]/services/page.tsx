@@ -11,6 +11,7 @@ import ProcessList from '@/components/portfolio/ProcessList'
 import ServiceCard from '@/components/portfolio/ServiceCard'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import StudioPropFrame from '@/components/studio/StudioPropFrame'
+import PageIntro from '@/components/studio/PageIntro'
 import { routing } from '@/i18n/routing'
 import { getPublishedProcessStepsSafe, getPublishedServicesSafe } from '@/lib/content/services'
 import { buildPageMetadata } from '@/lib/metadata'
@@ -82,9 +83,7 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
       <RouteViewTransition>
         <main id="main" className="px-6 py-12 sm:py-16">
         <div className="mx-auto flex w-full max-w-[60rem] flex-col gap-10 wrap-anywhere">
-          <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">
-            {t('title')}
-          </h1>
+          <PageIntro station="board" title={t('title')} lead={t('lead')} />
 
           {services.length === 0 ? (
             /* Zero published offers (FR-021 / T063): the honest bilingual

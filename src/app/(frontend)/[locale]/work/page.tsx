@@ -9,6 +9,7 @@ import EmptyCollectionNotice from '@/components/portfolio/EmptyCollectionNotice'
 import ProjectCard from '@/components/portfolio/ProjectCard'
 import WorkFilterBar from '@/components/portfolio/WorkFilterBar'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
+import PageIntro from '@/components/studio/PageIntro'
 import { routing } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { getPublishedProjectsSafe } from '@/lib/content/projects'
@@ -88,9 +89,7 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
       <RouteViewTransition>
         <main id="main" className="px-6 py-12 sm:py-16">
         <div className="mx-auto flex w-full max-w-[60rem] flex-col gap-8 wrap-anywhere xl:max-w-[72rem]">
-          <h1 className="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">
-            {t('title')}
-          </h1>
+          <PageIntro station="monitor" title={t('title')} lead={t('lead')} />
 
           {allProjects.length === 0 ? (
             /* Zero published projects at all (US4, T063 / FR-021): the honest

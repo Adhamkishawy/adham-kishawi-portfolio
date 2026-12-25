@@ -105,7 +105,8 @@ test.describe('Home overview', () => {
     await expect(page.locator('main h1')).toContainText(
       'Web developer crafting fast, bilingual websites',
     )
-    await expect(page.locator('main p', { hasText: 'Web Developer' })).toBeVisible()
+    // Under a headline that already says what he does, the hero names him.
+    await expect(page.locator('main p', { hasText: 'Adham Kishawi' }).first()).toBeVisible()
 
     // Availability badge from SiteSettings, scoped to the hero: Next's dev
     // indicator sits outside main, and the contact station's copy-email button

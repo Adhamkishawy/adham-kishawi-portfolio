@@ -1636,6 +1636,90 @@
     }
   }
 
+  /*
+   * Inner-page intro (PageIntro): a large title and one plain line beside a
+   * painted window onto the studio, cropped on the page's corner of the room.
+   * Phones: a slim band above the title. Tablets and up: a tall window beside it.
+   */
+  .page-intro {
+    display: grid;
+    gap: 1.25rem;
+    align-items: end;
+    padding-block-end: clamp(0.5rem, 2vw, 1.5rem);
+  }
+
+  .page-intro-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 1.7rem + 4.2vw, 5rem);
+    font-weight: 600;
+    line-height: 0.98;
+    letter-spacing: -0.028em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  .page-intro-kicker {
+    margin-block-end: 0.75rem;
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+
+  :lang(ar) .page-intro-title {
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+
+  .page-intro-lead {
+    margin-block-start: clamp(0.85rem, 1.6vw, 1.35rem);
+    max-inline-size: 44ch;
+    font-size: clamp(1.0625rem, 0.98rem + 0.4vw, 1.3rem);
+    line-height: 1.55;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .page-vista {
+    position: relative;
+    order: -1;
+    block-size: clamp(8.5rem, 34vw, 12rem);
+  }
+
+  .page-vista-frame {
+    --vz: var(--z-band);
+    --img-w: calc(var(--vz) * max(100cqw, 100cqh * var(--ar)));
+    --img-h: calc(var(--img-w) / var(--ar));
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    container-type: size;
+    border-radius: 1rem;
+    border: 1px solid color-mix(in srgb, var(--ink-line) 16%, transparent);
+    background-color: color-mix(in srgb, var(--khaki) 30%, var(--bg));
+    box-shadow: 0 22px 40px -30px color-mix(in srgb, var(--ink) 55%, transparent);
+  }
+
+  @media (min-width: 768px) {
+    .page-intro {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: clamp(2rem, 5vw, 4.5rem);
+    }
+
+    .page-vista {
+      order: 0;
+      block-size: auto;
+      aspect-ratio: 4 / 5;
+      max-block-size: 24rem;
+    }
+
+    .page-vista-frame {
+      --vz: var(--z-page);
+      border-radius: 1.5rem 1.5rem 0.5rem 0.5rem;
+    }
+  }
+
   @media (min-width: 640px) {
     .studio-home-flow {
       padding-block-start: 4rem;
@@ -2717,6 +2801,7 @@
   [data-room-stage],
   [data-studio-stage-host],
   [data-station-vista],
+  [data-page-vista],
   [data-ambient-canvas],
   [data-hero-art],
   [data-figure],
