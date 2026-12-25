@@ -181,7 +181,8 @@ describe('about', () => {
     const container = await show(about)
     expect(container.querySelector('[data-perch="timeline-calendar"] #education-heading')).toBeTruthy()
     expect(container.querySelector('#story-heading')).toBeNull()
-    expect(container.querySelector('img')).toBeNull()
+    // No profile photo: the only images left are the intro's painted room (decorative).
+    expect(container.querySelector('img:not([data-page-vista] img)')).toBeNull()
   })
 })
 
