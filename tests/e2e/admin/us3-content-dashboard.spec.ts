@@ -105,6 +105,43 @@ test('switching the admin language flips dir=rtl with Arabic labels, then back',
   await expect(page.locator('html')).toHaveAttribute('dir', /ltr/i)
 })
 
+test('a project picture is uploaded from the dashboard, made web-ready and served to visitors', async ({
+  page,
+  browser,
+}) => {
+  // Without the verified session nobody can store a file.
+  const stranger = await browser.newContext()
+  const refused = await stranger.request.post(`${process.env.E2E_ADMIN_BASE_URL ?? 'http://localhost:3101'}/api/projects/picture`, {
+    headers: { 'content-type': 'image/webp' },
+    data: Buffer.from('RIFF0000WEBPVP8 0000'),
+  })
+  expect(refused.status()).toBe(403)
+
+  await login(page)
+  await page.goto('/admin/collections/projects/create')
+  await expect(page.locator('#field-slug')).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('button', { name: /^(Add Visual|أضف عنصر بصري|إضافة عنصر بصري)$/ }).click()
+  const stored = page.waitForResponse(
+    (r) => new URL(r.url()).pathname === '/api/projects/picture' && r.request().method() === 'POST',
+    { timeout: 60_000 },
+  )
+  // A 1200 px JPEG goes in…
+  await page.locator('#field-visuals input[type="file"]').setInputFiles('public/og-studio.jpg')
+  const response = await stored
+  expect(response.status()).toBe(200)
+  const { src } = (await response.json()) as { src: string }
+  expect(src).toMatch(/^\/media\/[0-9a-f]{40}\.webp$/)
+  await expect(page.locator('#field-visuals input[type="text"]').first()).toHaveValue(src)
+
+  // …and visitors get a cached WebP; made-up names get nothing.
+  const picture = await stranger.request.get(new URL(src, page.url()).href)
+  expect(picture.status()).toBe(200)
+  expect(picture.headers()['content-type']).toBe('image/webp')
+  expect(picture.headers()['cache-control']).toContain('immutable')
+  expect((await stranger.request.get(new URL('/media/nothing.webp', page.url()).href)).status()).toBe(404)
+  await stranger.close()
+})
+
 test('a project goes draft (public 404) → blocked publish → published and live in both locales', async ({
   page,
 }) => {

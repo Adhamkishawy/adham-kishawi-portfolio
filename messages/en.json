@@ -186,6 +186,11 @@
     "intentLine": "Or start with <services>what I offer</services>, <story>my story</story> or <resume>the resume</resume>."
   },
   "work": {
+    "orbit": {
+      "next": "Next project",
+      "previous": "Previous project",
+      "demo": "Temporary sample"
+    },
     "title": "Work",
     "lead": "Client work, products and open source: each one with the problem, the decisions and what actually shipped.",
     "description": "Projects and case studies by Adham Kishawi, web developer — filterable by category and skill.",

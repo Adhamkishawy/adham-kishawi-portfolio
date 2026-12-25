@@ -1289,6 +1289,284 @@
     }
   }
 
+  /*
+   * The Work page's opening (specs/011-work-orbit; WorkOrbit): projects on a
+   * tilted ring around Adham. A card's place comes as `--ox --oy --os --ol`
+   * (src/lib/work-orbit.ts); only transform, opacity and z-index change.
+   */
+  .orbit {
+    --rx: min(38vw, 34rem);
+    --ry: min(6.4vw, 4.2rem);
+    --card: clamp(9.5rem, 24vw, 21.5rem);
+    --adham: min(60svh, 38rem);
+    /* Where the painted wall meets the floor, from the bottom of the stage. */
+    --floor: 9.5rem;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    margin-inline: calc(50% - 50vw);
+    margin-block-start: -6.5rem;
+    overflow-x: clip;
+  }
+
+  .orbit-copy {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 7.75rem;
+    inset-inline-start: max(1.25rem, calc(50vw - 40rem));
+    max-inline-size: 23rem;
+  }
+
+  .orbit-stage {
+    position: relative;
+    isolation: isolate;
+    block-size: calc(var(--adham) + 11.5rem);
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .orbit-stage:active {
+    cursor: grabbing;
+  }
+
+  .orbit-room {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    perspective: 700px;
+    perspective-origin: 50% 40%;
+    /* The floor ends in the page's paper, not in a line. */
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 4.5rem), transparent);
+  }
+
+  /* The studio's own wall, where the bookcase stands on Home: calm behind him,
+     the window on one side, his board and frames on the other. */
+  .orbit-wall {
+    --tall: calc(var(--adham) * 2.05);
+    position: absolute;
+    inset: 0 0 var(--floor);
+    background: url('/studio/scene/wall.webp') no-repeat;
+    background-size: auto var(--tall);
+    background-position: calc(50vw - var(--tall) * 1.2) 100%;
+  }
+
+  /* Paper under the title. */
+  .orbit-wall::after {
+    --at: 8%;
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(
+      ellipse 44rem 25rem at var(--at) 12rem,
+      var(--bg) 42%,
+      color-mix(in srgb, var(--bg) 78%, transparent) 62%,
+      transparent
+    );
+  }
+
+  [data-orbit-dir='rtl'] .orbit-wall::after {
+    --at: 92%;
+  }
+
+  [data-appearance='night'] .orbit-wall {
+    background-color: #59506c;
+    background-blend-mode: multiply;
+  }
+
+  .orbit-floor {
+    position: absolute;
+    inset-inline: -40%;
+    inset-block-start: calc(100% - var(--floor));
+    block-size: 26rem;
+    transform: rotateX(68deg);
+    transform-origin: 50% 0;
+    background: url('/studio/scene/floor.webp') 50% 0 / 60rem auto;
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  }
+
+  [data-appearance='night'] .orbit-floor {
+    filter: brightness(0.42) saturate(1.1);
+  }
+
+  .orbit-ring {
+    position: relative;
+    inline-size: min(100vw, 90rem);
+    block-size: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .orbit-ring > li {
+    position: absolute;
+    left: 50%; /* logical-css-ignore: the ring is physical, never mirrored */
+  }
+
+  .orbit-adham {
+    z-index: 10;
+    inset-block-end: 2.4rem;
+    block-size: var(--adham);
+    translate: -50% 0;
+    pointer-events: none;
+  }
+
+  .orbit-adham::before {
+    content: '';
+    position: absolute;
+    inset: auto -12% 1%;
+    block-size: 6%;
+    background-image: radial-gradient(closest-side, rgb(48 30 18 / 0.45), transparent);
+  }
+
+  .orbit-adham img {
+    position: relative;
+    display: block;
+    inline-size: auto;
+    block-size: 100%;
+    max-inline-size: none;
+  }
+
+  [data-appearance='night'] .orbit-adham img {
+    filter: brightness(0.84) sepia(0.14);
+  }
+
+  .orbit-card {
+    inline-size: var(--card);
+    inset-block-end: calc(2.6rem + var(--adham) * 0.15);
+    transform: translate3d(
+        calc(-50% + var(--ox) * var(--rx)),
+        calc(var(--oy) * var(--ry)),
+        0
+      )
+      scale(var(--os));
+    will-change: transform;
+  }
+
+  .orbit-card a {
+    display: block;
+    border: 0.45rem solid #fdf9f0;
+    border-radius: 0.3rem;
+    outline: 1.5px solid #2a1a10;
+    background: #fdf9f0;
+    box-shadow: 0 1.4rem 1.8rem -1rem rgb(40 25 14 / 0.55);
+    filter: brightness(var(--ol));
+    cursor: inherit;
+  }
+
+  .orbit-card[data-front] a {
+    cursor: pointer;
+  }
+
+  .orbit-card a:focus-visible {
+    outline: 4px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .orbit-card img,
+  .orbit-blank {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: 50% 0;
+  }
+
+  .orbit-blank {
+    background: color-mix(in srgb, var(--season-soft) 55%, #fdf9f0);
+  }
+
+  .orbit-now {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: auto minmax(0, 34rem) auto;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-block-start: 0.75rem;
+    padding-inline: 1.25rem;
+  }
+
+  .orbit-now p {
+    display: grid;
+    gap: 0.15rem;
+    min-block-size: 5rem;
+    align-content: center;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .orbit-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 1rem + 1.5vw, 2.1rem);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    text-underline-offset: 0.28em;
+    text-wrap: balance;
+  }
+
+  .orbit-title:hover {
+    color: var(--accent);
+  }
+
+  .orbit-now button {
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    border: 1.5px solid color-mix(in srgb, var(--ink) 30%, transparent);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .orbit-now button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  @media (max-width: 640px) {
+    .orbit {
+      --rx: 33vw;
+      --ry: 2.6rem;
+      --card: 58vw;
+      --adham: min(50svh, 25rem);
+      --floor: 7rem;
+    }
+
+    .orbit-copy {
+      position: relative;
+      inset: auto;
+      max-inline-size: none;
+      padding: 7rem 1.25rem 0;
+    }
+
+    .orbit-stage {
+      block-size: calc(var(--adham) + 4rem);
+    }
+
+    /* Up behind the title, to the top of the page. */
+    .orbit-room {
+      inset-block-start: -18rem;
+    }
+
+    .orbit-wall::after {
+      background-image: linear-gradient(to bottom, var(--bg) 34%, transparent 62%);
+    }
+
+    .orbit-now {
+      gap: 0.5rem;
+      padding-inline: 0.75rem;
+    }
+  }
+
   /* The opening of an inner page: the page's own corner of the studio, wall
      to wall behind the floating header, dissolving into paper. */
   .page-intro {
@@ -2214,7 +2492,14 @@
   }
 
   .hero-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.9rem;
     margin-block-start: 0.9rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--ink);
   }
 
   .hero-travel {
@@ -2302,6 +2587,31 @@
     .scene-dawn,
     [dir='rtl'] .scene-dawn {
       --warm-at: 50%;
+    }
+  }
+
+  /* Short phones: everything he says stays above the panes he stands behind. */
+  @media (max-width: 1023px) and (max-height: 720px) {
+    .hero-wall {
+      padding-block-start: 5.6rem;
+    }
+
+    .hero-name {
+      font-size: min(15vw, 7.2svh);
+    }
+
+    .hero-does {
+      margin-block-start: 0.3rem;
+      font-size: 1.1rem;
+    }
+
+    .hero-actions,
+    .hero-status {
+      margin-block-start: 0.55rem;
+    }
+
+    [data-hero-season] {
+      display: none;
     }
   }
 

@@ -56,9 +56,7 @@ test.describe('navigation', () => {
     test.setTimeout(360_000)
     await page.goto('/en', { timeout: 90_000 })
 
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      'Web developer crafting fast, bilingual websites',
-    )
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Adham Kishawi')
 
     const stops: Array<{
       link: string

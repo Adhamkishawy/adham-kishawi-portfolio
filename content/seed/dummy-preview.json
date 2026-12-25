@@ -4,8 +4,8 @@
     {
       "slug": "demo-atelier-bilingual-storefront",
       "category": "client",
-      "featured": true,
-      "sortOrder": 0,
+      "featured": false,
+      "sortOrder": 20,
       "title": {
         "en": "DEMO — Atelier Rosa bilingual storefront",
         "ar": "تجريبي — متجر أتيليه روزا بلغتين"
@@ -56,8 +56,8 @@
     {
       "slug": "demo-workshop-orders-dashboard",
       "category": "product",
-      "featured": true,
-      "sortOrder": 1,
+      "featured": false,
+      "sortOrder": 21,
       "title": {
         "en": "DEMO — Workshop orders dashboard",
         "ar": "تجريبي — لوحة متابعة طلبات ورشة"
@@ -108,8 +108,8 @@
     {
       "slug": "demo-rtl-layout-toolkit",
       "category": "open-source",
-      "featured": true,
-      "sortOrder": 2,
+      "featured": false,
+      "sortOrder": 22,
       "title": {
         "en": "DEMO — RTL layout toolkit",
         "ar": "تجريبي — أدوات تخطيط للعربية RTL"

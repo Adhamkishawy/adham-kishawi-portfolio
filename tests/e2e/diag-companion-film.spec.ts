@@ -160,7 +160,8 @@ test('film the companion', async ({ browser }) => {
 
   await scene(browser, 'faq-mobile', { width: 390, height: 844, isMobile: true }, async (page) => {
     await page.goto('/en/faq', { waitUntil: 'load', timeout: 120_000 })
-    await page.waitForSelector('[data-companion-trigger]', { timeout: 60_000 })
+    // Attached, not visible: on a phone he steps aside while words are under him.
+    await page.waitForSelector('[data-companion-trigger]', { state: 'attached', timeout: 60_000 })
     await page.waitForTimeout(6_000)
     await page.mouse.wheel(0, 600)
     await page.waitForTimeout(4_000)

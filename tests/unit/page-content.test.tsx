@@ -70,6 +70,7 @@ vi.mock('@/components/portfolio/EmptyCollectionNotice', () => stubbed('empty'))
 vi.mock('@/components/portfolio/ServiceCard', () => stubbed('service'))
 vi.mock('@/components/portfolio/ProcessList', () => stubbed('process'))
 vi.mock('@/components/portfolio/ProjectCard', () => stubbed('project'))
+vi.mock('@/components/portfolio/WorkOrbit', () => stubbed('orbit'))
 vi.mock('@/components/portfolio/WorkFilterBar', () => stubbed('filters'))
 vi.mock('@/components/portfolio/CaseStudyView', () => stubbed('case'))
 
@@ -309,6 +310,14 @@ describe('work', () => {
     data.projects.mockResolvedValue(projects)
     const cards = stubProps(await show(work), 'project')
     expect(cards.map((c) => c.eager)).toEqual([true, false, false, false])
+  })
+
+  it('opens on the ring of projects; a filter goes straight to its results', async () => {
+    data.projects.mockResolvedValue(projects)
+    expect(stubProps(await show(work), 'orbit')[0].items).toHaveLength(4)
+    expect(stubProps(await show(work, 'en', { skill: 'nextjs' }), 'orbit')).toHaveLength(0)
+    data.projects.mockResolvedValue(projects.slice(0, 2))
+    expect(stubProps(await show(work), 'orbit')).toHaveLength(0)
   })
 
   it('offers one reset when filters match nothing, and keeps them in the header path', async () => {

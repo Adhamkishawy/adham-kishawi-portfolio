@@ -101,12 +101,12 @@ test.describe('Home overview', () => {
   }) => {
     await page.goto('/en')
 
-    // Positioning headline from the seeded about-profile.
-    await expect(page.locator('main h1')).toContainText(
+    // His name on the house wall, and under it the positioning headline from
+    // the seeded about-profile (feature 010).
+    await expect(page.locator('main h1')).toHaveAccessibleName('Adham Kishawi')
+    await expect(page.locator('.hero-does')).toHaveText(
       'Web developer crafting fast, bilingual websites',
     )
-    // Under a headline that already says what he does, the hero names him.
-    await expect(page.locator('main p', { hasText: 'Adham Kishawi' }).first()).toBeVisible()
 
     // Availability badge from SiteSettings, scoped to the hero: Next's dev
     // indicator sits outside main, and the contact station's copy-email button
@@ -138,8 +138,8 @@ test.describe('Home overview', () => {
       page.locator('#featured-work a[href="/en/work"]', { hasText: /^All work \(\d+\)$/ }),
     ).toBeVisible()
 
-    // Grouped skills summary; chips pre-filter /work.
-    await expect(page.locator('#skills h3', { hasText: 'Frontend' })).toBeVisible()
+    // The bookcase: one book per skill, grouped, each a link to its work.
+    await expect(page.locator('#skills').getByRole('list', { name: 'Frontend' })).toBeVisible()
     await expect(page.locator('#skills a[href="/en/work?skill=nextjs"]')).toBeVisible()
     await expect(page.locator('#skills a[href="/en/work?skill=cloudflare"]')).toBeVisible()
 
@@ -151,7 +151,7 @@ test.describe('Home overview', () => {
     await page.goto('/ar')
 
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-    await expect(page.locator('main h1')).toContainText('مطور ويب بيبني مواقع سريعة وبلغتين')
+    await expect(page.locator('.hero-does')).toHaveText('مطور ويب بيبني مواقع سريعة وبلغتين')
     await expect(heroStatus(page)).toContainText('متاح لشغل جديد')
     await expect(page.locator('#featured-work article')).toHaveCount(3)
     await expect(page.locator('#skills a[href="/ar/work?skill=nextjs"]')).toBeVisible()
@@ -259,10 +259,12 @@ test.describe('site menu without JavaScript', () => {
 test.describe('skill chip navigation', () => {
   test.skip(!AGAINST_SEED, 'needs the deterministic e2e seed fixtures')
 
-  test('a Home skills chip opens the Work index pre-filtered', async ({ page }) => {
+  test('a Home skill book leads to the Work index pre-filtered', async ({ page }) => {
     test.setTimeout(90_000)
     await page.goto('/en')
+    await expect(page.locator('.case[data-ready]')).toHaveCount(1, { timeout: 30_000 })
     await page.locator('#skills a[href="/en/work?skill=nextjs"]').click()
+    await page.getByRole('dialog').getByRole('link', { name: 'All the work done with it' }).click()
 
     await expect(page).toHaveURL('/en/work?skill=nextjs', { timeout: 45_000 })
     await expect(page.locator('main:visible article a[href="/en/work/case-beta"]').first()).toBeVisible()

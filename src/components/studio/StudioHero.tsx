@@ -6,6 +6,7 @@ import AvailabilityBadge from '@/components/portfolio/AvailabilityBadge'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import type { PublicAboutProfile } from '@/lib/content/content-mappers'
+import { getSeasonPreset } from '@/lib/seasons'
 import type { PublicSiteSettings } from '@/lib/settings'
 
 import InkFilters from './InkFilters'
@@ -33,7 +34,10 @@ interface StudioHeroProps {
  * 3. The welcome, inside: who he is, and the other places to start.
  */
 export default async function StudioHero({ s, profile, locale, hasFeaturedProjects }: StudioHeroProps) {
-  const t = await getTranslations({ locale, namespace: 'home' })
+  const [t, tSeason] = await Promise.all([
+    getTranslations({ locale, namespace: 'home' }),
+    getTranslations({ locale, namespace: 'season' }),
+  ])
   const enter = (ms: number) => ({ '--enter-delay': `${ms}ms` }) as CSSProperties
   const hiringLabel = profile?.primaryCtaHiring || t('intentHiring')
   const placeLink =
@@ -68,6 +72,7 @@ export default async function StudioHero({ s, profile, locale, hasFeaturedProjec
           </div>
           <div style={enter(1200)} className="hero-enter hero-status">
             <AvailabilityBadge availability={s.availability} locale={locale} />
+            <span data-hero-season="">{tSeason(`inCairo.${getSeasonPreset(s.activeSeason).id}`)}</span>
           </div>
         </div>
       </div>

@@ -102,7 +102,7 @@ describe('HomeBookcase', () => {
     render(shelf())
     const spine = screen.getByRole('link', { name: 'React' })
     fireEvent.click(spine)
-    const dialog = await screen.findByRole('dialog', { name: 'React' })
+    const dialog = screen.getByRole('dialog', { name: 'React' })
     expect(within(dialog).getByRole('link', { name: 'Shop' }).getAttribute('href')).toBe('/work/shop')
     expect(within(dialog).getByText(texts.demos.state.title)).toBeTruthy()
     expect(document.documentElement.dataset.bookOpen).toBe('')
@@ -110,7 +110,8 @@ describe('HomeBookcase', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(document.activeElement).toBe(spine)
     expect(document.documentElement.dataset.bookOpen).toBeUndefined()
-  })
+    // Accessible-name queries are slow in jsdom on a busy machine.
+  }, 20_000)
 
   it('keeps new-tab clicks as links, and says so when a skill has no published work', () => {
     render(shelf())

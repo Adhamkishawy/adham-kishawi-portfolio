@@ -71,7 +71,7 @@ test('season + ambient edits reach the public site within 60 s and the fixture i
       await expect(page.locator('html')).toHaveAttribute('data-season', 'spring')
     }).toPass({ timeout: 60_000 })
 
-    await expect(page.locator('[data-perch="hero-stage"]')).toBeVisible()
+    await expect(page.locator('[data-plate="house"] img')).toBeVisible()
     await expect(page.locator('[data-ambient-canvas]')).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Ambient motion' })).toHaveCount(0)
 

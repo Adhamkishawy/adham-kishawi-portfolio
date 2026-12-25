@@ -6,6 +6,7 @@
  *
  *   create:  pnpm seed:dummy:remote          (needs .env + .env.deploy env)
  *   remove:  pnpm seed:dummy:remote -- --remove
+ *   only the demo projects, locally (the Work ring): pnpm seed:dummy -- --projects
  *
  * Design notes:
  * - Every string in content/seed/dummy-preview.json carries a visible DEMO
@@ -28,6 +29,7 @@ import { revalidateContentTags } from '@/hooks/revalidateContent'
 import { createContentEntries, removeDemoEntries, type ContentEntriesJson } from './content-entries'
 
 const REMOVE = process.argv.includes('--remove')
+const PROJECTS_ONLY = process.argv.includes('--projects')
 
 try {
   const file = path.resolve(process.cwd(), 'content/seed/dummy-preview.json')
@@ -36,9 +38,12 @@ try {
   if (REMOVE) {
     await removeDemoEntries(payload)
   } else {
+    const content = JSON.parse(await readFile(file, 'utf8')) as ContentEntriesJson
     await createContentEntries(
       payload,
-      JSON.parse(await readFile(file, 'utf8')) as ContentEntriesJson,
+      PROJECTS_ONLY
+        ? { ...content, services: [], testimonials: [], timeline: [], faq: [] }
+        : content,
     )
   }
 

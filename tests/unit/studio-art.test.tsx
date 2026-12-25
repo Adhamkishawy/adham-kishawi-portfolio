@@ -112,6 +112,7 @@ describe('StudioHero', () => {
   const settings = {
     owner: { name: 'Adham', role: 'Developer', intro: 'Intro text' },
     availability: 'open',
+    activeSeason: 'winter',
     ambientEffects: 'subtle',
   } as never
 
@@ -134,6 +135,7 @@ describe('StudioHero', () => {
     expect(container.querySelector('a[href="#contact"]')).toBeTruthy()
     for (const href of ['/services', '/about#studio-story', '/resume'])
       expect(container.querySelector(`a[href="${href}"]`), href).toBeTruthy()
+    expect(container.querySelector('[data-hero-season]')!.textContent).toBeTruthy()
     // His role stands under the name until the dashboard has a headline.
     expect(container.querySelector('.hero-does')!.textContent).toBe('Developer')
   })

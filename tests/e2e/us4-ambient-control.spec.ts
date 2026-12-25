@@ -149,7 +149,7 @@ test.describe('reduced motion', () => {
 
     // The static studio page still reads perfectly without any ambient layer.
     await expect(page.locator('main h1')).toBeVisible()
-    await expect(page.locator('[data-perch="hero-stage"]')).toBeVisible()
+    await expect(page.locator('[data-plate="house"] img')).toBeVisible()
   })
 })
 
@@ -168,7 +168,7 @@ test.describe('without JavaScript', () => {
 
     // The page itself never depended on the ambient layer (constitution II).
     await expect(page.locator('main h1')).toBeVisible()
-    await expect(page.locator('[data-perch="hero-stage"]')).toBeVisible()
+    await expect(page.locator('[data-plate="house"] img')).toBeVisible()
     await expect(page.locator('[data-ambient-canvas]')).toHaveCount(0)
 
     // The SSR control renders harmlessly inert (data-model.md §5 row 5):
