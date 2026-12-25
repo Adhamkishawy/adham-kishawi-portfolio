@@ -8,3 +8,4 @@
 - [X] T006 [US3] src/components/studio/ExperienceFrames.tsx; tests
 - [X] T007 [US4] Envelope and mailbox on the contact form; tests
 - [ ] T008 Checks in both languages, phone, night, reduced motion, no JavaScript; validation.md
+- [X] T009 [US5] Objects on Services, case studies and About in src/components/portfolio/ and src/styles/globals.css

@@ -85,21 +85,18 @@ export default async function CaseStudyView({
         </p>
       </header>
 
-      {/* The project's painted cover, large: the first thing a visitor sees of
+      {/* The project's cover on his monitor, large: the first thing a visitor sees of
           the work itself (the same art as its card). Never mirrored in RTL. */}
       {study.coverImage ? (
         <figure className="-mt-4 sm:-mt-8">
-          <div
-            dir="ltr"
-            className="overflow-hidden rounded-[1rem] bg-bg shadow-[0_0_0_1px_color-mix(in_srgb,var(--ink-line)_14%,transparent),0_40px_70px_-44px_rgb(20_24_36/0.6)]"
-          >
+          <div dir="ltr" className="monitor monitor-standing">
             {/* eslint-disable-next-line @next/next/no-img-element -- CMS media URL, sized by CSS */}
             <img
               src={study.coverImage.src}
               alt={study.coverImage.alt}
               decoding="async"
               fetchPriority="high"
-              className="aspect-[16/10] w-full object-cover"
+              className="block aspect-[16/10] w-full rounded-sm object-cover"
             />
           </div>
           {coverTwin?.caption ? (
@@ -109,7 +106,7 @@ export default async function CaseStudyView({
       ) : null}
 
       {/* 1. The facts */}
-      <aside aria-labelledby="case-tldr-heading" className="border-y border-ink/15 py-8">
+      <aside aria-labelledby="case-tldr-heading" className="paper paper-card">
         <h2 id="case-tldr-heading" className="sr-only">
           {t('tldrHeading')}
         </h2>

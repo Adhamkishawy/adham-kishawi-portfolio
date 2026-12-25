@@ -34,6 +34,13 @@ Roles hang in the wall's frames beside two pictures of the illustrated story.
 When the contact form is sent, the message folds into an envelope and drops into the painted
 mailbox by the door.
 
+### User Story 5 - The same things on the inner pages (Priority: P2)
+
+The inner pages are made of the same objects, still: offers are pinned sheets and the way of
+working hangs on the cork board (Services), a project's cover plays on the monitor and its facts
+are an index card (case study), his portrait and roles hang in wooden frames (About).
+The resume stays plain, for print.
+
 ## Requirements
 
 - **FR-001**: Content stays in document flow as HTML. At rest it carries no transform, so text is sharp, selectable and reachable by keyboard and screen reader in reading order.

@@ -98,8 +98,9 @@ test.describe('painted companion on the desktop stage', () => {
         for (let i = 1; i < 8; i++) {
           await scrollToAndSettle(page, Math.round(a + ((b - a) * i) / 8))
           const strong = Object.values(await stageOpacities(page)).filter((v) => v > 0.05)
-          expect(strong, `one figure at step ${i}`).toHaveLength(1)
-          expect(strong[0], `whole at step ${i}`).toBeGreaterThanOrEqual(0.95)
+          // Nobody while the camera is close to an object (feature 012).
+          expect(strong.length, `never two at step ${i}`).toBeLessThanOrEqual(1)
+          for (const value of strong) expect(value, `whole at step ${i}`).toBeGreaterThanOrEqual(0.95)
         }
       }
 

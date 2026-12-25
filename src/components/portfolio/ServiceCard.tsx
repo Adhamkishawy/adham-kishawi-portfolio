@@ -18,14 +18,14 @@ type ServiceCardProps = {
 /**
  * T047 (US2, FR-011): one offer on the Services page. The name and how long it
  * takes hold the inline-start column; what it is, who it suits and what you
- * get run beside them (globals.css → `.ledger`).
+ * get run beside them (globals.css → `.ledger`), on a sheet pinned to the wall.
  */
 export default async function ServiceCard({ service, locale, showPrice = false }: ServiceCardProps) {
   const t = await getTranslations({ locale, namespace: 'services' })
   const startingPrice = visibleStartingPrice(service, showPrice)
 
   return (
-    <article className="ledger py-10 sm:py-14">
+    <article className="paper paper-offer ledger">
       <div>
         <h3 className="ledger-heading">{service.title}</h3>
         {service.timelineEstimate ? (

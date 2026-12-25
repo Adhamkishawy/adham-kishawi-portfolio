@@ -287,7 +287,7 @@ export default async function HomePage({ params }: HomePageProps) {
                 aria-labelledby="contact-heading"
                 data-reveal
                 data-station="door"
-                className="station-section station-finale"
+                className="station-section station-finale letter"
               >
                 <h2 id="contact-heading" className="finale-heading">
                   <SplitWords text={t('contactHeading')} />

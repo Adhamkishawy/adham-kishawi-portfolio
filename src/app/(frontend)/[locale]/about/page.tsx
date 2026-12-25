@@ -95,7 +95,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
             >
               {/* FR-025: the real photo, never mirrored in RTL. */}
               {profile.photo ? (
-                <div dir="ltr" className="about-portrait">
+                <div dir="ltr" className="framed about-portrait">
                   {/* eslint-disable-next-line @next/next/no-img-element -- CMS media URL, sized by CSS */}
                   <img src={profile.photo.src} alt={profile.photo.alt} decoding="async" />
                 </div>
@@ -143,13 +143,13 @@ export default async function AboutPage({ params }: AboutPageProps) {
           </section>
 
           {profile && profile.values.length > 0 ? (
-            <section aria-labelledby="values-heading" className="ledger">
+            <section aria-labelledby="values-heading">
               <h2 id="values-heading" className="ledger-heading">
                 {t('valuesHeading')}
               </h2>
-              <dl className="rule-list-dl">
+              <dl className="paper-notes mt-8 sm:mt-10">
                 {profile.values.map((value) => (
-                  <div key={value.title}>
+                  <div key={value.title} className="paper">
                     <dt>{value.title}</dt>
                     <dd>{value.description}</dd>
                   </div>
@@ -177,11 +177,13 @@ export default async function AboutPage({ params }: AboutPageProps) {
           ) : null}
 
           {timeline.experience.length > 0 ? (
-            <section aria-labelledby="experience-heading" className="ledger">
+            <section aria-labelledby="experience-heading">
               <h2 id="experience-heading" className="ledger-heading">
                 {t('experienceHeading')}
               </h2>
-              <TimelineList entries={timeline.experience} />
+              <div className="mt-6 sm:mt-8">
+                <TimelineList entries={timeline.experience} framed />
+              </div>
             </section>
           ) : null}
 
