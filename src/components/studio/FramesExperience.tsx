@@ -1,5 +1,3 @@
-import { ArrowRight, BookOpen } from 'lucide-react'
-
 import BidiText from '@/components/portfolio/BidiText'
 import { Link } from '@/i18n/navigation'
 import type { HomeExperienceEntry } from '@/lib/content/content-mappers'
@@ -11,19 +9,17 @@ interface FramesExperienceProps {
   heading: string
   fullStoryLabel: string
   story: {
-    kicker: string
     heading: string
     ctaLabel: string
   }
 }
 
 /**
- * The Home `frames` station: the wall of framed moments. A compact experience
- * timeline (role, organization, dates, one line — from the dashboard's
- * `timeline-entries`) with a "Full story" link to /about, beside a slim
- * teaser for the illustrated story on /about#studio-story. One section, one
- * station; the Home page falls back to the full StoryTeaserBand while no
- * experience entry is published.
+ * The Home `frames` station: where he has worked (role, organization, dates,
+ * one line — from the dashboard's `timeline-entries`) with a link to /about,
+ * then the illustrated story as two framed panels linking to
+ * /about#studio-story. One section, one station; the Home page falls back to
+ * the full StoryTeaserBand while no experience entry is published.
  */
 export default function FramesExperience({
   entries,
@@ -37,102 +33,60 @@ export default function FramesExperience({
       aria-labelledby="experience-heading"
       data-reveal
       data-station="frames"
-      className="mx-auto w-full max-w-[60rem]"
+      className="station-section wrap-anywhere"
     >
-      <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-start lg:gap-12">
-        <div className="wrap-anywhere">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2
-              id="experience-heading"
-              className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl"
-            >
-              <SplitWords text={heading} />
-            </h2>
-            <Link
-              href="/about"
-              data-reveal-lead
-              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline"
-            >
-              <span>{fullStoryLabel}</span>
-              <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
-            </Link>
-          </div>
+      <h2 id="experience-heading" className="station-heading">
+        <SplitWords text={heading} />
+      </h2>
 
-          <ol className="mt-6 flex list-none flex-col gap-0 border-s border-ink-line/20 p-0">
-            {entries.map((entry) => (
-              <li key={entry.id} data-reveal-item className="relative ps-6 pb-6 last:pb-0">
-                <span
-                  aria-hidden="true"
-                  className="absolute -start-[5px] top-2 size-2.5 rounded-full border-2 border-accent bg-bg"
-                />
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h3 className="font-[family-name:var(--font-display)] text-lg font-semibold text-ink">
-                    {entry.title}
-                    <span aria-hidden="true" className="font-normal text-muted"> · </span>
-                    <span className="sr-only">, </span>
-                    <span className="font-medium text-ink/85">{entry.organization}</span>
-                  </h3>
-                  <p className="text-sm text-muted tabular-nums">
-                    <BidiText text={entry.timeframe} />
-                  </p>
-                </div>
-                {entry.line ? (
-                  <p className="mt-1.5 max-w-[60ch] text-pretty text-sm leading-relaxed text-muted sm:text-[0.9375rem]">
-                    {entry.line}
-                  </p>
-                ) : null}
-              </li>
-            ))}
-          </ol>
-        </div>
+      <ol className="mt-8 flex list-none flex-col gap-9 p-0 sm:mt-10">
+        {entries.map((entry) => (
+          <li key={entry.id} data-reveal-item>
+            <h3 className="font-[family-name:var(--font-display)] text-2xl leading-snug font-semibold text-ink sm:text-3xl">
+              {entry.title}
+              <span className="sr-only">, </span>
+              <span className="block text-lg font-medium text-accent sm:text-xl">
+                <bdi>{entry.organization}</bdi>
+              </span>
+            </h3>
+            <p className="mt-1.5 text-sm text-muted tabular-nums">
+              <BidiText text={entry.timeframe} />
+            </p>
+            {entry.line ? (
+              <p className="mt-3 max-w-[56ch] text-pretty text-base leading-relaxed text-ink/90">
+                {entry.line}
+              </p>
+            ) : null}
+          </li>
+        ))}
+      </ol>
 
-        {/* The illustrated story, kept as a slim framed teaser. */}
-        <Link
-          href="/about#studio-story"
-          data-reveal-item
-          className="group studio-card flex items-center gap-4 p-4 sm:p-5 lg:flex-col lg:items-start"
-        >
-          <span
-            dir="ltr"
-            aria-hidden="true"
-            className="relative block h-20 w-24 shrink-0 lg:h-36 lg:w-full"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/studio/comic/panel-desk.jpg"
-              alt=""
-              width={640}
-              height={426}
-              loading="lazy"
-              decoding="async"
-              className="absolute top-2 start-0 h-[78%] w-[62%] -rotate-3 rounded-lg border-[1.5px] border-ink-line object-cover shadow-[3px_4px_0_rgba(24,32,48,0.14)] transition-transform duration-300 group-hover:-rotate-6 motion-reduce:transition-none"
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/studio/comic/panel-night.jpg"
-              alt=""
-              width={640}
-              height={426}
-              loading="lazy"
-              decoding="async"
-              className="absolute top-0 end-0 h-[86%] w-[62%] rotate-3 rounded-lg border-[1.5px] border-ink-line object-cover shadow-[3px_4px_0_rgba(24,32,48,0.16)] transition-transform duration-300 group-hover:rotate-6 motion-reduce:transition-none"
-            />
-          </span>
-          <span className="flex min-w-0 flex-col gap-1.5 text-start">
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-accent">
-              <BookOpen aria-hidden="true" className="size-3.5" />
-              <span>{story.kicker}</span>
-            </span>
-            <span className="text-pretty font-[family-name:var(--font-display)] text-base font-semibold leading-snug text-ink">
-              {story.heading}
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 group-hover:underline">
-              <span>{story.ctaLabel}</span>
-              <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
-            </span>
-          </span>
+      <p data-reveal-lead className="mt-5">
+        <Link href="/about" className="station-link">
+          {fullStoryLabel}
         </Link>
-      </div>
+      </p>
+
+      <Link href="/about#studio-story" data-reveal-item className="story-frames group">
+        <span dir="ltr" aria-hidden="true" className="story-frames-art">
+          {['desk', 'night'].map((panel) => (
+            // eslint-disable-next-line @next/next/no-img-element -- static art, sized by CSS
+            <img
+              key={panel}
+              src={`/studio/comic/panel-${panel}.jpg`}
+              alt=""
+              width={640}
+              height={426}
+              loading="lazy"
+              decoding="async"
+            />
+          ))}
+        </span>
+        <span className="mt-5 block font-[family-name:var(--font-display)] text-xl leading-snug font-semibold text-balance text-ink sm:text-2xl">
+          {story.heading}
+        </span>
+        <span className="station-link mt-1">{story.ctaLabel}</span>
+      </Link>
     </section>
   )
 }

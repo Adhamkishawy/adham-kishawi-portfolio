@@ -18,6 +18,8 @@
  */
 import {
   LAMP_FOCAL,
+  MONITOR_SCREEN,
+  SPLIT_MIN_WIDTH,
   PAINTING,
   PLATES,
   PLATE_SIZES,
@@ -147,6 +149,20 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     img.style.opacity = i === 0 ? '1' : '0'
     return img
   })
+  // Past the painting's right edge the wall and floor simply run on: each
+  // plate's last columns, stretched (public/studio/day/edge-*.webp). Arabic
+  // stands Adham on the left, so the door station looks beyond that edge.
+  const wall = el('div', 'studio-stage-wall')
+  const wallImages = plates.map((id, i) => {
+    const img = el('img', 'studio-stage-plate')
+    img.alt = ''
+    img.decoding = 'async'
+    img.draggable = false
+    img.src = `/studio/day/edge-${id}.webp`
+    img.style.opacity = i === 0 ? '1' : '0'
+    wall.appendChild(img)
+    return img
+  })
   const night = el('div', 'studio-stage-night')
   const lamp = el('div', 'studio-stage-lamp')
   // Adham through the day (feature 006): one painted pose per station on
@@ -164,17 +180,18 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
   }
   // appendChild, not append(): the Workers types merge an HTMLRewriter
   // `Element.append` overload into the DOM one.
-  for (const node of [...images, night, lamp, ...figures.values()]) camera.appendChild(node)
+  // His monitor shows the project being read (createProjectScreen).
+  const screen = createProjectScreen(container)
+  for (const node of [...images, wall, ...(screen ? [screen.node] : []), night, lamp, ...figures.values()])
+    camera.appendChild(node)
   view.appendChild(camera)
   // The hero's paper scrim, mirrored here while the hero hands off.
   const stageScrim = el('div', 'hero-scrim studio-stage-scrim')
   stageScrim.style.opacity = '0'
   view.appendChild(stageScrim)
-  // Paper feathers over the painting's side edges while one is in view.
+  // A paper feather over the painting's left edge while it is in view.
   const edgeLeft = el('div', 'studio-edge studio-edge-left')
-  const edgeRight = el('div', 'studio-edge studio-edge-right')
   view.appendChild(edgeLeft)
-  view.appendChild(edgeRight)
   host.appendChild(view)
 
   // ---- Geometry (read once per refresh) ----------------------------------
@@ -191,14 +208,20 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
   const measure = () => {
     fw = view.clientWidth || window.innerWidth
     fh = view.clientHeight || window.innerHeight
-    poses = fullRoute.map((id) => responsiveCameraPose(STATIONS[id], fw, fh))
+    const dir = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'
+    poses = fullRoute.map((id) => responsiveCameraPose(STATIONS[id], fw, fh, dir))
     maxZoom = Math.max(...poses.map((pose) => pose.zoom))
     const bz = baseZoom(PAINTING.width, PAINTING.height, fw, fh, maxZoom)
     const base = coverBox(PAINTING.width, PAINTING.height, fw, fh, bz, 0.5, 0.5)
     baseW = base.w
     camera.style.width = `${base.w}px`
     camera.style.height = `${base.h}px`
+    // The room runs on under the footer: its links stand on the painted floor.
+    const tail =
+      document.body.getBoundingClientRect().bottom - container.getBoundingClientRect().bottom
+    host.style.setProperty('--stage-tail', `${Math.max(0, Math.ceil(tail))}px`)
     const scrollY = window.scrollY
+    screen?.measure(scrollY)
     windows = route.map((id) => {
       const vista = container.querySelector<HTMLElement>(`[data-station-vista="${id}"]`)
       if (!vista) return { start: Number.POSITIVE_INFINITY, end: Number.POSITIVE_INFINITY }
@@ -210,7 +233,7 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     // LCP plate — and its paint lands after the first input. With the desktop
     // hero handing off, it is opaque by the time the seam can show.
     hero?.measure()
-    fadeEnd = hero && fw >= 1024 ? 1 : Math.max(1, (windows[0]?.end ?? fh) * 0.8)
+    fadeEnd = hero && fw >= SPLIT_MIN_WIDTH ? 1 : Math.max(1, (windows[0]?.end ?? fh) * 0.8)
   }
 
   // ---- Frame (transform + opacity only) ----------------------------------
@@ -234,6 +257,7 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
   const hydratePoses = () => {
     if (posesHydrated) return
     posesHydrated = true
+    screen?.hydrate()
     for (const [id, layer] of [...figures.entries()]) {
       if (id === 'desk') continue
       hydrateFigure(layer, STATION_POSES[id], () => {
@@ -252,7 +276,16 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     // non-desk poses unrequested until the visitor actually scrolls (FR-011).
     if (window.scrollY > 0) hydratePoses()
     const pose = cameraAt(q, poses)
-    let box = coverBox(PAINTING.width, PAINTING.height, fw, fh, pose.zoom, pose.fx, pose.fy)
+    let box = coverBox(
+      PAINTING.width,
+      PAINTING.height,
+      fw,
+      fh,
+      pose.zoom,
+      pose.fx,
+      pose.fy,
+      fw >= SPLIT_MIN_WIDTH,
+    )
 
     const lampOn = isLampOn()
     const mix = plateMix(
@@ -294,6 +327,9 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     images.forEach((img, i) =>
       write(img, `plate-${i}`, 'opacity', (opacities[plates[i]] ?? 0).toFixed(3)),
     )
+    wallImages.forEach((img, i) =>
+      write(img, `wall-${i}`, 'opacity', (opacities[plates[i]] ?? 0).toFixed(3)),
+    )
     write(night, 'night', 'opacity', mix.overlay.toFixed(3))
     write(lamp, 'lamp-o', 'opacity', (level * 0.85).toFixed(3))
     write(
@@ -303,20 +339,15 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
       `translate(-50%,-50%) scale(${(0.18 + 0.82 * level).toFixed(4)})`,
     )
     for (const [id, layer] of figures) {
-      const weight = id === 'desk' ? presence : (figureWeights[id] ?? 0)
-      write(layer, `pose-${id}`, 'opacity', weight.toFixed(3))
+      showFigure(layer, id === 'desk' ? presence : (figureWeights[id] ?? 0))
     }
+    // The code on the hero's monitor leaves first; the project comes up once
+    // the camera has arrived.
+    screen?.render(window.scrollY + fh / 2, q >= SCREEN_ON)
     write(stageScrim, 'scrim', 'opacity', scrim.toFixed(3))
     const edges = edgeFeather(box, fw)
     write(edgeLeft, 'edge-l-o', 'opacity', edges.left.toFixed(3))
-    write(edgeLeft, 'edge-l-t', 'transform', `translate3d(${box.x.toFixed(2)}px,0,0)`)
-    write(edgeRight, 'edge-r-o', 'opacity', edges.right.toFixed(3))
-    write(
-      edgeRight,
-      'edge-r-t',
-      'transform',
-      `translate3d(${(box.x + box.w - EDGE_FEATHER).toFixed(2)}px,0,0)`,
-    )
+    write(edgeLeft, 'edge-l-t', 'transform', `translate3d(${(box.x - 1).toFixed(2)}px,0,0)`)
 
     const viewOpacity = clamp01(window.scrollY / fadeEnd)
     write(view, 'view', 'opacity', viewOpacity.toFixed(3))
@@ -404,6 +435,7 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     resizeObserver.disconnect()
     window.clearTimeout(refreshTimer)
     hero?.stop()
+    host.style.removeProperty('--stage-tail')
     view.remove()
     delete document.documentElement.dataset.studioFigure
   }
@@ -411,6 +443,72 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
 
 /** Below this (view opacity × strongest pose weight) the big figure counts as gone. */
 const FIGURE_SHOWN_THRESHOLD = 0.08
+
+/** Station progress from which the monitor shows the projects. */
+const SCREEN_ON = 0.9
+
+/** Shows or hides a figure layer; the timed dissolve is CSS (`[data-shown]`). */
+function showFigure(node: HTMLElement, weight: number): void {
+  const shown = weight >= 0.5 ? '1' : '0'
+  if (node.dataset.shown === shown) return
+  node.dataset.shown = shown
+  node.style.opacity = shown
+}
+
+/**
+ * The painted monitor on his desk shows the featured project in the middle of
+ * the viewport: the same covers the page lists (`[data-project-cover]`), laid
+ * over MONITOR_SCREEN. Decorative — the page beside it carries the content.
+ * Null when no project on the page has a cover.
+ */
+function createProjectScreen(container: HTMLElement) {
+  const covers = Array.from(container.querySelectorAll<HTMLImageElement>('img[data-project-cover]'))
+  if (covers.length === 0) return null
+  const node = el('div', 'studio-stage-screen')
+  node.style.setProperty('--scr-x', String(MONITOR_SCREEN.x))
+  node.style.setProperty('--scr-y', String(MONITOR_SCREEN.y))
+  node.style.setProperty('--scr-w', String(MONITOR_SCREEN.w))
+  node.style.setProperty('--scr-h', String(MONITOR_SCREEN.h))
+  let centres: number[] = []
+  let frames: HTMLImageElement[] = []
+  let shown = -1
+  return {
+    node,
+    measure(scrollY: number) {
+      centres = covers.map((cover) => {
+        const rect = cover.getBoundingClientRect()
+        return rect.top + scrollY + rect.height / 2
+      })
+    },
+    hydrate() {
+      if (frames.length) return
+      frames = covers.map((cover) => {
+        const img = el('img', 'studio-stage-screen-cover')
+        img.alt = ''
+        img.decoding = 'async'
+        img.draggable = false
+        img.src = cover.currentSrc || cover.src
+        node.appendChild(img)
+        return img
+      })
+    },
+    render(middle: number, on: boolean) {
+      let next = -1
+      if (on && frames.length) {
+        next = 0
+        for (let i = 1; i < centres.length; i++) {
+          if (Math.abs(centres[i] - middle) < Math.abs(centres[next] - middle)) next = i
+        }
+      }
+      if (next === shown) return
+      shown = next
+      node.dataset.on = next >= 0 ? '1' : '0'
+      frames.forEach((img, i) => {
+        img.dataset.on = i === next ? '1' : '0'
+      })
+    },
+  }
+}
 
 /** Adham's figure for the stage camera — same markup and classes as StudioFigure (StudioHeroArt.tsx). */
 function buildFigure(pose: StationPose = STATION_POSES.desk, defer = false): HTMLElement {
@@ -577,7 +675,8 @@ function createHeroHandoff(
       node.style.removeProperty('opacity')
       node.style.removeProperty('transform')
     }
-    if (nextLayer) nextLayer.style.opacity = '0'
+    if (figure) delete figure.dataset.shown
+    if (nextLayer) showFigure(nextLayer, 0)
     last.clear()
     delete root.dataset.heroHandoff
     active = false
@@ -601,7 +700,7 @@ function createHeroHandoff(
       if (nextLayer && nextPose) hydrateFigure(nextLayer, nextPose)
     },
     render(stage, lampOn) {
-      if (window.innerWidth < 1024) {
+      if (window.innerWidth < SPLIT_MIN_WIDTH) {
         if (active) reset()
         return null
       }
@@ -657,11 +756,9 @@ function createHeroHandoff(
       const level = lerp(lampOn ? 1 : 0, stage.lamp, h)
       set(lamp, 'opacity', (level * 0.85).toFixed(3))
       set(lamp, 'transform', `translate(-50%,-50%) scale(${(0.18 + 0.82 * level).toFixed(4)})`)
-      const presence = lerp(1, stage.presence, h)
-      set(figure, 'opacity', presence.toFixed(3))
-      if (nextLayer && nextPose) {
-        set(nextLayer, 'opacity', (stage.poses?.[nextPose.station] ?? 0).toFixed(3))
-      }
+      const presence = stage.presence
+      if (figure) showFigure(figure, presence)
+      if (nextLayer && nextPose) showFigure(nextLayer, stage.poses?.[nextPose.station] ?? 0)
 
       // The opening shot's own layers leave; the copy lifts away.
       const scrim = 1 - h

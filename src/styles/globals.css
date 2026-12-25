@@ -1504,14 +1504,284 @@
   }
 
   [data-studio-day] [data-station][data-reveal] {
-    border-top-color: transparent;
+    border-top: 0;
     padding-block-start: 0.75rem;
+  }
+
+  .station-section {
+    inline-size: 100%;
+    max-inline-size: 46rem;
+    margin-inline: auto;
+  }
+
+  /* The page's display voice, a step under the hero's. */
+  .station-heading {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.75rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.028em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  .station-heading:lang(ar) {
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+
+  .station-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: color-mix(in srgb, var(--accent) 38%, transparent);
+    text-underline-offset: 0.35em;
+    transition: text-decoration-color 160ms ease;
+  }
+
+  /* Featured work: large prints; the title's link covers the whole print. */
+  .project-print {
+    position: relative;
+  }
+
+  .project-print-cover {
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    border-radius: 0.75rem;
+    background-color: color-mix(in srgb, var(--khaki) 30%, var(--bg));
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--ink-line) 14%, transparent),
+      0 26px 44px -30px color-mix(in srgb, #1e140a 60%, transparent);
+  }
+
+  .project-print-cover img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transition: scale 700ms var(--ease-out-quint);
+  }
+
+  .project-print-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  .project-print-title a {
+    color: inherit;
+  }
+
+  .project-print-title:lang(ar) {
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+
+  .project-print-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 0.75rem;
+  }
+
+  .project-print-title a:focus-visible {
+    outline: none;
+  }
+
+  .project-print:has(a:focus-visible) {
+    outline: 3px solid var(--accent);
+    outline-offset: 8px;
+    border-radius: 0.75rem;
+  }
+
+  .project-print-cta {
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: color-mix(in srgb, var(--accent) 38%, transparent);
+    text-underline-offset: 0.35em;
+    transition: text-decoration-color 160ms ease;
+  }
+
+  /* Skills, set large like titles on a shelf. */
+  .skill-title {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.15rem + 1.45vw, 2.25rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.012em;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.22em;
+    transition:
+      color 160ms ease,
+      text-decoration-color 160ms ease;
+  }
+
+  /* Offers: a list that opens on demand (native <details>). */
+  .offer {
+    interpolate-size: allow-keywords;
+  }
+
+  .offer-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-block-size: 4.5rem;
+    padding-block: 1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .offer-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .offer-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 1.15rem + 0.95vw, 1.875rem);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--ink);
+    transition: color 160ms ease;
+  }
+
+  .offer-sign {
+    flex: none;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    color: var(--accent);
+    transition: rotate 260ms var(--ease-out-quint);
+  }
+
+  .offer[open] .offer-sign {
+    rotate: 45deg;
+  }
+
+  /* The illustrated story: two framed panels, hung side by side. */
+  .story-frames {
+    display: block;
+    margin-block-start: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .story-frames-art {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(0.75rem, 2vw, 1.25rem);
+  }
+
+  .story-frames-art img {
+    inline-size: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border: 0.45rem solid #8a6242;
+    border-radius: 0.2rem;
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.3),
+      0 18px 26px -18px color-mix(in srgb, #1e140a 70%, transparent);
+    transition: translate 420ms var(--ease-out-quint);
+  }
+
+  /* The closing shot. */
+  .finale-heading {
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 1.8rem + 7.4vw, 8rem);
+    font-weight: 600;
+    line-height: 0.94;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  .finale-heading:lang(ar) {
+    line-height: 1.15;
+    letter-spacing: 0;
+  }
+
+  .finale-email {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 1rem + 1.1vw, 1.875rem);
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-color: color-mix(in srgb, var(--accent) 38%, transparent);
+    text-underline-offset: 0.28em;
+    transition: text-decoration-color 160ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .station-link:hover,
+    .group:hover .station-link,
+    .project-print:hover .project-print-cta,
+    .finale-email:hover {
+      text-decoration-color: currentcolor;
+    }
+
+    .skill-title:hover {
+      color: var(--accent);
+      text-decoration-color: currentcolor;
+    }
+
+    .offer-summary:hover .offer-title {
+      color: var(--accent);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .project-print:hover .project-print-cover img {
+      scale: 1.025;
+    }
+
+    .story-frames:hover img {
+      translate: 0 -5px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .offer::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        block-size 320ms var(--ease-out-quint),
+        opacity 220ms ease,
+        content-visibility 320ms allow-discrete;
+    }
+
+    .offer[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .offer-sign {
+      transition: none;
+    }
   }
 
   .station-vista {
     position: relative;
     inline-size: 100%;
-    max-inline-size: 60rem;
+    max-inline-size: 46rem;
     margin-inline: auto;
     block-size: clamp(6.5rem, 26vw, 8.5rem);
   }
@@ -1756,28 +2026,40 @@
    * appearance script, so JS-off and reduced-motion visitors keep the static
    * vignette bands). Each vista becomes an open window onto the stage behind
    * the page; its framed still only shows when the stage cannot run
-   * (`data-studio-stage="static"`). While the stage is live, every station
-   * section sits on its own paper sheet (spread shadows: no layout change)
-   * so text contrast never depends on the art.
+   * (`data-studio-stage="static"`).
+   *
+   * The copy never sits in a box: each section lies on a wash of paper
+   * (`::before`) that dissolves into the room above, below and — from 1024px,
+   * where Adham stands beside it — at its inline-end edge. The wash is solid
+   * under every line of text, so contrast never depends on the art, and it
+   * scrolls with its section: between two sections the room opens up whole.
    */
   @media (prefers-reduced-motion: no-preference) {
     html[data-js] .studio-home-flow {
       padding-block-start: 1.5rem;
+      /* The paper washes reach the window's edges, never past them. */
+      overflow-x: clip;
     }
 
+    html[data-js] .studio-day,
     html[data-js] .station-group {
       gap: 0;
     }
 
     /* The stage bleeds over <main>'s inline padding (px-4 / sm:px-6) so the
        painting reaches the viewport edges. */
+    html[data-js] .studio-day {
+      --flow-pad: 1rem;
+      --wash-fade: 5rem;
+    }
+
     html[data-js] .studio-stage {
-      inset-inline: -1rem;
+      inset-inline: calc(-1 * var(--flow-pad));
     }
 
     html[data-js] .station-vista {
       max-inline-size: none;
-      block-size: clamp(16rem, 48svh, 28rem);
+      block-size: clamp(20rem, 62svh, 34rem);
     }
 
     html[data-js] .station-vista-frame {
@@ -1794,26 +2076,40 @@
       opacity: 1;
     }
 
-    html[data-js] [data-studio-day] [data-station][data-reveal] {
-      --sheet-pad: 0.75rem;
-      padding-block-start: clamp(1.5rem, 3.8vw, 3rem);
-      border-radius: 0.5rem;
-      transition:
-        background-color 900ms var(--ease-out-quint),
-        box-shadow 900ms var(--ease-out-quint);
+    html[data-js] [data-studio-day] .station-section {
+      position: relative;
+      isolation: isolate;
+      padding-block: 0 1rem;
+    }
+
+    html[data-js] [data-studio-day] .station-section::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+      inset-block: calc(-1 * var(--wash-fade));
+      inset-inline: calc(50% - 50vw);
+      background-color: var(--bg);
+      mask-image: linear-gradient(
+        to bottom,
+        transparent,
+        rgb(0 0 0 / 0.08) calc(var(--wash-fade) * 0.2),
+        rgb(0 0 0 / 0.3) calc(var(--wash-fade) * 0.4),
+        rgb(0 0 0 / 0.72) calc(var(--wash-fade) * 0.64),
+        rgb(0 0 0 / 0.95) calc(var(--wash-fade) * 0.84),
+        #000 calc(var(--wash-fade) * 0.97),
+        #000 calc(100% - var(--wash-fade) * 0.97),
+        rgb(0 0 0 / 0.95) calc(100% - var(--wash-fade) * 0.84),
+        rgb(0 0 0 / 0.72) calc(100% - var(--wash-fade) * 0.64),
+        rgb(0 0 0 / 0.3) calc(100% - var(--wash-fade) * 0.4),
+        rgb(0 0 0 / 0.08) calc(100% - var(--wash-fade) * 0.2),
+        transparent
+      );
     }
 
     @media (min-width: 640px) {
-      html[data-js] .studio-stage {
-        inset-inline: -1.5rem;
-      }
-
-      html[data-js] .station-vista {
-        block-size: clamp(18rem, 56svh, 34rem);
-      }
-
-      html[data-js] [data-studio-day] [data-station][data-reveal] {
-        --sheet-pad: clamp(1.5rem, 2.6vw, 2.5rem);
+      html[data-js] .studio-day {
+        --flow-pad: 1.5rem;
       }
     }
 
@@ -1824,26 +2120,67 @@
         padding-block-start: 0;
       }
 
+      html[data-js] .studio-day {
+        /* The hero copy's inline-start line, kept down the whole page. */
+        --copy-start: clamp(1.5rem, 5.5vw, 6.5rem);
+        --copy-end: 48vw;
+        --wash-fade: 13rem;
+      }
+
+      html[data-js] .studio-stage {
+        mask-image: linear-gradient(#000, #000);
+      }
+
       html[data-js] .station-vista {
         block-size: clamp(20rem, 64svh, 42rem);
       }
-    }
 
-    html[data-js][data-studio-stage='live'] [data-studio-day] [data-station][data-reveal] {
-      background-color: var(--bg);
-      box-shadow:
-        0 0 0 var(--sheet-pad) var(--bg),
-        0 0 0 calc(var(--sheet-pad) + 1px) color-mix(in srgb, var(--ink-line) 12%, transparent),
-        0 28px 56px calc(var(--sheet-pad) - 28px) color-mix(in srgb, #1e140a 26%, transparent);
-    }
+      html[data-js]:not([data-studio-stage='static']) [data-studio-day] .station-section {
+        max-inline-size: none;
+        inline-size: calc(var(--copy-end) - var(--copy-start));
+        margin-inline: calc(var(--copy-start) - var(--flow-pad)) 0;
+      }
 
-    html[data-js][data-studio-stage='live'][data-appearance='night']
-      [data-studio-day]
-      [data-station][data-reveal] {
-      box-shadow:
-        0 0 0 var(--sheet-pad) var(--bg),
-        0 0 0 calc(var(--sheet-pad) + 1px) color-mix(in srgb, var(--ink) 12%, transparent),
-        0 28px 56px calc(var(--sheet-pad) - 28px) color-mix(in srgb, #000000 50%, transparent);
+      html[data-js]:not([data-studio-stage='static']) [data-studio-day] .station-section::before {
+        --to: right;
+        inset-inline: calc(-1 * var(--copy-start)) auto;
+        inline-size: 64vw;
+        background-color: transparent;
+        background-image: linear-gradient(
+          to var(--to),
+          var(--bg) 78%,
+          color-mix(in srgb, var(--bg) 84%, transparent) 83%,
+          color-mix(in srgb, var(--bg) 52%, transparent) 88.5%,
+          color-mix(in srgb, var(--bg) 20%, transparent) 94%,
+          transparent
+        );
+      }
+
+      html[data-js][dir='rtl']:not([data-studio-stage='static'])
+        [data-studio-day]
+        .station-section::before {
+        --to: left;
+      }
+
+      /* Home's footer keeps to the copy's column, on the painted floor. */
+      html[data-js]:not([data-studio-stage='static']) main:has(.studio-day) ~ footer {
+        max-inline-size: none;
+        padding-inline: clamp(1.5rem, 5.5vw, 6.5rem) 52vw;
+      }
+
+      html[data-js]:not([data-studio-stage='static']) main:has(.studio-day) ~ footer > div,
+      html[data-js]:not([data-studio-stage='static']) main:has(.studio-day) ~ footer > div > * {
+        align-items: flex-start;
+        justify-content: flex-start;
+      }
+
+      html[data-js] [data-studio-day] .station-finale {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        min-block-size: 62svh;
+      }
     }
   }
 
@@ -1857,12 +2194,15 @@
   .studio-stage {
     position: absolute;
     inset: 0;
+    /* On under the footer (`--stage-tail`, measured by the runtime). */
+    inset-block-end: calc(-1 * var(--stage-tail, 0px));
     z-index: -1;
     pointer-events: none;
-    /* The mask clips the FIXED view to the stations (fixed descendants are
-       masked too) and feathers its bottom into the real wall. No top
-       feather: the hero's camera hands off straight into the stage there. */
-    mask-image: linear-gradient(to bottom, #000, #000 calc(100% - 26vh), transparent);
+    /* The mask clips the FIXED view to this box (fixed descendants are masked
+       too). On phones the room rises out of the hero's paper; from 1024px the
+       hero's camera hands off straight into it, so there is no feather. The
+       floor runs to the end of the page. */
+    mask-image: linear-gradient(to bottom, transparent, #000 7rem);
   }
 
   .studio-stage-view {
@@ -1891,8 +2231,68 @@
     user-select: none;
   }
 
+  .studio-stage-wall {
+    position: absolute;
+    inset-block: 0;
+    left: 98%; /* logical-css-ignore: the painting is physical, never mirrored */
+    inline-size: 75%;
+    /* Melts into the painting's own last strip of wall. */
+    mask-image: linear-gradient(to right, transparent, #000 2.6%); /* logical-css-ignore: physical painting edge */
+  }
+
   .studio-stage-night {
     opacity: 0;
+  }
+
+  /* The project being read, on his monitor (createProjectScreen). */
+  .studio-stage-screen {
+    position: absolute;
+    top: calc(var(--scr-y) * 100%);
+    left: calc(var(--scr-x) * 100%); /* logical-css-ignore: the painting is physical, never mirrored */
+    width: calc(var(--scr-w) * 100%);
+    height: calc(var(--scr-h) * 100%);
+    overflow: hidden;
+    border-radius: 0.6%;
+    opacity: 0;
+    transition: opacity 500ms var(--ease-out-quint);
+  }
+
+  .studio-stage-screen[data-on='1'] {
+    opacity: 1;
+  }
+
+  .studio-stage-screen-cover {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 420ms var(--ease-out-quint);
+  }
+
+  .studio-stage-screen-cover[data-on='1'] {
+    opacity: 1;
+  }
+
+  /* Glass over the picture, so it reads as a lit screen in the painting. */
+  .studio-stage-screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(118deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0) 38%);
+    box-shadow: inset 0 0 0.6em rgb(16 22 40 / 0.45);
+  }
+
+  /* A pose change is a state, not a scrub: the one leaving goes first, the
+     next one follows — short enough that nobody meets a half-faded figure. */
+  :is(.studio-figure, [data-depth='figure'])[data-shown] {
+    transition: opacity 220ms ease-out;
+  }
+
+  :is(.studio-figure, [data-depth='figure'])[data-shown='1'] {
+    transition: opacity 420ms var(--ease-out-quint) 160ms;
   }
 
   /* Adham breathes, barely (feature 006 US4): decoration only — the visitor's
@@ -1930,7 +2330,7 @@
     position: absolute;
     inset-block: 0;
     left: 0; /* logical-css-ignore: physical painting edge, never mirrored */
-    inline-size: 160px; /* = EDGE_FEATHER (src/lib/studio-day.ts) */
+    inline-size: 280px; /* = EDGE_FEATHER (src/lib/studio-day.ts) */
     opacity: 0;
     pointer-events: none;
     will-change: transform, opacity;

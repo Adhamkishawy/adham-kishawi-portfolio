@@ -31,9 +31,9 @@ export default function StoryTeaserBand({
       aria-labelledby="story-teaser-heading"
       data-reveal
       data-station={station}
-      className="mx-auto w-full max-w-[60rem]"
+      className="station-section"
     >
-      <div className="grid items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
+      <div className="grid items-center gap-8">
         {/* Start side: editorial story hook + direct link to /about#studio-story */}
         <div className="flex flex-col items-start text-start wrap-anywhere">
           <span
