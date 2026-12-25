@@ -35,6 +35,8 @@ export interface MascotWarpCanvasHandle {
 type MascotWarpCanvasProps = {
   onPoseLoaded?: (id: MascotPoseId) => void
   onContextUnavailable?: () => void
+  /** He is not on screen: load only the first poses until he is. */
+  resting?: boolean
 }
 
 const POSE_IDS = Object.keys(MASCOT_POSES) as MascotPoseId[]
@@ -111,7 +113,7 @@ const WARM_ORDER: readonly MascotPoseId[] = ['idle', ...POSE_IDS.filter((id) => 
  * so this canvas never flips on its own and both modes render identically.
  */
 const MascotWarpCanvas = forwardRef<MascotWarpCanvasHandle, MascotWarpCanvasProps>(
-  function MascotWarpCanvas({ onPoseLoaded, onContextUnavailable }, ref) {
+  function MascotWarpCanvas({ onPoseLoaded, onContextUnavailable, resting = false }, ref) {
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const ctxRef = useRef<CanvasRenderingContext2D | null>(null)
     const imagesRef = useRef(new Map<MascotPoseId, HTMLImageElement>())
@@ -127,6 +129,15 @@ const MascotWarpCanvas = forwardRef<MascotWarpCanvasHandle, MascotWarpCanvasProp
     useEffect(() => {
       onContextUnavailableRef.current = onContextUnavailable
     }, [onContextUnavailable])
+
+    // While the big painted Adham is on screen the small one is not: his other
+    // poses and actions (about 600 KB) wait until he is actually needed.
+    const restingRef = useRef(resting)
+    const warmRestRef = useRef<(() => void) | null>(null)
+    useEffect(() => {
+      restingRef.current = resting
+      if (!resting) warmRestRef.current?.()
+    }, [resting])
 
     // Each mount tracks which cached images it has already reported.
     const reportedRef = useRef(new Set<MascotPoseId>())
@@ -197,10 +208,13 @@ const MascotWarpCanvas = forwardRef<MascotWarpCanvasHandle, MascotWarpCanvasProp
       }
       // Preload `idle` first, then lazily warm the remaining 25 poses once it
       // settles — `onPoseLoaded` keeps the dock's glow gating working.
-      let warmedRest = false
       const warmRest = () => {
-        if (warmedRest || !mountedRef.current) return
-        warmedRest = true
+        if (!mountedRef.current) return
+        if (restingRef.current) {
+          warmRestRef.current = warmRest
+          return
+        }
+        warmRestRef.current = null
         for (const id of WARM_ORDER) {
           if (id !== 'idle') startPoseLoad(id)
         }
@@ -234,6 +248,7 @@ const MascotWarpCanvas = forwardRef<MascotWarpCanvasHandle, MascotWarpCanvasProp
       return () => {
         window.removeEventListener('resize', onResize)
         mountedRef.current = false
+        warmRestRef.current = null
         // The decoded images stay in the module cache for the next mount.
         images.clear()
         reported.clear()

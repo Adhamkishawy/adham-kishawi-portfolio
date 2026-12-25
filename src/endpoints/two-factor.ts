@@ -243,7 +243,7 @@ const verifyHandler: PayloadHandler = async (req) => {
   })
   if (!result.ok) {
     await logAuthEvent(req, 'login-failed-code')
-    await registerFailedCodeAttempt(req, user.id)
+    await registerFailedCodeAttempt(req, user.id, user.twoFactor.lastUsedStep)
     return jsonError(401, MESSAGES.wrongCode)
   }
   // Success: clear the shared counter with a direct atomic UPDATE — simple columns

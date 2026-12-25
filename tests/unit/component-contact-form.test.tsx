@@ -27,6 +27,7 @@ const labels: ContactFormLabels = {
   counterTemplate: '{count} / {max}',
   submit: 'Send',
   submitting: 'Sending…',
+  errors: { name: 'L-name', email: 'L-email', company: 'L-co', intent: 'L-intent', message: 'L-msg' },
   states: {
     success: 'Sent!',
     successWhatsapp: 'Or ping me:',
@@ -130,25 +131,52 @@ describe('ContactForm', () => {
     expect(Object.fromEntries(data)).toMatchObject({ name: 'Sara', intent: 'hiring', locale: 'en', website: '' })
   })
 
-  it('resets Turnstile after a failed verification', async () => {
+  it('names missing fields without sending, and focuses the first', async () => {
     await mount()
-    fill()
-    await submit({ ok: false, code: 'VERIFICATION_FAILED' })
-    expect(screen.getByRole('alert').textContent).toBe('Verify failed')
-    expect(turnstile.reset).toHaveBeenCalledWith('w1')
+    type('Name', 'Sara')
+    type('Email', 'nope')
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+    })
+    expect(submitContactMessage).not.toHaveBeenCalled()
+    expect(screen.getAllByRole('alert').map((alert) => alert.textContent)).toEqual([
+      'L-email',
+      'L-intent',
+      'L-msg',
+    ])
+    expect(document.activeElement).toBe(field('Email'))
+    type('Email', 'sara@example.com')
+    expect(screen.queryByText('L-email')).toBeNull()
   })
 
+  it.each(['VERIFICATION_FAILED', 'VALIDATION', 'RATE_LIMITED', 'SERVICE_UNAVAILABLE'] as const)(
+    'asks for a fresh Turnstile token after %s',
+    async (code) => {
+      await mount()
+      expect(turnstile.reset).not.toHaveBeenCalled()
+      fill()
+      await submit({ ok: false, code })
+      expect(turnstile.reset).toHaveBeenCalledWith('w1')
+    },
+  )
+
   it.each([
-    [{ ok: false, code: 'RATE_LIMITED', retryAt: '10:00' }, 'Try after 10:00'],
+    [
+      { ok: false, code: 'RATE_LIMITED', retryAt: new Date(2026, 11, 12, 10, 0).toISOString() },
+      'Try after 10:00',
+    ],
+    [{ ok: false, code: 'VERIFICATION_FAILED' }, 'Verify failed'],
     [{ ok: false, code: 'SERVICE_UNAVAILABLE' }, 'Unavailable'],
   ] as const)('announces %o', async (result, text) => {
     await mount()
+    fill()
     await submit(result)
     expect(screen.getByRole('alert').textContent).toBe(text)
   })
 
   it('disables the button while sending, then replaces the form on success', async () => {
     await mount()
+    fill()
     let resolve!: (value: ContactActionResult) => void
     vi.mocked(submitContactMessage).mockReturnValueOnce(new Promise((r) => (resolve = r)))
     await act(async () => {
@@ -163,6 +191,7 @@ describe('ContactForm', () => {
 
   it('offers WhatsApp when the email was not delivered', async () => {
     await mount()
+    fill()
     await submit({ ok: true, deliveryStatus: 'not_delivered', whatsappHref: 'https://wa.me/1' })
     expect(screen.getByRole('link', { name: 'WhatsApp' }).getAttribute('href')).toBe('https://wa.me/1')
   })

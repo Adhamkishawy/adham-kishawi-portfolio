@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  bucketIso,
+  CONTACT_RATE_LIMIT_BUCKET_MS,
   CONTACT_RATE_LIMIT_MAX,
   CONTACT_RATE_LIMIT_WINDOW_MS,
   computeVisitorHash,
   decideWindow,
   evaluateWindow,
-  hourBucketIso,
   type RateLimitRow,
 } from '@/lib/contact/rate-limit'
 
@@ -46,11 +47,13 @@ describe('decideWindow', () => {
     expect(decideWindow([row(40, 3), row(20, 3)], NOW).allowed).toBe(false)
   })
 
-  it('names the retry time as the oldest contributing row + one hour', () => {
+  it('names the retry time as one hour after the oldest contributing bucket ends', () => {
     const oldest = row(45, 6)
     const decision = decideWindow([oldest], NOW)
     if (!decision.allowed) {
-      expect(decision.retryAtMs).toBe(Date.parse(oldest.window_start) + HOUR)
+      expect(decision.retryAtMs).toBe(
+        Date.parse(oldest.window_start) + HOUR + CONTACT_RATE_LIMIT_BUCKET_MS,
+      )
       expect(decision.retryAtMs).toBeGreaterThan(NOW)
     } else {
       throw new Error('expected the window to be blocked')
@@ -62,12 +65,19 @@ describe('decideWindow', () => {
   })
 })
 
-describe('hourBucketIso', () => {
-  it('floors to the hour boundary in UTC', () => {
-    expect(hourBucketIso(NOW)).toBe('2026-12-12T12:00:00.000Z')
-    expect(hourBucketIso(Date.parse('2026-12-12T12:59:59.999Z'))).toBe(
-      '2026-12-12T12:00:00.000Z',
-    )
+describe('bucketIso', () => {
+  it('floors to the five-minute boundary in UTC', () => {
+    expect(bucketIso(NOW)).toBe('2026-12-12T12:30:00.000Z')
+    expect(bucketIso(Date.parse('2026-12-12T12:59:59.999Z'))).toBe('2026-12-12T12:55:00.000Z')
+  })
+
+  it('still remembers six sends from 10:59 two minutes later', () => {
+    const sent = Date.parse('2026-12-12T10:59:00.000Z')
+    const rows = [{ window_start: bucketIso(sent), count: CONTACT_RATE_LIMIT_MAX }]
+    expect(decideWindow(rows, sent + 2 * 60_000).allowed).toBe(false)
+    // Never forgotten early: the hour is counted from the bucket's last minute.
+    expect(decideWindow(rows, sent + 59 * 60_000).allowed).toBe(false)
+    expect(decideWindow(rows, sent + HOUR + CONTACT_RATE_LIMIT_BUCKET_MS).allowed).toBe(true)
   })
 })
 

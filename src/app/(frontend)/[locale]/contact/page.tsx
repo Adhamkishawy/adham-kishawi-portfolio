@@ -90,6 +90,13 @@ export default async function ContactPage({ params, searchParams }: ContactPageP
     counterTemplate: t('counter'),
     submit: t('submit'),
     submitting: t('submitting'),
+    errors: {
+      name: tContact('errors.name'),
+      email: tContact('errors.email'),
+      company: tContact('errors.company'),
+      intent: tContact('errors.intent'),
+      message: tContact('errors.message'),
+    },
     states: {
       success: tStates('success'),
       successWhatsapp: tStates('successWhatsapp'),

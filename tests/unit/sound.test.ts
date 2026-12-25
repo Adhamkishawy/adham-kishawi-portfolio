@@ -202,6 +202,35 @@ describe('008 sound engine', () => {
     expect(contexts).toHaveLength(1)
   })
 
+  it('keeps listening until a touch really starts the audio', async () => {
+    const { contexts } = installFakeAudio()
+    const sound = await import('@/lib/sound')
+    sound.writeSoundOn(true)
+    sound.armSoundOnFirstGesture()
+    // The finger goes down: the browser does not count it as a gesture yet.
+    const listeners: (() => void)[] = []
+    const Fake = window.AudioContext as unknown as { prototype: Record<string, unknown> }
+    Fake.prototype.addEventListener = (_type: string, listener: () => void) => listeners.push(listener)
+    const Original = window.AudioContext
+    vi.stubGlobal(
+      'AudioContext',
+      class extends (Original as unknown as { new (): { resume: unknown } }) {
+        constructor() {
+          super()
+          this.resume = vi.fn(async () => {})
+        }
+      },
+    )
+    window.dispatchEvent(new Event('pointerdown'))
+    expect(contexts[0]!.state).toBe('suspended')
+    window.dispatchEvent(new Event('pointerup'))
+    expect(contexts[0]!.resume).toHaveBeenCalledTimes(2)
+    contexts[0]!.state = 'running'
+    listeners.forEach((listener) => listener())
+    window.dispatchEvent(new Event('pointerup'))
+    expect(contexts[0]!.resume).toHaveBeenCalledTimes(2)
+  })
+
   it('the disarm function removes the gesture listeners', async () => {
     const { contexts } = installFakeAudio()
     const sound = await import('@/lib/sound')
@@ -237,6 +266,10 @@ describe('008 sound engine', () => {
     await vi.waitFor(() => expect(sources).toHaveLength(2))
     expect(fetchMock).toHaveBeenCalledOnce() // cached
     expect(sources[0]!.stop).toHaveBeenCalledOnce() // never two lines at once
+    // A hidden tab goes quiet in the middle of the line.
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(sources[1]!.stop).toHaveBeenCalledOnce()
     expect(() => sources[1]!.onended?.()).not.toThrow()
   })
 

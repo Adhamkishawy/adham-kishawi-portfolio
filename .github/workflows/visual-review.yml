@@ -1,0 +1,58 @@
+# Temporary, this branch only: photographs every page for the visual review.
+name: Visual review
+on:
+  push:
+    branches: [feat/visual-review]
+permissions:
+  contents: read
+concurrency:
+  group: visual-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  WRANGLER_SEND_METRICS: 'false'
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        cell:
+          - desk-en-day 1440x900 light en
+          - desk-ar-night 1440x900 dark ar
+          - phone-en-day 390x844m light en
+          - phone-ar-night 390x844m dark ar
+          - tablet-ar-day 820x1180m light ar
+          - laptop-en-night 1024x768 dark en
+          - wide-ar-day 1920x1080 light ar
+          - reduced-en 1440x900 light en reduced
+          - nojs-en 1440x900 light en nojs
+          - print-en 794x1123 light en print
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: bash scripts/ci-env.sh
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm seed && pnpm seed:starter
+      - name: Shoot
+        run: |
+          pnpm dev --port 3100 > dev.log 2>&1 &
+          for i in $(seq 90); do curl -sf -o /dev/null http://localhost:3100/en && break; sleep 2; done
+          cp .github/visual/shoot.mjs ./shoot.tmp.mjs
+          node shoot.tmp.mjs ${{ matrix.cell }}
+      - if: always()
+        run: echo "KEY=$(echo '${{ matrix.cell }}' | cut -d' ' -f1)" >> "$GITHUB_ENV"
+      - if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: shots-${{ env.KEY }}
+          path: |
+            shots/
+            dev.log
+          retention-days: 3

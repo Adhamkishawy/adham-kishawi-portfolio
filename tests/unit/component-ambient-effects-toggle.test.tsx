@@ -53,6 +53,9 @@ describe('AmbientEffectsToggle', () => {
   it('renders nothing when the dashboard says off', () => {
     renderIntl(<AmbientEffectsToggle label="Ambient motion" ambientEffects="off" />)
     expect(screen.queryByRole('button')).toBeNull()
+    // No control, no motion: the CSS loops rest too (WCAG 2.2.2).
+    expect(document.documentElement.dataset.ambientPaused).toBe('true')
+    expect(window.localStorage.getItem('ambient-effects')).toBeNull()
   })
 
   it('renders nothing under reduced motion', async () => {

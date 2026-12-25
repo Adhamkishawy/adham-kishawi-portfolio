@@ -80,13 +80,15 @@ export default function AmbientEffectsToggle({
     () => false,
   )
 
-  // Hydration anchor (mirrors LampSwitch's initAppearance effect): reflect the
-  // stored preference onto <html data-ambient-paused> so a returning paused
-  // visitor is marked from the first mounted view, before any new toggle.
-  // Only touches the external DOM system — React re-reads snapshots above.
+  // Reflect the effective state onto <html data-ambient-paused>, which every
+  // CSS loop obeys. A returning paused visitor is marked from the first mounted
+  // view; and where this control is not offered (dashboard `off`, a low-power
+  // device) the loops rest too, so nothing ever moves without a way to stop it
+  // (WCAG 2.2.2). Only touches the external DOM system.
+  const resting = paused || suppressed || ambientEffects === 'off'
   useEffect(() => {
-    applyAmbientPausedToDom(readStoredAmbientPaused())
-  }, [])
+    applyAmbientPausedToDom(resting)
+  }, [resting])
 
   // The dial's glyph mirrors the ACTIVE SEASON (set server-side on
   // <html data-season>), so the weather the visitor pauses is the weather

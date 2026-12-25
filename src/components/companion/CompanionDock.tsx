@@ -156,6 +156,8 @@ const FIXED_DT = 1 / 60
 const PARTICLE_BASE_PX = 16
 const STRIDE_PX = 82
 const MAX_PARTICLES = 16
+/** How often a focused control is checked against him while it stays focused. */
+const FOCUS_RECHECK_MS = 400
 const PARTICLE_SLOTS = Array.from({ length: MAX_PARTICLES }, (_, i) => i)
 
 // 007b batch 17 acting beats: true snappy on-twos film pacing across every
@@ -1816,9 +1818,13 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     }
   }
 
-  // Focus-avoidance (ignore focus inside mascot trigger, quick menu, or unmounted body fallback)
+  // Focus-avoidance (ignore focus inside mascot trigger, quick menu, or unmounted body fallback).
+  // The focused control can also meet him later, by scrolling or because he walks:
+  // while something is focused the check repeats, and it costs nothing otherwise.
   useEffect(() => {
+    let again = 0
     const onFocus = () => {
+      window.clearTimeout(again)
       const active = document.activeElement
       const host = livingDesktop ? actorElRef.current : cornerDockRef.current
       if (
@@ -1839,10 +1845,12 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         return
       }
       setFocusAvoid(rectsOverlap(focusRect, hostRect, 14))
+      again = window.setTimeout(onFocus, FOCUS_RECHECK_MS)
     }
     document.addEventListener('focusin', onFocus)
     document.addEventListener('focusout', onFocus)
     return () => {
+      window.clearTimeout(again)
       document.removeEventListener('focusin', onFocus)
       document.removeEventListener('focusout', onFocus)
     }
@@ -1866,11 +1874,18 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     prevDialogRef.current = dialog
   }, [dialog, tour.greeting, voiceLocale])
 
-  // Reaction bubbles (thrown, dust-off, night yawn, shades) are spoken too.
+  // Reaction bubbles (thrown, dust-off, night yawn, shades) are spoken too, once
+  // each, and only while the bubble can be read: never a voice without its words.
+  const bubbleShown =
+    livingDesktop && !awayForBigFigure && dialog === 'closed' && !menuPos ? bubble : null
+  const spokenRef = useRef<string | null>(null)
   useEffect(() => {
-    const id = voiceLineFor(bubble, voiceLocale)
+    if (!bubble) spokenRef.current = null
+    if (!bubbleShown || spokenRef.current === bubbleShown) return
+    spokenRef.current = bubbleShown
+    const id = voiceLineFor(bubbleShown, voiceLocale)
     if (id) playVoiceLine(id, voiceLocale)
-  }, [bubble, voiceLocale])
+  }, [bubble, bubbleShown, voiceLocale])
 
   const prevActivityRef = useRef(activity)
   useEffect(() => {
@@ -2178,6 +2193,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   const renderSpriteWarp = () => (
     <span ref={spriteBoxRef} dir="ltr" aria-hidden="true" className="mascot-sprite-box">
       <MascotWarpCanvas
+                  resting={awayForBigFigure}
         ref={warpCanvasRef}
         onPoseLoaded={markPoseLoaded}
         onContextUnavailable={handleWarpContextUnavailable}
@@ -2219,9 +2235,9 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         <div ref={shadowElRef} aria-hidden="true" className="mascot-shadow" />
 
         <div ref={actorElRef} className="mascot-actor">
-          {bubble && !isDialogOpen && !menuPos ? (
+          {bubbleShown ? (
             <div role="status" dir={dialogDir} data-mascot-bubble="" className="mascot-bubble">
-              {bubble}
+              {bubbleShown}
             </div>
           ) : null}
 

@@ -1256,7 +1256,7 @@
     transform-origin: 50% 100%;
   }
 
-  html[data-motion-active='true'] .studio-plant-sway {
+  html[data-motion-active='true']:not([data-ambient-paused='true']) .studio-plant-sway {
     animation: plant-sway 5.5s ease-in-out infinite;
   }
 
@@ -1442,7 +1442,7 @@
     transform-origin: center bottom;
   }
 
-  html[data-motion-active='true'] .studio-coffee-steam {
+  html[data-motion-active='true']:not([data-ambient-paused='true']) .studio-coffee-steam {
     animation: coffee-steam-wisp 3.4s ease-in-out infinite;
   }
 

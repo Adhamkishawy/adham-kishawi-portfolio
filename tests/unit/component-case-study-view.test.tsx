@@ -60,7 +60,7 @@ const full: PublicCaseStudy = {
 }
 const contact = { email: 'a@b.co', phone: '', whatsappUrl: '', responseTimePromise: '' }
 const view = (study: PublicCaseStudy, locale: 'en' | 'ar' = 'en') =>
-  renderServer(<CaseStudyView study={study} locale={locale} contact={contact} social={{}} />, { locale })
+  renderServer(<CaseStudyView study={study} locale={locale} contact={contact} />, { locale })
 
 describe('CaseStudyView', () => {
   it.each(['en', 'ar'] as const)('renders all nine parts in order (%s)', async (locale) => {
@@ -71,6 +71,7 @@ describe('CaseStudyView', () => {
       t.outcomeHeading, t.learningsHeading, t.visualsHeading, t.ctaHeading,
     ])
     expect(screen.getByRole('heading', { level: 1, name: 'Project X' })).toBeTruthy()
+    expect(screen.getByText(t.nextProject)).toBeTruthy()
     expect(screen.getByText(t.ndaLabel)).toBeTruthy()
     expect(screen.getByRole('link', { name: t.liveLink }).getAttribute('href')).toBe('https://live.example')
     expect(screen.getByRole('link', { name: t.repoLink }).getAttribute('rel')).toBe('noopener noreferrer')
@@ -82,6 +83,12 @@ describe('CaseStudyView', () => {
     expect(container.querySelector('video')!.getAttribute('src')).toBe('/v.mp4')
     const nav = screen.getByRole('navigation', { name: t.backToWork })
     expect(within(nav).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/work/p', '/work/n'])
+  })
+
+  it('keeps a hyphenated word of the title whole without changing its text', async () => {
+    await view({ ...minimal, title: 'Panel for a multi-tenant app' })
+    const title = screen.getByRole('heading', { level: 1, name: 'Panel for a multi-tenant app' })
+    expect(title.querySelector('span')!.textContent).toBe('multi-tenant')
   })
 
   it('omits empty optional sections without empty headings', async () => {
@@ -119,7 +126,6 @@ describe('CaseStudyView cover', () => {
         study={{ ...minimal, coverImage: { src: '/cover.webp', alt: 'Painted cover' } }}
         locale="ar"
         contact={{} as never}
-        social={{} as never}
       />,
       { locale: 'ar' },
     )
@@ -141,7 +147,6 @@ describe('CaseStudyView cover', () => {
         } as never}
         locale="en"
         contact={{} as never}
-        social={{} as never}
       />,
     )
     expect(container.querySelectorAll('img[src="/cover.webp"]')).toHaveLength(1)
@@ -164,7 +169,6 @@ describe('CaseStudyView cover', () => {
         } as never}
         locale="en"
         contact={{} as never}
-        social={{} as never}
       />,
     )
     expect(container.querySelector('#case-visuals-heading')).toBeNull()
@@ -173,7 +177,7 @@ describe('CaseStudyView cover', () => {
 
   it('shows no cover frame when the project has none', async () => {
     const { container } = await renderServer(
-      <CaseStudyView study={minimal} locale="en" contact={{} as never} social={{} as never} />,
+      <CaseStudyView study={minimal} locale="en" contact={{} as never} />,
     )
     expect(container.querySelector('figure img[fetchpriority="high"]')).toBeNull()
   })

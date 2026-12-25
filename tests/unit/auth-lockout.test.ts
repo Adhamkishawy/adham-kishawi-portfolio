@@ -7,7 +7,11 @@ const NOW = Date.parse('2026-12-12T12:00:00.000Z')
 const iso = (offsetMs: number) => new Date(NOW + offsetMs).toISOString()
 
 /** An in-memory users row that understands `$inc`. */
-function fakeReq(row: { loginAttempts?: number | null; lockUntil?: string | null }) {
+function fakeReq(
+  row: { loginAttempts?: number | null; lockUntil?: string | null },
+  recentFailures = 0,
+) {
+  const count = vi.fn(async (_args: unknown) => ({ totalDocs: recentFailures }))
   const create = vi.fn(async (_args: unknown) => ({}))
   const updateOne = vi.fn(async ({ data }: { data: Record<string, unknown> }) => {
     const attempts = data.loginAttempts as number | { $inc: number }
@@ -21,12 +25,13 @@ function fakeReq(row: { loginAttempts?: number | null; lockUntil?: string | null
     headers: new Headers({ 'cf-connecting-ip': '1.2.3.4' }),
     payload: {
       create,
+      count,
       logger: { warn },
       collections: { users: { config: { auth: { maxLoginAttempts: 5, lockTime: 900_000 } } } },
       db: { findOne: vi.fn(async () => ({ ...row })), updateOne },
     },
   }
-  return { req: req as never, row, create, updateOne, warn }
+  return { req: req as never, row, create, count, updateOne, warn }
 }
 
 const loggedTypes = (create: ReturnType<typeof fakeReq>['create']) =>
@@ -70,6 +75,33 @@ describe('registerFailedCodeAttempt', () => {
     await registerFailedCodeAttempt(fake.req, 1)
     expect(fake.row).toEqual({ loginAttempts: 1, lockUntil: null })
     expect(fake.create).not.toHaveBeenCalled()
+  })
+
+  it('locks on the 5th wrong code even when a correct password zeroed the counter', async () => {
+    const fake = fakeReq({ loginAttempts: 0, lockUntil: null }, 5)
+    await registerFailedCodeAttempt(fake.req, 1)
+    expect(fake.row.lockUntil).toBe(iso(900_000))
+    expect(loggedTypes(fake.create)).toEqual(['locked'])
+  })
+
+  it('counts only wrong codes from the last 15 minutes and since the last accepted code', async () => {
+    const sinceOf = (fake: ReturnType<typeof fakeReq>) =>
+      (fake.count.mock.calls[0]![0] as { where: { and: { at?: { greater_than: string } }[] } })
+        .where.and[1]!.at!.greater_than
+    const plain = fakeReq({}, 4)
+    await registerFailedCodeAttempt(plain.req, 1)
+    expect(sinceOf(plain)).toBe(iso(-900_000))
+    expect(plain.row.lockUntil).toBeUndefined()
+    const accepted = fakeReq({}, 1)
+    await registerFailedCodeAttempt(accepted.req, 1, (NOW - 60_000) / 30_000)
+    expect(sinceOf(accepted)).toBe(iso(-60_000))
+  })
+
+  it('keeps the account counter when the log cannot be read', async () => {
+    const fake = fakeReq({ loginAttempts: 4 })
+    fake.count.mockRejectedValue(new Error('db'))
+    await registerFailedCodeAttempt(fake.req, 1)
+    expect(fake.row.lockUntil).toBe(iso(900_000))
   })
 
   it('uses the defaults when the collection config is missing', async () => {
