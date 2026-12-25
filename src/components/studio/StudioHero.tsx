@@ -78,7 +78,7 @@ export default async function StudioHero({
   const ctaSecondary =
     'inline-flex min-h-11 items-center justify-center rounded-full border-[1.5px] border-ink-line/35 bg-surface/90 px-5 text-sm font-medium text-ink shadow-[2px_3px_0_color-mix(in_srgb,var(--ink-line)_14%,transparent)] transition-all duration-150 hover:-translate-y-0.5 hover:border-accent hover:text-accent sm:px-6 sm:text-base'
   const intentLink =
-    'font-medium text-ink underline decoration-ink-line/35 underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent'
+    'font-medium text-ink underline decoration-accent/50 underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent'
 
   const hiringCtaLabel = profile?.primaryCtaHiring || tHome('intentHiring')
   const enter = (ms: number) => ({ '--enter-delay': `${ms}ms` }) as CSSProperties
