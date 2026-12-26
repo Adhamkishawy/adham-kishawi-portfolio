@@ -3622,7 +3622,7 @@
 
   .hero-name {
     font-family: var(--font-display);
-    font-size: min(16vw, 7.9svh);
+    font-size: min(15vw, 7.6svh);
     font-weight: 800;
     line-height: 0.92;
     letter-spacing: -0.03em;
@@ -3669,7 +3669,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.625rem;
-    margin-block-start: 0.9rem;
+    margin-block-start: 0.8rem;
   }
 
   .hero-cta {
@@ -4626,11 +4626,19 @@
     }
   }
 
-  /* The window is right behind this one: mist on its glass, so the ink reads. */
+  /* The window is right behind this one: mist on its glass, in the shape of
+     the words, so the ink reads and no patch shows. */
   .room-object[data-station='monitor'] .station-heading {
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 94%, transparent) 45%, transparent) 50% 50% /
-      min(100%, 56rem) 135% no-repeat;
-    padding-block: 0.1em;
+    --mist: var(--bg);
+    text-shadow:
+      0 0 0.12em var(--mist),
+      0 0 0.3em var(--mist),
+      0 0 0.55em var(--mist),
+      0 0 0.9em var(--mist);
+  }
+
+  [data-appearance='night'] .room-object[data-station='monitor'] .station-heading {
+    --mist: rgb(58 36 46 / 0.75);
   }
 
   .room-object-lead {
@@ -5336,19 +5344,17 @@
 
     html[data-js] .glass-card {
       margin-block-start: 16cqi;
-      padding: 1.1rem 1.25rem 1.2rem;
-      border: 2px solid #2a1a10;
-      border-radius: 0.2rem 0.4rem 0.25rem 0.35rem;
-      background: #fdfaf3;
+      padding: 1.5rem 1.6rem 1.7rem;
+      background: url('/studio/near/note-torn.webp') 0 0 / 100% 100% no-repeat;
     }
 
     .dock {
       flex-wrap: wrap;
-      margin-block-start: 0.9rem;
-      padding: 0.4rem;
-      border: 2px solid #2a1a10;
-      border-radius: 0.8rem;
-      background: #fdfaf3;
+      margin-block-start: 0.6rem;
+      padding: 0.7rem 0.9rem 0.8rem;
+      border: 0;
+      border-radius: 0;
+      background: url('/studio/near/note-yellow.webp') 0 0 / 100% 100% no-repeat;
     }
 
     .dock .dock-app {
