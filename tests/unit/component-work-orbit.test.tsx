@@ -63,9 +63,7 @@ describe('WorkOrbit', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Previous' }))
     expect(inFront()).toBe('Four')
     expect(document.querySelector('.orbit-now')!.textContent).toContain('Sample')
-    const link = screen.getAllByRole('link', { name: 'Three' })[0]
-    link.matches = (query) => query === ':focus-visible' // reached with the keyboard
-    fireEvent.focus(link)
+    fireEvent.focus(screen.getAllByRole('link', { name: 'Three' })[0])
     expect(inFront()).toBe('Three')
   })
 

@@ -273,9 +273,9 @@ export default function WorkOrbit({ items, isRtl, labels, children }: WorkOrbitP
                 href={`/work/${item.slug}`}
                 draggable={false}
                 dir={isRtl ? 'rtl' : 'ltr'}
-                onFocus={(event) => {
+                onFocus={() => {
                   // A press focuses too, but it already points at what it wants.
-                  if (!event.currentTarget.matches(':focus-visible')) return
+                  if (drag.current) return
                   watched(true)
                   show(i)
                 }}

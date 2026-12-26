@@ -21,7 +21,10 @@ const nextConfig: NextConfig = {
   // Read more: https://opennext.js.org/cloudflare/howtos/workerd
   serverExternalPackages: ['jose', 'pg-cloudflare'],
 
-  // Your Next.js config here
+  // One worker for page data and prerendering: each one opens the same local
+  // D1 file, and a second one can find it locked (SQLITE_BUSY fails the build).
+  experimental: { cpus: 1 },
+
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
       '.cjs': ['.cts', '.cjs'],

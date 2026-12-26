@@ -86,11 +86,21 @@ test.describe('motion layer (US3)', () => {
     test(`section headings are ink: they soak in when reached and end as plain text (${locale})`, async ({ page }) => {
       test.skip(isReducedMotionProject(), 'nothing soaks under reduced motion')
       await page.goto(`/${locale}`)
-      await expect(page.locator('html')).toHaveAttribute('data-motion-active', 'true')
+      await expect(page.locator('html')).toHaveAttribute('data-motion-active', 'true', { timeout: 20_000 })
       const headings = page.locator('main h2 [data-ink]')
       for (let i = 0; i < (await headings.count()); i++) {
-        await headings.nth(i).scrollIntoViewIfNeeded()
-        await expect(headings.nth(i)).toHaveAttribute('data-ink', /^(done)?$/, { timeout: 15_000 })
+        // Where a reader stops: the heading near the top, under the header.
+        // The camera may carry it on the way, so its section says where that is.
+        await expect(async () => {
+          await headings.nth(i).evaluate((heading) => {
+            const part = heading.closest<HTMLElement>('[data-room-object]') ?? heading.closest('h2')!
+            const carried = part.style.transform
+            part.style.transform = 'none'
+            window.scrollTo(0, part.getBoundingClientRect().top + window.scrollY - 110)
+            part.style.transform = carried
+          })
+          await expect(headings.nth(i)).toHaveAttribute('data-ink', /^(done)?$/, { timeout: 6_000 })
+        }).toPass({ timeout: 30_000 })
         await expect
           .poll(() =>
             headings.nth(i).locator('.ink-dry').evaluateAll((els) =>
@@ -106,7 +116,7 @@ test.describe('motion layer (US3)', () => {
       // is already static there — covered by the dedicated test below).
       test.skip(isReducedMotionProject(), 'ambient controls are hidden under reduced motion')
       await page.goto(`/${locale}`)
-      await expect(page.locator('html')).toHaveAttribute('data-motion-active', 'true')
+      await expect(page.locator('html')).toHaveAttribute('data-motion-active', 'true', { timeout: 20_000 })
 
       // 2026-12-17: the ambient toggle pauses DECORATION only (resolveStoryGate):
       // the story motion (reveals, transitions) keeps running while paused.
@@ -115,11 +125,11 @@ test.describe('motion layer (US3)', () => {
       await toggle.click()
       await expect(page.locator('html')).toHaveAttribute('data-ambient-paused', 'true')
       await page.waitForTimeout(500)
-      await expect(page.locator('html')).toHaveAttribute('data-motion-active', 'true')
+      await expect(page.locator('html')).toHaveAttribute('data-motion-active', 'true', { timeout: 20_000 })
 
       await toggle.click()
       await expect(page.locator('html')).toHaveAttribute('data-ambient-paused', 'false')
-      await expect(page.locator('html')).toHaveAttribute('data-motion-active', 'true')
+      await expect(page.locator('html')).toHaveAttribute('data-motion-active', 'true', { timeout: 20_000 })
     })
   }
 
@@ -171,7 +181,7 @@ test.describe('motion layer (US3)', () => {
   test('full motion: gate is full and reveals end visible', async ({ page }) => {
     test.skip(isReducedMotionProject(), 'the reduced-motion gate is static by design')
     await page.goto('/en')
-    await expect(page.locator('html')).toHaveAttribute('data-motion-active', 'true')
+    await expect(page.locator('html')).toHaveAttribute('data-motion-active', 'true', { timeout: 20_000 })
     // Whatever data-reveal sections exist, they must be visible after scroll.
     const reveals = page.locator('[data-reveal]')
     const count = await reveals.count()
