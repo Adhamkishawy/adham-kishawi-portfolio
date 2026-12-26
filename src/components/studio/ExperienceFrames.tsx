@@ -2,6 +2,8 @@ import BidiText from '@/components/portfolio/BidiText'
 import { Link } from '@/i18n/navigation'
 import type { HomeExperienceEntry } from '@/lib/content/content-mappers'
 
+import InkWords from './InkWords'
+
 interface ExperienceFramesProps {
   entries: HomeExperienceEntry[]
   heading: string
@@ -25,7 +27,7 @@ export default function ExperienceFrames({ entries, heading, fullStoryLabel, sto
       className="station-section room-object wrap-anywhere"
     >
       <h2 id="experience-heading" className="station-heading">
-        {heading}
+        <InkWords text={heading} />
       </h2>
       <div data-room-anchor="" className="gallery">
         <ol className="gallery-roles">

@@ -1,6 +1,8 @@
 import { getTranslations } from 'next-intl/server'
 
+import InkWords from '@/components/studio/InkWords'
 import PageFinale from '@/components/studio/PageFinale'
+import PageTitle from '@/components/studio/PageTitle'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import type { PublicCaseStudy } from '@/lib/content/projects-mapper'
@@ -17,19 +19,6 @@ type CaseStudyViewProps = {
 }
 
 const SECTION_HEADING = 'ledger-heading'
-
-/** Keeps a hyphenated word ("multi-tenant") on one line wherever it has room. */
-function UnbrokenHyphens({ text }: { text: string }) {
-  return text.split(/([^\s-]+(?:-[^\s-]+)+)/).map((part, index) =>
-    index % 2 === 1 ? (
-      <span key={index} className="sm:whitespace-nowrap">
-        {part}
-      </span>
-    ) : (
-      part
-    ),
-  )
-}
 
 /**
  * T036 (US1, FR-007): the fixed, skimmable 9-part case-study template.
@@ -79,7 +68,7 @@ export default async function CaseStudyView({
   return (
     <article className="page-flow pt-10 sm:pt-16">
       <header>
-        <h1 className="case-title max-w-[18ch]"><UnbrokenHyphens text={study.title} /></h1>
+        <PageTitle title={study.title} className="case-title max-w-[18ch]" />
         <p className="mt-6 max-w-[48ch] text-xl leading-relaxed text-pretty text-muted sm:text-2xl sm:leading-relaxed">
           {study.outcomeHeadline}
         </p>
@@ -181,7 +170,7 @@ export default async function CaseStudyView({
       {/* 2. Context & problem (required) */}
       <section aria-labelledby="case-context-heading" className="ledger">
         <h2 id="case-context-heading" className={SECTION_HEADING}>
-          {t('contextHeading')}
+          <InkWords text={t('contextHeading')} />
         </h2>
         <Paragraphs text={study.contextProblem} className="ledger-body" />
       </section>
@@ -189,7 +178,7 @@ export default async function CaseStudyView({
       {/* 3. My role incl. AI-assistance disclosure (required) */}
       <section aria-labelledby="case-role-heading" className="ledger">
         <h2 id="case-role-heading" className={SECTION_HEADING}>
-          {t('roleHeading')}
+          <InkWords text={t('roleHeading')} />
         </h2>
         <Paragraphs text={study.roleAndAi} className="ledger-body" />
       </section>
@@ -198,7 +187,7 @@ export default async function CaseStudyView({
       {hasApproach ? (
         <section aria-labelledby="case-decisions-heading" className="ledger">
           <h2 id="case-decisions-heading" className={SECTION_HEADING}>
-            {t('decisionsHeading')}
+            <InkWords text={t('decisionsHeading')} />
           </h2>
           <div>
           {study.decisions.length > 0 ? (
@@ -247,7 +236,7 @@ export default async function CaseStudyView({
       {hasHardPart ? (
         <section aria-labelledby="case-hard-part-heading" className="ledger">
           <h2 id="case-hard-part-heading" className={SECTION_HEADING}>
-            {t('hardPartHeading')}
+            <InkWords text={t('hardPartHeading')} />
           </h2>
           <div>
           {study.hardPart ? <Paragraphs text={study.hardPart} className="ledger-body" /> : null}
@@ -274,7 +263,7 @@ export default async function CaseStudyView({
       {/* 6. Outcome (required) */}
       <section aria-labelledby="case-outcome-heading" className="ledger">
         <h2 id="case-outcome-heading" className={SECTION_HEADING}>
-          {t('outcomeHeading')}
+          <InkWords text={t('outcomeHeading')} />
         </h2>
         <Paragraphs text={study.outcome} className="ledger-body" />
       </section>
@@ -283,7 +272,7 @@ export default async function CaseStudyView({
       {study.learnings ? (
         <section aria-labelledby="case-learnings-heading" className="ledger">
           <h2 id="case-learnings-heading" className={SECTION_HEADING}>
-            {t('learningsHeading')}
+            <InkWords text={t('learningsHeading')} />
           </h2>
           <Paragraphs text={study.learnings} className="ledger-body" />
         </section>
@@ -293,7 +282,7 @@ export default async function CaseStudyView({
       {hasVisuals ? (
         <section aria-labelledby="case-visuals-heading">
           <h2 id="case-visuals-heading" className={SECTION_HEADING}>
-            {t('visualsHeading')}
+            <InkWords text={t('visualsHeading')} />
           </h2>
           <ul className="mt-4 flex list-none flex-col gap-6 p-0">
             {visuals.map((visual, index) => (

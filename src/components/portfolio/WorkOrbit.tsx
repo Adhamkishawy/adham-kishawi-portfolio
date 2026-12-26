@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 
 import { Link } from '@/i18n/navigation'
-import { orbitFront, orbitPlace, orbitRest, orbitTurnTo } from '@/lib/work-orbit'
+import { orbitCruise, orbitFront, orbitPlace, orbitRest, orbitThrow, orbitTurnTo } from '@/lib/work-orbit'
 
 export type OrbitItem = { slug: string; title: string; cover?: string; category: string; year: string; demo: boolean }
 
@@ -16,18 +16,50 @@ interface WorkOrbitProps {
   children: ReactNode
 }
 
-/** Until someone touches the ring it shows the next project this often. */
-const SHOW_NEXT_MS = 5200
+/** After a project was asked for by name, button or key, the ring waits this long before it turns on. */
+const HOLD_MS = 4200
+/** The ring arrives already turning (radians per ms) and slows into its own pace. */
+const ARRIVING = -0.0062
+/** Time constants (ms): a glide to one project, slowing down, stopping for the pointer, gathering speed. */
+const GLIDE = 210
+const SLOW = 620
+const STOP = 150
+const GATHER = 900
 
 const placeStyle = (index: number, count: number, turn: number) => {
   const place = orbitPlace(index, count, turn)
   return {
     '--ox': place.x,
-    '--oy': place.depth,
+    '--oy': place.y,
     '--os': place.scale,
+    '--ot': `${place.tilt}deg`,
     '--ol': place.light,
     zIndex: place.layer,
   } as CSSProperties
+}
+
+/** Free to turn by itself: seen, allowed by the visitor's settings and by the header's motion switch. */
+function canTurn(state: Motion): boolean {
+  return state.inView && !state.still && document.documentElement.dataset.ambientPaused !== 'true'
+}
+
+type Motion = {
+  turn: number
+  /** Radians per ms while the ring turns freely. */
+  speed: number
+  /** Which way it turns by itself: the way it was last thrown. */
+  way: 1 | -1
+  /** Gliding to this turn, or null when free. */
+  target: number | null
+  /** No turning on before this time. */
+  holdUntil: number
+  /** The pointer is on a project, or focus is: it stands still for them. */
+  watched: boolean
+  held: boolean
+  inView: boolean
+  still: boolean
+  frame: number
+  last: number
 }
 
 /**
@@ -36,108 +68,136 @@ const placeStyle = (index: number, count: number, turn: number) => {
  *
  * - The server renders the resting ring: every project is a link in place,
  *   JavaScript or not. The picture never mirrors (`dir="ltr"` on the ring).
- * - Drag or flick it, use the two buttons, or Tab to a card: it always comes
- *   to rest with one project in front, named below.
- * - It shows the next one by itself until the first touch, and never while
- *   "Ambient motion" is off, under reduced motion, or out of view.
+ * - It turns by itself, all the time, lingering on each project as it comes
+ *   to the front (named below). It stands still under the pointer or focus.
+ * - Throw it and it runs on, then falls back into its own pace. The two
+ *   buttons and Tab bring one project to the front; it waits there a while.
+ * - While "Ambient motion" is off, under reduced motion or out of view it
+ *   does not turn, and always rests with one project in front.
  */
 export default function WorkOrbit({ items, isRtl, labels, children }: WorkOrbitProps) {
   const count = items.length
   const ring = useRef<HTMLUListElement>(null)
-  const motion = useRef({ turn: 0, target: 0, frame: 0, still: false })
+  const motion = useRef<Motion>({
+    turn: 0, speed: ARRIVING, way: -1, target: null, holdUntil: 0,
+    watched: false, held: false, inView: false, still: false, frame: 0, last: 0,
+  })
   const drag = useRef<{ x: number; turn: number; lastX: number; lastT: number; speed: number; moved: boolean } | null>(null)
   const [front, setFront] = useState(0)
-  const [touched, setTouched] = useState(false)
+  /** A project was asked for: its name is announced, unlike the ones passing by. */
+  const [asked, setAsked] = useState(false)
 
   const paint = useCallback(() => {
     const { turn } = motion.current
     ring.current?.querySelectorAll<HTMLElement>('[data-orbit-card]').forEach((card, i) => {
       const place = orbitPlace(i, count, turn)
       card.style.setProperty('--ox', String(place.x))
-      card.style.setProperty('--oy', String(place.depth))
+      card.style.setProperty('--oy', String(place.y))
       card.style.setProperty('--os', String(place.scale))
+      card.style.setProperty('--ot', `${place.tilt}deg`)
       card.style.setProperty('--ol', String(place.light))
       card.style.zIndex = String(place.layer)
     })
     setFront(orbitFront(turn, count))
   }, [count])
 
+  /** One loop for everything that moves; it ends itself when nothing does. */
+  const wake = useCallback(() => {
+    const state = motion.current
+    if (state.frame || state.held) return
+    state.last = performance.now()
+    const step = (now: number) => {
+      state.frame = 0
+      const dt = Math.min(48, Math.max(0, now - state.last))
+      state.last = now
+      const free = canTurn(state)
+      if (state.target === null && !free) state.target = orbitTurnTo(orbitFront(state.turn, count), count, state.turn)
+      if (state.target !== null) {
+        // Settles softly and never overshoots.
+        state.turn += (state.target - state.turn) * (1 - Math.exp(-dt / GLIDE))
+        state.speed = 0
+        if (Math.abs(state.target - state.turn) < 0.0008) {
+          state.turn = state.target
+          state.target = null
+          if (!free) {
+            paint()
+            return
+          }
+        }
+      } else {
+        const waits = state.watched || now < state.holdUntil
+        const goal = waits ? 0 : state.way * orbitCruise(state.turn, count)
+        const ease = state.watched ? STOP : Math.abs(goal) < Math.abs(state.speed) ? SLOW : GATHER
+        state.speed += (goal - state.speed) * (1 - Math.exp(-dt / ease))
+        state.turn += state.speed * dt
+      }
+      paint()
+      state.frame = requestAnimationFrame(step)
+    }
+    state.frame = requestAnimationFrame(step)
+  }, [count, paint])
+
   const glide = useCallback(
     (target: number) => {
       const state = motion.current
       state.target = target
+      state.holdUntil = performance.now() + HOLD_MS
+      setAsked(true)
       if (state.still) {
         state.turn = target
+        state.target = null
         paint()
-        return
-      }
-      if (state.frame) return
-      let last = performance.now()
-      const step = (now: number) => {
-        const dt = Math.min(48, now - last)
-        last = now
-        // Settles softly and never overshoots.
-        state.turn += (state.target - state.turn) * (1 - Math.exp(-dt / 210))
-        if (Math.abs(state.target - state.turn) < 0.0008) {
-          state.turn = state.target
-          state.frame = 0
-        } else state.frame = requestAnimationFrame(step)
-        paint()
-      }
-      state.frame = requestAnimationFrame(step)
+      } else wake()
     },
-    [paint],
+    [paint, wake],
   )
 
-  const show = useCallback((index: number) => glide(orbitTurnTo(index, count, motion.current.target)), [count, glide])
+  const show = (index: number) => glide(orbitTurnTo(index, count, motion.current.target ?? motion.current.turn))
   /** One place on: the next card comes from the reading direction's far side. */
   const move = (by: 1 | -1) => {
-    setTouched(true)
-    glide(motion.current.target - (by * Math.PI * 2) / count)
+    const { target, turn } = motion.current
+    motion.current.way = by === 1 ? -1 : 1
+    glide(orbitTurnTo(orbitFront(target ?? turn, count) + by, count, target ?? turn))
   }
 
   useEffect(() => {
     const state = motion.current
+    const root = document.documentElement
     const query = window.matchMedia('(prefers-reduced-motion: reduce)')
     const sync = () => {
       state.still = query.matches
+      if (canTurn(state)) wake()
     }
     sync()
     query.addEventListener('change', sync)
+    const switched = new MutationObserver(sync)
+    switched.observe(root, { attributes: true, attributeFilter: ['data-ambient-paused'] })
+    const watch = new IntersectionObserver((entries) => {
+      state.inView = entries[entries.length - 1]?.isIntersecting ?? false
+      sync()
+    })
+    if (ring.current) watch.observe(ring.current)
     return () => {
       query.removeEventListener('change', sync)
+      switched.disconnect()
+      watch.disconnect()
       cancelAnimationFrame(state.frame)
       state.frame = 0
     }
-  }, [])
+  }, [wake])
 
-  // Shows the projects one by one until the visitor takes over.
-  useEffect(() => {
-    if (touched) return
-    let inView = false
-    const watch = new IntersectionObserver((entries) => {
-      inView = entries[0]?.isIntersecting ?? false
-    })
-    if (ring.current) watch.observe(ring.current)
-    const timer = window.setInterval(() => {
-      const paused = document.documentElement.dataset.ambientPaused === 'true'
-      if (!inView || paused || document.hidden || motion.current.still) return
-      glide(motion.current.target - (Math.PI * 2) / count)
-    }, SHOW_NEXT_MS)
-    return () => {
-      watch.disconnect()
-      window.clearInterval(timer)
-    }
-  }, [touched, count, glide])
+  const watched = (on: boolean) => {
+    motion.current.watched = on
+  }
 
   const onPointerDown = (event: PointerEvent<HTMLElement>) => {
     if (event.button !== 0) return
-    setTouched(true)
-    cancelAnimationFrame(motion.current.frame)
-    motion.current.frame = 0
+    const state = motion.current
+    cancelAnimationFrame(state.frame)
+    Object.assign(state, { frame: 0, held: true, target: null, speed: 0 })
     drag.current = {
       x: event.clientX,
-      turn: motion.current.turn,
+      turn: state.turn,
       lastX: event.clientX,
       lastT: event.timeStamp,
       speed: 0,
@@ -160,14 +220,28 @@ export default function WorkOrbit({ items, isRtl, labels, children }: WorkOrbitP
     held.lastX = event.clientX
     held.lastT = event.timeStamp
     motion.current.turn = held.turn + dx / half
-    motion.current.target = motion.current.turn
     paint()
   }
-  const onPointerUp = () => {
+  const onPointerUp = (event: PointerEvent<HTMLElement>) => {
     const held = drag.current
+    const state = motion.current
     drag.current = null
+    state.held = false
     if (!held) return
-    glide(held.moved ? orbitRest(motion.current.turn, held.speed, count) : orbitTurnTo(front, count, motion.current.turn))
+    if (event.timeStamp - held.lastT > 120) held.speed = 0
+    if (!held.moved) {
+      // A press on its own only stops it for the click.
+      if (canTurn(state)) wake()
+      return
+    }
+    if (canTurn(state)) {
+      state.speed = orbitThrow(held.speed)
+      state.way = held.speed > 0 || (held.speed === 0 && state.way > 0) ? 1 : -1
+      state.holdUntil = 0
+      state.watched = false
+      setAsked(false)
+      wake()
+    } else glide(orbitRest(state.turn, held.speed, count))
   }
 
   const now = items[front]
@@ -195,7 +269,20 @@ export default function WorkOrbit({ items, isRtl, labels, children }: WorkOrbitP
           </li>
           {items.map((item, i) => (
             <li key={item.slug} data-orbit-card="" data-front={i === front ? '' : undefined} className="orbit-card" style={placeStyle(i, count, 0)}>
-              <Link href={`/work/${item.slug}`} draggable={false} onFocus={() => show(i)} dir={isRtl ? 'rtl' : 'ltr'}>
+              <Link
+                href={`/work/${item.slug}`}
+                draggable={false}
+                dir={isRtl ? 'rtl' : 'ltr'}
+                onFocus={(event) => {
+                  // A press focuses too, but it already points at what it wants.
+                  if (!event.currentTarget.matches(':focus-visible')) return
+                  watched(true)
+                  show(i)
+                }}
+                onBlur={() => watched(false)}
+                onPointerEnter={(event) => event.pointerType === 'mouse' && watched(true)}
+                onPointerLeave={() => watched(false)}
+              >
                 {item.cover ? (
                   // eslint-disable-next-line @next/next/no-img-element -- dashboard picture, sized by CSS
                   <img src={item.cover} alt="" draggable={false} decoding="async" />
@@ -213,13 +300,22 @@ export default function WorkOrbit({ items, isRtl, labels, children }: WorkOrbitP
           <Back aria-hidden="true" className="size-5" />
           <span className="sr-only">{labels.previous}</span>
         </button>
-        <p aria-live={touched ? 'polite' : 'off'}>
-          <Link href={`/work/${now.slug}`} className="orbit-title">
-            {now.title}
-          </Link>
-          <span>
-            {now.demo ? `${labels.demo}, ` : ''}
-            {now.category} <bdi>{now.year}</bdi>
+        {/* The name stands still while it is about to be pressed. */}
+        <p
+          aria-live={asked ? 'polite' : 'off'}
+          onPointerEnter={(event) => event.pointerType === 'mouse' && watched(true)}
+          onPointerLeave={() => watched(false)}
+          onFocus={() => watched(true)}
+          onBlur={() => watched(false)}
+        >
+          <span key={now.slug} className="orbit-name">
+            <Link href={`/work/${now.slug}`} className="orbit-title">
+              {now.title}
+            </Link>
+            <span>
+              {now.demo ? `${labels.demo}, ` : ''}
+              {now.category} <bdi>{now.year}</bdi>
+            </span>
           </span>
         </p>
         <button type="button" onClick={() => move(1)}>

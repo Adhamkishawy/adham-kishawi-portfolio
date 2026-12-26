@@ -8,7 +8,7 @@ import SiteHeader from '@/components/SiteHeader'
 import Paragraphs from '@/components/portfolio/Paragraphs'
 import TimelineList from '@/components/portfolio/TimelineList'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
-import SplitWords from '@/components/studio/SplitWords'
+import InkWords from '@/components/studio/InkWords'
 import InkwellScrollComic from '@/components/ui/inkwell-scroll-comic'
 import PageIntro from '@/components/studio/PageIntro'
 import { Link } from '@/i18n/navigation'
@@ -145,7 +145,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
           {profile && profile.values.length > 0 ? (
             <section aria-labelledby="values-heading">
               <h2 id="values-heading" className="ledger-heading">
-                {t('valuesHeading')}
+                <InkWords text={t('valuesHeading')} />
               </h2>
               <dl className="paper-notes mt-8 sm:mt-10">
                 {profile.values.map((value) => (
@@ -161,7 +161,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
           {profile && profile.spokenLanguages.length > 0 ? (
             <section aria-labelledby="languages-heading" className="ledger">
               <h2 id="languages-heading" className="ledger-heading">
-                {t('languagesHeading')}
+                <InkWords text={t('languagesHeading')} />
               </h2>
               <ul className="flex list-none flex-wrap gap-x-14 gap-y-6 p-0">
                 {profile.spokenLanguages.map((spoken) => (
@@ -179,7 +179,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
           {timeline.experience.length > 0 ? (
             <section aria-labelledby="experience-heading">
               <h2 id="experience-heading" className="ledger-heading">
-                {t('experienceHeading')}
+                <InkWords text={t('experienceHeading')} />
               </h2>
               <div className="mt-6 sm:mt-8">
                 <TimelineList entries={timeline.experience} framed />
@@ -190,7 +190,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
           {timeline.education.length > 0 ? (
             <section aria-labelledby="education-heading" className="ledger">
               <h2 id="education-heading" className="ledger-heading">
-                {t('educationHeading')}
+                <InkWords text={t('educationHeading')} />
               </h2>
               <TimelineList entries={timeline.education} />
             </section>
@@ -202,7 +202,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
             <section id="bookshelf" aria-labelledby="bookshelf-heading" className="ledger" data-reveal>
               <div>
               <h2 id="bookshelf-heading" className="ledger-heading">
-                <SplitWords text={t('bookshelf.heading')} />
+                <InkWords text={t('bookshelf.heading')} />
               </h2>
               <p data-reveal-lead className="mt-3 max-w-[56ch] text-lg leading-relaxed text-muted">
                 {t('bookshelf.subtitle')}

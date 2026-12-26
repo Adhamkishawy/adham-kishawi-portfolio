@@ -43,7 +43,7 @@ describe('ServiceBoard', () => {
     { stepNumber: 1, title: 'Call', description: 'We talk' },
     { stepNumber: 2, title: 'Build', description: 'I build' },
   ]
-  const board = (props = {}) => <ServiceBoard offers={offers} steps={steps} texts={en.home.board} {...props} />
+  const board = (props = {}) => <ServiceBoard offers={offers} steps={steps} texts={en.home.board} allLabel="All services" {...props} />
 
   it('without JavaScript every note leads to the services, and the steps are an ordered list', () => {
     const host = html(board())
@@ -93,7 +93,7 @@ describe('ProjectMonitor', () => {
     cover: i === 2 ? undefined : { src: `/work/${i}.webp`, alt: `Cover ${title}` },
     metric: i === 0 ? { value: '4', label: 'languages' } : undefined,
   }))
-  const monitor = (props = {}) => <ProjectMonitor projects={projects} isRtl={false} texts={en.home.monitor} {...props} />
+  const monitor = (props = {}) => <ProjectMonitor projects={projects} isRtl={false} texts={en.home.monitor} all={{ href: '/work', label: 'All work (6)' }} {...props} />
   const shown = () => document.querySelector('.glass > [data-current] h3')!.textContent
   const glass = () => document.querySelector<HTMLElement>('.glass')!
 
@@ -142,9 +142,16 @@ describe('ProjectMonitor', () => {
     expect(shown()).toBe('Two')
   })
 
-  it('one project alone has no controls', () => {
+  it('one project alone has no controls, but still the way to all of them', () => {
     render(monitor({ projects: projects.slice(0, 1) }))
     expect(screen.queryByRole('group')).toBeNull()
+    expect(screen.getByRole('link', { name: 'All work (6)' }).getAttribute('href')).toBe('/work')
+  })
+
+  it('the camera lands on the drawn computer, not on the text', () => {
+    const anchor = html(monitor()).querySelector('[data-room-anchor]')!
+    expect(anchor.className).toBe('pc-shell')
+    expect(anchor.getAttribute('aria-hidden')).toBe('true')
   })
 })
 

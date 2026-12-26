@@ -57,6 +57,27 @@ for (const locale of ['en', 'ar'] as const) {
   })
 }
 
+test('it turns by itself, stands still under the mouse, and stops with ambient motion', async ({ page }) => {
+  await page.goto('/en/work', { waitUntil: 'load', timeout: 90_000 })
+  const place = () => cards(page).evaluateAll((all) => all.map((card) => getComputedStyle(card).getPropertyValue('--ox')).join())
+  const moved = async (ms: number) => {
+    const before = await place()
+    await page.waitForTimeout(ms)
+    return (await place()) !== before
+  }
+  await expect.poll(() => moved(400), { timeout: 30_000 }).toBe(true)
+  const name = await front(page).textContent()
+  await expect.poll(() => front(page).textContent(), { timeout: 20_000 }).not.toBe(name)
+
+  await front(page).hover()
+  await expect.poll(() => moved(400), { timeout: 10_000 }).toBe(false)
+  await page.mouse.move(5, 5)
+  await expect.poll(() => moved(400), { timeout: 10_000 }).toBe(true)
+
+  await page.getByRole('button', { name: 'Ambient motion' }).click()
+  await expect.poll(() => moved(400), { timeout: 10_000 }).toBe(false)
+})
+
 test('a filtered list goes straight to its results; the companion stays away from the ring', async ({ page }) => {
   await page.goto('/en/work?skill=nextjs', { timeout: 90_000 })
   await expect(page.locator('[data-work-orbit]')).toHaveCount(0)

@@ -2,7 +2,7 @@ import { ArrowRight, BookOpen } from 'lucide-react'
 
 import { Link } from '@/i18n/navigation'
 
-import SplitWords from './SplitWords'
+import InkWords from './InkWords'
 
 interface StoryTeaserBandProps {
   /** Studio-day station this band opens (`data-station`), if any. */
@@ -48,7 +48,7 @@ export default function StoryTeaserBand({
             id="story-teaser-heading"
             className="mt-3 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl"
           >
-            <SplitWords text={heading} />
+            <InkWords text={heading} />
           </h2>
 
           <p

@@ -209,7 +209,7 @@
     },
     "title": "Work",
     "lead": "Client work, products and open source: each one with the problem, the decisions and what actually shipped.",
-    "description": "Projects and case studies by Adham Kishawi, web developer — filterable by category and skill.",
+    "description": "Projects and case studies by Adham Kishawi, full-stack developer — filterable by category and skill.",
     "allCategories": "All categories",
     "allSkills": "All skills",
     "filterCategoryLabel": "Filter by category",
@@ -279,7 +279,7 @@
       "cap1": "Chapter I. Every project begins quietly: an empty desk, fresh paper, and real questions.",
       "cap2": "I map the layout structure on paper before writing a single component.",
       "cap3": "From there, everything connects around people and real bilingual reading flow.",
-      "cap4": "I'm Adham Kishawi — a web developer building fast Arabic and English apps.",
+      "cap4": "I'm Adham Kishawi — a full-stack developer building fast Arabic and English apps.",
       "cap5": "One clean commit at a time, often late when the studio is quiet.",
       "cap6": "Until the interface feels effortless on the first tap."
     }
@@ -287,7 +287,7 @@
   "services": {
     "title": "Services",
     "lead": "Ways we can work together: what you get, how long it takes, and who each one suits.",
-    "description": "Web development services by Adham Kishawi — offers, process and common questions.",
+    "description": "Full-stack web development services by Adham Kishawi — offers, process and common questions.",
     "offersHeading": "What I offer",
     "idealForLabel": "Ideal for",
     "deliverablesLabel": "Deliverables",

@@ -111,8 +111,8 @@ describe('Home page', () => {
     for (const id of ['featured-work', 'skills', 'services', 'experience', 'contact'])
       expect(container.querySelector(`#${id}`), id).toBeTruthy()
     expect(container.querySelector('script[type="application/ld+json"]')!.innerHTML).toContain('Person')
-    expect(container.querySelector('a[href="/work"]')!.textContent).toContain('3')
     expect(container.querySelector('a[href="mailto:a@b.c"]')).toBeTruthy()
+    expect(stubProps(container, 'monitor')[0].all).toMatchObject({ href: '/work', label: expect.stringContaining('3') })
     expect(stubProps(container, 'monitor')[0].projects[0]).toMatchObject({ slug: 'p', line: 'What it did' })
     // The price shows because the dashboard's switch is on in these settings.
     expect(stubProps(container, 'board')[0].offers[0]).toMatchObject({ title: 'Site', price: 'From $1' })

@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import InkFilters from '@/components/studio/InkFilters'
 import InkWords from '@/components/studio/InkWords'
+import PageTitle from '@/components/studio/PageTitle'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
-import SplitWords from '@/components/studio/SplitWords'
 import StoryTeaserBand from '@/components/studio/StoryTeaserBand'
 
 vi.mock('next-intl/server', async () => (await import('./helpers/render-pages')).intlServerMock())
@@ -14,17 +15,13 @@ vi.mock('@/i18n/navigation', async () => (await import('./helpers/render-pages')
 afterEach(cleanup)
 
 describe('small text pieces', () => {
-  it('SplitWords keeps one accessible string and hides the per-word copy', () => {
-    const { container } = render(<SplitWords text="  Web developer   building " />)
-    expect(container.querySelector('.sr-only')!.textContent).toBe('  Web developer   building ')
-    const hidden = container.querySelector('[data-split-words]')!
-    expect(hidden.getAttribute('aria-hidden')).toBe('true')
-    expect(Array.from(hidden.querySelectorAll('.split-word'), (w) => w.textContent)).toEqual([
-      'Web',
-      'developer',
-      'building',
-    ])
-    expect(hidden.textContent).toBe('Web developer building')
+  it('PageTitle is the one h1, in ink from the first paint', () => {
+    const container = document.createElement('div')
+    container.innerHTML = renderToStaticMarkup(<PageTitle title="My work" />)
+    expect(container.querySelectorAll('h1')).toHaveLength(1)
+    expect(container.querySelector('h1')!.textContent).toContain('My work')
+    expect(container.querySelector('h1 [data-ink]')!.getAttribute('data-ink')).toBe('opening')
+    expect(container.querySelector('#ink-soak-0')).toBeTruthy()
   })
 
   it('InkWords keeps one unsplit name and hides the drawn words', () => {
@@ -43,7 +40,7 @@ describe('small text pieces', () => {
   it('InkFilters is decorative and holds every filter the styles ask for', () => {
     const { container } = render(<InkFilters />)
     expect(container.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true')
-    for (const id of ['ink-soak-0', 'ink-soak-1', 'ink-wet']) expect(container.querySelector(`#${id}`), id).toBeTruthy()
+    for (const id of ['ink-soak-0', 'ink-soak-3', 'ink-head-0-0', 'ink-head-1-3', 'ink-wet', 'ink-wet-head']) expect(container.querySelector(`#${id}`), id).toBeTruthy()
   })
 
   it('StoryTeaserBand links to the comic and hides the panels', () => {

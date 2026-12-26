@@ -11,6 +11,7 @@ import WorkFilterBar from '@/components/portfolio/WorkFilterBar'
 import WorkOrbit from '@/components/portfolio/WorkOrbit'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import PageIntro from '@/components/studio/PageIntro'
+import PageTitle from '@/components/studio/PageTitle'
 import { routing } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { getPublishedProjectsSafe } from '@/lib/content/projects'
@@ -106,7 +107,7 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
                 demo: project.slug.startsWith('demo-'),
               }))}
             >
-              <h1 className="page-intro-title">{t('title')}</h1>
+              <PageTitle title={t('title')} />
               <p className="page-intro-lead">{t('lead')}</p>
             </WorkOrbit>
           ) : (

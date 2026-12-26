@@ -63,7 +63,9 @@ describe('WorkOrbit', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Previous' }))
     expect(inFront()).toBe('Four')
     expect(document.querySelector('.orbit-now')!.textContent).toContain('Sample')
-    fireEvent.focus(screen.getAllByRole('link', { name: 'Three' })[0])
+    const link = screen.getAllByRole('link', { name: 'Three' })[0]
+    link.matches = (query) => query === ':focus-visible' // reached with the keyboard
+    fireEvent.focus(link)
     expect(inFront()).toBe('Three')
   })
 
@@ -82,27 +84,65 @@ describe('WorkOrbit', () => {
     expect(document.querySelectorAll('[data-front]')).toHaveLength(1)
   })
 
-  it('shows the next project by itself only in view, with motion on, until the first touch', async () => {
-    vi.useFakeTimers()
-    env.setMedia('(prefers-reduced-motion: reduce)', false)
-    vi.stubGlobal('requestAnimationFrame', (fn: (t: number) => void) => setTimeout(() => fn(performance.now()), 16) as unknown as number)
-    vi.stubGlobal('cancelAnimationFrame', (id: number) => clearTimeout(id))
-    render(ring())
-    await act(async () => vi.advanceTimersByTime(8000))
-    expect(inFront()).toBe('One') // not in view yet
-    env.io.forEach((io) => io.emit(true))
-    document.documentElement.dataset.ambientPaused = 'true'
-    await act(async () => vi.advanceTimersByTime(6000))
-    expect(inFront()).toBe('One')
-    delete document.documentElement.dataset.ambientPaused
-    await act(async () => vi.advanceTimersByTime(9000))
-    expect(inFront()).not.toBe('One')
-    const shown = inFront()
-    fireEvent.click(screen.getByRole('button', { name: 'Previous' }))
-    await act(async () => vi.advanceTimersByTime(3000))
-    const chosen = inFront()
-    expect(chosen).not.toBe(shown)
-    await act(async () => vi.advanceTimersByTime(20_000))
-    expect(inFront()).toBe(chosen)
+  describe('with motion on', () => {
+    const pass = (ms: number) => act(async () => void vi.advanceTimersByTime(ms))
+    const angle = () => document.querySelector<HTMLElement>('[data-orbit-card]')!.style.getPropertyValue('--ox')
+    beforeEach(() => {
+      vi.useFakeTimers()
+      env.setMedia('(prefers-reduced-motion: reduce)', false)
+      vi.stubGlobal('requestAnimationFrame', (fn: (t: number) => void) => setTimeout(() => fn(performance.now()), 16) as unknown as number)
+      vi.stubGlobal('cancelAnimationFrame', (id: number) => clearTimeout(id))
+      render(ring())
+    })
+
+    it('turns by itself, all the time, only in view and only while ambient motion is on', async () => {
+      const start = angle()
+      await pass(8000)
+      expect(angle()).toBe(start) // not in view yet
+      env.io.forEach((io) => io.emit(true))
+      const seen = new Set<string | null>()
+      for (let i = 0; i < 40; i += 1) {
+        await pass(500)
+        seen.add(inFront())
+      }
+      expect(seen.size).toBe(4)
+      document.documentElement.dataset.ambientPaused = 'true'
+      await pass(3000)
+      const rest = angle()
+      await pass(6000)
+      expect(angle()).toBe(rest)
+      await act(async () => void delete document.documentElement.dataset.ambientPaused)
+      await pass(3000)
+      expect(angle()).not.toBe(rest)
+    })
+
+    it('waits on a project that was asked for, says its name, then turns on', async () => {
+      env.io.forEach((io) => io.emit(true))
+      await pass(9000)
+      const name = () => document.querySelector('.orbit-now p')!
+      expect(name().getAttribute('aria-live')).toBe('off')
+      fireEvent.click(screen.getByRole('button', { name: 'Previous' }))
+      expect(name().getAttribute('aria-live')).toBe('polite')
+      await pass(2000)
+      const [chosen, there] = [inFront(), angle()]
+      await pass(1500)
+      expect(angle()).toBe(there)
+      expect(inFront()).toBe(chosen)
+      await pass(9000)
+      expect(angle()).not.toBe(there)
+    })
+
+    it('runs on after a throw instead of stopping dead', async () => {
+      env.io.forEach((io) => io.emit(true))
+      await pass(6000)
+      Object.defineProperty(document.querySelector('.orbit-ring'), 'clientWidth', { value: 1000 })
+      pointer('pointerdown', 500, 0)
+      pointer('pointermove', 600, 30)
+      pointer('pointermove', 700, 60)
+      pointer('pointerup', 700, 61)
+      const released = angle()
+      await pass(400)
+      expect(angle()).not.toBe(released)
+    })
   })
 })

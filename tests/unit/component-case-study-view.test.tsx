@@ -62,11 +62,15 @@ const contact = { email: 'a@b.co', phone: '', whatsappUrl: '', responseTimePromi
 const view = (study: PublicCaseStudy, locale: 'en' | 'ar' = 'en') =>
   renderServer(<CaseStudyView study={study} locale={locale} contact={contact} />, { locale })
 
+/** What each ink heading is called: its one unsplit name. */
+const sectionNames = () =>
+  screen.getAllByRole('heading', { level: 2 }).map((h) => (h.querySelector('.sr-only') ?? h).textContent)
+
 describe('CaseStudyView', () => {
   it.each(['en', 'ar'] as const)('renders all nine parts in order (%s)', async (locale) => {
     const t = messages[locale].caseStudy
     const { container } = await view(full, locale)
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+    expect(sectionNames()).toEqual([
       t.tldrHeading, t.contextHeading, t.roleHeading, t.decisionsHeading, t.hardPartHeading,
       t.outcomeHeading, t.learningsHeading, t.visualsHeading, t.ctaHeading,
     ])
@@ -88,13 +92,15 @@ describe('CaseStudyView', () => {
   it('keeps a hyphenated word of the title whole without changing its text', async () => {
     await view({ ...minimal, title: 'Panel for a multi-tenant app' })
     const title = screen.getByRole('heading', { level: 1, name: 'Panel for a multi-tenant app' })
-    expect(title.querySelector('span')!.textContent).toBe('multi-tenant')
+    expect(Array.from(title.querySelectorAll('.ink-dry'), (word) => word.textContent)).toEqual([
+      'Panel', 'for', 'a', 'multi-tenant', 'app',
+    ])
   })
 
   it('omits empty optional sections without empty headings', async () => {
     const t = messages.en.caseStudy
     const { container } = await view(minimal)
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+    expect(sectionNames()).toEqual([
       t.tldrHeading, t.contextHeading, t.roleHeading, t.outcomeHeading, t.ctaHeading,
     ])
     expect(screen.queryByRole('heading', { level: 3 })).toBeNull()

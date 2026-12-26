@@ -6,7 +6,7 @@ import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import StoryTeaserBand from '@/components/studio/StoryTeaserBand'
-import SplitWords from '@/components/studio/SplitWords'
+import InkWords from '@/components/studio/InkWords'
 import StationVista from '@/components/studio/StationVista'
 import StudioDayLoader from '@/components/studio/StudioDayLoader'
 import StudioHero from '@/components/studio/StudioHero'
@@ -169,11 +169,15 @@ export default async function HomePage({ params }: HomePageProps) {
                   className="station-section room-object"
                 >
                   <h2 id="featured-work-heading" className="station-heading">
-                    {t('featuredProjectsHeading')}
+                    <InkWords text={t('featuredProjectsHeading')} />
                   </h2>
                   <ProjectMonitor
                     isRtl={locale === 'ar'}
                     texts={t.raw('monitor') as MonitorTexts}
+                    all={{
+                      href: '/work',
+                      label: t('viewAllWork', { count: formatLocaleCount(allProjects.length, locale) }),
+                    }}
                     projects={featuredProjects.map((project) => ({
                       slug: project.slug,
                       title: project.title,
@@ -184,13 +188,6 @@ export default async function HomePage({ params }: HomePageProps) {
                       cover: project.coverImage,
                     }))}
                   />
-                  <p className="glass-all">
-                    <Link href="/work" className="station-link text-lg">
-                      {t('viewAllWork', {
-                        count: formatLocaleCount(allProjects.length, locale),
-                      })}
-                    </Link>
-                  </p>
                 </section>
               </div>
             ) : null}
@@ -206,7 +203,7 @@ export default async function HomePage({ params }: HomePageProps) {
                   className="station-section"
                 >
                   <h2 id="skills-heading" className="station-heading">
-                    <SplitWords text={t('skillsHeading')} />
+                    <InkWords text={t('skillsHeading')} />
                   </h2>
                   <p data-reveal-lead className="mt-4 max-w-[46ch] text-pretty text-lg leading-relaxed text-muted">
                     {t('bookcase.lead')}
@@ -235,7 +232,7 @@ export default async function HomePage({ params }: HomePageProps) {
                   className="station-section room-object"
                 >
                   <h2 id="services-heading" className="station-heading">
-                    {t('servicesHeading')}
+                    <InkWords text={t('servicesHeading')} />
                   </h2>
                   <ServiceBoard
                     offers={homeServices.map((service) => ({
@@ -248,13 +245,9 @@ export default async function HomePage({ params }: HomePageProps) {
                       price: visibleStartingPrice(service, s.showServicePrices),
                     }))}
                     steps={processSteps}
+                    allLabel={t('viewAllServices')}
                     texts={t.raw('board') as BoardTexts}
                   />
-                  <p className="glass-all">
-                    <Link href="/services" className="station-link text-lg">
-                      {t('viewAllServices')}
-                    </Link>
-                  </p>
                 </section>
               </div>
             ) : null}
@@ -290,7 +283,7 @@ export default async function HomePage({ params }: HomePageProps) {
                 className="station-section station-finale letter"
               >
                 <h2 id="contact-heading" className="finale-heading">
-                  <SplitWords text={t('contactHeading')} />
+                  <InkWords text={t('contactHeading')} />
                 </h2>
                 <p
                   data-reveal-lead

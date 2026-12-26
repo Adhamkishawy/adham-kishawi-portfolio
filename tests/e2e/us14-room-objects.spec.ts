@@ -92,7 +92,7 @@ test('a note comes off the board, unfolds, and Escape pins it back', async ({ br
 
 test('projects change on the monitor by name, by hand and by key', async ({ browser }) => {
   const page = await open(browser, '/en')
-  const names = page.locator('.glass-names button:not(.glass-step)')
+  const names = page.locator('.dock-app')
   test.skip((await names.count()) < 2, 'needs two featured projects')
   await rest(page, 'monitor')
   const shown = page.locator('.glass > [data-current] h3')

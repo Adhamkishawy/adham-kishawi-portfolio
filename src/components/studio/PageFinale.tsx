@@ -4,6 +4,8 @@ import CopyEmailButton from '@/components/contact/CopyEmailButton'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 
+import InkWords from './InkWords'
+
 interface PageFinaleProps {
   /** Anchor id of the section (e.g. `contact`). */
   id?: string
@@ -37,7 +39,7 @@ export default async function PageFinale({
   return (
     <section id={id} aria-labelledby={headingId} className="print-hidden">
       <h2 id={headingId} className="finale-heading max-w-[12ch]">
-        {heading}
+        <InkWords text={heading} />
       </h2>
       {promise ? <p className="mt-6 text-lg text-muted">{promise}</p> : null}
       {email ? (

@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 
+import InkWords from '@/components/studio/InkWords'
 import CopyEmailButton from '@/components/contact/CopyEmailButton'
 import ContactLinks from '@/components/ContactLinks'
 import type { PublicSiteSettings } from '@/lib/settings'
@@ -25,7 +26,7 @@ export default async function ContactChannels({ contact, social }: ContactChanne
   return (
     <section aria-labelledby="contact-channels-heading">
       <h2 id="contact-channels-heading" className="ledger-heading">
-        {tChannels('title')}
+        <InkWords text={tChannels('title')} />
       </h2>
 
       {contact.email ? (

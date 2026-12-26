@@ -2,14 +2,14 @@
   "_note": "Baseline portfolio content for a fresh environment (US5, data-model.md §6). Seeded once by `pnpm seed` / `pnpm seed:remote`: every entity is created only while its collection/global is still empty and NEVER overwritten on re-run. Principle VIII — zero fabricated testimonials, clients or metrics: `testimonials` is not seeded at all, and the only project is a clearly-marked status:'draft' template that stays hidden publicly.",
   "aboutProfile": {
     "heroHeadline": {
-      "en": "Web developer building fast, bilingual websites",
-      "ar": "مطوّر ويب بيبني مواقع سريعة باللغتين"
+      "en": "Full-stack developer building fast, bilingual web products",
+      "ar": "مطوّر Full-stack بيبني منتجات ويب سريعة باللغتين"
     },
     "primaryCtaHiring": { "en": "For hiring teams", "ar": "لفريق التوظيف" },
     "primaryCtaClient": { "en": "Start a project", "ar": "ابدأ مشروعك" },
     "story": {
-      "en": "I'm Adham Kishawi, a web developer from Egypt. I build websites and web apps that stay fast and work fully in two languages — English and Egyptian Arabic, with right-to-left done properly.\n\nI care about what visitors actually feel: how quickly a page loads, how clear the writing is, and whether the site behaves the same for everyone. This portfolio is my own work — design, code and content.",
-      "ar": "أنا أدهم قيشاوي، مطوّر ويب من مصر. ببرمج مواقع وتطبيقات ويب بتفضل سريعة وشغالة بالكامل بلغتين — الإنجليزي والعربي المصري، والاتجاه من اليمين للشمال متظبط صح.\n\nبيهمني اللي الزائر بيحسه فعلًا: الصفحة بتفتح بسرعة قد إيه، الكلام واضح قد إيه، والموقع بيتصرف بنفس الطريقة مع الكل. البورتفوليو ده شغلي أنا — التصميم والكود والمحتوى."
+      "en": "I'm Adham Kishawi, a full-stack developer from Egypt. I build whole websites and web apps, from the database to the last button, that stay fast and work fully in two languages — English and Egyptian Arabic, with right-to-left done properly.\n\nI care about what visitors actually feel: how quickly a page loads, how clear the writing is, and whether the site behaves the same for everyone. This portfolio is my own work — design, code and content.",
+      "ar": "أنا أدهم قيشاوي، مطوّر Full-stack من مصر. ببرمج مواقع وتطبيقات ويب كاملة، من قاعدة البيانات لحد آخر زرار، بتفضل سريعة وشغالة بالكامل بلغتين — الإنجليزي والعربي المصري، والاتجاه من اليمين للشمال متظبط صح.\n\nبيهمني اللي الزائر بيحسه فعلًا: الصفحة بتفتح بسرعة قد إيه، الكلام واضح قد إيه، والموقع بيتصرف بنفس الطريقة مع الكل. البورتفوليو ده شغلي أنا — التصميم والكود والمحتوى."
     },
     "values": [
       {
@@ -45,8 +45,8 @@
       }
     ],
     "resumeSummary": {
-      "en": "Web developer from Egypt building fast, bilingual (English / Egyptian Arabic) sites and web apps with Next.js, TypeScript and Cloudflare. I own my work end to end: design, code, content and deployment.",
-      "ar": "مطوّر ويب من مصر بيبني مواقع وتطبيقات سريعة بلغتين (إنجليزي / عربي مصري) بـ Next.js وTypeScript وCloudflare. بشتغل على شغلي من الأول للآخر: تصميم وكود ومحتوى ونشر."
+      "en": "Full-stack developer from Egypt building fast, bilingual (English / Egyptian Arabic) sites and web apps, from the database and the API to the interface, with Next.js, Node.js, TypeScript, SQL and Cloudflare. I own my work end to end: design, code, content and deployment.",
+      "ar": "مطوّر Full-stack من مصر بيبني مواقع وتطبيقات سريعة بلغتين (إنجليزي / عربي مصري)، من قاعدة البيانات والـ API لحد الواجهة، بـ Next.js وNode.js وTypeScript وSQL وCloudflare. بشتغل على شغلي من الأول للآخر: تصميم وكود ومحتوى ونشر."
     }
   },
   "privacyPolicy": {
@@ -227,8 +227,8 @@
         "ar": "قالب — مثلًا ٦ أسابيع"
       },
       "role": {
-        "en": "TEMPLATE — e.g. Solo web developer",
-        "ar": "قالب — مثلًا مطوّر ويب مستقل"
+        "en": "TEMPLATE — e.g. Solo full-stack developer",
+        "ar": "قالب — مثلًا مطوّر Full-stack مستقل"
       },
       "teamSize": {
         "en": "TEMPLATE — e.g. 1 developer + the client",

@@ -22,7 +22,7 @@
       "clientOrContext": { "en": "Sample client — demo data", "ar": "عميل تجريبي — بيانات عرض" },
       "year": "2026",
       "duration": { "en": "DEMO — 6 weeks", "ar": "تجريبي — ٦ أسابيع" },
-      "role": { "en": "DEMO — Solo web developer", "ar": "تجريبي — مطوّر ويب مستقل" },
+      "role": { "en": "DEMO — Solo full-stack developer", "ar": "تجريبي — مطوّر Full-stack مستقل" },
       "teamSize": { "en": "DEMO — 1 developer + the client", "ar": "تجريبي — مطوّر واحد + العميل" },
       "skills": ["nextjs", "react", "typescript", "tailwind", "payload"],
       "contextProblem": {
@@ -74,7 +74,7 @@
       "clientOrContext": { "en": "Self-initiated demo build", "ar": "مشروع تجريبي شخصي" },
       "year": "2026",
       "duration": { "en": "DEMO — 8 weeks", "ar": "تجريبي — ٨ أسابيع" },
-      "role": { "en": "DEMO — Solo web developer", "ar": "تجريبي — مطوّر ويب مستقل" },
+      "role": { "en": "DEMO — Solo full-stack developer", "ar": "تجريبي — مطوّر Full-stack مستقل" },
       "teamSize": { "en": "DEMO — 1 developer", "ar": "تجريبي — مطوّر واحد" },
       "skills": ["react", "typescript", "nodejs", "sqlite"],
       "contextProblem": {
@@ -126,7 +126,7 @@
       "clientOrContext": { "en": "Self-initiated demo build", "ar": "مشروع تجريبي شخصي" },
       "year": "2025",
       "duration": { "en": "DEMO — 4 weeks", "ar": "تجريبي — ٤ أسابيع" },
-      "role": { "en": "DEMO — Solo web developer", "ar": "تجريبي — مطوّر ويب مستقل" },
+      "role": { "en": "DEMO — Solo full-stack developer", "ar": "تجريبي — مطوّر Full-stack مستقل" },
       "teamSize": { "en": "DEMO — 1 developer", "ar": "تجريبي — مطوّر واحد" },
       "skills": ["typescript", "tailwind", "git"],
       "contextProblem": {
@@ -250,7 +250,7 @@
     {
       "entryType": "experience",
       "organization": { "en": "DEMO — Software house", "ar": "تجريبي — شركة برمجيات" },
-      "title": { "en": "DEMO — Frontend developer", "ar": "تجريبي — مطوّر واجهات" },
+      "title": { "en": "DEMO — Full-stack developer", "ar": "تجريبي — مطوّر Full-stack" },
       "timeframe": { "en": "2025 – Present", "ar": "٢٠٢٥ – الآن" },
       "location": { "en": "DEMO — Cairo, Egypt (remote-friendly)", "ar": "تجريبي — القاهرة، مصر (يصلح عن بُعد)" },
       "highlights": [
@@ -262,7 +262,7 @@
     {
       "entryType": "experience",
       "organization": { "en": "DEMO — Digital studio", "ar": "تجريبي — استوديو رقمي" },
-      "title": { "en": "DEMO — Junior web developer", "ar": "تجريبي — مطوّر ويب مبتدئ" },
+      "title": { "en": "DEMO — Junior full-stack developer", "ar": "تجريبي — مطوّر Full-stack مبتدئ" },
       "timeframe": { "en": "2024 – 2025", "ar": "٢٠٢٤ – ٢٠٢٥" },
       "location": { "en": "DEMO — Alexandria, Egypt", "ar": "تجريبي — الإسكندرية، مصر" },
       "highlights": [

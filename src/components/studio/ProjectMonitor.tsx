@@ -17,10 +17,14 @@ export type MonitorProject = {
 
 export type MonitorTexts = { open: string; next: string; previous: string; pick: string }
 
+/** The way to every project, as the last thing on the dock. */
+export type MonitorAll = { href: string; label: string }
+
 interface ProjectMonitorProps {
   projects: MonitorProject[]
   isRtl: boolean
   texts: MonitorTexts
+  all: MonitorAll
 }
 
 /** True once React runs in the browser; the server markup keeps every project reachable. */
@@ -32,16 +36,19 @@ const onServer = () => false
 const LET_GO = 0.16
 
 /**
- * His monitor (specs/012-room-objects US2): the featured projects, one on the
- * glass at a time. Pulled by hand the picture gives like liquid and the next
- * one flows in; the names under the screen, the two buttons and the arrow
- * keys do the same.
+ * His computer (specs/012-room-objects US2), with the painted one's exact
+ * proportions so it covers it (studio-scene.ts, DESK_MONITOR). On its screen
+ * one project is open in a window, its picture whole and its story beside it;
+ * the dock under it holds the others. Pulled by hand the picture gives like
+ * liquid and the next one flows in; the dock and the arrow keys do the same.
  *
- * Every project is in the server markup. Without JavaScript they stand one
- * under the other (globals.css `.glass`); with it they share the glass, and
- * the ones not shown leave the tab order.
+ * Heading, computer and dock always fit the window's height together
+ * (globals.css `.pc`). Every project is in the server markup: without
+ * JavaScript they stand one under the other; with it they share the screen,
+ * and the ones not shown leave the tab order. On phones the story stands
+ * under the computer.
  */
-export default function ProjectMonitor({ projects, isRtl, texts }: ProjectMonitorProps) {
+export default function ProjectMonitor({ projects, isRtl, texts, all }: ProjectMonitorProps) {
   const count = projects.length
   const [current, setCurrent] = useState(0)
   const ready = useSyncExternalStore(never, inBrowser, onServer)
@@ -142,81 +149,92 @@ export default function ProjectMonitor({ projects, isRtl, texts }: ProjectMonito
   const Back = isRtl ? ArrowRight : ArrowLeft
   const Next = isRtl ? ArrowLeft : ArrowRight
   return (
-    <>
-      <div data-room-anchor="" className="monitor">
-        <svg aria-hidden="true" focusable="false" width="0" height="0" className="absolute">
-          <filter id="liquid" x="-12%" y="-12%" width="124%" height="124%" colorInterpolationFilters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves={2} seed={8} result="water" />
-            <feDisplacementMap ref={flow} in="SourceGraphic" in2="water" scale={0} xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-        </svg>
-        <ul
-          ref={glass}
-          className="glass"
-          data-ready={ready ? '' : undefined}
-          data-many={count > 1 ? '' : undefined}
-          onKeyDown={onKeyDown}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-        >
-          {projects.map((project, i) => (
-            <li key={project.slug} data-current={i === current ? '' : undefined} inert={ready && i !== current}>
-              <article>
-                <div dir="ltr" className="glass-cover">
-                  {project.cover ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- dashboard picture, sized by CSS
-                    <img src={project.cover.src} alt={project.cover.alt} data-project-cover="" loading="lazy" decoding="async" draggable={false} />
-                  ) : null}
-                </div>
-                <div className="glass-card">
-                  <h3>
-                    <Link href={`/work/${project.slug}`}>{project.title}</Link>
-                  </h3>
-                  <p>{project.line}</p>
-                  {project.metric ? (
-                    <p className="glass-metric">
-                      <strong>
-                        <bdi>{project.metric.value}</bdi>
-                      </strong>{' '}
-                      {project.metric.label}
-                    </p>
-                  ) : null}
-                  <p className="glass-foot">
-                    <span aria-hidden="true">{texts.open}</span>
-                    <span>
-                      {project.category} <bdi>{project.year}</bdi>
-                    </span>
-                  </p>
-                </div>
-              </article>
-            </li>
-          ))}
-        </ul>
+    <div className="pc">
+      <div data-room-anchor="" aria-hidden="true" dir="ltr" className="pc-shell">
+        <span className="pc-chin">AK</span>
       </div>
-      {count > 1 ? (
-        <div className="glass-names" role="group" aria-label={texts.pick} onKeyDown={onKeyDown}>
-          <button type="button" className="glass-step" onClick={() => move(-1)}>
-            <Back aria-hidden="true" className="size-5" />
-            <span className="sr-only">{texts.previous}</span>
-          </button>
-          {projects.map((project, i) => (
-            <button
-              key={project.slug}
-              type="button"
-              aria-pressed={i === current}
-              onClick={() => show(i, ((i > current ? 1 : -1) * forward) as 1 | -1)}
-            >
-              {project.title}
+      <svg aria-hidden="true" focusable="false" width="0" height="0" className="absolute">
+        <filter id="liquid" x="-12%" y="-12%" width="124%" height="124%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves={2} seed={8} result="water" />
+          <feDisplacementMap ref={flow} in="SourceGraphic" in2="water" scale={0} xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
+      <ul
+        ref={glass}
+        className="glass"
+        data-ready={ready ? '' : undefined}
+        data-many={count > 1 ? '' : undefined}
+        onKeyDown={onKeyDown}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+      >
+        {projects.map((project, i) => (
+          <li key={project.slug} data-current={i === current ? '' : undefined} inert={ready && i !== current}>
+            <article>
+              <div dir="ltr" className="glass-cover">
+                {project.cover ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- dashboard picture, sized by CSS
+                  <img src={project.cover.src} alt={project.cover.alt} data-project-cover="" loading="lazy" decoding="async" draggable={false} />
+                ) : null}
+              </div>
+              <div className="glass-card">
+                <h3>
+                  <Link href={`/work/${project.slug}`}>{project.title}</Link>
+                </h3>
+                <p>{project.line}</p>
+                {project.metric ? (
+                  <p className="glass-metric">
+                    <strong>
+                      <bdi>{project.metric.value}</bdi>
+                    </strong>{' '}
+                    {project.metric.label}
+                  </p>
+                ) : null}
+                <p className="glass-foot">
+                  <span aria-hidden="true">{texts.open}</span>
+                  <span>
+                    {project.category} <bdi>{project.year}</bdi>
+                  </span>
+                </p>
+              </div>
+            </article>
+          </li>
+        ))}
+      </ul>
+      <div className="dock">
+        {count > 1 ? (
+          <div className="dock-projects" role="group" aria-label={texts.pick} onKeyDown={onKeyDown}>
+            <button type="button" className="dock-step" onClick={() => move(-1)}>
+              <Back aria-hidden="true" className="size-5" />
+              <span className="sr-only">{texts.previous}</span>
             </button>
-          ))}
-          <button type="button" className="glass-step" onClick={() => move(1)}>
-            <Next aria-hidden="true" className="size-5" />
-            <span className="sr-only">{texts.next}</span>
-          </button>
-        </div>
-      ) : null}
-    </>
+            {projects.map((project, i) => (
+              <button
+                key={project.slug}
+                type="button"
+                className="dock-app"
+                aria-pressed={i === current}
+                onClick={() => show(i, ((i > current ? 1 : -1) * forward) as 1 | -1)}
+              >
+                {project.cover ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- dashboard picture, sized by CSS
+                  <img src={project.cover.src} alt="" loading="lazy" decoding="async" draggable={false} />
+                ) : null}
+                <span className="dock-name">{project.title}</span>
+              </button>
+            ))}
+            <button type="button" className="dock-step" onClick={() => move(1)}>
+              <Next aria-hidden="true" className="size-5" />
+              <span className="sr-only">{texts.next}</span>
+            </button>
+          </div>
+        ) : null}
+        <Link href={all.href} className="dock-all">
+          {all.label}
+        </Link>
+      </div>
+    </div>
   )
 }

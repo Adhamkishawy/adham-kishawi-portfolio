@@ -132,12 +132,12 @@
           "layout": "standard",
           "src": "/work/bilingual-studio-portfolio.webp",
           "alt": {
-            "en": "Screenshot of this site's English home page at night: the headline beside the painted studio with Adham by his desk",
-            "ar": "لقطة شاشة للصفحة الرئيسية للموقع ده بالإنجليزي بالليل: العنوان جنب الاستوديو المرسوم وأدهم جنب مكتبه"
+            "en": "Screenshot of this site's English home page at night: his name beside a snowy window, with Adham standing in the lit studio behind the glass",
+            "ar": "لقطة شاشة للصفحة الرئيسية للموقع ده بالإنجليزي بالليل: اسمه جنب شباك عليه تلج، وأدهم واقف جوه الاستوديو المنوّر ورا الإزاز"
           },
           "caption": {
-            "en": "The home page in the Lamp-on theme: the studio at night.",
-            "ar": "الصفحة الرئيسية في وضع النور الليلي: الاستوديو بالليل."
+            "en": "The home page in the Lamp-on theme: looking into the studio at night.",
+            "ar": "الصفحة الرئيسية في وضع النور الليلي: الاستوديو بالليل من الشباك."
           }
         },
         {
@@ -369,13 +369,13 @@
     {
       "entryType": "experience",
       "organization": { "en": "Craft Crew", "ar": "Craft Crew" },
-      "title": { "en": "Web developer", "ar": "مطوّر ويب" },
+      "title": { "en": "Full-stack developer", "ar": "مطوّر Full-stack" },
       "timeframe": { "en": "2026 – Present", "ar": "من 2026 لحد دلوقتي" },
       "highlights": [
         {
           "text": {
-            "en": "Building the bilingual frontend and parts of the NestJS + PostgreSQL backend of a multi-tenant SaaS control panel",
-            "ar": "ببني الواجهة بلغتين وأجزاء من الباك إند (NestJS وPostgreSQL) للوحة تحكم منصة SaaS متعددة العملاء"
+            "en": "Working across the stack of a multi-tenant SaaS control panel: parts of the NestJS + PostgreSQL backend, and the bilingual frontend",
+            "ar": "بشتغل Full-stack على لوحة تحكم منصة SaaS متعددة العملاء: أجزاء من الباك إند (NestJS وPostgreSQL)، والواجهة بلغتين"
           }
         },
         {
@@ -402,8 +402,8 @@
         "ar": "بتشتغل في إيه بالظبط؟"
       },
       "answer": {
-        "en": "I build web products with Next.js, TypeScript and Node.js, across the frontend and the backend. I'm strongest where bilingual English/Arabic interfaces, accessibility and performance matter. Whether I'm open to a new role or project right now is shown in the availability badge at the top of the site — it comes from my dashboard, so it stays current.",
-        "ar": "ببني منتجات ويب بـ Next.js وTypeScript وNode.js، في الواجهة والباك إند. وأقوى حاجة عندي الواجهات اللي بالإنجليزي والعربي، والوصولية، والأداء. ولو عايز تعرف أنا متاح لوظيفة أو مشروع جديد دلوقتي ولا لأ، بص على شارة الإتاحة اللي فوق في الموقع — جاية من الداشبورد بتاعي، فدايمًا محدّثة."
+        "en": "I'm a full-stack developer: I build web products with Next.js, TypeScript, Node.js and SQL, from the database and the API to the interface. I'm strongest where bilingual English/Arabic interfaces, accessibility and performance matter. Whether I'm open to a new role or project right now is shown in the availability badge at the top of the site — it comes from my dashboard, so it stays current.",
+        "ar": "أنا مطوّر Full-stack: ببني منتجات ويب بـ Next.js وTypeScript وNode.js وSQL، من قاعدة البيانات والـ API لحد الواجهة. وأقوى حاجة عندي الواجهات اللي بالإنجليزي والعربي، والوصولية، والأداء. ولو عايز تعرف أنا متاح لوظيفة أو مشروع جديد دلوقتي ولا لأ، بص على شارة الإتاحة اللي فوق في الموقع — جاية من الداشبورد بتاعي، فدايمًا محدّثة."
       },
       "featuredOnServices": false,
       "sortOrder": 0

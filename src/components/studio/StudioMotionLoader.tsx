@@ -16,8 +16,8 @@ import { ROOM_LAYERS, parallaxDisplacementPx } from '@/lib/studio-room'
  *    - section reveals (`revealChoreography` below): every
  *      `main [data-reveal]` / `main [data-choreo]` section enters once on
  *      scroll. Sections that opt into choreography (Home) reveal their
- *      split headings word by word, then leads and items in short staggers; any other
- *      `data-reveal` section (inner pages) keeps the whole-section fade/rise.
+ *      leads and items in short staggers (their headings are ink: InkPointer);
+ *      any other `data-reveal` section (inner pages) keeps the whole-section fade/rise.
  *      Progressive: everything is visible by default, so no-JS and pre-boot
  *      views are identical — and anything already on screen when the runtime
  *      boots is left alone (hiding it then would flash);
@@ -144,7 +144,6 @@ const REVEAL_CLEAR = 'transform,opacity,transition'
  * Home section choreography + the legacy `data-reveal` contract.
  *
  * Markers (all opt-in, all default-visible):
- * - `[data-split-words]` (SplitWords) — heading words rise from their masks;
  * - `[data-reveal-lead]` / `[data-reveal-item]` — subtitles, links, cards and
  *   list items fade/rise in scroll-batched, short staggers;
  *
@@ -168,16 +167,13 @@ function revealChoreography(
 
   // READ pass: classify every candidate before any style is written.
   const plain: HTMLElement[] = []
-  const headings: HTMLElement[] = []
   const singles: HTMLElement[] = []
   for (const section of sections) {
-    const groups = section.querySelectorAll<HTMLElement>('[data-split-words]')
     const parts = section.querySelectorAll<HTMLElement>('[data-reveal-lead], [data-reveal-item]')
-    if (!groups.length && !parts.length) {
+    if (!parts.length) {
       if (section.hasAttribute('data-reveal') && belowFold(section)) plain.push(section)
       continue
     }
-    groups.forEach((el) => belowFold(el) && headings.push(el))
     parts.forEach((el) => belowFold(el) && singles.push(el))
   }
 
@@ -193,22 +189,6 @@ function revealChoreography(
         ease: REVEAL_EASE,
         clearProps: REVEAL_CLEAR,
         scrollTrigger: { trigger: section, start: 'top 88%', once: true },
-      },
-    )
-  }
-
-  for (const group of headings) {
-    gsap.fromTo(
-      group.querySelectorAll<HTMLElement>('.split-word'),
-      { yPercent: 105, opacity: 0.001 },
-      {
-        yPercent: 0,
-        opacity: 1,
-        duration: 1,
-        ease: REVEAL_EASE,
-        stagger: 0.06,
-        clearProps: REVEAL_CLEAR,
-        scrollTrigger: { trigger: group, start: 'top 90%', once: true },
       },
     )
   }

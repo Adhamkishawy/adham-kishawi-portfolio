@@ -203,7 +203,7 @@ describe('InkPointer', () => {
     const section = hero()
     const view = render(<InkPointer />)
     expect(section.dataset.heroIntro).toBeUndefined()
-    vi.advanceTimersByTime(2600)
+    vi.advanceTimersByTime(3400)
     expect(section.dataset.heroIntro).toBe('done')
     view.unmount()
 
@@ -248,7 +248,6 @@ describe('StudioMotionLoader', () => {
       <main>
         <section id="plain" data-reveal></section>
         <section data-choreo>
-          <h2 data-split-words><span class="split-word">a</span></h2>
           <p data-reveal-lead>lead</p>
         </section>
       </main>`
@@ -270,8 +269,8 @@ describe('StudioMotionLoader', () => {
     expect(motion()).toBe('true')
     await boot()
     expect(fake.gsap.context).toHaveBeenCalledOnce()
-    // plain section + split heading
-    expect(fake.gsap.fromTo).toHaveBeenCalledTimes(2)
+    // the plain section; headings are ink (InkPointer)
+    expect(fake.gsap.fromTo).toHaveBeenCalledTimes(1)
     expect(fake.ScrollTrigger.batch).toHaveBeenCalledOnce()
     const [, options] = fake.ScrollTrigger.batch.mock.calls[0]!
     ;(options as { onEnter: (b: unknown[]) => void }).onEnter([])

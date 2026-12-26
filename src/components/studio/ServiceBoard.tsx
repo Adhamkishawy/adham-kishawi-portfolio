@@ -31,6 +31,8 @@ interface ServiceBoardProps {
   offers: BoardOffer[]
   steps: PublicProcessStep[]
   texts: BoardTexts
+  /** The way to the Services page, pinned beside the steps' heading. */
+  allLabel: string
 }
 
 /** A note's own small lean and pin colour, the same on every render. */
@@ -46,7 +48,7 @@ const LEAN = [-1.6, 1.1, -0.7, 1.8, -1.2, 0.8]
  * a real ordered list; the string is drawn by their own borders, so any
  * number of steps works.
  */
-export default function ServiceBoard({ offers, steps, texts }: ServiceBoardProps) {
+export default function ServiceBoard({ offers, steps, texts, allLabel }: ServiceBoardProps) {
   const [taken, setTaken] = useState<{ offer: BoardOffer; from: DOMRect } | null>(null)
   const note = useRef<HTMLElement | null>(null)
 
@@ -85,6 +87,9 @@ export default function ServiceBoard({ offers, steps, texts }: ServiceBoardProps
             </li>
           ))}
         </ul>
+        <p className="cork-all">
+          <Link href="/services">{allLabel}</Link>
+        </p>
         {steps.length > 0 ? (
           <div data-home-process="">
             <h3 id="home-process-heading" className="cork-heading">

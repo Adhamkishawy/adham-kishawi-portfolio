@@ -47,6 +47,8 @@ export const RUG = { x: 700, w: 1500, z: 230, depth: 900 } as const
 
 /** The monitor's glass, in fractions of the desk plate (printed by prepare-scene.py). */
 export const DESK_SCREEN = { x: 0.3353, y: 0.0339, w: 0.336, h: 0.2301 } as const
+/** The whole monitor head, bezel and chin, in the same fractions (outer ink line). */
+export const DESK_MONITOR = { x: 0.3187, y: 0.0116, w: 0.3693, h: 0.3171 } as const
 /** The desk lamp's bulb. */
 export const LAMP: Point3 = { x: 936, y: 826, z: 420 }
 
@@ -290,13 +292,13 @@ export type RoomObjectId = 'screen' | 'board' | 'frames'
 export type RoomObject = Point3 & { w: number; h: number }
 
 export const ROOM_OBJECTS: Readonly<Record<RoomObjectId, RoomObject>> = {
-  /** The glass of the monitor on his desk. */
+  /** The monitor on his desk, a hair wider than painted so the page's own one covers it. */
   screen: {
-    x: FURNITURE.desk.x + (DESK_SCREEN.x + DESK_SCREEN.w / 2 - 0.5) * FURNITURE.desk.w,
-    y: FLOOR_Y - FURNITURE.desk.h * (1 - DESK_SCREEN.y - DESK_SCREEN.h / 2),
+    x: FURNITURE.desk.x + (DESK_MONITOR.x + DESK_MONITOR.w / 2 - 0.5) * FURNITURE.desk.w,
+    y: FLOOR_Y - FURNITURE.desk.h * (1 - DESK_MONITOR.y - DESK_MONITOR.h / 2),
     z: FURNITURE.desk.z,
-    w: DESK_SCREEN.w * FURNITURE.desk.w,
-    h: DESK_SCREEN.h * FURNITURE.desk.h,
+    w: DESK_MONITOR.w * FURNITURE.desk.w * 1.006,
+    h: DESK_MONITOR.h * FURNITURE.desk.h * 1.006,
   },
   /** The cork board and the frames on the wall, between the bookcase and the door. */
   board: { x: 1846, y: 836, z: 3, w: 340, h: 250 },

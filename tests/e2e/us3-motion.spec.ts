@@ -71,7 +71,7 @@ test.describe('motion layer (US3)', () => {
 
     test(`section headings keep one accessible name too (${locale})`, async ({ page }) => {
       await page.goto(`/${locale}`)
-      const headings = page.locator('main h2:has([data-split-words])')
+      const headings = page.locator('main h2:has([data-ink])')
       const count = await headings.count()
       expect(count).toBeGreaterThan(0)
       for (let i = 0; i < count; i++) {
@@ -79,7 +79,25 @@ test.describe('motion layer (US3)', () => {
         const name = (await heading.locator('.sr-only').first().textContent())?.trim() ?? ''
         expect(name.length).toBeGreaterThan(0)
         await expect(heading).toHaveAccessibleName(name)
-        await expect(heading.locator('[data-split-words]')).toHaveAttribute('aria-hidden', 'true')
+        await expect(heading.locator('[data-ink]')).toHaveAttribute('aria-hidden', 'true')
+      }
+    })
+
+    test(`section headings are ink: they soak in when reached and end as plain text (${locale})`, async ({ page }) => {
+      test.skip(isReducedMotionProject(), 'nothing soaks under reduced motion')
+      await page.goto(`/${locale}`)
+      await expect(page.locator('html')).toHaveAttribute('data-motion-active', 'true')
+      const headings = page.locator('main h2 [data-ink]')
+      for (let i = 0; i < (await headings.count()); i++) {
+        await headings.nth(i).scrollIntoViewIfNeeded()
+        await expect(headings.nth(i)).toHaveAttribute('data-ink', /^(done)?$/, { timeout: 15_000 })
+        await expect
+          .poll(() =>
+            headings.nth(i).locator('.ink-dry').evaluateAll((els) =>
+              els.every((el) => getComputedStyle(el).opacity === '1' && getComputedStyle(el).filter === 'none'),
+            ),
+          )
+          .toBe(true)
       }
     })
 

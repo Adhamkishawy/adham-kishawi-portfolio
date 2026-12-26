@@ -466,9 +466,10 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
       const y = shadow.y - shadow.z * (0.05 + 0.06 * pointer.sy)
       write(shadow.node, 'transform', `translate3d(${(x * unit).toFixed(1)}px,${(y * unit).toFixed(1)}px,${(2 * unit).toFixed(1)}px)`)
     }
-    screen?.render(scroll + fh / 2, q >= SCREEN_ON)
+    // Up close the page's own screen takes over.
+    screen?.render(scroll + fh / 2, q >= SCREEN_ON && near < 0.4)
     stops.forEach(({ section }, i) => {
-      if (section) hangSection(section, scroll, seen, p < 1 ? 0 : handOver(at - i))
+      if (section) hangSection(section, scroll, seen, p < 1 ? -1 : at - i)
     })
     publishFigure(stageActive && strongest > FIGURE_SHOWN_THRESHOLD)
     return { camera: seen, outside }
@@ -511,8 +512,15 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     },
   })
   /** Puts a section's element on its object: glued while the camera travels, untouched at rest. */
-  const hangSection = (section: RoomSection, scroll: number, camera: Point3, shown: number) => {
+  const hangSection = (section: RoomSection, scroll: number, camera: Point3, from: number) => {
     const { node, painted } = section
+    const shown = handOver(from)
+    // What happens on the object itself (its window opens, its heading soaks in) waits for the camera.
+    const away = from < -ARRIVED || shown <= 0
+    if (away !== 'away' in node.dataset) {
+      if (away) node.dataset.away = ''
+      else delete node.dataset.away
+    }
     write(node, 'opacity', shown >= 1 ? '' : shown.toFixed(3))
     const events = shown > 0.6 ? '' : 'none'
     if (node.style.pointerEvents !== events) node.style.pointerEvents = events
@@ -602,7 +610,10 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     window.removeEventListener('pointermove', onPointer)
     copy?.removeEventListener('focusin', onCopyFocus)
     film.removeEventListener('focusin', onObjectFocus)
-    for (const [, { node }] of objects) for (const prop of ['pointer-events', 'transform-origin']) node.style.removeProperty(prop)
+    for (const [, { node }] of objects) {
+      for (const prop of ['pointer-events', 'transform-origin']) node.style.removeProperty(prop)
+      delete node.dataset.away
+    }
     themeObserver.disconnect()
     resizeObserver.disconnect()
     window.clearTimeout(refreshTimer)
@@ -650,6 +661,9 @@ type RoomSection = {
 
 /** How long the camera stays on an object that is wholly in view, in frame heights of scroll. */
 const DWELL = 0.22
+
+/** This close to its stop (in stops) the camera counts as arrived. */
+const ARRIVED = 0.16
 
 /** Room kept for the floating header above an object, px. */
 const HEADER_CLEAR = 104

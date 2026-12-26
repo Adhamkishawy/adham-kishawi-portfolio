@@ -253,7 +253,7 @@ describe('resume', () => {
     data.settings.mockResolvedValue({ ...settings, contact: {}, social: {} })
     data.origin.mockReturnValueOnce(undefined as never)
     const container = await show(resume)
-    expect(container.querySelector('h1')!.textContent).toBe('Adham')
+    expect(container.querySelector('h1 .sr-only')!.textContent).toBe('Adham')
     expect(container.querySelectorAll('li')).toHaveLength(0)
     expect(stubProps(container, 'empty')[0]).toMatchObject({ collection: 'resume', className: 'print-hidden' })
   })

@@ -221,26 +221,6 @@
     mix-blend-mode: multiply;
   }
 
-  /* Split headings (SplitWords): each word rises from its own clip mask. The
-     mask reaches past the glyph box so descenders, Arabic marks and overhangs
-     are never cut, and the rise is paired with a fade so no partial glyph
-     shows at the start. */
-  .split-word-mask {
-    display: inline-block;
-    clip-path: inset(-0.35em -0.18em -0.35em -0.18em);
-  }
-
-  .split-word {
-    display: inline-block;
-  }
-
-  @keyframes word-rise {
-    from {
-      opacity: 0;
-      translate: 0 105%;
-    }
-  }
-
   @keyframes underline-draw {
     from {
       clip-path: inset(-60% 100% -60% 0);
@@ -1252,14 +1232,14 @@
 
   /*
    * The Work page's opening (specs/011-work-orbit; WorkOrbit): projects on a
-   * tilted ring around Adham. A card's place comes as `--ox --oy --os --ol`
+   * tilted ring around Adham. A card's place comes as `--ox --oy --os --ot --ol`
    * (src/lib/work-orbit.ts); only transform, opacity and z-index change.
    */
   .orbit {
-    --rx: min(38vw, 34rem);
-    --ry: min(6.4vw, 4.2rem);
-    --card: clamp(9.5rem, 24vw, 21.5rem);
-    --adham: min(60svh, 38rem);
+    --rx: min(36vw, 40rem);
+    --ry: min(6vw, 5rem);
+    --card: clamp(9.5rem, 27vw, min(27rem, 50svh));
+    --adham: min(62svh, 40rem);
     /* Where the painted wall meets the floor, from the bottom of the stage. */
     --floor: 9.5rem;
     position: relative;
@@ -1273,8 +1253,8 @@
   .orbit-copy {
     position: absolute;
     z-index: 2;
-    inset-block-start: 7.75rem;
-    inset-inline-start: max(1.25rem, calc(50vw - 40rem));
+    inset-block-start: 8.5rem;
+    inset-inline-start: max(1.25rem, calc(50vw - 42rem));
     max-inline-size: 23rem;
   }
 
@@ -1355,7 +1335,8 @@
     position: relative;
     inline-size: min(100vw, 90rem);
     block-size: 100%;
-    margin: 0;
+    margin-block: 0;
+    margin-inline: auto;
     padding: 0;
     list-style: none;
   }
@@ -1395,25 +1376,44 @@
 
   .orbit-card {
     inline-size: var(--card);
-    inset-block-end: calc(2.6rem + var(--adham) * 0.15);
+    inset-block-end: calc(2.6rem + var(--adham) * 0.14);
     transform: translate3d(
         calc(-50% + var(--ox) * var(--rx)),
         calc(var(--oy) * var(--ry)),
         0
       )
-      scale(var(--os));
+      scale(var(--os)) perspective(62rem) rotateY(var(--ot));
     will-change: transform;
   }
 
+  /* Its shadow on the floor. */
+  .orbit-card::before {
+    content: '';
+    position: absolute;
+    inset: calc(100% + 1.1rem) 4% auto;
+    block-size: 2.4rem;
+    background-image: radial-gradient(closest-side, rgb(48 30 18 / 0.42), transparent);
+  }
+
   .orbit-card a {
+    position: relative;
     display: block;
     border: 0.45rem solid #fdf9f0;
     border-radius: 0.3rem;
     outline: 1.5px solid #2a1a10;
     background: #fdf9f0;
     box-shadow: 0 1.4rem 1.8rem -1rem rgb(40 25 14 / 0.55);
-    filter: brightness(var(--ol));
     cursor: inherit;
+  }
+
+  /* The far side of the room is dimmer. */
+  .orbit-card a::after {
+    content: '';
+    position: absolute;
+    inset: -0.45rem;
+    background: #3a2c24;
+    opacity: calc(1 - var(--ol));
+    pointer-events: none;
   }
 
   .orbit-card[data-front] a {
@@ -1450,9 +1450,26 @@
     padding-inline: 1.25rem;
   }
 
-  .orbit-now p {
+  @keyframes orbit-name {
+    from {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .orbit-name {
+      animation: orbit-name 420ms var(--ease-out-quint);
+    }
+  }
+
+  .orbit-name {
     display: grid;
     gap: 0.15rem;
+  }
+
+  .orbit-now p {
+    display: grid;
     min-block-size: 5rem;
     align-content: center;
     text-align: center;
@@ -1498,7 +1515,7 @@
       --rx: 33vw;
       --ry: 2.6rem;
       --card: 58vw;
-      --adham: min(50svh, 25rem);
+      --adham: min(46svh, 24rem);
       --floor: 7rem;
     }
 
@@ -1506,7 +1523,7 @@
       position: relative;
       inset: auto;
       max-inline-size: none;
-      padding: 7rem 1.25rem 0;
+      padding: 8.5rem 1.25rem 0;
     }
 
     .orbit-stage {
@@ -1522,9 +1539,22 @@
       background-image: linear-gradient(to bottom, var(--bg) 34%, transparent 62%);
     }
 
+    /* The buttons side by side over the name: the companion's own button
+       lives in the corner of the screen. */
     .orbit-now {
-      gap: 0.5rem;
-      padding-inline: 0.75rem;
+      grid-template-columns: 1fr 1fr;
+      justify-content: stretch;
+      gap: 0.25rem 1rem;
+      padding-inline: 3.75rem;
+      margin-block-start: -0.5rem;
+    }
+
+    .orbit-now p {
+      grid-area: 2 / 1 / auto / span 2;
+    }
+
+    .orbit-now button:first-child {
+      justify-self: end;
     }
   }
 
@@ -2467,7 +2497,18 @@
 
   .ink-wet > span {
     display: inline-block;
+    filter: url('#ink-wet-head');
+  }
+
+  .hero-name .ink-wet > span {
     filter: url('#ink-wet');
+  }
+
+  @media print {
+    .ink-dry {
+      opacity: 1 !important;
+      filter: none !important;
+    }
   }
 
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -2483,20 +2524,30 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    html[data-js]:not([data-save-data])
-      .studio-hero:not([data-hero-intro='done'])
-      .hero-name
-      .ink-dry {
-      animation: ink-in 420ms linear calc(150ms + var(--word-index, 0) * 280ms) backwards;
+    html[data-js]:not([data-save-data]) [data-ink='opening'] .ink-dry {
+      animation: ink-in 420ms linear calc(150ms + min(var(--word-index, 0), 3) * 260ms) backwards;
       filter: url('#ink-soak-0');
     }
 
-    html[data-js]:not([data-save-data])
-      .studio-hero:not([data-hero-intro='done'])
-      .hero-name
-      .ink-word:nth-child(n + 2)
-      .ink-dry {
+    html[data-js]:not([data-save-data]) [data-ink='opening'] .ink-word:nth-child(2) .ink-dry {
       filter: url('#ink-soak-1');
+    }
+
+    html[data-js]:not([data-save-data]) [data-ink='opening'] .ink-word:nth-child(3) .ink-dry {
+      filter: url('#ink-soak-2');
+    }
+
+    html[data-js]:not([data-save-data]) [data-ink='opening'] .ink-word:nth-child(n + 4) .ink-dry {
+      filter: url('#ink-soak-3');
+    }
+
+    /* Further down: unwritten until seen (InkPointer). */
+    [data-ink='wait'] .ink-dry {
+      opacity: 0;
+    }
+
+    [data-ink='soak'] .ink-dry {
+      animation: ink-in 420ms linear calc(min(var(--word-index, 0), 3) * 260ms) backwards;
     }
 
     html[data-js]:not([data-save-data])
@@ -3136,7 +3187,8 @@
   }
 
   .room-object .station-heading {
-    margin-block-end: clamp(1.25rem, 3svh, 2.25rem);
+    margin-block-end: clamp(0.75rem, 2svh, 1.5rem);
+    font-size: clamp(2.4rem, min(1.6rem + 3.6vw, 7.4svh), 4.25rem);
     text-align: center;
   }
 
@@ -3144,6 +3196,13 @@
     html[data-js] [data-studio-film] .station-section.room-object {
       padding-inline: 2rem;
     }
+  }
+
+  /* The window is right behind this one: mist on its glass, so the ink reads. */
+  .room-object[data-station='monitor'] .station-heading {
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 88%, transparent) 30%, transparent) 50% 50% /
+      min(100%, 44rem) 100% no-repeat;
+    padding-block: 0.1em;
   }
 
   /* ---- The cork board (ServiceBoard) ---- */
@@ -3159,11 +3218,23 @@
 
   .cork-inside {
     display: grid;
-    gap: clamp(1.75rem, 4svh, 3rem);
-    padding: clamp(1.5rem, 3.2vw, 2.75rem);
+    gap: clamp(1.1rem, 3.4svh, 2.25rem);
+    padding: clamp(1.4rem, 3.6svh, 2.4rem) clamp(1.25rem, 3vw, 2.75rem);
     border: 2px solid var(--line);
     background: #cf9f68 url('/studio/scene/cork.webp') 0 0 / 22rem auto;
     box-shadow: inset 0 0.9rem 1.2rem -0.7rem rgb(42 26 16 / 0.55);
+  }
+
+  /* A short window: the whole board still fits in it. */
+  @media (min-width: 1024px) and (max-height: 760px) {
+    .cork {
+      padding: 0.5rem;
+    }
+
+    .cork-inside {
+      gap: 0.8rem;
+      padding-block: 1.2rem 1rem;
+    }
   }
 
   [data-appearance='night'] .cork {
@@ -3209,9 +3280,9 @@
   .note {
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: 0.45rem;
     block-size: 100%;
-    padding: 1.7rem 1.35rem 1.15rem;
+    padding: 1.35rem 1.35rem 0.95rem;
     border: 2px solid var(--line);
     border-radius: 0.15rem 0.3rem 0.2rem 0.4rem;
     background: linear-gradient(168deg, #fffdf7, #f7efdd);
@@ -3239,13 +3310,18 @@
 
   .note-title {
     font-family: var(--font-display);
-    font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.7rem);
+    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
     font-weight: 700;
     line-height: 1.25;
     text-wrap: balance;
   }
 
+  /* The start of it; the whole text is on the unfolded note. */
   .note-text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
     color: #4a3e34;
     line-height: 1.6;
     text-wrap: pretty;
@@ -3272,20 +3348,52 @@
 
   .cork-heading {
     font-family: var(--font-display);
-    font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem);
+    font-size: clamp(1.4rem, 1.1rem + 0.8vw, 1.85rem);
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.5;
     color: #2a1a10;
+  }
+
+  .cork-all a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding-inline: 1.1rem;
+    border: 2px solid var(--line);
+    border-radius: 0.2rem 0.35rem 0.25rem 0.3rem;
+    background: #fffdf7;
+    color: #24409a;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  /* On the steps' own heading line where there is room for both. */
+  .cork-all {
+    grid-area: 3 / 1;
+    justify-self: start;
+  }
+
+  @media (min-width: 640px) {
+    .cork-all {
+      z-index: 1;
+      grid-area: 2 / 1;
+      place-self: start end;
+    }
+  }
+
+  .cork [data-home-process] {
+    grid-area: 2 / 1;
   }
 
   .cork-steps {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
     gap: 2rem 1.6rem;
-    margin-block-start: 1.5rem;
+    margin-block-start: clamp(0.9rem, 2.4svh, 1.4rem);
   }
 
   .cork-steps > li {
-    padding: 1.35rem 1.1rem 1rem;
+    padding: 1.15rem 1.1rem 0.85rem;
     border: 2px solid var(--line);
     border-radius: 0.2rem 0.15rem 0.35rem 0.2rem;
     background: #f3e6c4;
@@ -3342,26 +3450,75 @@
     box-shadow: 0 2.4rem 3rem -1.8rem rgb(20 14 10 / 0.7);
   }
 
-  .glass {
+  /*
+   * His computer (ProjectMonitor), with the proportions of the painted one on
+   * the desk (DESK_MONITOR and DESK_SCREEN of studio-scene.ts), so it covers
+   * it. From 768 px up the whole of it, heading included, fits the window's
+   * height; below that the story stands under the computer.
+   */
+  .pc {
+    --line: #17171b;
+    --glass: #1f2640;
+    position: relative;
+    container-type: inline-size;
+  }
+
+  .pc-shell {
+    position: absolute;
+    inset: 0 0 auto;
+    aspect-ratio: 1.553;
+    border: max(2px, 0.42cqi) solid var(--line);
+    border-radius: 2.6cqi / 3.2cqi;
+    background:
+      linear-gradient(rgb(255 255 255 / 0.1), transparent 6%) 0 0 / 100% 85% no-repeat,
+      linear-gradient(#45464b, #3a3b40) 0 0 / 100% 85% no-repeat,
+      linear-gradient(#dcdee1, #c3c6ca 70%, #b3b6bb);
+    box-shadow: 0 1.6cqi 2.2cqi -1.2cqi rgb(42 26 16 / 0.55);
+  }
+
+  /* The ink line above the chin, and the camera. */
+  .pc-shell::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 85%;
+    border-block-start: max(1.5px, 0.3cqi) solid var(--line);
+  }
+
+  .pc-shell::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 2.6%;
+    inset-inline-start: calc(50% - 0.45cqi);
+    inline-size: 0.9cqi;
+    aspect-ratio: 1;
+    border: max(1px, 0.16cqi) solid var(--line);
+    border-radius: 50%;
+    background: #26272c;
+  }
+
+  .pc-chin {
+    position: absolute;
+    inset: 85.5% 0 0;
     display: grid;
-    gap: 1rem;
+    place-items: center;
+    font-family: var(--font-display);
+    font-size: 2.7cqi;
+    font-weight: 700;
+    color: #6d7076;
+  }
+
+  .glass {
     margin: 0;
     padding: 0;
-    overflow: hidden;
-    border-radius: clamp(0.25rem, 0.6vw, 0.5rem);
     list-style: none;
-    background: #10131d;
   }
 
   .glass article {
     position: relative;
-    display: grid;
-    block-size: 100%;
-    background: #f7f2e7;
   }
 
   .glass-cover {
-    aspect-ratio: 16 / 10;
     overflow: hidden;
     background: #d9dde4;
   }
@@ -3376,11 +3533,8 @@
   }
 
   .glass-card {
-    position: relative;
-    padding: 1.25rem 1.35rem 1.35rem;
-    background: #fdfaf3;
     color: #1b1a22;
-    line-height: 1.6;
+    line-height: 1.55;
   }
 
   .glass-card h3 {
@@ -3395,28 +3549,24 @@
     color: #1b1a22;
   }
 
-  .glass-card:hover h3 a {
-    color: #24409a;
-  }
-
   .glass-card h3 a:focus-visible {
     outline: none;
   }
 
-  /* The title is the one link; the whole card takes the press. */
+  /* The title is the one link; the picture and the story take the press. */
   .glass-card h3 a::after {
     content: '';
     position: absolute;
     inset: 0;
   }
 
-  .glass-card:has(a:focus-visible) {
-    outline: 3px solid #24409a;
-    outline-offset: -4px;
+  .glass article:has(a:focus-visible) {
+    outline: 3px solid #7f9bff;
+    outline-offset: 2px;
   }
 
   .glass-card > p {
-    margin-block-start: 0.5rem;
+    margin-block-start: 0.6rem;
     color: #4d4a55;
   }
 
@@ -3440,7 +3590,46 @@
     text-underline-offset: 0.3em;
   }
 
-  /* With JavaScript the projects share the glass. */
+  @media (hover: hover) and (pointer: fine) {
+    .glass article:hover h3 a,
+    .glass article:hover .glass-foot > :first-child {
+      color: #15286b;
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  /* Without JavaScript: every project, one under the other. */
+  html:not([data-js]) .pc-shell {
+    display: none;
+  }
+
+  html:not([data-js]) .glass {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  html:not([data-js]) .glass article {
+    background: #fdfaf3;
+    border: 2px solid var(--line);
+  }
+
+  html:not([data-js]) .glass-cover {
+    aspect-ratio: 16 / 10;
+  }
+
+  html:not([data-js]) .glass-card {
+    padding: 1.25rem;
+  }
+
+  html:not([data-js]) .dock-projects {
+    display: none;
+  }
+
+  /* With it the projects share the screen. */
+  html[data-js] .glass {
+    display: grid;
+  }
+
   html[data-js] .glass > li {
     grid-area: 1 / 1;
     visibility: hidden;
@@ -3451,25 +3640,15 @@
   }
 
   html[data-js] .glass[data-many] {
-    cursor: grab;
     touch-action: pan-y;
-  }
-
-  html[data-js] .glass[data-many]:active {
-    cursor: grabbing;
-  }
-
-  .glass-card,
-  .glass-card a {
-    cursor: pointer;
   }
 
   .glass > li[data-current] .glass-cover img {
     transform: translate3d(calc(var(--pull, 0) * 100%), 0, 0);
   }
 
-  .glass > li[data-current] .glass-card {
-    transform: translate3d(calc(var(--pull, 0) * 55%), 0, 0);
+  .glass > li[data-current] .glass-card > * {
+    transform: translate3d(calc(var(--pull, 0) * 4rem), 0, 0);
     opacity: calc(1 - 1.3 * max(var(--pull, 0), -1 * var(--pull, 0)));
   }
 
@@ -3477,79 +3656,248 @@
     filter: url('#liquid');
   }
 
-  @media (min-width: 768px) {
-    .glass article {
-      aspect-ratio: 1.95;
-    }
-
-    .glass-cover {
-      position: absolute;
-      inset: 0;
-      aspect-ratio: auto;
-    }
-
-    .glass-card {
-      align-self: end;
-      inline-size: min(27rem, 46%);
-      margin: clamp(1rem, 2.4vw, 2rem);
-      border-radius: 0.4rem;
-      box-shadow: 0 1.2rem 2rem -1rem rgb(10 12 20 / 0.6);
-    }
-  }
-
-  .glass-names {
-    display: none;
-  }
-
-  html[data-js] .glass-names {
+  .dock,
+  .dock-projects {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem 0.6rem;
-    margin-block-start: 1.25rem;
+    gap: 0.5rem;
   }
 
-  .glass-names button {
+  .dock button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-inline-size: 2.75rem;
     min-block-size: 2.75rem;
-    padding-inline: 1rem;
-    border: 1.5px solid color-mix(in srgb, var(--ink) 28%, transparent);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--ink);
-    font-size: 0.9375rem;
-    font-weight: 500;
+    padding: 0;
+    border: 0;
+    border-radius: 0.55rem;
+    background: transparent;
+    color: #2a2a33;
     cursor: pointer;
   }
 
-  .glass-names button[aria-pressed='true'] {
-    border-color: transparent;
-    background: var(--accent);
-    color: var(--on-accent);
+  .dock .dock-app {
+    inline-size: 4.1rem;
+    border: 2px solid var(--line);
+    background: #d9dde4;
+    transition: transform 220ms var(--ease-out-quint);
   }
 
-  .glass-names .glass-step {
-    display: grid;
-    place-items: center;
-    inline-size: 2.75rem;
-    padding: 0;
+  .dock-app img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: 0.42rem;
+    object-fit: cover;
+    object-position: 50% 0;
   }
 
-  .glass-all {
-    display: grid;
-    justify-content: center;
-    margin-block-start: 0.75rem;
+  /* The open one: a mark under it, as on any dock. */
+  .dock-app[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 20% -0.42rem;
+    block-size: 0.2rem;
+    border-radius: 1rem;
+    background: #24409a;
   }
 
-  .glass-all .station-link {
-    padding-inline: 1.1rem;
-    border-radius: 999px;
-    background: var(--surface);
+  .dock-name {
+    position: absolute;
+    z-index: 3;
+    inset-block-end: calc(100% + 0.6rem);
+    inset-inline-start: 50%;
+    inline-size: max-content;
+    max-inline-size: 15rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 0.4rem;
+    background: #17171b;
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    translate: -50% 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 140ms ease;
   }
 
-  @media (max-width: 640px) {
-    .glass-names button:not(.glass-step) {
-      display: none;
+  [dir='rtl'] .dock-name {
+    translate: 50% 0;
+  }
+
+  .dock-app:focus-visible .dock-name {
+    opacity: 1;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .dock-app:hover .dock-name {
+      opacity: 1;
+    }
+
+    .dock .dock-step:hover {
+      background: rgb(36 64 154 / 0.12);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .dock .dock-app:hover {
+      transform: translateY(-4px);
+    }
+  }
+
+  .dock-all {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding-inline: 0.9rem;
+    border-radius: 0.55rem;
+    color: #24409a;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+    white-space: nowrap;
+  }
+
+  .dock :focus-visible {
+    outline: 3px solid #24409a;
+    outline-offset: 2px;
+  }
+
+  /* Phones: the picture on the screen, the story and the dock on paper below. */
+  @media (max-width: 767px) {
+    html[data-js] .glass article {
+      padding-block-start: 4.75cqi;
+    }
+
+    html[data-js] .glass-cover {
+      inline-size: 91.3cqi;
+      aspect-ratio: 1.947;
+      margin-inline: 4.35cqi;
+      background: var(--glass);
+    }
+
+    html[data-js] .glass-card {
+      margin-block-start: 16cqi;
+      padding: 1.1rem 1.25rem 1.2rem;
+      border: 2px solid #2a1a10;
+      border-radius: 0.2rem 0.4rem 0.25rem 0.35rem;
+      background: #fdfaf3;
+    }
+
+    .dock {
+      flex-wrap: wrap;
+      margin-block-start: 0.9rem;
+      padding: 0.4rem;
+      border: 2px solid #2a1a10;
+      border-radius: 0.8rem;
+      background: #fdfaf3;
+    }
+
+    .dock .dock-app {
+      inline-size: 3.4rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    html[data-js] .pc {
+      /* The height left under the header and the heading, in the computer's own proportions. */
+      inline-size: min(100%, 74rem, (100svh - 14.25rem) * 1.553);
+      min-inline-size: min(100%, 43rem);
+      aspect-ratio: 1.553;
+      margin-inline: auto;
+    }
+
+    html[data-js] .glass {
+      position: absolute;
+      inset: 6.8% 4.35% 20.1%;
+      padding: 1.7cqi 1.7cqi calc(4.25rem + 1cqi);
+      overflow: hidden;
+      border: max(1.5px, 0.25cqi) solid var(--line);
+      border-radius: 0.5cqi;
+      background: radial-gradient(120% 90% at 50% 0, #313c63, var(--glass) 70%);
+    }
+
+    html[data-js] .glass > li {
+      display: grid;
+      min-block-size: 0;
+    }
+
+    /* The open window. */
+    html[data-js] .glass article {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      min-block-size: 0;
+      overflow: hidden;
+      border-radius: 0.6rem;
+      background: #fdfaf3;
+      box-shadow: 0 1.2rem 2rem -0.8rem rgb(5 8 20 / 0.7);
+    }
+
+    html[data-js] .glass-cover {
+      block-size: 100%;
+      min-block-size: 0;
+      aspect-ratio: 16 / 10;
+    }
+
+    html[data-js] .glass-card {
+      display: flex;
+      flex-direction: column;
+      min-block-size: 0;
+      padding: 2.1cqi 1.9cqi 1.7cqi;
+      overflow: hidden;
+      font-size: clamp(0.875rem, 1.65cqi, 1.0625rem);
+    }
+
+    html[data-js] .glass-card h3 {
+      font-size: clamp(1.1rem, 2.5cqi, 1.8rem);
+    }
+
+    html[data-js] .glass-foot {
+      margin-block-start: auto;
+      padding-block-start: 0.5rem;
+      font-size: inherit;
+    }
+
+    html[data-js] .dock {
+      position: absolute;
+      z-index: 2;
+      inset-block-end: calc(20.1% + 0.9cqi);
+      inset-inline-start: 50%;
+      padding: 0.35rem 0.5rem 0.5rem;
+      border-radius: 0.95rem;
+      background: rgb(253 250 243 / 0.94);
+      translate: -50% 0;
+    }
+
+    html[data-js][dir='rtl'] .dock {
+      translate: 50% 0;
+    }
+  }
+
+  /* The camera arrives: the window opens out of the dock. */
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    html[data-js] .glass article {
+      transform-origin: 50% 118%;
+      transition:
+        transform 620ms var(--ease-out-quint),
+        opacity 260ms ease-out;
+    }
+
+    [data-away] .glass article {
+      transform: scale(0.42);
+      opacity: 0;
+    }
+
+    .dock {
+      transition: opacity 300ms ease-out;
+    }
+
+    [data-away] .dock {
+      opacity: 0;
     }
   }
 

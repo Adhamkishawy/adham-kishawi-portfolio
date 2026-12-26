@@ -12,7 +12,6 @@ import type { PublicSiteSettings } from '@/lib/settings'
 import InkFilters from './InkFilters'
 import InkPointer from './InkPointer'
 import InkWords from './InkWords'
-import SplitWords from './SplitWords'
 
 interface StudioHeroProps {
   s: PublicSiteSettings
@@ -45,11 +44,11 @@ export default async function StudioHero({ s, profile, locale, hasFeaturedProjec
 
   return (
     <section aria-labelledby="studio-hero-heading" data-studio-hero="" className="studio-hero">
-      <InkFilters />
+      <InkFilters opening="name" />
       <div data-hero-copy="" className="hero-wall">
         <div className="hero-wall-copy wrap-anywhere">
           <h1 id="studio-hero-heading" className="hero-name">
-            <InkWords text={s.owner.name} />
+            <InkWords opening text={s.owner.name} />
           </h1>
           <p style={enter(900)} className="hero-enter hero-does">
             {profile?.heroHeadline || s.owner.role}
@@ -82,7 +81,7 @@ export default async function StudioHero({ s, profile, locale, hasFeaturedProjec
       <div data-hero-welcome="" className="hero-welcome px-4 sm:px-6">
         <section aria-labelledby="welcome-heading" data-reveal className="station-section">
           <h2 id="welcome-heading" className="station-heading">
-            <SplitWords text={t('welcomeHeading')} />
+            <InkWords text={t('welcomeHeading')} />
           </h2>
           <p data-reveal-lead className="mt-6 max-w-[42ch] text-pretty text-lg leading-relaxed text-ink/90 sm:text-xl">
             {s.owner.intro}

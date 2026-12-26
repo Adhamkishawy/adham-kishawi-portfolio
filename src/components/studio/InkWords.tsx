@@ -1,30 +1,35 @@
 import { Fragment, type CSSProperties } from 'react'
 
+import { inkWords } from '@/lib/ink-words'
+
 interface InkWordsProps {
   text: string
+  /** The page's opening title: its ink starts with the first paint, no JavaScript needed. */
+  opening?: boolean
 }
 
 /**
- * Large type written in ink: every word soaks into the paper once, and gets
- * wet again under the pointer (specs/010-into-the-painting US3). By words
- * only, never by letters: Arabic letters are joined.
+ * A main heading written in ink (specs/010-into-the-painting US3): every word
+ * soaks into the paper once, and gets wet again under the pointer. By words
+ * only, never by letters: Arabic letters are joined (src/lib/ink-words.ts).
  *
- * Accessibility contract (as SplitWords): one unsplit accessible name in a
- * visually hidden span; the drawn copy is `aria-hidden`. The dry word is
- * plain text and is what everyone sees without JavaScript, under reduced
- * motion and once the ink has settled. The filters are in InkFilters; the
- * pointer is followed by InkPointer.
+ * Accessibility contract: one unsplit accessible name in a visually hidden
+ * span; the drawn copy is `aria-hidden`. The dry word is plain text and is
+ * what everyone sees without JavaScript, under reduced motion, in print and
+ * once the ink has settled. The filters are in InkFilters; InkPointer starts
+ * the ink of the headings further down when they come into view.
+ *
+ * Only plain text belongs here: never wrap links or other controls.
  */
-export default function InkWords({ text }: InkWordsProps) {
-  const words = text.trim().split(/\s+/).filter(Boolean)
+export default function InkWords({ text, opening = false }: InkWordsProps) {
   return (
     <>
       <span className="sr-only">{text}</span>
-      <span aria-hidden="true" data-ink="">
-        {words.map((word, index) => (
+      <span aria-hidden="true" data-ink={opening ? 'opening' : ''}>
+        {inkWords(text).map((word, index) => (
           <Fragment key={index}>
             {index > 0 ? ' ' : null}
-            <span className="ink-word" style={{ '--word-index': index } as CSSProperties}>
+            <span className="ink-word" style={{ '--word-index': Math.min(index, 6) } as CSSProperties}>
               <span className="ink-dry">{word}</span>
               <span className="ink-wet">
                 <span>{word}</span>
