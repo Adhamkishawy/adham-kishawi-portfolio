@@ -118,8 +118,8 @@ async function scene(
 test('film the companion', async ({ browser }) => {
   test.setTimeout(600_000)
 
-  await scene(browser, 'about-desktop', { width: 1440, height: 900 }, async (page) => {
-    await page.goto('/en/about', { waitUntil: 'load', timeout: 120_000 })
+  await scene(browser, 'services-desktop', { width: 1440, height: 900 }, async (page) => {
+    await page.goto('/en/services', { waitUntil: 'load', timeout: 120_000 })
     await page.waitForSelector('[data-companion-trigger]', { timeout: 60_000 })
     await page.waitForTimeout(25_000) // autonomous life: walks, perches, idles
     for (let i = 0; i < 12; i++) {

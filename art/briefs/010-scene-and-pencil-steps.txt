@@ -18,6 +18,8 @@ Make these images, in this order. Save each one the moment it is accepted. Maxim
    - step-3: an open laptop showing a simple page layout made of empty boxes, and a small desk calendar with blank days (weekly progress).
    - step-4: a door key with a ring and a blank tag, lying beside a small open box with a ribbon (handing over).
 
+6. `mailbox.png` (7:8 portrait or 3:4). The wall mailbox of the same studio, large, sharp and alone. Use `public/studio/scene/mailbox.webp` as the reference for its shape, colours and proportions (that one is small and blurred): repaint exactly the same mailbox from exactly the same angle and with the same outline, filling the picture the same way, only with crisp ink outlines and fine wood grain. No letters in it. No wall behind it, no shadow: everything else flat key magenta.
+
 Do not write any notes file.
 
 If the generator reports a quota or rate limit, stop, keep what you have, and say so.

@@ -66,7 +66,7 @@ test.describe('Feature 007 v2 — Living painted companion & branching tour', ()
     await expect(dockEl).toHaveAttribute('data-companion-away', 'true', { timeout: 25_000 })
     await expect(page.locator('[data-companion-trigger]')).toBeHidden()
     await expect(page.locator('[data-companion-toggle]')).toBeVisible()
-    await page.goto(`/${locale}/about`, { waitUntil: 'load' })
+    await page.goto(`/${locale}/services`, { waitUntil: 'load' })
     await waitForMascotTrigger(page)
     await expect(page.locator('[data-companion-dock]')).toHaveAttribute('data-companion-away', 'false')
     await expect(page.locator('[data-companion-dock]')).toHaveAttribute(
@@ -251,7 +251,7 @@ test.describe('Feature 007 v2 — Living painted companion & branching tour', ()
   }) => {
     test.skip(isStillProject(test.info().project.name), 'Living mode only')
     const locale = localeOf(test.info().project.name)
-    await page.goto(`/${locale}/about`, { waitUntil: 'load' })
+    await page.goto(`/${locale}/services`, { waitUntil: 'load' })
     await waitForMascotTrigger(page)
     const dock = page.locator('[data-companion-dock]')
     await expect(dock).toHaveAttribute('data-companion-mode', 'living')
@@ -266,7 +266,7 @@ test.describe('Feature 007 v2 — Living painted companion & branching tour', ()
     page,
   }) => {
     const locale = localeOf(test.info().project.name)
-    await page.goto(`/${locale}/about`, { waitUntil: 'load' })
+    await page.goto(`/${locale}/services`, { waitUntil: 'load' })
     await waitForMascotTrigger(page)
 
     await clickCornerCompanionToggle(page)
@@ -276,7 +276,7 @@ test.describe('Feature 007 v2 — Living painted companion & branching tour', ()
     await page.waitForTimeout(1_200)
     await expect(page.locator('[data-companion-dock]')).toHaveCount(0)
 
-    await page.goto(`/${locale === 'en' ? 'ar' : 'en'}/about`, { waitUntil: 'load' })
+    await page.goto(`/${locale === 'en' ? 'ar' : 'en'}/services`, { waitUntil: 'load' })
     await page.waitForTimeout(1_200)
     await expect(page.locator('[data-companion-dock]')).toHaveCount(0)
 
