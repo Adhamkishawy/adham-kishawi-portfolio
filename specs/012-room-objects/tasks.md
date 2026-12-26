@@ -12,8 +12,8 @@
 
 ## Adham's feedback, 2026-12-26 (details in docs/rnd/07-handoff-2026-12-26.md)
 
-- [ ] T010 [US2] Rebuild the projects computer so heading, screen and controls fit any window height, with one sharp frame, in src/components/studio/ProjectMonitor.tsx
-- [ ] T011 Ink on every main heading, on Home and the inner pages
-- [ ] T012 "Full-stack developer" in messages, seeds, local content and sharing pictures
-- [ ] T013 Stronger Work ring that keeps turning by itself, in src/components/portfolio/WorkOrbit.tsx
-- [ ] T014 [US1] Services board fits the window height, in src/components/studio/ServiceBoard.tsx
+- [X] T010 [US2] Rebuild the projects computer so heading, screen and controls fit any window height, with one sharp frame, in src/components/studio/ProjectMonitor.tsx
+- [X] T011 Ink on every main heading, on Home and the inner pages
+- [X] T012 "Full-stack developer" in messages, seeds, local content and sharing pictures
+- [X] T013 Stronger Work ring that keeps turning by itself, in src/components/portfolio/WorkOrbit.tsx
+- [X] T014 [US1] Services board fits the window height, in src/components/studio/ServiceBoard.tsx

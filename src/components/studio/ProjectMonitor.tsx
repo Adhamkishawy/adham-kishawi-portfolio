@@ -2,6 +2,7 @@
 
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from 'react'
+import { flushSync } from 'react-dom'
 
 import { Link } from '@/i18n/navigation'
 
@@ -39,8 +40,8 @@ const LET_GO = 0.16
  * His computer (specs/012-room-objects US2), with the painted one's exact
  * proportions so it covers it (studio-scene.ts, DESK_MONITOR). On its screen
  * one project is open in a window, its picture whole and its story beside it;
- * the dock under it holds the others. Pulled by hand the picture gives like
- * liquid and the next one flows in; the dock and the arrow keys do the same.
+ * the dock under it holds the others. Pulled by hand the pictures run past
+ * like one liquid strip; the dock and the arrow keys do the same.
  *
  * Heading, computer and dock always fit the window's height together
  * (globals.css `.pc`). Every project is in the server markup: without
@@ -51,6 +52,8 @@ const LET_GO = 0.16
 export default function ProjectMonitor({ projects, isRtl, texts, all }: ProjectMonitorProps) {
   const count = projects.length
   const [current, setCurrent] = useState(0)
+  /** Asked for from the dock: it takes the neighbour's place in the strip. */
+  const [coming, setComing] = useState<{ index: number; side: 1 | -1 } | null>(null)
   const ready = useSyncExternalStore(never, inBrowser, onServer)
   const glass = useRef<HTMLUListElement>(null)
   const flow = useRef<SVGFEDisplacementMapElement>(null)
@@ -77,8 +80,8 @@ export default function ProjectMonitor({ projects, isRtl, texts, all }: ProjectM
     (from: number, to: number, ms: number, wave: (t: number) => number, done?: () => void) => {
       cancelAnimationFrame(settle.current)
       if (still.current) {
-        paint(0, 0)
         done?.()
+        paint(0, 0)
         return
       }
       const start = performance.now()
@@ -102,13 +105,18 @@ export default function ProjectMonitor({ projects, isRtl, texts, all }: ProjectM
         run(from, 0, 420, (t) => Math.abs(from) * (1 - t))
         return
       }
-      const strength = Math.min(1, 0.35 + Math.abs(from))
-      run(from, -side, 260, (t) => strength * (0.4 + 0.6 * t), () => {
-        setCurrent(next)
-        run(side * 0.55, 0, 620, (t) => 0.8 * (1 - t) ** 2)
+      setComing({ index: next, side })
+      const strength = Math.min(1, Math.abs(from) * 1.9)
+      run(from, -side, 720, (t) => strength * (1 - t) ** 2 + 0.75 * Math.sin(Math.PI * t) * (1 - t), () => {
+        // The strip has run one picture on: the same view, now from the new project.
+        flushSync(() => {
+          setCurrent(next)
+          setComing(null)
+        })
+        paint(0, 0)
       })
     },
-    [count, current, run],
+    [count, current, paint, run],
   )
 
   const forward = isRtl ? -1 : 1
@@ -146,6 +154,10 @@ export default function ProjectMonitor({ projects, isRtl, texts, all }: ProjectM
     }
   }
 
+  /** The picture waiting on one side of the open one. */
+  const beside = (side: 1 | -1) =>
+    projects[coming?.side === side ? coming.index : (current + side * forward + count) % count].cover?.src
+
   const Back = isRtl ? ArrowRight : ArrowLeft
   const Next = isRtl ? ArrowLeft : ArrowRight
   return (
@@ -176,8 +188,15 @@ export default function ProjectMonitor({ projects, isRtl, texts, all }: ProjectM
               <div dir="ltr" className="glass-cover">
                 {project.cover ? (
                   // eslint-disable-next-line @next/next/no-img-element -- dashboard picture, sized by CSS
-                  <img src={project.cover.src} alt={project.cover.alt} data-project-cover="" loading="lazy" decoding="async" draggable={false} />
+                  <img src={project.cover.src} alt={project.cover.alt} data-project-cover="" loading="lazy" draggable={false} />
                 ) : null}
+                {ready && count > 1 && i === current
+                  ? ([-1, 1] as const).map((side) => {
+                      const src = beside(side)
+                      // eslint-disable-next-line @next/next/no-img-element -- the neighbour's picture, already loaded
+                      return src ? <img key={side} src={src} alt="" aria-hidden="true" data-side={side} draggable={false} /> : null
+                    })
+                  : null}
               </div>
               <div className="glass-card">
                 <h3>
