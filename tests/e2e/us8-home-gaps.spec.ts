@@ -17,7 +17,7 @@ const localeOf = (projectName: string): Locale => (projectName === 'ar-desktop' 
 const TEXT = {
   en: {
     experience: 'Experience',
-    fullStory: 'Full story',
+    fullResume: 'Full resume',
     process: "How we'll work",
     allWork: /^All work \([0-9]+\)$/,
     cairo: 'Cairo',
@@ -27,7 +27,7 @@ const TEXT = {
   },
   ar: {
     experience: 'الخبرة',
-    fullStory: 'القصة كاملة',
+    fullResume: 'السيرة الذاتية كاملة',
     process: 'هنبقى شغالين إزاي',
     allWork: /^كل الشغل \([0-9]+\)$/,
     cairo: 'القاهرة',
@@ -74,7 +74,7 @@ test('frames station: experience timeline + slim story teaser, one station, one 
   // Role + organization in one heading, then the timeframe.
   await expect(rows.first().locator('h3')).toHaveText(/\S/)
   await expect(rows.first().locator('p').first()).toHaveText(/\S/)
-  await expect(experience.locator(`a[href="/${locale}/about"]`)).toHaveText(t.fullStory)
+  await expect(experience.locator(`a[href="/${locale}/resume"]`)).toHaveText(t.fullResume)
   await expect(experience.locator(`a[href="/${locale}/about#studio-story"]`)).toBeVisible()
   // The old full band is gone while the experience shows.
   await expect(page.locator('#studio-story-teaser')).toHaveCount(0)
