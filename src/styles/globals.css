@@ -2182,6 +2182,11 @@
     transform-origin: 100% 50%;
   }
 
+  /* One painted sash, handle on the meeting side of both. */
+  .scene-sash-right > img {
+    scale: -1 1;
+  }
+
   /* The project being read, on his monitor (createProjectScreen). */
   .scene-screen {
     position: absolute;

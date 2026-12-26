@@ -117,55 +117,59 @@ HOUSE_TOP = 460
 BARS = (0, .265, .63)          # crossbars placed so none of them crosses Adham's face
 
 
-def sash(house):
-    """One casement sash joined from the window frame's own painted wood, with cold glass."""
-    k = 2
-    W, H = 178 * k, 426 * k                        # half the opening, in painting pixels
-    wood = house.convert('RGB')
-    post = wood.crop((424, 110, 462, 590))         # painted upright
-    beam = wood.crop((470, 84, 870, 121))          # painted crosspiece
-    out = Image.new('RGBA', (W, H), (214, 229, 242, 46))
-    d = ImageDraw.Draw(out)
-    t, thin = 21 * k, 9 * k
-    ink = (66, 48, 36, 255)
-
-    def upright(x, w, y0=0, y1=H):
-        out.paste(post.resize((w, y1 - y0), Image.LANCZOS), (x, y0))
-
-    def across(y, h, x0, x1):
-        out.paste(beam.resize((x1 - x0, h), Image.LANCZOS), (x0, y))
-
-    upright((W - thin) // 2, thin)
-    for i in (1, 2):
-        across(round(H * BARS[i]) - thin // 2, thin, t, W - t)
-    across(0, t, 0, W)
-    across(H - round(t * 1.3), round(t * 1.3), 0, W)
-    upright(0, t)
-    upright(W - t, t)
-    d.rectangle((1, 1, W - 2, H - 2), outline=ink, width=2)
+def sash():
+    """One casement sash with cold glass, its handle on the meeting side (the right one is this, mirrored).
+    Painted wider than half our window: whole columns come out of the middle of the panes,
+    where the bars are plain, so posts, corners and handle keep their drawing."""
+    im = key(Image.open(f'{ART}sash.png')).crop((186, 197, 648, 1050))
+    a = np.asarray(im)
+    H = a.shape[0]
+    W = round(H * 178 / 426)                       # half the opening
+    wood = a[..., 3] > 128
+    row = wood[H // 6]                             # through the first panes: post, glass, bar, glass, post
+    turns = np.flatnonzero(np.diff(row.astype(int))) + 1
+    l0, l1, r0, r1 = (int(v) for v in turns[:4])
+    out_of = a.shape[1] - W
+    cut = [out_of // 2, out_of - out_of // 2]
+    keep = np.ones(a.shape[1], bool)
+    for (x0, x1), n in zip(((l0, l1), (r0, r1)), cut):
+        m = (x0 + x1) // 2
+        keep[m - n // 2:m - n // 2 + n] = False
+    a = a[:, keep]
+    panes = [(l0, l1 - cut[0]), (r0 - cut[0], r1 - out_of)]
+    col = a[:, (panes[0][0] + panes[0][1]) // 2, 3] > 128
+    e = np.flatnonzero(np.diff(col.astype(int))) + 1
+    rows = [(int(e[k]), int(e[k + 1])) for k in (0, 2, 4)]
+    # The crossbars move to BARS by shortening or lengthening plain post beside the glass.
+    bar = [(rows[k][1] + rows[k + 1][0]) / 2 for k in (0, 1)]
+    more = [round(H * BARS[1] - bar[0])]
+    more.append(round(H * BARS[2] - bar[1]) - more[0])
+    more.append(-sum(more))
+    parts, done, moved = [], 0, 0
+    for k, (y0, y1) in enumerate(rows):
+        b0, b1 = y0 + 14, y0 + 14 + max(80, 40 - more[k])
+        band = Image.fromarray(a[b0:b1], 'RGBA').resize((W, b1 - b0 + more[k]), Image.LANCZOS)
+        parts += [a[done:b0], np.asarray(band)]
+        rows[k] = (y0 + moved, y1 + moved + more[k])
+        done, moved = b1, moved + more[k]
+    a = np.concatenate([*parts, a[done:]])
     # Snow and frost gathered in the lower corners of every pane.
     frost = Image.new('L', (W, H), 0)
     f = ImageDraw.Draw(frost)
-    cols = ((t, (W - thin) // 2), ((W + thin) // 2, W - t))
-    rows = [round(H * BARS[i]) + thin // 2 for i in range(3)] + [H - round(t * 1.3)]
-    rows[0] = t
-    for x0, x1 in cols:
-        for j in range(3):
-            base = (rows[j + 1] - thin) if j < 2 else rows[3]
+    glass = Image.new('L', (W, H), 0)
+    g = ImageDraw.Draw(glass)
+    for x0, x1 in panes:
+        for j, (y0, base) in enumerate(rows):
             w, hi = x1 - x0, 34 - 7 * j            # a drift: deep in the outer corner, thin at the other
             curve = [(x0 + w * u / 12, base - 7 - hi * (1 - u / 12) ** 2.2) for u in range(13)]
             f.polygon([(x0, base), *curve, (x1, base)], fill=235)
-    frost = frost.filter(ImageFilter.GaussianBlur(3))
-    glass = Image.new('L', (W, H), 0)
-    g = ImageDraw.Draw(glass)
-    for x0, x1 in cols:
-        for j in range(3):
-            g.rectangle((x0, rows[j], x1, (rows[j + 1] - thin) if j < 2 else rows[3]), fill=255)
-            g_y = (rows[j + 1] - thin) if j < 2 else rows[3]
-            d.rectangle((x0, rows[j], x1, g_y), outline=ink, width=2)
+            g.rectangle((x0 - 2, y0 - 2, x1 + 2, base + 2), fill=255)
+    frost = np.asarray(frost.filter(ImageFilter.GaussianBlur(3))).astype(np.uint16) * np.asarray(glass) // 255
+    out = Image.new('RGBA', (W, H), (214, 229, 242, 46))
     snow = Image.new('RGBA', (W, H), (248, 250, 253, 0))
-    snow.putalpha(Image.fromarray((np.asarray(frost).astype(np.uint16) * np.asarray(glass) // 255).astype(np.uint8)))
-    save(Image.alpha_composite(out, snow), 'sash')
+    snow.putalpha(Image.fromarray(frost.astype(np.uint8)))
+    out = Image.alpha_composite(Image.alpha_composite(out, snow), Image.fromarray(a, 'RGBA'))
+    save(out, 'sash')
 
 
 def piece(name, width):
@@ -190,6 +194,8 @@ ys, xs = np.where(dark)
 x0, x1, y0, y1 = np.percentile(xs, .5), np.percentile(xs, 99.5), np.percentile(ys, .5), np.percentile(ys, 99.5)
 print('DESK_SCREEN', [round(float(v), 4) for v in (x0 / d.shape[1], y0 / d.shape[0], (x1 - x0) / d.shape[1], (y1 - y0) / d.shape[0])])
 
+if os.path.exists(f'{ART}sash.png'):
+    sash()
 if os.path.exists(f'{ART}rug-top.png'):
     im = key(Image.open(f'{ART}rug-top.png'))
     save(im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()), 'rug', 1100)
@@ -212,7 +218,6 @@ if os.path.exists(f'{ART}outside-dawn.png'):
     hole = im.getchannel('A').point(lambda v: 255 if v < 90 else 0).getbbox()
     print('WINDOW_BOX', [round(v, 4) for v in (hole[0] / im.width, hole[1] / im.height, (hole[2] - hole[0]) / im.width, (hole[3] - hole[1]) / im.height)])
     im = unpink(im, hole)
-    sash(im)
     tall = np.asarray(im).astype(np.float32)       # more wall above the window, for tall phone screens
     up = np.flip(calm(tall[2:60], 0, HOUSE_TOP), 0)
     up[..., 3] = 255
