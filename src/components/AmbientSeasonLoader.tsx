@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 
 import { readAmbientEnvironment } from '@/lib/ambient-effects'
 import { isAmbientSuppressedByEnvironment, type AmbientEffectsLevel, type SeasonId } from '@/lib/seasons'
+import { whenQuiet } from '@/lib/when-quiet'
 
 // Zero particle code in the critical bundle (constitution VI, research.md §5):
 // the canvas chunk is only fetched once the page went idle AND the runtime
@@ -34,17 +35,6 @@ export default function AmbientSeasonLoader({ season, ambientEffects }: AmbientS
       return
     }
 
-    let cancelIdle: () => void
-    const scheduleIdle = (): void => {
-      if (typeof window.requestIdleCallback === 'function') {
-        const handle = window.requestIdleCallback(() => setIdle(true), { timeout: 3_000 })
-        cancelIdle = () => window.cancelIdleCallback(handle)
-      } else {
-        const handle = window.setTimeout(() => setIdle(true), 1_500)
-        cancelIdle = () => window.clearTimeout(handle)
-      }
-    }
-
     // The particles are pure decoration, so they never even FETCH while the
     // document is still loading: `requestIdleCallback` fires in any network
     // wait, which put the canvas chunk inside the page's load window (and,
@@ -52,13 +42,7 @@ export default function AmbientSeasonLoader({ season, ambientEffects }: AmbientS
     // hydration into a single long task). Scheduling only after the `load`
     // event keeps the fetch, the commit and the field boot strictly
     // post-loading — the decoration arrives once the page itself is done.
-    if (document.readyState === 'complete') {
-      scheduleIdle()
-    } else {
-      window.addEventListener('load', scheduleIdle, { once: true })
-      cancelIdle = () => window.removeEventListener('load', scheduleIdle)
-    }
-    return () => cancelIdle()
+    return whenQuiet(() => setIdle(true), { timeout: 3_000, pause: 1_500 })
   }, [ambientEffects])
 
   if (ambientEffects === 'off' || !idle) return null

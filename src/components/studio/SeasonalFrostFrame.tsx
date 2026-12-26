@@ -7,6 +7,7 @@ import { readStoredAmbientPaused, subscribeAmbientPaused } from '@/lib/ambient-e
 import { motionEnvironment, type MotionGateInput } from '@/lib/motion-gating'
 import type { AmbientEffectsLevel, SeasonId } from '@/lib/seasons'
 import { cn } from '@/lib/utils'
+import { whenQuiet } from '@/lib/when-quiet'
 
 interface SeasonalFrostFrameProps {
   season: SeasonId
@@ -161,10 +162,11 @@ export default function SeasonalFrostFrame({
     queueMicrotask(() => {
       setEnvSuppressed(isSuppressed(env.read()))
     })
-    const timer = window.setTimeout(() => setMounted(true), 60)
+    // The ice starts to grow when the page is done loading, not during it.
+    const cancelStart = whenQuiet(() => setMounted(true))
     const unsubscribe = env.subscribe((_gate, input) => setEnvSuppressed(isSuppressed(input)))
     return () => {
-      window.clearTimeout(timer)
+      cancelStart()
       unsubscribe()
     }
   }, [winterEnabled])

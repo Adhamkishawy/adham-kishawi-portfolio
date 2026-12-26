@@ -8,6 +8,11 @@ import {
   msUntilNextMinute,
   type SiteLocale,
 } from '@/lib/locale-format'
+import { whenQuiet } from '@/lib/when-quiet'
+
+// Shut until the page is quiet: opening the time zone is not worth making a
+// visitor wait for, and the place for the time is already kept.
+let open = false
 
 /**
  * A minute-aligned clock store: one timer per subscriber, firing on each
@@ -27,14 +32,21 @@ function subscribe(onChange: () => void): () => void {
     if (document.visibilityState === 'visible') onChange()
   }
   schedule()
+  const cancelOpening = open
+    ? undefined
+    : whenQuiet(() => {
+        open = true
+        onChange()
+      })
   document.addEventListener('visibilitychange', onVisible)
   return () => {
     if (timer) clearTimeout(timer)
+    cancelOpening?.()
     document.removeEventListener('visibilitychange', onVisible)
   }
 }
 
-const getMinute = () => Math.floor(Date.now() / 60_000)
+const getMinute = () => (open ? Math.floor(Date.now() / 60_000) : null)
 // The server (and the hydration pass) renders no time: the label alone, with
 // the time's width already reserved, so there is no mismatch and no shift.
 const getServerMinute = () => null

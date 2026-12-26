@@ -19,23 +19,29 @@ export function formatLocaleCount(count: number, locale: SiteLocale): string {
   return new Intl.NumberFormat(intlLocaleTag(locale), { maximumFractionDigits: 0 }).format(count)
 }
 
+// Opening the time-zone data is the slow part, so each formatter is made once.
+const visibleTime: Partial<Record<SiteLocale, Intl.DateTimeFormat>> = {}
+let machineTime: Intl.DateTimeFormat | undefined
+
 /** The visible time in Cairo: "2:14 AM" (en) / "٢:١٤ ص" (ar). */
 export function formatCairoTime(date: Date, locale: SiteLocale): string {
-  return new Intl.DateTimeFormat(intlLocaleTag(locale), {
+  visibleTime[locale] ??= new Intl.DateTimeFormat(intlLocaleTag(locale), {
     hour: 'numeric',
     minute: '2-digit',
     timeZone: CAIRO_TIME_ZONE,
-  }).format(date)
+  })
+  return visibleTime[locale].format(date)
 }
 
 /** The machine-readable time-of-day for `<time dateTime>`: "02:14" (24 h, Latin digits). */
 export function cairoTimeAttribute(date: Date): string {
-  const parts = new Intl.DateTimeFormat('en-GB', {
+  machineTime ??= new Intl.DateTimeFormat('en-GB', {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
     timeZone: CAIRO_TIME_ZONE,
-  }).formatToParts(date)
+  })
+  const parts = machineTime.formatToParts(date)
   const hour = parts.find((part) => part.type === 'hour')?.value ?? '00'
   const minute = parts.find((part) => part.type === 'minute')?.value ?? '00'
   return `${hour}:${minute}`

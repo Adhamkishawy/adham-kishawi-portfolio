@@ -277,7 +277,12 @@ describe('<FrostGlass>', () => {
     const view = render(<FrostGlass frostActive={false}>child</FrostGlass>)
     await act(async () => {})
     const root = view.container.firstChild as HTMLElement
+    // Nothing is compiled until there is frost to show.
+    expect(root.hasAttribute('data-ready')).toBe(false)
+    view.rerender(<FrostGlass>child</FrostGlass>)
+    await act(async () => {})
     expect(root.hasAttribute('data-ready')).toBe(true)
+    view.rerender(<FrostGlass frostActive={false}>child</FrostGlass>)
     expect(view.container.querySelector('.fancy-frost-glass-fallback')).toBeNull()
     expect(view.container.querySelector('canvas')!.style.opacity).toBe('0')
     act(() => env.setMedia(REDUCED, true))
@@ -295,7 +300,7 @@ describe('<FrostGlass>', () => {
 describe('SeasonalFrostFrame', () => {
   const settle = () =>
     act(async () => {
-      await new Promise((r) => setTimeout(r, 90))
+      await new Promise((r) => setTimeout(r, 260))
     })
 
   it.each([
