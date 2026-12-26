@@ -39,3 +39,13 @@
 - [X] T028 The last letter: painted paper, clear of him and of the header, one copy sign beside the address; on a phone his face and shoulders stand above it (`farewellPose`)
 - [X] T029 [US3] Frames re-hung, sized to their text
 - [X] T030 A quiet line at the opening that says the page goes inside
+
+## Design council, round 2 of Home, 2026-12-27 (round 1 kept: GLM 8, OpenCode 7, agy 6)
+
+- [X] T031 One shadow by the door once the lamp is lit (`turnCast` in studio-day-runtime.ts)
+- [X] T032 [US1] "Start your project" on the board, beside the way to every service, in src/components/studio/ServiceBoard.tsx
+- [X] T033 Window light across the wall behind the board and the frames (`scripts/prepare-window-light.py`, `SUN_PATCH`)
+- [X] T034 Projects heading inked on a strip of paper; the project link is a button
+- [X] T035 The wall goes on above its painting: no black band over the bookcase on a phone at night (`scripts/clean-wall.py`)
+- [X] T036 An open book or note always takes clicks, also while the camera still travels
+- [X] T037 Wider skill books on phones; darker small print; one kind of digit in Arabic

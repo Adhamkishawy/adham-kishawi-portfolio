@@ -20,3 +20,9 @@ out.save(f'{PATH}.webp', quality=88, method=6)
 small = Image.open(f'{PATH}-sm.webp').size
 out.resize(small, Image.LANCZOS).save(f'{PATH}-sm.webp', quality=80, method=6)
 print(out.size, small)
+
+# What the wall goes on as, above its painting: a tall phone looks higher than it reaches.
+top = np.asarray(out, np.float32)[4:24].mean(0, keepdims=True)
+Image.fromarray(np.repeat(top, 8, 0).clip(0, 255).astype(np.uint8)).resize((1200, 8), Image.LANCZOS).save(
+    f'{PATH}-top.webp', quality=90, method=6
+)

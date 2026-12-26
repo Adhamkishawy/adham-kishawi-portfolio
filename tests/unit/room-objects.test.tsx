@@ -43,7 +43,14 @@ describe('ServiceBoard', () => {
     { stepNumber: 1, title: 'Call', description: 'We talk' },
     { stepNumber: 2, title: 'Build', description: 'I build' },
   ]
-  const board = (props = {}) => <ServiceBoard offers={offers} steps={steps} texts={en.home.board} allLabel="All services" {...props} />
+  const board = (props = {}) => <ServiceBoard offers={offers} steps={steps} texts={en.home.board} startLabel="Start your project" allLabel="All services" {...props} />
+
+  it('offers one action first, then the way to every service', () => {
+    const { container } = render(board())
+    const links = [...container.querySelectorAll('.cork-all a')]
+    expect(links.map((link) => link.textContent?.trim())).toEqual(['Start your project', 'All services'])
+    expect(links[0]?.getAttribute('href')).toContain('/contact')
+  })
 
   it('without JavaScript every note leads to the services, and the steps are an ordered list', () => {
     const host = html(board())

@@ -243,6 +243,7 @@ export default async function HomePage({ params }: HomePageProps) {
                       price: visibleStartingPrice(service, s.showServicePrices),
                     }))}
                     steps={processSteps}
+                    startLabel={t('startProject')}
                     allLabel={t('viewAllServices')}
                     texts={t.raw('board') as BoardTexts}
                   />

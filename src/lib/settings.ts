@@ -148,7 +148,7 @@ const readPublicSettings = unstable_cache(
 
     return mapSiteSettings(doc, locale)
   },
-  ['public-site-settings'],
+  ['public-site-settings', 'latin-digits'],
   // Same safety-net window as every content reader; saves revalidate on demand.
   { tags: ['site-settings'], revalidate: CONTENT_CACHE_LIFE.revalidate },
 )

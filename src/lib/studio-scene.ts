@@ -50,6 +50,8 @@ export const FURNITURE = {
 
 /** The wall picture, carried past the painting on three sides (scripts/prepare-scene.py). */
 export const WALL_PLATE = { x: PAINTING.width / 2, w: 5600, h: FLOOR_Y + 500 } as const
+/** Late sun from the window, across the wall where the board and the frames hang (scripts/prepare-window-light.py). */
+export const SUN_PATCH = { x: 1500, y: 560, w: 1000, h: 570, z: 1 } as const
 /**
  * The wall beside him at the welcome without its door, mailbox and coat
  * (scripts/prepare-bare-wall.py): the page's first words stand on it. The door

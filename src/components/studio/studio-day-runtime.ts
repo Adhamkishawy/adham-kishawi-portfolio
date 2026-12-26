@@ -155,6 +155,7 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
   const street = find('[data-scene-stage="street"]')
   const branch = host.querySelector<HTMLElement>('.scene-branch')
   const bareWall = find('[data-plate="bare-wall"]')
+  const sunPatch = find('[data-plate="sun-patch"]')
   const sashes = Array.from(host.querySelectorAll<HTMLElement>('.scene-sash'))
   const lights = {
     dawn: find('[data-light="dawn"]'),
@@ -477,6 +478,8 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
       }
     }
     light(bareWall, bareWallLevel(q))
+    // The day's sun reaches this wall when the camera comes close to what hangs on it.
+    light(sunPatch, near * (1 - night) * (1 - lamp) * (1 - 0.45 * (weights.dusk ?? 0)))
     const chairShown = p < 1 ? '' : chairLevel(seen.z).toFixed(3)
     for (const part of chair) write(part, 'opacity', chairShown === '1.000' ? '' : chairShown)
     for (const shadow of shadows) {

@@ -3296,6 +3296,16 @@
     user-select: none;
   }
 
+  /* The wall goes on above its painting, for windows taller than it. */
+  [data-plate='wall']::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(100% - 1px);
+    block-size: 60%;
+    background: url('/studio/scene/wall-top.webp') 0 0 / 100% 100% no-repeat;
+  }
+
   .scene-floor {
     background: url('/studio/scene/floor.webp') 0 0 / calc(1500 * var(--u)) calc(380 * var(--u));
   }
@@ -4257,6 +4267,12 @@
     inline-size: clamp(2.45rem, 9.2cqi, calc(var(--vol-w) * var(--k)));
   }
 
+  @media (max-width: 40rem) {
+    .volume[data-kind='skill'] {
+      inline-size: 3.05rem;
+    }
+  }
+
   .volume[data-kind='skill'] .volume-title {
     font-weight: 700;
     white-space: nowrap;
@@ -4332,6 +4348,13 @@
     overflow: auto;
     background: transparent;
     color: var(--bk-ink);
+  }
+
+  /* A book or a note opened while the camera still travels: its section is
+     switched off until it arrives, what is open in front of the visitor is not. */
+  [data-room-object] dialog[open] {
+    visibility: visible;
+    pointer-events: auto;
   }
 
   .open-book[open] {
@@ -4622,19 +4645,23 @@
     }
   }
 
-  /* The window is right behind this one: mist on its glass, in the shape of
-     the words, so the ink reads and no patch shows. */
+  /* The window is right behind this one: its words are inked on a strip of paper. */
   .room-object[data-station='monitor'] .station-heading {
-    --mist: var(--bg);
-    text-shadow:
-      0 0 0.12em var(--mist),
-      0 0 0.3em var(--mist),
-      0 0 0.55em var(--mist),
-      0 0 0.9em var(--mist);
+    inline-size: fit-content;
+    margin-inline: auto;
+    padding: 0.02em 0.75em 0.08em;
+    background: url('/studio/near/note-torn.webp') 0 0 / 100% 100% no-repeat;
+    box-shadow: 0 0.6rem 0.55rem -0.4rem rgb(42 26 16 / 0.5);
+    color: #221a14;
+    rotate: -0.6deg;
+  }
+
+  .room-object[data-station='monitor'] .station-heading:lang(ar) {
+    padding-block: 0.16em 0.08em;
   }
 
   [data-appearance='night'] .room-object[data-station='monitor'] .station-heading {
-    --mist: rgb(58 36 46 / 0.75);
+    filter: brightness(0.9);
   }
 
   .room-object-lead {
@@ -4677,7 +4704,7 @@
     gap: clamp(1.1rem, 3.4svh, 2.25rem);
     /* Under the frame's inner ink line on every side. */
     margin: calc(var(--rail) * -0.16);
-    padding: clamp(1.1rem, 3svh, 2rem) clamp(0.7rem, 2.4vw, 2.1rem) clamp(1.4rem, 3.4svh, 2.2rem);
+    padding: clamp(1.1rem, 3svh, 2rem) clamp(0.7rem, 2.4vw, 2.1rem) clamp(2rem, 4svh, 2.6rem);
     background: #d9a765 url('/studio/near/cork.webp') 50% 0 / max(100%, 40rem) auto;
   }
 
@@ -4689,7 +4716,7 @@
 
     .cork-inside {
       gap: 0.65rem;
-      padding-block: 1.1rem 0.9rem;
+      padding-block: 1.1rem 1.6rem;
     }
 
     .cork .note {
@@ -4804,7 +4831,7 @@
 
   /* Its opening thought (noteOpening); the whole text is on the unfolded note. */
   .note-text {
-    color: #4a3e34;
+    color: #3b3028;
     line-height: 1.6;
     text-wrap: pretty;
   }
@@ -4815,8 +4842,8 @@
     gap: 0.15rem;
     margin-block-start: auto;
     padding-block-start: 0.4rem;
-    color: #51453b;
-    font-size: 0.95rem;
+    color: #40342a;
+    font-size: 1rem;
     text-wrap: balance;
   }
 
@@ -4842,9 +4869,24 @@
     z-index: 2;
     inset-block-end: calc(var(--rail) * -0.5 - 1.45rem);
     inset-inline: 0;
-    display: grid;
-    justify-items: center;
+    display: flex;
+    justify-content: center;
+    gap: clamp(0.5rem, 2vw, 1rem);
     pointer-events: none;
+  }
+
+  .cork-all .cork-start {
+    border-radius: 999px;
+    background: #24409a;
+    color: #fff;
+    text-decoration: none;
+    transition: translate 160ms var(--ease-out-quint);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cork-all .cork-start:hover {
+      translate: 0 -2px;
+    }
   }
 
   .cork-all a {
@@ -4852,7 +4894,8 @@
     display: inline-flex;
     align-items: center;
     min-block-size: 2.9rem;
-    padding-inline: 1.4rem;
+    padding-inline: clamp(0.9rem, 3vw, 1.4rem);
+    white-space: nowrap;
     background: url('/studio/near/note-torn.webp') 0 0 / 100% 100% no-repeat;
     box-shadow: 0 0.55rem 0.5rem -0.35rem rgb(42 26 16 / 0.6);
     color: #24409a;
@@ -4967,7 +5010,7 @@
     margin-block-start: 0.35rem;
     font-size: 0.95rem;
     line-height: 1.55;
-    color: #4a3e34;
+    color: #3b3028;
   }
 
   /* The string, sagging from one pin to the next in reading order. */

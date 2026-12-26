@@ -34,6 +34,8 @@ interface ServiceBoardProps {
   steps: PublicProcessStep[]
   texts: BoardTexts
   /** The way to the Services page, hung on the board's lower edge. */
+  /** The section's one action: straight to the contact page. */
+  startLabel: string
   allLabel: string
 }
 
@@ -50,7 +52,7 @@ const LEAN = [-1.6, 1.1, -0.7, 1.8, -1.2, 0.8]
  * a real ordered list; the string is drawn by their own borders, so any
  * number of steps works.
  */
-export default function ServiceBoard({ offers, steps, texts, allLabel }: ServiceBoardProps) {
+export default function ServiceBoard({ offers, steps, texts, startLabel, allLabel }: ServiceBoardProps) {
   const [taken, setTaken] = useState<{ offer: BoardOffer; from: DOMRect } | null>(null)
   const note = useRef<HTMLElement | null>(null)
 
@@ -107,6 +109,9 @@ export default function ServiceBoard({ offers, steps, texts, allLabel }: Service
         ) : null}
       </div>
       <p className="cork-all">
+        <Link href="/contact" className="cork-start">
+          {startLabel}
+        </Link>
         <Link href="/services">{allLabel}</Link>
       </p>
       {taken ? <UnfoldedNote {...taken} texts={texts} onClose={() => setTaken(null)} /> : null}
