@@ -1327,6 +1327,16 @@
     mask-image: linear-gradient(to bottom, #000 55%, transparent);
   }
 
+  @media (max-width: 767px) {
+    .orbit-wall {
+      background-image: url('/studio/scene/wall-hung-sm.webp');
+    }
+
+    .orbit-floor {
+      background-image: url('/studio/scene/floor-sm.webp');
+    }
+  }
+
   [data-appearance='night'] .orbit-floor {
     filter: brightness(0.42) saturate(1.1);
   }
@@ -2143,6 +2153,13 @@
 
   .scene-floor {
     background: url('/studio/scene/floor.webp') 0 0 / calc(1500 * var(--u)) calc(380 * var(--u));
+  }
+
+  /* Phones get the half-size pictures (spec 010 FR-004). */
+  @media (max-width: 767px) {
+    .scene-floor {
+      background-image: url('/studio/scene/floor-sm.webp');
+    }
   }
 
   .scene-foot {
@@ -3228,6 +3245,12 @@
     border: 2px solid var(--line);
     background: #cf9f68 url('/studio/scene/cork.webp') 0 0 / 22rem auto;
     box-shadow: inset 0 0.9rem 1.2rem -0.7rem rgb(42 26 16 / 0.55);
+  }
+
+  @media (max-width: 767px) {
+    .cork-inside {
+      background-image: url('/studio/scene/cork-sm.webp');
+    }
   }
 
   /* A short window: the whole board still fits in it. */
