@@ -54,6 +54,9 @@ describe('InkPointer', () => {
           <h2>
             <InkWords text="Selected work" />
           </h2>
+          <h3>
+            <InkWords text="How it goes" />
+          </h3>
         </section>
         <InkPointer />
       </main>,
@@ -84,6 +87,17 @@ describe('InkPointer', () => {
     act(() => void vi.advanceTimersByTime(4000))
     expect(state('h2')).toBe('done')
     expect(words[0].style.filter).toBe('')
+  })
+
+  it('two headings on one object both soak in when the camera arrives', async () => {
+    page()
+    act(() =>
+      env.io[0].callback(
+        ['h2', 'h3'].map((tag) => ({ isIntersecting: true, target: document.querySelector(`${tag} [data-ink]`) })),
+      ),
+    )
+    await act(async () => void delete document.querySelector('section')!.dataset.away)
+    expect([state('h2'), state('h3')]).toEqual(['soak', 'soak'])
   })
 
   it('what is already in view is never hidden, and neither is anything under reduced motion', () => {
