@@ -3,8 +3,8 @@
  *
  * On a window with no free side margin his corner is on top of the content:
  * he then steps aside while there is something to read or press under him and
- * is back as soon as that spot is clear. The corner button calls him anyway;
- * he stays until the visitor scrolls on.
+ * is back as soon as that spot is clear. The corner button calls him anyway,
+ * and then he stays until it is pressed again.
  */
 
 import { rectsOverlap, type RectLike } from './companion-dock'
@@ -12,10 +12,8 @@ import { rectsOverlap, type RectLike } from './companion-dock'
 /** From this width the page's margin has room for him beside the text. */
 export const COMPANION_ROOMY_WIDTH = 1280
 
-/** On <html> while he is aside because of the words under him. */
-export const COMPANION_ASIDE_ATTR = 'companionAside'
-
-const COMPANION_CALL_EVENT = 'companion:call'
+/** On <html> while he is really on screen: what the corner button turns around. */
+export const COMPANION_OUT_ATTR = 'companionOut'
 
 const READABLE =
   'h1, h2, h3, h4, p, li, dt, dd, label, figcaption, a, summary, time, legend'
@@ -58,16 +56,12 @@ export function coversPageContent(spot: RectLike, root: ParentNode = document, m
   return false
 }
 
-/** The corner button, pressed while he is aside: "come here". */
-export function callCompanion(): void {
-  window.dispatchEvent(new Event(COMPANION_CALL_EVENT))
+export function isCompanionOut(): boolean {
+  return document.documentElement.dataset[COMPANION_OUT_ATTR] === 'true'
 }
 
-export function subscribeCompanionCall(listener: () => void): () => void {
-  window.addEventListener(COMPANION_CALL_EVENT, listener)
-  return () => window.removeEventListener(COMPANION_CALL_EVENT, listener)
-}
-
-export function isCompanionAside(): boolean {
-  return document.documentElement.dataset[COMPANION_ASIDE_ATTR] === 'true'
+export function subscribeCompanionOut(listener: () => void): () => void {
+  const watch = new MutationObserver(listener)
+  watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-companion-out'] })
+  return () => watch.disconnect()
 }

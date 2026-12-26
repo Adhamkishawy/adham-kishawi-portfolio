@@ -16,7 +16,7 @@ async function waitForMascotTrigger(page: Page) {
   await expect(page.locator('[data-companion-dock]')).toBeAttached({ timeout: 25_000 })
   if ((page.viewportSize()?.width ?? 1280) < 1280) {
     await page.waitForTimeout(1_500)
-    if ((await page.locator('html').getAttribute('data-companion-aside')) === 'true') {
+    if ((await page.locator('html').getAttribute('data-companion-out')) === 'false') {
       await page.locator('[data-companion-toggle]').click()
     }
   }
@@ -65,7 +65,17 @@ test.describe('Feature 007 v2 — Living painted companion & branching tour', ()
     const dockEl = page.locator('[data-companion-dock]')
     await expect(dockEl).toHaveAttribute('data-companion-away', 'true', { timeout: 25_000 })
     await expect(page.locator('[data-companion-trigger]')).toBeHidden()
-    await expect(page.locator('[data-companion-toggle]')).toBeVisible()
+    const toggle = page.locator('[data-companion-toggle]')
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    // The button decides: it brings him beside the big one, and sends him off again.
+    await toggle.click()
+    await expect(dockEl).toHaveAttribute('data-companion-away', 'false')
+    await expect(page.locator('[data-companion-trigger]')).toBeVisible()
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    await toggle.click()
+    await expect(dockEl).toHaveCount(0)
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    await page.evaluate(() => window.localStorage.clear())
     await page.goto(`/${locale}/services`, { waitUntil: 'load' })
     await waitForMascotTrigger(page)
     await expect(page.locator('[data-companion-dock]')).toHaveAttribute('data-companion-away', 'false')

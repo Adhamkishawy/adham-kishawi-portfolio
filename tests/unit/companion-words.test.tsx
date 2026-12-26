@@ -3,8 +3,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import CompanionToggle from '@/components/CompanionToggle'
-import { readCompanionHidden, writeCompanionHidden } from '@/lib/companion-dock'
-import { callCompanion, coversPageContent, subscribeCompanionCall } from '@/lib/companion-words'
+import { readCompanionCalled, readCompanionHidden, writeCompanionHidden } from '@/lib/companion-dock'
+import { coversPageContent } from '@/lib/companion-words'
 
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }))
 
@@ -31,7 +31,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   document.body.innerHTML = ''
-  delete document.documentElement.dataset.companionAside
+  delete document.documentElement.dataset.companionOut
   window.localStorage.clear()
   vi.restoreAllMocks()
 })
@@ -69,28 +69,27 @@ describe('coversPageContent', () => {
 })
 
 describe('the corner button', () => {
-  it('calls him over while he is aside, instead of hiding him', () => {
-    const called = vi.fn()
-    const unsubscribe = subscribeCompanionCall(called)
-    render(<CompanionToggle />)
-    document.documentElement.dataset.companionAside = 'true'
-    fireEvent.click(screen.getByRole('button'))
-    expect(called).toHaveBeenCalledTimes(1)
-    expect(readCompanionHidden()).toBe(false)
+  const root = document.documentElement
+  const press = () => fireEvent.click(screen.getByRole('button'))
 
-    document.documentElement.dataset.companionAside = 'false'
-    fireEvent.click(screen.getByRole('button'))
+  it('he is on screen: it hides him', () => {
+    root.dataset.companionOut = 'true'
+    render(<CompanionToggle />)
+    press()
     expect(readCompanionHidden()).toBe(true)
-    unsubscribe()
-    callCompanion()
-    expect(called).toHaveBeenCalledTimes(1)
+    expect(readCompanionCalled()).toBe(false)
   })
 
-  it('brings him back when he was hidden, aside or not', () => {
-    writeCompanionHidden(true)
-    document.documentElement.dataset.companionAside = 'true'
+  it('he is not, whatever the reason: it brings him, for good', () => {
+    // Away beside the big painted figure or because of the words under him.
+    root.dataset.companionOut = 'false'
     render(<CompanionToggle />)
-    fireEvent.click(screen.getByRole('button'))
-    expect(readCompanionHidden()).toBe(false)
+    expect(readCompanionCalled()).toBe(false)
+    press()
+    expect([readCompanionHidden(), readCompanionCalled()]).toEqual([false, true])
+    // Hidden by the visitor before.
+    writeCompanionHidden(true)
+    press()
+    expect([readCompanionHidden(), readCompanionCalled()]).toEqual([false, true])
   })
 })

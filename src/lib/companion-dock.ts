@@ -649,8 +649,8 @@ export function shouldShowCompanionDock(input: DockVisibilityInput): boolean {
 
 /**
  * Selector for the big painted Adham of features 005/006 (hero and station
- * vignettes). Decisions §3: the small companion is never on screen together
- * with the big figure, so it steps away while any of these is in view.
+ * vignettes). Decisions §3: on his own the small companion steps away while any
+ * of these is in view. A visitor who calls him with the corner button keeps him.
  */
 export const BIG_FIGURE_SELECTOR = '[data-figure]'
 
@@ -778,6 +778,19 @@ const COMPANION_HIDDEN_EVENT = 'companionhiddenchange'
 export function readCompanionHidden(): boolean {
   try {
     return typeof window !== 'undefined' && window.localStorage.getItem(COMPANION_HIDDEN_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
+/**
+ * True once the visitor has asked for him with the corner button. From then on
+ * he stays out everywhere, also beside the big painted figure and over the
+ * page's words, until they press again (Adham, 2026-12-26: the button decides).
+ */
+export function readCompanionCalled(): boolean {
+  try {
+    return typeof window !== 'undefined' && window.localStorage.getItem(COMPANION_HIDDEN_KEY) === 'false'
   } catch {
     return false
   }
