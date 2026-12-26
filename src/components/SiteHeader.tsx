@@ -11,6 +11,7 @@ import {
   NavLinkIcon,
   type FloatingNavLinkItem,
 } from '@/components/header/FloatingNavClient'
+import HomeLink from '@/components/HomeLink'
 import ScrolledHeaderIsland from '@/components/header/ScrolledHeaderIsland'
 import SeasonalFrostFrame from '@/components/studio/SeasonalFrostFrame'
 import type { Locale } from '@/i18n/routing'
@@ -147,14 +148,13 @@ export default async function SiteHeader({
         >
           <div className="studio-floating-nav relative flex items-center justify-between gap-1.5 rounded-full px-2 py-1 sm:gap-2 sm:px-4 sm:py-1.5">
             {/* Hand-inked AK brand mark (links to Home) */}
-            <Link
-              href="/"
+            <HomeLink
               aria-label={`AK — ${name} — ${tNav('home')}`}
               className="group relative z-10 inline-flex min-h-11 shrink-0 items-center rounded-full px-1.5"
             >
               <AkMonogram />
               <span className="sr-only">{name}</span>
-            </Link>
+            </HomeLink>
 
             {/* Hand-drawn animated desktop links (hidden on < lg) */}
             <div className="relative z-10 hidden items-center justify-center lg:flex">

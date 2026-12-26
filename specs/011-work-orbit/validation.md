@@ -10,4 +10,5 @@
 | SC-002 (axe) | `tests/e2e/us13-work-orbit.spec.ts`: day and night, both languages, desktop and phone |
 | Phone, 360 and 390 px | Looked at by eye: title clear of the header, buttons clear of the companion's button |
 
-**Not measured:** loading speed (LCP) on a production build.
+Loading speed on a production build: score 100, largest picture 1698 ms on a slow phone (see the
+validation of 010).

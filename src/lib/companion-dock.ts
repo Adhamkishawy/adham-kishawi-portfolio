@@ -104,9 +104,17 @@ export type MascotActivity =
   | 'sitCoffee'
   | 'sitBook'
 
+/** A move he can only make standing. */
+export interface StandingRequest {
+  activity: 'glassesOnTransition' | 'yawnStretch'
+  line: string | null
+}
+
 export interface CompanionDockContext {
   activity: MascotActivity
   pendingFloorActivity: FloorActivity | null
+  /** Asked for while he sat on the floor: played once he is back on his feet. */
+  afterStand: StandingRequest | null
   facing: MascotFacing
   dialog: CompanionDialogState
   selectedBranch: TourBranchId | null
@@ -145,6 +153,27 @@ export type CompanionDockEvent =
   | { type: 'HIDE' }
   | { type: 'SHOW' }
 
+function isOnFloor(activity: MascotActivity): boolean {
+  return activity === 'floorLaptop' || activity === 'floorCoffee' || activity === 'floorBook'
+}
+
+/** From the floor he gets up first; from his feet the move starts at once. */
+function standingMove(from: MascotActivity, request: StandingRequest) {
+  return isOnFloor(from)
+    ? {
+        activity: 'crouchToStand' as const,
+        pendingFloorActivity: null,
+        afterStand: request,
+        bubble: null,
+      }
+    : {
+        activity: request.activity,
+        pendingFloorActivity: null,
+        afterStand: null,
+        bubble: request.line,
+      }
+}
+
 /**
  * XState v5 brain governing Feature 007 v2's living painted companion:
  * - Waves politely once on initial reveal (`wave <-> waveB`).
@@ -165,6 +194,7 @@ export const companionDockMachine = setup({
   context: {
     activity: 'idle',
     pendingFloorActivity: null,
+    afterStand: null,
     facing: 'right',
     dialog: 'closed',
     selectedBranch: null,
@@ -221,7 +251,9 @@ export const companionDockMachine = setup({
           actions: assign(({ context, event }) =>
             context.motionGate === 'full' && !context.hiddenByVisitor && context.dialog === 'closed'
               ? {
-                  activity: event.activity,
+                  // He lands first and then puts the shades on, never mid-air.
+                  activity:
+                    event.activity === 'coolGuide' ? ('glassesOnTransition' as const) : event.activity,
                   pendingFloorActivity: null,
                   facing: event.facing ?? context.facing,
                   bubble: null,
@@ -232,11 +264,14 @@ export const companionDockMachine = setup({
         CROUCH_DOWN: {
           actions: assign(({ context, event }) =>
             context.motionGate === 'full' && !context.hiddenByVisitor && context.dialog === 'closed'
-              ? {
-                  activity: 'crouchToSit' as const,
-                  pendingFloorActivity: event.next,
-                  bubble: null,
-                }
+              ? isOnFloor(context.activity)
+                ? // Already sitting there: he only changes what is in his hands.
+                  { activity: event.next, pendingFloorActivity: null, bubble: null }
+                : {
+                    activity: 'crouchToSit' as const,
+                    pendingFloorActivity: event.next,
+                    bubble: null,
+                  }
               : {},
           ),
         },
@@ -251,18 +286,19 @@ export const companionDockMachine = setup({
         STAND_UP: {
           actions: assign(({ context }) =>
             context.motionGate === 'full' && !context.hiddenByVisitor
-              ? { activity: 'crouchToStand' as const, pendingFloorActivity: null, bubble: null }
+              ? {
+                  activity: 'crouchToStand' as const,
+                  pendingFloorActivity: null,
+                  afterStand: null,
+                  bubble: null,
+                }
               : { activity: 'idle' as const, pendingFloorActivity: null, bubble: null },
           ),
         },
         PUT_ON_SHADES: {
           actions: assign(({ context, event }) =>
             context.motionGate === 'full' && !context.hiddenByVisitor && context.dialog === 'closed'
-              ? {
-                  activity: 'glassesOnTransition' as const,
-                  pendingFloorActivity: null,
-                  bubble: event.line,
-                }
+              ? standingMove(context.activity, { activity: 'glassesOnTransition', line: event.line })
               : {},
           ),
         },
@@ -281,11 +317,7 @@ export const companionDockMachine = setup({
         STRETCH: {
           actions: assign(({ context, event }) =>
             context.motionGate === 'full' && !context.hiddenByVisitor && context.dialog === 'closed'
-              ? {
-                  activity: 'yawnStretch' as const,
-                  pendingFloorActivity: null,
-                  bubble: event.line,
-                }
+              ? standingMove(context.activity, { activity: 'yawnStretch', line: event.line })
               : {},
           ),
         },
@@ -336,10 +368,14 @@ export const companionDockMachine = setup({
           })),
         },
         CALM_DOWN: {
-          actions: assign({
-            activity: 'idle',
-            pendingFloorActivity: null,
-            bubble: null,
+          actions: assign(({ context }) => {
+            const next = context.activity === 'crouchToStand' ? context.afterStand : null
+            return {
+              activity: next?.activity ?? ('idle' as const),
+              pendingFloorActivity: null,
+              afterStand: null,
+              bubble: next?.line ?? null,
+            }
           }),
         },
         SET_BUBBLE: {

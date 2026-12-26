@@ -159,6 +159,61 @@ describe('companionDockMachine (XState v5 living mascot)', () => {
     expect(actor.getSnapshot().context.activity).toBe('yawnStretch')
   })
 
+  it('gets up from the floor before a move he can only make standing', () => {
+    const actor = createActor(companionDockMachine).start()
+    actor.send({ type: 'SET_MOTION_GATE', gate: 'full' })
+    actor.send({ type: 'WAVE_DONE' })
+    for (const [event, activity] of [
+      [{ type: 'STRETCH', line: 'Late one.' }, 'yawnStretch'],
+      [{ type: 'PUT_ON_SHADES', line: 'Shades on.' }, 'glassesOnTransition'],
+    ] as const) {
+      actor.send({ type: 'CROUCH_DOWN', next: 'floorBook' })
+      actor.send({ type: 'FINISH_CROUCH' })
+      actor.send(event)
+      expect(actor.getSnapshot().context.activity).toBe('crouchToStand')
+      expect(actor.getSnapshot().context.bubble).toBeNull()
+      actor.send({ type: 'CALM_DOWN' })
+      expect(actor.getSnapshot().context.activity).toBe(activity)
+      expect(actor.getSnapshot().context.bubble).toBe(event.line)
+      actor.send({ type: 'CALM_DOWN' })
+      expect(actor.getSnapshot().context.activity).toBe('idle')
+    }
+  })
+
+  it('puts the shades on after landing on a card, not in the air', () => {
+    const actor = createActor(companionDockMachine).start()
+    actor.send({ type: 'SET_MOTION_GATE', gate: 'full' })
+    actor.send({ type: 'START_JUMP', facing: 'right' })
+    actor.send({ type: 'PERCH_SIT', activity: 'coolGuide' })
+    expect(actor.getSnapshot().context.activity).toBe('glassesOnTransition')
+    actor.send({ type: 'SHADES_SETTLED' })
+    expect(actor.getSnapshot().context.activity).toBe('coolGuide')
+  })
+
+  it('forgets the move he got up for when something else happens on the way', () => {
+    const actor = createActor(companionDockMachine).start()
+    actor.send({ type: 'SET_MOTION_GATE', gate: 'full' })
+    actor.send({ type: 'CROUCH_DOWN', next: 'floorBook' })
+    actor.send({ type: 'FINISH_CROUCH' })
+    actor.send({ type: 'STRETCH', line: 'Late one.' })
+    actor.send({ type: 'GRAB' })
+    actor.send({ type: 'CALM_DOWN' })
+    actor.send({ type: 'CROUCH_DOWN', next: 'floorBook' })
+    actor.send({ type: 'FINISH_CROUCH' })
+    actor.send({ type: 'STAND_UP' })
+    actor.send({ type: 'CALM_DOWN' })
+    expect(actor.getSnapshot().context.activity).toBe('idle')
+  })
+
+  it('only changes what he holds when he is already sitting on the floor', () => {
+    const actor = createActor(companionDockMachine).start()
+    actor.send({ type: 'SET_MOTION_GATE', gate: 'full' })
+    actor.send({ type: 'CROUCH_DOWN', next: 'floorLaptop' })
+    actor.send({ type: 'FINISH_CROUCH' })
+    actor.send({ type: 'CROUCH_DOWN', next: 'floorCoffee' })
+    expect(actor.getSnapshot().context.activity).toBe('floorCoffee')
+  })
+
   it('freezes immediately at calm idle and clears bubbles when motionGate switches to static', () => {
     const actor = createActor(companionDockMachine).start()
     actor.send({ type: 'SET_MOTION_GATE', gate: 'full' })

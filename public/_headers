@@ -1,5 +1,8 @@
 /_next/static/*
   Cache-Control: public,max-age=31536000,immutable
+# Font files carry a version in their name (src/styles/fonts.css).
+/fonts/*
+  Cache-Control: public,max-age=31536000,immutable
 # Painted art and case-study images (feature 010). Not content-hashed, so a
 # day of fresh cache plus a week of background revalidation, not immutable.
 /studio/*

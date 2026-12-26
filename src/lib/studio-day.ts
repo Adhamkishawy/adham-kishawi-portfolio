@@ -517,6 +517,8 @@ export type PlateRect = { x: number; y: number; w: number; h: number }
  */
 export const HERO_FIGURE = {
   src: '/studio/adham-hero-figure.webp',
+  /** For windows under 1024 px (scripts/prepare-figures.py). */
+  small: '/studio/adham-hero-figure-sm.webp',
   width: 468,
   height: 1183,
   box: { x: 0.3415, y: 0.3802, w: 0.12645, h: 0.5683 } satisfies PlateRect,

@@ -10,6 +10,7 @@ import {
 } from '@/lib/studio-day'
 import {
   AT_WINDOW,
+  BRANCH,
   FIGURE_Z,
   FLOOR_Y,
   FURNITURE,
@@ -22,6 +23,7 @@ import {
   WINDOW,
   WINDOW_SIZE,
   betweenCameras,
+  branchLevel,
   chairLevel,
   dawnLevel,
   entryCamera,
@@ -281,6 +283,12 @@ describe('what must never show', () => {
     expect(chairLevel(FURNITURE.chair.z + 100)).toBe(0)
     expect(chairLevel(2200)).toBe(1)
     expect(chairLevel(FURNITURE.chair.z + 630)).toBeCloseTo(0.5, 6)
+  })
+
+  it('the snowy branch is whole at the start and gone before the camera touches it', () => {
+    expect(branchLevel(START.z)).toBe(1)
+    expect(branchLevel(BRANCH.z + 140)).toBe(0)
+    expect(branchLevel(STREET_Z)).toBe(0)
   })
 
   it('the street wall covers the opening view at every size and pointer position', () => {

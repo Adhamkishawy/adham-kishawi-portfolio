@@ -63,7 +63,7 @@ export default function PageIntro({ station, kicker, title, lead, children }: Pa
           ) : (
             <>
               <Vignette look={day} nightLook={day} className="station-look-day" eager edges />
-              <Vignette look={night} nightLook={night} className="station-look-night" eager edges />
+              <Vignette look={night} nightLook={night} className="station-look-night" eager first={false} edges />
             </>
           )}
         </div>

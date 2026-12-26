@@ -15,7 +15,7 @@ interface StoryTeaserBandProps {
 
 /**
  * Editorial Home teaser connecting visitors to Adham's interactive
- * `BuildFilm` story on `/about#studio-story` with three fanned
+ * four paintings on `/about#studio-story` with three fanned
  * hand-inked comic panels directly on the open studio wall.
  */
 export default function StoryTeaserBand({

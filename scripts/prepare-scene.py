@@ -2,6 +2,7 @@
 Feature 010 "Into the painting": public/studio/scene/<name>.webp and a small <name>-sm.webp.
 Run from the repo root: python scripts/prepare-scene.py"""
 import os
+import sys
 import numpy as np
 from PIL import Image, ImageFilter, ImageDraw
 
@@ -34,6 +35,34 @@ def save(im, name, width=None, q=86):
     im.save(f'{OUT}{name}.webp', quality=q, method=6)
     im.resize((round(im.width * SMALL), round(im.height * SMALL)), Image.LANCZOS).save(f'{OUT}{name}-sm.webp', quality=q - 6, method=6)
     print(name, im.size, os.path.getsize(f'{OUT}{name}.webp') // 1024, 'KB')
+
+
+def branch():
+    """The snowy branch between the visitor and the house. Alone: python scripts/prepare-scene.py branch"""
+    im = key(Image.open(f'{ART}branch-snow.png'))
+    left, top, right, bottom = im.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox()
+    save(im.crop((0, top - 2, right + 2, bottom + 2)), 'branch', q=84)
+
+
+def mailbox():
+    """The mailbox by the door (feature 012 US4: the sent letter). Alone: python scripts/prepare-scene.py mailbox"""
+    im = key(Image.open(f'{ART}mailbox.png'))
+    im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
+    # The same box in the same place: SentLetter lays the letter and the lid over it.
+    x0, y0, x1, y1 = MAILBOX_AT
+    out = Image.new('RGBA', (456, 528), (0, 0, 0, 0))
+    out.paste(im.resize((x1 - x0, y1 - y0), Image.LANCZOS), (x0, y0))
+    save(out, 'mailbox', 456, q=86)
+
+
+# Where the first, small mailbox stood in its picture.
+MAILBOX_AT = (46, 35, 404, 495)
+if sys.argv[1:] == ['branch']:
+    branch()
+    raise SystemExit
+if sys.argv[1:] == ['mailbox']:
+    mailbox()
+    raise SystemExit
 
 
 def shadow(im, name):
@@ -206,6 +235,7 @@ print('DESK_SCREEN', [round(float(v), 4) for v in (x0 / d.shape[1], y0 / d.shape
 
 if os.path.exists(f'{ART}sash.png'):
     sash()
+branch()
 if os.path.exists(f'{ART}rug-top.png'):
     im = key(Image.open(f'{ART}rug-top.png'))
     save(im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()), 'rug', 1100)
@@ -319,11 +349,4 @@ for box, x, y, w in FRAMES:
     hung.paste(im.resize((w * K, round(im.height * w * K / im.width)), Image.LANCZOS), (x * K, y * K))
 save(hung, 'frames', 990, q=82)
 
-# The mailbox by the door, cut out of the wall (feature 012 US4: the sent letter).
-MAIL = (936, 436, 1012, 524)
-box = wall.crop(MAIL).resize((76 * 6, 88 * 6), Image.LANCZOS)
-outline = [(945, 445), (970, 442), (995, 444), (995, 456), (1003, 467), (1002, 471), (1000, 471), (1000, 516), (999, 518), (953, 518), (945, 512), (945, 460), (944, 457)]
-m = Image.new('L', box.size, 0)
-ImageDraw.Draw(m).polygon([((x - MAIL[0]) * 6, (y - MAIL[1]) * 6) for x, y in outline], fill=255)
-box.putalpha(m.filter(ImageFilter.GaussianBlur(1.6)))
-save(box, 'mailbox', 456, q=84)
+mailbox()

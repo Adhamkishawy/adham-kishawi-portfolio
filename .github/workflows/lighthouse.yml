@@ -1,13 +1,21 @@
-name: Lighthouse (deployed site)
+name: Lighthouse
 
-# 010: measure the deployed site against the constitution's budgets
-# (LCP <= 2.5 s, CLS <= 0.1, TBT <= 200 ms). It only reads public pages of the
-# site; nothing is built or deployed here. Run it by hand after a deploy.
+# 010: measure the site against the constitution's budgets (LCP <= 2.5 s,
+# CLS <= 0.1, TBT <= 200 ms). Nothing is deployed here, and nothing reaches the
+# production data. Run it by hand:
+#   target=build     this branch's production build, served by the local Worker
+#                    with a freshly seeded local database
+#   target=deployed  the public pages of the deployed site
 on:
   workflow_dispatch:
     inputs:
+      target:
+        description: 'What to measure'
+        type: choice
+        options: [build, deployed]
+        default: build
       origin:
-        description: 'Site origin to measure (no trailing slash)'
+        description: 'deployed: site origin to measure (no trailing slash)'
         required: false
         default: 'https://adham-kishawi.adhamkishawi.workers.dev'
 
@@ -15,8 +23,92 @@ permissions:
   contents: read
 
 jobs:
+  build:
+    name: Lighthouse budgets (production build)
+    if: inputs.target == 'build'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Throw-away local env
+        run: bash scripts/ci-env.sh
+      - name: Keep every binding on this machine
+        run: |
+          sed -i 's/"remote": true/"remote": false/' wrangler.jsonc
+          ! grep -n '"remote": true' wrangler.jsonc
+      - name: Seed the local D1
+        run: pnpm seed && pnpm seed:starter
+      - name: Build (OpenNext)
+        run: pnpm exec opennextjs-cloudflare build
+      - name: Serve it
+        run: |
+          pnpm exec opennextjs-cloudflare preview --port 8787 > preview.log 2>&1 &
+          node scripts/brotli-proxy.mjs 8080 8787 &
+          for i in $(seq 1 60); do
+            curl -fsS -o /dev/null http://localhost:8080/en && break
+            sleep 3
+          done
+          for p in /en /ar /en/work /en/about /en/services /en/contact; do
+            curl -sS -o /dev/null -w "$p %{http_code} %{size_download} B %{time_starttransfer}s\n" -H 'Accept-Encoding: br' "http://localhost:8080$p"
+          done
+      - name: Lighthouse
+        run: |
+          node -e '
+            const paths = ["/en", "/ar", "/en/work", "/en/about", "/en/services", "/en/contact"];
+            require("fs").writeFileSync("lighthouserc.build.json", JSON.stringify({ ci: {
+              collect: { numberOfRuns: 3, url: paths.map((p) => "http://localhost:8080" + p) },
+              assert: { assertions: {
+                "largest-contentful-paint": ["error", { maxNumericValue: 2500 }],
+                "cumulative-layout-shift": ["error", { maxNumericValue: 0.1 }],
+                "total-blocking-time": ["error", { maxNumericValue: 200 }],
+                "categories:accessibility": ["error", { minScore: 0.95 }]
+              } },
+              upload: { target: "filesystem", outputDir: "lhci-report" }
+            } }));
+          '
+          npx --yes @lhci/cli@0.18.0 autorun --config=lighthouserc.build.json
+      - name: Numbers
+        if: always()
+        run: |
+          node -e '
+            const fs = require("fs");
+            const m = JSON.parse(fs.readFileSync("lhci-report/manifest.json", "utf8")).filter((r) => r.isRepresentativeRun);
+            for (const r of m) {
+              const j = JSON.parse(fs.readFileSync(r.jsonPath, "utf8")), a = j.audits;
+              const kb = {};
+              for (const i of a["resource-summary"]?.details?.items ?? []) kb[i.resourceType] = Math.round(i.transferSize / 1024);
+              console.log(new URL(r.url).pathname, "perf", r.summary.performance, "a11y", r.summary.accessibility,
+                "FCP", Math.round(a["first-contentful-paint"].numericValue), "LCP", Math.round(a["largest-contentful-paint"].numericValue),
+                "TBT", Math.round(a["total-blocking-time"].numericValue), "CLS", a["cumulative-layout-shift"].numericValue.toFixed(3),
+                "SI", Math.round(a["speed-index"].numericValue), JSON.stringify(kb));
+            }
+          '
+          tail -30 preview.log
+      - name: Where the script time goes
+        if: always()
+        run: |
+          pnpm exec playwright install --with-deps chromium > /dev/null
+          for p in /en /en/contact; do node scripts/local-checks/profile.cjs "$p" http://localhost:8080 | cut -c1-260; done
+      - name: Upload the reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: lighthouse-build-report
+          path: lhci-report/
+          retention-days: 14
+
   lighthouse:
-    name: Lighthouse budgets
+    name: Lighthouse budgets (deployed)
+    if: inputs.target == 'deployed'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -30,7 +122,7 @@ jobs:
           node -e '
             const o = process.env.ORIGIN.replace(/\/$/, "");
             if (!/^https:\/\//.test(o)) { console.error("origin must be https"); process.exit(1); }
-            const paths = ["/en", "/ar", "/en/work", "/en/about", "/en/services", "/en/faq", "/en/contact"];
+            const paths = ["/en", "/ar", "/en/work", "/en/about", "/en/services", "/en/contact"];
             const config = { ci: {
               collect: { numberOfRuns: 3, url: paths.map((p) => o + p) },
               assert: { assertions: {

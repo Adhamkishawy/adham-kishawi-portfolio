@@ -70,9 +70,13 @@ export const ACTION_SEQUENCES: Record<ActionSequenceId, ActionSequenceDef> = {
     loop: false,
     reversible: true,
     fallbackPoses: ['crouchDown', 'sitLaptop'],
+    // 00 and 02b (feature 010): the knees giving on landing, and the weight
+    // going back onto the edge before the arms come down.
     frameUrls: [
+      '/studio/mascot/sitCard00.webp',
       '/studio/mascot/sitCard01.webp',
       '/studio/mascot/sitCard02.webp',
+      '/studio/mascot/sitCard02b.webp',
       '/studio/mascot/sitCard03.webp',
     ],
   },
@@ -82,9 +86,13 @@ export const ACTION_SEQUENCES: Record<ActionSequenceId, ActionSequenceDef> = {
     loop: false,
     reversible: true,
     fallbackPoses: ['crouchDown', 'sitFloorLaptopA'],
+    // 00 (feature 010): the knees bend before he is down on his heels.
     frameUrls: [
+      '/studio/mascot/sitFloor00.webp',
       '/studio/mascot/sitFloor01.webp',
+      '/studio/mascot/sitFloor01b.webp',
       '/studio/mascot/sitFloor02.webp',
+      '/studio/mascot/sitFloor02b.webp',
       '/studio/mascot/sitFloor03.webp',
     ],
   },
@@ -95,11 +103,13 @@ export const ACTION_SEQUENCES: Record<ActionSequenceId, ActionSequenceDef> = {
     reversible: false,
     fallbackPoses: ['crouchDown', 'jumpFall'],
     frameUrls: [
+      '/studio/mascot/jump00.webp',
       '/studio/mascot/jump01.webp',
       '/studio/mascot/jump02.webp',
       '/studio/mascot/jump03.webp',
       '/studio/mascot/jump04.webp',
       '/studio/mascot/jump05.webp',
+      '/studio/mascot/jump05b.webp',
     ],
   },
   fallRecover: {
@@ -139,6 +149,9 @@ export const ACTION_SEQUENCES: Record<ActionSequenceId, ActionSequenceDef> = {
       '/studio/mascot/wave01.webp',
       '/studio/mascot/wave02.webp',
       '/studio/mascot/wave03.webp',
+      // The arm on its way up; played backwards on the way down.
+      '/studio/mascot/waveUp1.webp',
+      '/studio/mascot/waveUp2.webp',
     ],
   },
 }
@@ -167,14 +180,16 @@ export function sampleOnTwosFrame(
 export type JumpPhase = 'anticipation' | 'airborne' | 'landing'
 
 /**
- * Maps jump physics state to the 5-frame hand-painted jump sequence:
- * 0 anticipation crouch -> 1 takeoff -> 2 apex tuck -> 3 falling -> 4 land squash.
+ * Maps jump physics state to the 7-frame hand-painted jump sequence:
+ * 0 knees bending -> 1 anticipation crouch -> 2 takeoff -> 3 apex tuck ->
+ * 4 falling -> 5 land squash -> 6 rising out of it. On the ground `progress`
+ * (0 to 1 through the crouch or the landing) picks the frame.
  */
-export function selectJumpFrameIndex(vy: number, phase: JumpPhase): number {
-  if (phase === 'anticipation') return 0
-  if (phase === 'landing') return 4
-  if (!Number.isFinite(vy) || Math.abs(vy) <= 180) return 2
-  return vy < -180 ? 1 : 3
+export function selectJumpFrameIndex(vy: number, phase: JumpPhase, progress = 0): number {
+  if (phase === 'anticipation') return progress < 0.4 ? 0 : 1
+  if (phase === 'landing') return progress < 0.55 ? 5 : 6
+  if (!Number.isFinite(vy) || Math.abs(vy) <= 180) return 3
+  return vy < -180 ? 2 : 4
 }
 
 export type FallRecoverActivity = 'fallOnFloor' | 'getUpPush' | 'dustOff' | 'angry'
@@ -233,16 +248,22 @@ export interface ResolvedSequenceFrame {
   fallbackPose: MascotPoseId
 }
 
+/** Seconds each painted arm-raising frame is held, on the way up and down. */
+export const WAVE_ARM_STEP_SEC = 0.1
+
 /**
- * 4-beat ping-pong greeting cycle at 9 fps: neutral -> inward -> neutral ->
- * outward (batch 21). A gentle 3-angle wrist swing instead of the old robotic
- * 2-frame flip; dead or non-finite time resolves safely to the neutral pose.
+ * The whole greeting: the arm comes up (3, 4), the wrist swings in a 4-beat
+ * ping-pong at 9 fps (neutral -> inward -> neutral -> outward, batch 21), and
+ * the arm goes back down (4, 3) so he ends on the resting pose instead of
+ * dropping his hand in one frame. Dead time reads as the start of the wave.
  */
-export function selectWaveFrameIndex(elapsedInActivitySec: number): number {
-  if (!Number.isFinite(elapsedInActivitySec) || elapsedInActivitySec <= 0) return 1
+export function selectWaveFrameIndex(elapsedInActivitySec: number, durationSec: number): number {
+  const t = Number.isFinite(elapsedInActivitySec) ? Math.max(0, elapsedInActivitySec) : 0
+  const left = durationSec - t
+  if (t < WAVE_ARM_STEP_SEC || left <= WAVE_ARM_STEP_SEC) return 3
+  if (t < WAVE_ARM_STEP_SEC * 2 || left <= WAVE_ARM_STEP_SEC * 2) return 4
   const pattern = [1, 0, 1, 2] as const
-  const beat = Math.floor(elapsedInActivitySec * 9) % pattern.length
-  return pattern[beat]
+  return pattern[Math.floor((t - WAVE_ARM_STEP_SEC * 2) * 9) % pattern.length]
 }
 
 /**

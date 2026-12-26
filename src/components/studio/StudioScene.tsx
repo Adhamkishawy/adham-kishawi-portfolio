@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 
 import { HERO_FIGURE } from '@/lib/studio-day'
 import {
+  BRANCH,
   DESK_SCREEN,
   FIGURE_Z,
   FLOOR_Y,
@@ -155,7 +156,7 @@ export default function StudioScene() {
             <FigureCast on="lamp" x={WELCOME_X} />
           </div>
           <div className="scene-world" data-scene-world data-scene-room>
-            <Plate name="wall" res={0.67} x={WALL_PLATE.x - WALL_PLATE.w / 2} y={FLOOR_Y - WALL_PLATE.h} w={WALL_PLATE.w} h={WALL_PLATE.h} z={0} art="wall" />
+            <Plate name="wall" res={0.67} x={WALL_PLATE.x - WALL_PLATE.w / 2} y={FLOOR_Y - WALL_PLATE.h} w={WALL_PLATE.w} h={WALL_PLATE.h} z={0} art="wall" priority />
             {Object.entries(FURNITURE).map(([id, thing]) => (
               <WallShadow key={id} of={id} art={id} x={thing.x} top={FLOOR_Y - thing.h} w={thing.w} h={thing.h} z={thing.z} />
             ))}
@@ -197,7 +198,16 @@ export default function StudioScene() {
               }
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- decorative figure, sized in world units */}
-              <img src={HERO_FIGURE.src} width={HERO_FIGURE.width} height={HERO_FIGURE.height} alt="" decoding="async" draggable={false} />
+              <img
+                src={HERO_FIGURE.src}
+                srcSet={`${HERO_FIGURE.small} 640w, ${HERO_FIGURE.src} 1600w`}
+                sizes={SIZES}
+                width={HERO_FIGURE.width}
+                height={HERO_FIGURE.height}
+                alt=""
+                decoding="async"
+                draggable={false}
+              />
             </div>
             <Plate name="chair" x={chair.x - chair.w / 2} y={FLOOR_Y - chair.h} w={chair.w} h={chair.h} z={chair.z} art="chair" />
           </div>
@@ -216,6 +226,7 @@ export default function StudioScene() {
             <Plate name="house" res={0.79} x={HOUSE.left} y={HOUSE.top} w={HOUSE.w} h={HOUSE.h} z={STREET_Z} art="house" priority className="scene-house" />
             <Plate name="sash-left" x={windowLeft} y={windowTop} w={WINDOW_SIZE.w / 2} h={WINDOW_SIZE.h} z={STREET_Z + 6} art="sash" className="scene-sash scene-sash-left" />
             <Plate name="sash-right" x={WINDOW.x} y={windowTop} w={WINDOW_SIZE.w / 2} h={WINDOW_SIZE.h} z={STREET_Z + 6} art="sash" className="scene-sash scene-sash-right" />
+            <Plate name="branch" res={1.7} x={0} y={0} w={BRANCH.w} h={BRANCH.h} z={BRANCH.z} art="branch" className="scene-branch" />
           </div>
         </div>
         <canvas data-scene-snow className="scene-snow" />

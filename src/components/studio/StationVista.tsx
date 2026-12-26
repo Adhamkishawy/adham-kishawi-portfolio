@@ -90,6 +90,7 @@ export function Vignette({
   pose,
   className = '',
   eager = false,
+  first = eager,
   edges = false,
 }: {
   look: StationLook
@@ -98,6 +99,8 @@ export function Vignette({
   className?: string
   /** Above the fold (inner-page intros): load with the page, not on scroll. */
   eager?: boolean
+  /** The picture the page opens on; false for its stand-in at the other time of day. */
+  first?: boolean
   /** The view may look past the painting: let the wall run on at both ends. */
   edges?: boolean
 }) {
@@ -119,7 +122,7 @@ export function Vignette({
         height={PAINTING.height}
         loading={eager ? undefined : 'lazy'}
         decoding="async"
-        fetchPriority={eager ? 'auto' : 'low'}
+        fetchPriority={first ? 'high' : eager ? 'auto' : 'low'}
         draggable={false}
       />
       {edges

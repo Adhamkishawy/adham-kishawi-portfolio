@@ -274,6 +274,11 @@
       "line4": "It is done when it opens fast, reads right both ways, and you can edit it yourself.",
       "cta": "Start a project"
     },
+    "yours": {
+      "heading": "This frame is for your site",
+      "hint": "Go on, draw it in here.",
+      "clear": "Clear the frame"
+    },
     "speed": "This page opened in '{'seconds'}' seconds on your screen.",
     "resumeLink": "Open the full resume"
   },

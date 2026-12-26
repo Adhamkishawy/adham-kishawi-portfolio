@@ -319,7 +319,7 @@ describe('startStage', () => {
   })
 
   it('day ends at the door with the lamp on; Lamp-on is night everywhere', async () => {
-    vi.useFakeTimers()
+    vi.useFakeTimers({ shouldAdvanceTime: true })
     const stop = await stage(page(), ROUTE)
     root.dataset.appearance = 'day'
     go(3800)

@@ -97,31 +97,33 @@ describe('On-twos action sequence engine (companion-sequences, 007b)', () => {
     expect(sampleOnTwosFrame(16 / 24, 16, 24)).toBe(0) // wrap
   })
 
-  it('hits all 3 sit frames in order across one 480ms beat at 6.25 fps (batch 22)', () => {
-    const SIT_FPS = 6.25
-    const beatSec = 0.48
+  it('hits every sit frame in order, forwards and backwards, inside one move', () => {
+    const count = ACTION_SEQUENCES.sitFloor.frameUrls.length
+    const beatSec = 0.56
+    const SIT_FPS = count / beatSec
+    const order = Array.from({ length: count }, (_, i) => i)
     const forward: number[] = []
     const reversed: number[] = []
-    // Sample every animation frame across [0, 0.48): each painted sit frame
-    // must own at least one full 160ms slot, played in order.
+    // Sample every animation frame of the move: each painted sit frame must
+    // own an equal slot, played in order.
     for (let t = 0; t < beatSec; t += 1 / 60) {
-      forward.push(sampleOnTwosFrame(t, 3, SIT_FPS, false, false))
-      reversed.push(sampleOnTwosFrame(t, 3, SIT_FPS, false, true))
+      forward.push(sampleOnTwosFrame(t, count, SIT_FPS, false, false))
+      reversed.push(sampleOnTwosFrame(t, count, SIT_FPS, false, true))
     }
-    expect([...new Set(forward)], 'crouchToSit order').toEqual([0, 1, 2])
-    expect([...new Set(reversed)], 'crouchToStand order').toEqual([2, 1, 0])
-    // The whole run fits exactly inside the 480ms state-machine timeout
-    // (3 / 6.25 = 480ms), so the final frame reads fully at 0.475s.
-    expect(sampleOnTwosFrame(0.475, 3, SIT_FPS, false, false)).toBe(2)
-    expect(sampleOnTwosFrame(0.475, 3, SIT_FPS, false, true)).toBe(0)
+    expect([...new Set(forward)], 'crouchToSit order').toEqual(order)
+    expect([...new Set(reversed)], 'crouchToStand order').toEqual([...order].reverse())
+    // The last frame is still up when the move's timer ends it.
+    expect(sampleOnTwosFrame(beatSec - 0.005, count, SIT_FPS, false, false)).toBe(count - 1)
+    expect(sampleOnTwosFrame(beatSec - 0.005, count, SIT_FPS, false, true)).toBe(0)
   })
 
-  it('promotes all 36 approved action frames with exact paths and on-disk files', () => {
+  it('promotes all 45 approved action frames with exact paths and on-disk files', () => {
     // 007b batch 11 promotion: walk01..08, sitCard01..03, sitFloor01..03,
     // jump01..05 and fall01..08.webp (27 painted WebPs); batch 14 adds the 6
     // painted fall in-betweens fall01b/02b/03b/04b/06b/07b.webp; batch 21 adds
-    // the locked-body wrist swing wave01..03.webp — 36 total, all approved
-    // and shipped from `public/studio/mascot/`.
+    // the locked-body wrist swing wave01..03.webp; feature
+    // 010 adds nine in-betweens (sitCard00/02b, sitFloor00/01b/02b, waveUp1/2, jump00/05b) — 45
+    // total, all approved and shipped from `public/studio/mascot/`.
     const expected: Record<ActionSequenceId, readonly string[]> = {
       walk: [
         '/studio/mascot/walk01.webp',
@@ -134,21 +136,28 @@ describe('On-twos action sequence engine (companion-sequences, 007b)', () => {
         '/studio/mascot/walk08.webp',
       ],
       sitCard: [
+        '/studio/mascot/sitCard00.webp',
         '/studio/mascot/sitCard01.webp',
         '/studio/mascot/sitCard02.webp',
+        '/studio/mascot/sitCard02b.webp',
         '/studio/mascot/sitCard03.webp',
       ],
       sitFloor: [
+        '/studio/mascot/sitFloor00.webp',
         '/studio/mascot/sitFloor01.webp',
+        '/studio/mascot/sitFloor01b.webp',
         '/studio/mascot/sitFloor02.webp',
+        '/studio/mascot/sitFloor02b.webp',
         '/studio/mascot/sitFloor03.webp',
       ],
       jump: [
+        '/studio/mascot/jump00.webp',
         '/studio/mascot/jump01.webp',
         '/studio/mascot/jump02.webp',
         '/studio/mascot/jump03.webp',
         '/studio/mascot/jump04.webp',
         '/studio/mascot/jump05.webp',
+        '/studio/mascot/jump05b.webp',
       ],
       fallRecover: [
         '/studio/mascot/fall01.webp',
@@ -170,6 +179,8 @@ describe('On-twos action sequence engine (companion-sequences, 007b)', () => {
         '/studio/mascot/wave01.webp',
         '/studio/mascot/wave02.webp',
         '/studio/mascot/wave03.webp',
+        '/studio/mascot/waveUp1.webp',
+        '/studio/mascot/waveUp2.webp',
       ],
     }
     let promotedTotal = 0
@@ -185,8 +196,8 @@ describe('On-twos action sequence engine (companion-sequences, 007b)', () => {
         expect(size, `${url} < 18 KB`).toBeLessThan(18_000)
       }
     }
-    // 8 + 3 + 3 + 5 + 14 + 3: every painted 007b WebP is live in the dock.
-    expect(promotedTotal).toBe(36)
+    // 8 + 5 + 6 + 7 + 14 + 5: every painted 007b WebP is live in the dock.
+    expect(promotedTotal).toBe(45)
     // In-flight safety: an unloaded painted frame still resolves to the pose
     // sprite, so a decoding cycle never flashes or stalls.
     const fallback = resolveSequenceFrameSrc(ACTION_SEQUENCES.walk, 2, new Set())
@@ -242,26 +253,26 @@ describe('On-twos action sequence engine (companion-sequences, 007b)', () => {
 
 describe('Jump frame selection (selectJumpFrameIndex, 007b batch 11)', () => {
   it('pins the anticipation crouch and land squash frames by phase', () => {
-    expect(selectJumpFrameIndex(0, 'anticipation')).toBe(0) // jump01 crouch
-    expect(selectJumpFrameIndex(-900, 'anticipation')).toBe(0) // vy ignored
-    expect(selectJumpFrameIndex(0, 'landing')).toBe(4) // jump05 squash
-    expect(selectJumpFrameIndex(600, 'landing')).toBe(4) // vy ignored
+    expect(selectJumpFrameIndex(0, 'anticipation')).toBe(0) // jump00 knees bending
+    expect(selectJumpFrameIndex(-900, 'anticipation', 0.7)).toBe(1) // jump01 crouch, vy ignored
+    expect(selectJumpFrameIndex(0, 'landing')).toBe(5) // jump05 squash
+    expect(selectJumpFrameIndex(600, 'landing', 0.9)).toBe(6) // jump05b rising, vy ignored
   })
 
   it('tracks the physics while airborne: takeoff, apex tuck, falling', () => {
-    expect(selectJumpFrameIndex(-600, 'airborne')).toBe(1) // rising fast -> takeoff
-    expect(selectJumpFrameIndex(-181, 'airborne')).toBe(1) // still rising
-    expect(selectJumpFrameIndex(-180, 'airborne')).toBe(2) // apex boundary
-    expect(selectJumpFrameIndex(0, 'airborne')).toBe(2) // apex tuck
-    expect(selectJumpFrameIndex(180, 'airborne')).toBe(2) // apex boundary
-    expect(selectJumpFrameIndex(181, 'airborne')).toBe(3) // falling fast
-    expect(selectJumpFrameIndex(900, 'airborne')).toBe(3) // terminal descent
+    expect(selectJumpFrameIndex(-600, 'airborne')).toBe(2) // rising fast -> takeoff
+    expect(selectJumpFrameIndex(-181, 'airborne')).toBe(2) // still rising
+    expect(selectJumpFrameIndex(-180, 'airborne')).toBe(3) // apex boundary
+    expect(selectJumpFrameIndex(0, 'airborne')).toBe(3) // apex tuck
+    expect(selectJumpFrameIndex(180, 'airborne')).toBe(3) // apex boundary
+    expect(selectJumpFrameIndex(181, 'airborne')).toBe(4) // falling fast
+    expect(selectJumpFrameIndex(900, 'airborne')).toBe(4) // terminal descent
   })
 
   it('treats dead vy inputs as the apex tuck, never a wrong frame', () => {
-    expect(selectJumpFrameIndex(Number.NaN, 'airborne')).toBe(2)
-    expect(selectJumpFrameIndex(Number.POSITIVE_INFINITY, 'airborne')).toBe(2)
-    expect(selectJumpFrameIndex(Number.NEGATIVE_INFINITY, 'airborne')).toBe(2)
+    expect(selectJumpFrameIndex(Number.NaN, 'airborne')).toBe(3)
+    expect(selectJumpFrameIndex(Number.POSITIVE_INFINITY, 'airborne')).toBe(3)
+    expect(selectJumpFrameIndex(Number.NEGATIVE_INFINITY, 'airborne')).toBe(3)
   })
 })
 
@@ -335,26 +346,24 @@ describe('Fall-recover acting arc (selectFallRecoverFrameIndex, 007b batches 13-
   })
 })
 
-describe('Wave greeting cycle (selectWaveFrameIndex, 007b batch 21)', () => {
-  it('starts on the neutral pose (wave02, index 1) at t = 0', () => {
-    expect(selectWaveFrameIndex(0)).toBe(1)
+describe('Wave greeting (selectWaveFrameIndex)', () => {
+  const DUR = 1.733
+
+  it('raises the arm, swings the wrist, and lowers the arm the way it came', () => {
+    const seen: number[] = []
+    for (let t = 0; t < DUR; t += 1 / 120) {
+      const f = selectWaveFrameIndex(t, DUR)
+      if (seen.at(-1) !== f) seen.push(f)
+    }
+    expect(seen.slice(0, 2)).toEqual([3, 4])
+    expect(seen.slice(-2)).toEqual([4, 3])
+    // Three full swings, each one neutral -> inward -> neutral -> outward.
+    expect(seen.slice(2, -2)).toEqual([1, 0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2])
   })
 
-  it('steps through the 4-beat ping-pong [1, 0, 1, 2] at 9 fps and wraps cleanly', () => {
-    const beat = 1 / 9
-    expect(selectWaveFrameIndex(0)).toBe(1) // beat 0: neutral
-    expect(selectWaveFrameIndex(beat)).toBe(0) // beat 1: inward tilt
-    expect(selectWaveFrameIndex((2 * beat))).toBe(1) // beat 2: neutral
-    expect(selectWaveFrameIndex((3 * beat))).toBe(2) // beat 3: outward tilt
-    expect(selectWaveFrameIndex((4 * beat))).toBe(1) // wraps back to neutral
-    expect(selectWaveFrameIndex((4 * beat) + beat / 2)).toBe(1) // crisp stepping
-    expect(selectWaveFrameIndex((5 * beat))).toBe(0) // second cycle continues
-  })
-
-  it('returns the neutral frame for dead inputs', () => {
-    expect(selectWaveFrameIndex(-1)).toBe(1)
-    expect(selectWaveFrameIndex(Number.NaN)).toBe(1)
-    expect(selectWaveFrameIndex(Number.POSITIVE_INFINITY)).toBe(1)
-    expect(selectWaveFrameIndex(Number.NEGATIVE_INFINITY)).toBe(1)
+  it('reads dead time as the start of the wave', () => {
+    for (const t of [-1, 0, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+      expect(selectWaveFrameIndex(t, DUR)).toBe(3)
+    }
   })
 })

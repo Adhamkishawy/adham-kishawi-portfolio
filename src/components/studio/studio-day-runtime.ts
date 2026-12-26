@@ -44,6 +44,7 @@ import {
   SWING,
   WINDOW,
   betweenCameras,
+  branchLevel,
   chairLevel,
   dawnLevel,
   entryCamera,
@@ -139,6 +140,8 @@ const LIGHT_REACH = 1300
  */
 export async function startStage(host: HTMLElement, route: readonly StationId[]): Promise<Stop> {
   const { gsap, ScrollTrigger } = await loadGsap()
+  // Reading GSAP and setting the stage are two jobs: let the page answer between them.
+  await new Promise((resolve) => setTimeout(resolve))
   const film = host.parentElement
   const view = host.querySelector<HTMLElement>('[data-scene]')
   const room = host.querySelector<HTMLElement>('[data-scene-room]')
@@ -149,6 +152,7 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
   const worlds = Array.from(host.querySelectorAll<HTMLElement>('[data-scene-world]'))
   const roomStage = find('[data-scene-stage="room"]')
   const street = find('[data-scene-stage="street"]')
+  const branch = host.querySelector<HTMLElement>('.scene-branch')
   const sashes = Array.from(host.querySelectorAll<HTMLElement>('.scene-sash'))
   const lights = {
     dawn: find('[data-light="dawn"]'),
@@ -405,6 +409,7 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     const outside = p < 1 && seen.z > STREET_Z + 60
     write(street, 'visibility', outside ? 'visible' : 'hidden')
     if (outside) {
+      if (branch) write(branch, 'opacity', p <= 0 ? '' : branchLevel(seen.z).toFixed(3))
       const open = sashOpening(entry).toFixed(4)
       for (const sash of sashes) {
         if (sash.dataset.open === open) continue

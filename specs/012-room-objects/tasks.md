@@ -28,3 +28,4 @@
 - [X] T020 Another icon beside Services in the header
 - [X] T021 A better way to show one project in the list on Work
 - [X] T022 About page redesigned
+- [X] T023 About as one gallery wall he walks along with the scroll (`src/components/about/AboutGallery.tsx`, `src/lib/gallery.ts`); plain page on small screens, reduced motion, no JavaScript and texts too tall for the wall

@@ -659,6 +659,9 @@ export function createFrostGlass(
   let maskContext: CanvasRenderingContext2D | null = null
   let maskDirty = true
   let maskAt = 0
+  // The ragged edge of the frost, kept per grid: it never changes while the ice
+  // grows, and working it out for every cell was most of the cost of a mask.
+  let wobbles: { grid: HeatGrid; field: Float32Array } | null = null
 
   function grown(): number {
     if (live.reducedMotion) return live.active ? 1 : 0
@@ -750,6 +753,15 @@ export function createFrostGlass(
       maskCanvas.width = cols
       maskCanvas.height = rows
     }
+    if (wobbles?.grid !== grid) {
+      const field = new Float32Array(cols * rows)
+      for (let y = 0; y < rows; y++)
+        for (let x = 0; x < cols; x++)
+          field[y * cols + x] =
+            (valueNoise((x + 0.5) * cell * 0.01, (y + 0.5) * cell * 0.01, maskSeed) - 0.5) * 0.45
+      wobbles = { grid, field }
+    }
+    const { field } = wobbles
     const image = maskContext.createImageData(cols, rows)
     const half = 0.5 * Math.min(cssWidth, cssHeight)
     const front = reach()
@@ -757,8 +769,7 @@ export function createFrostGlass(
       for (let x = 0; x < cols; x++) {
         const px = (x + 0.5) * cell
         const py = (y + 0.5) * cell
-        const wobble = (valueNoise(px * 0.01, py * 0.01, maskSeed) - 0.5) * 0.45
-        const edge = Math.min(px, cssWidth - px, py, cssHeight - py) / half + wobble
+        const edge = Math.min(px, cssWidth - px, py, cssHeight - py) / half + (field[y * cols + x] ?? 0)
         const heat = grid.data[y * cols + x] ?? 0
         const amount = frostAmount(edge, front) * (1 - Math.min(1, heat * 1.4))
         image.data[(y * cols + x) * 4 + 3] = Math.round(amount * 255)
@@ -1045,6 +1056,10 @@ export function FrostGlass({
   const systemReducedMotion = useReducedMotion()
   const effectiveReducedMotion = reducedMotionProp ?? systemReducedMotion
 
+  // No drawing context (and no shader to compile) until there is frost to show.
+  const [wanted, setWanted] = useState(frostActive)
+  if (frostActive && !wanted) setWanted(true)
+
   const initRef = useLiveRef({
     coverage,
     growth,
@@ -1061,7 +1076,7 @@ export function FrostGlass({
   useEffect(() => {
     const canvas = canvasRef.current
     const root = rootRef.current
-    if (!canvas || !root) return
+    if (!wanted || !canvas || !root) return
     const instance = createFrostGlass(
       { canvas, root, blurLayer: blurRef.current },
       { ...initRef.current, releaseContext: false },
@@ -1077,7 +1092,7 @@ export function FrostGlass({
       engineRef.current = null
       instance.destroy()
     }
-  }, [initRef])
+  }, [initRef, wanted])
 
   useEffect(() => {
     engineRef.current?.setOptions({

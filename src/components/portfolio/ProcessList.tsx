@@ -3,6 +3,8 @@ import type { CSSProperties } from 'react'
 import { formatLocaleCount } from '@/lib/locale-format'
 import type { PublicProcessStep } from '@/lib/content/content-mappers'
 
+import StepSketch from './StepSketch'
+
 import type { Locale } from '@/i18n/routing'
 
 type ProcessListProps = {
@@ -23,17 +25,20 @@ export default function ProcessList({ steps, locale }: ProcessListProps) {
   if (steps.length === 0) return null
 
   return (
-    <ol className="cork-steps">
+    <ol data-ink="" className="cork-steps">
       {steps.map((step, i) => (
         <li
           key={step.stepNumber}
           className="print-avoid-break"
-          style={{ '--lean': `${LEAN[i % LEAN.length]}deg` } as CSSProperties}
+          style={{ '--lean': `${LEAN[i % LEAN.length]}deg`, '--step': i } as CSSProperties}
         >
-          <span aria-hidden="true" className="step-number">
-            {formatLocaleCount(step.stepNumber, locale)}
-          </span>
-          <h3 className="step-title">{step.title}</h3>
+          <StepSketch index={i} />
+          <div>
+            <span aria-hidden="true" className="step-number">
+              {formatLocaleCount(step.stepNumber, locale)}
+            </span>
+            <h3 className="step-title">{step.title}</h3>
+          </div>
           <p className="step-text">{step.description}</p>
         </li>
       ))}

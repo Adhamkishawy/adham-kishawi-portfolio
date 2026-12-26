@@ -16,6 +16,6 @@ Frames (3:4 portrait), in this order. Maximum 2 tries each. Look at each result 
 8. `jump00`: from `public/studio/mascot/idle.webp` to `public/studio/mascot/jump01.webp`. Knees bending, arms starting to swing back, eyes ahead.
 9. `jump05b`: from `public/studio/mascot/jump05.webp` to `public/studio/mascot/idle.webp`. Rising out of the landing, knees nearly straight, arms falling back to his sides.
 
-If the generator reports a quota or rate limit, stop, keep what you have, and say so. If some of these files already exist in art/007b-frames/sources/inbetween/, keep them and only make the missing ones.
+If the generator says it has no capacity (HTTP 503), wait three minutes and try the same picture again, up to eight times; this does not count as a try. If it reports a used-up quota, stop, keep what you have, and say so. If some of these files already exist in art/007b-frames/sources/inbetween/, keep them and only make the missing ones.
 
 REPORT: for each file, saved or not, pixel size, tries, and honest visible defects.

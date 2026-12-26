@@ -71,9 +71,11 @@ export default function InkPointer() {
 function inkHeadings(timers: number[]): () => void {
   const root = document.documentElement
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || 'saveData' in root.dataset) return () => {}
-  const waiting = Array.from(document.querySelectorAll<HTMLElement>('main [data-ink=""]')).filter(
-    (heading) => heading.getBoundingClientRect().top > window.innerHeight,
-  )
+  const waiting = Array.from(document.querySelectorAll<HTMLElement>('main [data-ink=""]')).filter((heading) => {
+    const { top, left, right } = heading.getBoundingClientRect()
+    // Further down the page, or further along the gallery wall of About.
+    return top > window.innerHeight || (heading.closest('[data-gallery]') && (left > window.innerWidth || right < 0))
+  })
   if (waiting.length === 0) return () => {}
 
   let set = 0

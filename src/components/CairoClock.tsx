@@ -1,13 +1,19 @@
 'use client'
 
-import { useSyncExternalStore } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 
 import {
+  CAIRO_TIME_WARMUPS,
   cairoTimeAttribute,
   formatCairoTime,
   msUntilNextMinute,
   type SiteLocale,
 } from '@/lib/locale-format'
+import { whenQuiet } from '@/lib/when-quiet'
+
+// Shut until the page is quiet: opening the time zone is not worth making a
+// visitor wait for, and the place for the time is already kept.
+let open = false
 
 /**
  * A minute-aligned clock store: one timer per subscriber, firing on each
@@ -15,7 +21,7 @@ import {
  * throttle background timers). The snapshot is the current minute number, so
  * it stays stable between ticks.
  */
-function subscribe(onChange: () => void): () => void {
+function subscribe(locale: SiteLocale, onChange: () => void): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined
   const schedule = () => {
     timer = setTimeout(() => {
@@ -27,14 +33,30 @@ function subscribe(onChange: () => void): () => void {
     if (document.visibilityState === 'visible') onChange()
   }
   schedule()
+  let cancelOpening: (() => void) | undefined
+  const warmUp = (step: number) => {
+    if (open) return
+    cancelOpening = whenQuiet(() => {
+      const next = CAIRO_TIME_WARMUPS[step]
+      if (next) {
+        next(locale)
+        warmUp(step + 1)
+        return
+      }
+      open = true
+      onChange()
+    })
+  }
+  warmUp(0)
   document.addEventListener('visibilitychange', onVisible)
   return () => {
     if (timer) clearTimeout(timer)
+    cancelOpening?.()
     document.removeEventListener('visibilitychange', onVisible)
   }
 }
 
-const getMinute = () => Math.floor(Date.now() / 60_000)
+const getMinute = () => (open ? Math.floor(Date.now() / 60_000) : null)
 // The server (and the hydration pass) renders no time: the label alone, with
 // the time's width already reserved, so there is no mismatch and no shift.
 const getServerMinute = () => null
@@ -52,7 +74,8 @@ type CairoClockProps = {
  * text when it gets there, it never interrupts.
  */
 export default function CairoClock({ locale, label, className }: CairoClockProps) {
-  const minute = useSyncExternalStore(subscribe, getMinute, getServerMinute)
+  const follow = useCallback((onChange: () => void) => subscribe(locale, onChange), [locale])
+  const minute = useSyncExternalStore(follow, getMinute, getServerMinute)
   const now = minute === null ? null : new Date(minute * 60_000)
 
   return (

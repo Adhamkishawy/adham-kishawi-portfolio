@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './tokens.css';
+@import './fonts.css';
 
 /* Layout must use logical properties only (Principle II). Checked by scripts/check-logical-css.ts. */
 
@@ -566,6 +567,12 @@
     background-repeat: repeat-x;
     /* The plaster above the skirting melts into the page's paper. */
     mask-image: linear-gradient(to bottom, transparent, #000 52%);
+  }
+
+  /* Both stand on the page's bottom edge, and while the page is still arriving
+     that edge is somewhere in the window: wait for its last line. */
+  .site-shell:not(:has(> [data-shell-end])) :is(.studio-room-floor, .studio-room-wainscot) {
+    visibility: hidden;
   }
 
   [data-appearance='night'] .studio-room-floor {
@@ -2113,177 +2120,196 @@
   }
 
   /*
-   * How a site is made: four paintings (BuildFilm). Still, they stand two by
-   * two; with JavaScript and motion the page's scroll plays them, full width.
+   * About is one gallery wall (AboutGallery, specs/012 T023). Written here as
+   * the plain page: its parts under each other. Further down (`The wall`) the
+   * same parts hang side by side on wide screens.
    */
-  .film {
-    margin-block-start: clamp(1.75rem, 4vw, 3rem);
+  .gallery-track {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(3.5rem, 7vw, 6.5rem);
+    inline-size: 100%;
+    max-inline-size: 66rem;
+    margin-inline: auto;
+    overflow-wrap: anywhere;
   }
 
-  .film-steps {
+  .gallery-room,
+  .walker {
+    display: none;
+  }
+
+  /* Four paintings in wooden frames, each with the museum's card. */
+  .hung {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-    gap: 2.25rem 1.75rem;
-    margin: 0;
+    gap: clamp(2.5rem, 5vw, 4rem);
+    margin: clamp(1.75rem, 4vw, 3rem) 0 0;
     padding: 0;
     list-style: none;
   }
 
-  .film-shot {
+  .hung > li {
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+  }
+
+  .hung-frame {
+    inline-size: 100%;
+    max-inline-size: 38rem;
+  }
+
+  .hung > li:nth-child(odd) .hung-frame {
+    max-inline-size: 27rem;
+  }
+
+  .hung-pane {
     display: block;
     overflow: hidden;
-    border: 2px solid #2a1a10;
-    border-radius: 0.3rem;
   }
 
-  .film-shot img {
+  .hung-pane img {
     display: block;
     inline-size: 100%;
-    aspect-ratio: 3 / 2;
-    object-fit: cover;
+    block-size: auto;
   }
 
-  .film-line {
-    margin-block-start: 0.9rem;
-    font-size: 1.15rem;
+  .hung-card {
+    max-inline-size: 21rem;
+    padding: 0.85rem 1.1rem 0.95rem;
+    border: 1.5px solid #2a1a10;
+    border-radius: 0.15rem;
+    background: #fffdf7;
+    box-shadow: 0.2rem 0.45rem 0.6rem -0.25rem rgb(42 26 16 / 0.5);
+    color: #2b221b;
+    font-size: 1.125rem;
     line-height: 1.5;
     text-wrap: pretty;
   }
 
-  .film-foot {
+  [data-appearance='night'] :is(.hung-frame, .hung-card, .your-frame) {
+    filter: brightness(0.86) sepia(0.08);
+  }
+
+  @media (min-width: 640px) {
+    .hung > li {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: end;
+      gap: 1.75rem;
+    }
+
+    .hung-frame,
+    .hung > li:nth-child(odd) .hung-frame {
+      inline-size: 52vw;
+    }
+
+    .hung > li:nth-child(odd) .hung-frame {
+      inline-size: 40vw;
+    }
+  }
+
+  .gallery-books-note {
+    max-inline-size: 56ch;
+    margin-block-start: 1rem;
+    color: var(--muted);
+    font-size: 1.125rem;
+    line-height: 1.625;
+  }
+
+  .gallery-books-link {
     margin-block-start: 1.5rem;
   }
 
-  .film-link {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 2.75rem;
-    font-weight: 600;
-    color: var(--accent);
-    text-decoration: underline;
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 0.35em;
+  /* The empty frame at the end: the visitor's own. */
+  .your-frame {
+    --ink: #221a14;
+    position: relative;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-block-size: 20rem;
+    max-inline-size: 48rem;
+    margin-inline: auto;
+    border-width: 1.35rem;
+    background: linear-gradient(168deg, #fffdf7, #f7efdd);
+    color: var(--ink);
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    html[data-js] .film {
-      margin-inline: calc(50% - 50vw);
-      block-size: 380svh;
+  .your-sheet {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .your-words {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 1.6rem;
+    padding: 2rem 1.5rem 3.25rem;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .your-words .about-heading {
+    max-inline-size: 13ch;
+    transition: opacity 420ms var(--ease-out-quint);
+  }
+
+  .your-frame[data-drawn] .about-heading {
+    opacity: 0.1;
+  }
+
+  .your-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 3rem;
+    padding-inline: 1.6rem;
+    border: 2px solid #16245c;
+    border-radius: 999px;
+    background: #24409a;
+    color: #fffdf7;
+    font-size: 1.125rem;
+    font-weight: 600;
+    pointer-events: auto;
+    transition: background-color 160ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .your-link:hover {
+      background: #16245c;
+    }
+  }
+
+  .your-hint {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .your-sheet {
+      cursor: crosshair;
     }
 
-    html[data-js] .film-stage {
-      --paper-w: min(31rem, 100vw - 2.5rem);
-      position: sticky;
-      inset-block-start: 0;
-      block-size: 100svh;
-      overflow: hidden;
-      /* The paintings end in the page's paper, not in a line. */
-      mask-image: linear-gradient(to bottom, transparent, #000 4.5rem, #000 calc(100% - 4.5rem), transparent);
-    }
-
-    html[data-js] .film-steps {
-      display: block;
-    }
-
-    html[data-js] .film-shot {
+    .your-hint {
       position: absolute;
-      inset: 0;
-      border: 0;
-      border-radius: 0;
-    }
-
-    html[data-js] .film-steps > li + li .film-shot {
-      --soak: 0;
-      visibility: hidden;
-      /* Ink spreading through paper: one large blot and three smaller ones round it. */
-      mask-image:
-        radial-gradient(circle at var(--at), #000 calc(var(--soak) * 130vmax - 14vmax), transparent calc(var(--soak) * 130vmax)),
-        radial-gradient(circle at 18% 28%, #000 calc(var(--soak) * 96vmax - 34vmax), transparent calc(var(--soak) * 96vmax - 26vmax)),
-        radial-gradient(circle at 84% 74%, #000 calc(var(--soak) * 88vmax - 36vmax), transparent calc(var(--soak) * 88vmax - 29vmax)),
-        radial-gradient(circle at 74% 16%, #000 calc(var(--soak) * 92vmax - 42vmax), transparent calc(var(--soak) * 92vmax - 36vmax));
-    }
-
-    html[data-js] .film-steps > li .film-shot[data-dry] {
-      mask-image: none;
-    }
-
-    html[data-js] .film-shot img {
-      block-size: 100%;
-      aspect-ratio: auto;
-      object-position: var(--at);
-      will-change: transform;
-    }
-
-    [data-appearance='night'] .film-shot img {
-      filter: brightness(0.9);
-    }
-
-    /* The lines share one sheet of paper that stays in place. */
-    html[data-js] .film-stage::before {
-      content: '';
-      position: absolute;
-      z-index: 1;
-      inset-block-end: 6.5rem;
-      inset-inline-start: max(1.25rem, calc(50vw - 42rem));
-      inline-size: var(--paper-w);
-      block-size: 15.5rem;
-      border: 2px solid #2a1a10;
-      border-radius: 0.2rem 0.45rem 0.25rem 0.5rem;
-      background: linear-gradient(168deg, #fffdf7, #f7efdd);
-      box-shadow: 0 1.5rem 1.8rem -1.1rem rgb(20 12 6 / 0.6);
-      rotate: -0.5deg;
-    }
-
-    html[data-js] .film-line {
-      position: absolute;
-      z-index: 2;
-      inset-block-end: 11.75rem;
-      inset-inline-start: calc(max(1.25rem, 50vw - 42rem) + 2rem);
+      inset-block-end: 0.6rem;
       display: flex;
       align-items: center;
-      inline-size: calc(var(--paper-w) - 4rem);
-      block-size: 8.75rem;
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.75rem);
-      font-weight: 600;
-      line-height: 1.32;
-      color: #221a14;
-      opacity: 0;
-      transition: opacity 160ms ease-out;
+      gap: 1rem;
+      min-block-size: 2.75rem;
+      color: #5d5045;
+      font-size: 1rem;
+      pointer-events: none;
     }
 
-    html[data-js] .film-line[data-on] {
-      opacity: 1;
-      transition: opacity 340ms var(--ease-out-quint) 140ms;
-    }
-
-    html[data-js] .film-foot {
-      position: absolute;
-      z-index: 2;
-      inset-block-end: 7.25rem;
-      inset-inline-start: calc(max(1.25rem, 50vw - 42rem) + 2rem);
-      inline-size: calc(var(--paper-w) - 4rem);
-      margin: 0;
-    }
-
-    html[data-js] .film-link {
+    .your-hint button {
+      min-block-size: 2.75rem;
       color: #24409a;
-    }
-
-    /* A line of ink that grows with the film. */
-    html[data-js] .film-ink {
-      display: block;
-      block-size: 3px;
-      margin-block-end: 0.6rem;
-      border-radius: 60% 40% 50% 50%;
-      background: #24409a;
-      transform: scaleX(0.04);
-      transform-origin: 0 50%;
-    }
-
-    html[data-js][dir='rtl'] .film-ink {
-      transform-origin: 100% 50%;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 0.3em;
+      pointer-events: auto;
     }
   }
 
@@ -2380,6 +2406,505 @@
 
   [data-appearance='night'] .book-row {
     filter: brightness(0.85);
+  }
+
+  /*
+   * The wall. The page's scroll moves `.gallery-track` sideways and he walks
+   * in front of it. `--run` (how far the page scrolls) is measured by the
+   * component; the value here holds the place until then.
+   */
+  @media (min-width: 1024px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .about-gallery:not([data-flat]) {
+      --figure: min(72svh, 42rem, 40vw);
+      --floor: min(8.5rem, 15.5svh);
+      --stand: min(2.1rem, 3.9svh);
+      --above: 6.25rem;
+      --skirt: 3.4rem;
+      /* What there is to hang things on. */
+      --hang: min(100svh - var(--above) - var(--floor) - var(--skirt), 44rem);
+      block-size: calc(100svh + var(--run, 480vw));
+      margin-inline: calc(50% - 50vw);
+      margin-block-start: -6.5rem;
+
+      .gallery-stage {
+        position: sticky;
+        inset-block-start: 0;
+        block-size: 100svh;
+        overflow: clip;
+        touch-action: pan-y pinch-zoom;
+      }
+
+      .gallery-track {
+        position: relative;
+        flex-direction: row;
+        gap: 0;
+        inline-size: max-content;
+        max-inline-size: none;
+        block-size: 100%;
+        margin: 0;
+        will-change: transform;
+      }
+
+      /* Plaster, skirting and floorboards, one length for the whole wall. */
+      .gallery-room {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        display: block;
+        background: linear-gradient(to bottom, rgb(222 207 172 / 0.42), rgb(238 226 198 / 0.3) 60%, rgb(226 211 178 / 0.4));
+      }
+
+      .gallery-room::before,
+      .gallery-room::after {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        background: url('/studio/floor/wall-day.webp') repeat-x 0 100% / auto 100%;
+      }
+
+      .gallery-room::before {
+        inset-block-end: var(--floor);
+        block-size: 5.6rem;
+        mask-image: linear-gradient(to bottom, transparent, #000 50%);
+      }
+
+      .gallery-room::after {
+        inset-block-end: 0;
+        block-size: var(--floor);
+        background: #d3b083 url('/studio/floor/floor-day.webp') repeat-x 0 0 / auto max(100%, 11rem);
+      }
+
+      .gallery-part {
+        position: relative;
+        flex: none;
+        display: flex;
+        align-items: center;
+        align-content: safe center;
+        box-sizing: border-box;
+        block-size: var(--hang);
+        margin-block-start: calc((100svh - var(--floor) - var(--skirt) - var(--above) - var(--hang)) / 2 + var(--above));
+        margin-inline-start: calc(var(--figure) * 0.42);
+      }
+
+      .about-wall {
+        flex: none;
+        box-sizing: border-box;
+        inline-size: 100vw;
+        block-size: 100%;
+        min-block-size: 0;
+        margin: 0;
+        padding-block-start: var(--above);
+        padding-inline: max(2.75rem, calc(50vw - 42rem));
+        overflow: visible;
+        --figure: inherit;
+        --floor: inherit;
+        --stand: inherit;
+      }
+
+      .about-room {
+        display: none;
+      }
+
+      .about-title {
+        font-size: min(clamp(2.9rem, 1.4rem + 5.6vw, 6.1rem), 11.5svh);
+      }
+
+      .about-copy {
+        padding-block-end: calc(var(--floor) + clamp(1rem, 17svh - 5.5rem, 4rem));
+      }
+
+      /* Once he can walk, the one who stood in the opening is the walker. */
+      &[data-walking] :is(.about-scene .about-figure, .about-scene > .about-cast) {
+        visibility: hidden;
+      }
+
+      .gallery-works > .about-heading {
+        flex: none;
+        inline-size: 9ch;
+        font-size: min(4.4rem, var(--hang) * 0.135);
+      }
+
+      .hung {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--hang) * 0.17);
+        block-size: 100%;
+        margin: 0;
+        margin-inline-start: calc(var(--hang) * 0.12);
+      }
+
+      .hung > li {
+        --tall: 0.7;
+        display: flex;
+        flex: none;
+        align-items: flex-end;
+        gap: 1.3rem;
+      }
+
+      .hung > li:nth-child(2) {
+        --tall: 0.74;
+        align-self: flex-end;
+      }
+
+      .hung > li:nth-child(3) {
+        --tall: 0.54;
+        align-self: flex-start;
+      }
+
+      .hung > li:nth-child(4) {
+        --tall: 0.86;
+      }
+
+      .hung > li .hung-frame {
+        flex: none;
+        inline-size: auto;
+        max-inline-size: none;
+        border-width: calc(var(--hang) * 0.036);
+        box-shadow: 0.6rem 1.4rem 1.6rem -0.5rem rgb(42 26 16 / 0.6);
+      }
+
+      .hung-pane {
+        block-size: calc(var(--hang) * (var(--tall) - 0.072));
+        aspect-ratio: 1;
+      }
+
+      .hung > li:nth-child(even) .hung-pane {
+        aspect-ratio: 3 / 2;
+      }
+
+      /* A little wider than its frame: the painting lies deeper than the wood. */
+      .hung-pane img {
+        inline-size: 114%;
+        max-inline-size: none;
+        block-size: 100%;
+        margin-inline: -7%;
+        object-fit: cover;
+        will-change: transform;
+      }
+
+      .hung-card {
+        flex: none;
+        inline-size: 15.5rem;
+        margin-block-end: calc(var(--hang) * 0.03);
+      }
+
+      /* Three words on the wall itself, up and down along it. */
+      .gallery-creed {
+        margin-inline-start: calc(var(--figure) * 0.34);
+      }
+
+      .creed {
+        display: flex;
+        block-size: 100%;
+      }
+
+      .creed > div {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.35rem;
+        min-inline-size: calc(var(--hang) * 0.8);
+      }
+
+      .creed > div:nth-child(even) {
+        align-self: flex-end;
+      }
+
+      .creed > div + div {
+        margin-inline-start: calc(var(--hang) * 0.03);
+      }
+
+      .creed dt {
+        font-size: calc(var(--hang) * 0.34);
+        white-space: nowrap;
+      }
+
+      .creed dt:lang(ar) {
+        line-height: 1.16;
+      }
+
+      .creed dd {
+        flex: none;
+        inline-size: 25rem;
+        max-inline-size: none;
+        font-size: 1.25rem;
+      }
+
+      .creed-proof {
+        margin-block-start: 0.35rem;
+      }
+
+      .about-sheet {
+        box-sizing: border-box;
+        /* More jobs or studies make it longer along the wall, never taller. */
+        grid-auto-flow: column;
+        inline-size: max-content;
+        gap: min(1.4rem, 2.4svh) 3.5rem;
+        padding: min(2rem, 2.2svh) 2.5rem;
+      }
+
+      .about-sheet > section {
+        grid-row: 1;
+      }
+
+      .about-sheet > p {
+        grid-area: 2 / 1;
+      }
+
+      .about-sheet ol {
+        display: flex;
+        gap: 3.5rem;
+      }
+
+      .about-sheet ol > li {
+        --entry: 49rem;
+        box-sizing: border-box;
+        inline-size: var(--entry);
+        /* Over the list's own utilities (TimelineList is shared with the resume). */
+        padding-block: 0 !important;
+        border: 0;
+      }
+
+      .about-sheet li ul {
+        max-inline-size: none !important;
+      }
+
+      .about-sheet:has(section + section, ol > li + li) ol > li {
+        --entry: 34rem;
+      }
+
+      .about-sheet .about-heading {
+        margin-block-end: min(1rem, 1.6svh);
+        font-size: min(2.4rem, 5svh);
+      }
+
+      .gallery-books {
+        display: grid;
+        justify-items: start;
+      }
+
+      .gallery-books-note {
+        max-inline-size: 60ch;
+        margin-block-start: 0.5rem;
+      }
+
+      .gallery-books-link {
+        margin-block-start: 1rem;
+      }
+
+      .book-row {
+        flex-wrap: nowrap;
+        box-sizing: border-box;
+        inline-size: max-content;
+        margin-block-start: min(1.1rem, 1.8svh);
+        padding-inline: 1.5rem 4rem;
+      }
+
+      @media (max-height: 760px) {
+        .book-row {
+          --k: 0.62;
+          --tall: 10rem;
+        }
+
+        .gallery-books-note,
+        .about-story {
+          font-size: 1rem;
+        }
+
+        .gallery-books-link {
+          margin-block-start: 0.4rem;
+        }
+
+        .about-sheet li ul {
+          margin-block-start: 0.35rem;
+          font-size: 0.9375rem;
+          line-height: 1.4;
+        }
+
+        .about-sheet .about-heading {
+          margin-block-end: 0.35rem;
+        }
+      }
+
+      /* A 1280 × 720 laptop, less the browser's own bars. */
+      @media (max-height: 610px) {
+        .book-row {
+          --k: 0.56;
+          --tall: 9rem;
+        }
+
+        .about-sheet {
+          row-gap: 0.4rem;
+          padding-block: 0.6rem;
+        }
+
+        .about-sheet ol > li {
+          --entry: 55rem;
+        }
+
+        .about-sheet li ul {
+          font-size: 0.875rem;
+        }
+      }
+
+      /* The day ends here, and one lamp stays on over the empty frame. */
+      .gallery-yours {
+        justify-content: center;
+        inline-size: 100vw;
+        margin-inline-start: calc(var(--figure) * 0.3);
+        padding-inline-start: 12vw;
+      }
+
+      .gallery-yours::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset-block: -50svh calc(-1 * (var(--floor) + var(--skirt)));
+        inset-inline: calc(var(--figure) * -0.9) 0;
+        /* The lamp reaches the floor, which goes on under the footer. */
+        mask-image: linear-gradient(to top, transparent, #000 calc(var(--floor) * 1.1));
+        background:
+          radial-gradient(ellipse 38% 34% at 58% 50%, rgb(255 226 160 / 0.75), rgb(255 214 140 / 0.3) 55%, transparent),
+          linear-gradient(to right, transparent, rgb(48 36 70 / 0.62) 42%);
+        pointer-events: none;
+      }
+
+      &:dir(rtl) .gallery-yours::before {
+        background:
+          radial-gradient(ellipse 38% 34% at 42% 50%, rgb(255 226 160 / 0.75), rgb(255 214 140 / 0.3) 55%, transparent),
+          linear-gradient(to left, transparent, rgb(48 36 70 / 0.62) 42%);
+      }
+
+      .your-frame {
+        flex: none;
+        inline-size: calc(var(--hang) * 1.42);
+        block-size: calc(var(--hang) * 0.94);
+        min-block-size: 0;
+        max-inline-size: none;
+        margin: 0;
+        border-width: calc(var(--hang) * 0.045);
+        box-shadow: 0.6rem 1.6rem 1.8rem -0.5rem rgb(30 18 12 / 0.7);
+      }
+
+      .your-words .about-heading {
+        font-size: min(4.2rem, var(--hang) * 0.13);
+      }
+
+      /* Him, over the wall: `left` is where he stands, his looks are centred on it. */
+      .walker {
+        position: absolute;
+        inset-block-end: 0;
+        left: 0; /* logical-css-ignore: moved by a physical transform */
+        display: block;
+        block-size: calc(var(--figure) + var(--stand) + 1.5rem);
+        pointer-events: none;
+        will-change: transform;
+      }
+
+      .walker-look {
+        --face: 1;
+        position: absolute;
+        inset-block: 0;
+        left: calc(var(--figure) * var(--wide) / -2); /* logical-css-ignore: centred on him */
+        inline-size: calc(var(--figure) * 1.16);
+        opacity: 0;
+        /* The new pose lies over the old one before that one goes. */
+        transition: opacity 170ms ease-in 90ms;
+      }
+
+      .walker-look[data-on] {
+        z-index: 1;
+        opacity: 1;
+        transition: opacity 150ms ease-out;
+      }
+
+      .walker-look .about-figure img {
+        transform: scaleX(var(--face));
+      }
+
+      .walker-look > .about-cast-wall > img {
+        transform: scaleX(var(--face));
+      }
+
+      .walker-look > .about-cast-floor > img {
+        transform: skewX(-46deg) scaleY(0.82) scaleX(var(--face));
+      }
+
+      /* scripts/prepare-walk.py: eight cells of 440 × 693, his soles 31 above the edge. */
+      .walker-walk {
+        --wide: 0.6667;
+      }
+
+      .walk-body,
+      .walk-cell {
+        position: absolute;
+        inline-size: calc(var(--figure) * 0.6667);
+        overflow: hidden;
+      }
+
+      .walk-body {
+        inset-block-end: calc(var(--stand) - var(--figure) * 0.0468);
+        block-size: calc(var(--figure) * 1.05);
+        transform: scaleX(var(--face));
+      }
+
+      .walk-body img,
+      .walk-cell img {
+        position: static;
+        inline-size: 800%;
+        max-inline-size: none;
+        block-size: calc(var(--figure) * 1.05);
+        translate: none;
+      }
+
+      .walk-body img {
+        will-change: transform;
+      }
+
+      .walk-cell {
+        inset-block-end: 0;
+        block-size: calc(var(--figure) * 1.0032);
+        transform-origin: 50% 100%;
+      }
+
+      .about-cast-wall .walk-cell {
+        translate: calc(var(--figure) * 0.17) calc(var(--figure) * 0.19);
+        transform: scaleX(var(--face));
+      }
+
+      .about-cast-floor .walk-cell {
+        transform: skewX(-46deg) scaleY(0.82) scaleX(var(--face));
+      }
+    }
+
+    [data-appearance='night'] .about-gallery:not([data-flat]) {
+      .gallery-room {
+        background: linear-gradient(to bottom, rgb(30 24 44 / 0.4), rgb(60 48 74 / 0.35));
+      }
+
+      .gallery-room::before {
+        background-image: url('/studio/floor/wall-night.webp');
+      }
+
+      .gallery-room::after {
+        background-color: #5f4636;
+        background-image: url('/studio/floor/floor-night.webp');
+      }
+
+      .walker :is(.walk-body, .about-figure) img {
+        filter: brightness(0.8) sepia(0.12);
+      }
+    }
+
+    /* The wall's own floor runs into the floor under the footer. */
+    .page-main:has(> .about-gallery:not([data-flat])) {
+      padding-block-end: 0;
+    }
+
+    .site-shell:has(.about-gallery:not([data-flat])) .studio-room-wainscot {
+      display: none;
+    }
   }
 
   @media print {
@@ -2728,7 +3253,9 @@
       calc(-1 * var(--cam-y) * var(--u)),
       calc((1500 - var(--cam-z)) * var(--u))
     );
-    will-change: transform;
+    /* No will-change: it keeps every plate at the largest size it was ever drawn, and on the way
+       back the street appears right in front of the lens. That filled the graphics memory, and the
+       opening came back with pieces missing. */
   }
 
   .scene-plate {
@@ -2860,6 +3387,41 @@
   /* One painted sash, handle on the meeting side of both. */
   .scene-sash-right > img {
     scale: -1 1;
+  }
+
+  /*
+   * The snowy branch hangs in from the window's edge on the far side of the copy,
+   * at every window size: 900 units before the opening camera, half the view is
+   * 0.6 of the screen. It reaches past the edge by more than the pointer's swing.
+   */
+  .scene-branch {
+    --from: calc(var(--cam-x) * var(--u) + 30vw - (var(--w) - 104) * var(--u));
+    transform: translate3d(
+        var(--from),
+        calc(var(--cam-y) * var(--u) - 30svh - 12 * var(--u)),
+        calc(var(--z) * var(--u))
+      )
+      scale(calc(1 / var(--r, 1)));
+  }
+
+  .scene-branch > img {
+    scale: -1 1;
+    filter: brightness(calc(1 - 0.6 * var(--night)));
+  }
+
+  [dir='rtl'] .scene-branch {
+    --from: calc(var(--cam-x) * var(--u) - 30vw - 104 * var(--u));
+  }
+
+  [dir='rtl'] .scene-branch > img {
+    scale: 1 1;
+  }
+
+  /* On a phone the name stands where it would hang. */
+  @media (max-width: 1023px) {
+    .scene-branch {
+      display: none;
+    }
   }
 
   /* The project being read, on his monitor (createProjectScreen). */
@@ -3292,6 +3854,12 @@
     .ink-pen,
     .ink-drop {
       display: none;
+    }
+  }
+
+  @keyframes sketch-in {
+    from {
+      mask-position: var(--undrawn);
     }
   }
 
@@ -4010,14 +4578,22 @@
   }
 
   /* A short window: the whole board still fits in it. */
-  @media (min-width: 1024px) and (max-height: 760px) {
+  @media (min-width: 1024px) and (max-height: 849px) {
     .cork {
       padding: 0.5rem;
     }
 
     .cork-inside {
-      gap: 0.8rem;
-      padding-block: 1.2rem 1rem;
+      gap: 0.65rem;
+      padding-block: 1.1rem 0.9rem;
+    }
+
+    .cork .note {
+      padding-block: 1.1rem 0.7rem;
+    }
+
+    .cork .note-text {
+      -webkit-line-clamp: 2;
     }
   }
 
@@ -4186,6 +4762,85 @@
 
   .cork-steps > li:nth-child(even) {
     background: #dfe7e2;
+  }
+
+  /* The drawing over the title on a narrow note... */
+  .step-sketch {
+    inline-size: auto;
+    block-size: 6.5rem;
+    margin: 0.35rem auto 0.6rem;
+  }
+
+  /*
+   * ...and at the end of the title's line where the note is wide enough: on a
+   * phone, and on Home, where the whole board has to stay one view.
+   */
+  @media (max-width: 639px) {
+    .cork-steps > li:has(.step-sketch) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 0.5rem;
+    }
+
+    .step-sketch {
+      grid-area: 1 / 2;
+      block-size: 4.5rem;
+      margin: 0;
+      margin-inline-end: -0.35rem;
+    }
+
+    .cork-steps > li:has(.step-sketch) .step-text {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    [data-home-process] .cork-steps > li:has(.step-sketch) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto 1fr;
+      align-items: center;
+      column-gap: 0.5rem;
+    }
+
+    [data-home-process] .step-sketch {
+      grid-area: 1 / 2;
+      block-size: clamp(4.25rem, 8svh, 6.5rem);
+      margin: 0;
+      margin-inline-end: -0.35rem;
+    }
+
+    [data-home-process] .cork-steps > li:has(.step-sketch) .step-text {
+      grid-column: 1 / -1;
+      align-self: start;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-ink='wait'] .step-sketch {
+      opacity: 0;
+    }
+
+    /* The pencil goes over it from the start of the line (InkPointer). */
+    [data-ink='soak'] .step-sketch {
+      --undrawn: 100% 0;
+      mask: linear-gradient(100deg, #000 46%, transparent 54%) 0 0 / 220% 100% no-repeat;
+      animation: sketch-in 1200ms cubic-bezier(0.45, 0.05, 0.4, 1) calc(var(--step, 0) * 320ms) backwards;
+    }
+
+    [dir='rtl'] [data-ink='soak'] .step-sketch {
+      --undrawn: 0 0;
+      mask-image: linear-gradient(260deg, #000 46%, transparent 54%);
+      mask-position: 100% 0;
+    }
+  }
+
+  /* No room for the drawings: the words stay. */
+  @media (min-width: 1280px) and (max-height: 849px), (min-width: 1024px) and (max-width: 1279px) and (max-height: 999px) {
+    [data-home-process] .step-sketch {
+      display: none;
+    }
   }
 
   .step-title {

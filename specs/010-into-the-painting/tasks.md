@@ -29,9 +29,9 @@
 
 ## Phase 5: User Story 4 - Pencil process (P3)
 
-- [ ] T016 [US4] Pencil drawings (painted art) and their drawing-in on the process steps
+- [X] T016 [US4] Pencil drawings (painted art) and their drawing-in on the process steps
 
 ## Phase 6: Polish
 
-- [ ] T017 Lighthouse on a production build (axe, parity and validation.md are done)
-- [ ] T018 Painted sash, snowy branch and empty bookcase when the image quota returns
+- [X] T017 Lighthouse on a production build (validation.md)
+- [X] T018 Painted sash, snowy branch and empty bookcase when the image quota returns

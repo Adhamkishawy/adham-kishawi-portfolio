@@ -3,6 +3,7 @@
 import { X } from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 
+import StepSketch from '@/components/portfolio/StepSketch'
 import { Link } from '@/i18n/navigation'
 import type { PublicProcessStep } from '@/lib/content/content-mappers'
 
@@ -95,9 +96,10 @@ export default function ServiceBoard({ offers, steps, texts, allLabel }: Service
             <h3 id="home-process-heading" className="cork-heading">
               {texts.steps}
             </h3>
-            <ol aria-labelledby="home-process-heading" className="cork-steps">
+            <ol data-ink="" aria-labelledby="home-process-heading" className="cork-steps">
               {steps.map((step, i) => (
-                <li key={step.stepNumber} style={{ '--lean': `${-LEAN[i % LEAN.length] * 0.8}deg` } as CSSProperties}>
+                <li key={step.stepNumber} style={{ '--lean': `${-LEAN[i % LEAN.length] * 0.8}deg`, '--step': i } as CSSProperties}>
+                  <StepSketch index={i} />
                   <p className="step-title">{step.title}</p>
                   <p className="step-text">{step.description}</p>
                 </li>

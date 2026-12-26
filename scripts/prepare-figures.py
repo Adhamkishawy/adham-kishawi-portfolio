@@ -15,6 +15,7 @@ POSES = {
     'frames': ('public/studio/poses/frames.webp', .0468),
     'door': ('public/studio/poses/door.webp', .0408),
 }  # sole margins: SOLE_MARGIN in src/lib/studio-scene.ts
+SMALL = 340                     # width of the desk pose served to phones
 SHOES = 1000                    # the wash is all below this row
 PAD_X, PAD_TOP = .14, .1        # SHADOW_PAD in src/lib/studio-scene.ts
 INK = (64, 40, 26)
@@ -89,4 +90,7 @@ if __name__ == '__main__':
     for name, (path, sole) in POSES.items():
         im, keep = grounded(Image.open(path).convert('RGBA'))
         im.save(path, quality=90, method=6)
+        if name == 'desk':
+            small = im.resize((SMALL, round(im.height * SMALL / im.width)), Image.LANCZOS)
+            small.save(path.replace('.webp', '-sm.webp'), quality=82, method=6)
         cast(im, keep, name, sole)

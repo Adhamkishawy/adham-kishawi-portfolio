@@ -27,8 +27,10 @@ describe('CairoClock', () => {
     expect(html).not.toContain('2:14')
   })
 
-  it('shows Cairo time, ticks on the minute and never interrupts', () => {
+  it('waits for a quiet moment, then ticks on the minute and never interrupts', () => {
     const { container, unmount } = renderIntl(<CairoClock locale="en" label="Cairo" className="x" />)
+    expect(time(container).textContent).toBe('')
+    act(() => vi.advanceTimersByTime(700))
     const clock = container.querySelector('[data-cairo-clock]')!
     expect(clock.getAttribute('aria-live')).toBe('off')
     expect(time(container).textContent).toBe('2:14 AM')
