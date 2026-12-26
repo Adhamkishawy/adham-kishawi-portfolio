@@ -2522,6 +2522,10 @@
     filter: url('#ink-wet-head');
   }
 
+  .ink-wet > span::before {
+    content: attr(data-word);
+  }
+
   .hero-name .ink-wet > span {
     filter: url('#ink-wet');
   }

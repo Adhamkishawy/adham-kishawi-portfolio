@@ -166,7 +166,7 @@ test.describe('About page', () => {
     await page.goto('/en/about', { timeout: 90_000 })
 
     // Seeded story (two paragraphs) and the profile-driven blocks.
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('About')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('About')
     await expect(page.locator('main:visible')).toContainText('E2E fixture story, first paragraph.')
     await expect(page.locator('main:visible')).toContainText('Second paragraph of the fixture story.')
     await expect(page.locator('main:visible')).toContainText('Clarity')
@@ -188,7 +188,7 @@ test.describe('About page', () => {
     await page.goto('/ar/about', { timeout: 90_000 })
 
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('عني')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('عني')
     await expect(page.locator('main:visible')).toContainText('الوضوح')
     await expect(
       page.locator('[aria-labelledby="languages-heading"] li').filter({ hasText: 'العربية' }),
@@ -212,7 +212,7 @@ test.describe('Services page and Home strip', () => {
   }) => {
     await page.goto('/en/services', { timeout: 90_000 })
 
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Services')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Services')
 
     // svc-alpha ships a bilingual starting price (rendered as an LTR run).
     const alpha = page.locator('main:visible article', { hasText: 'Landing page in two weeks' })
@@ -246,7 +246,7 @@ test.describe('Services page and Home strip', () => {
     await page.goto('/ar/services', { timeout: 90_000 })
 
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('الخدمات')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('الخدمات')
 
     const alpha = page.locator('main:visible article', { hasText: 'صفحة هبوط في أسبوعين' })
     await expect(alpha).toBeVisible()
@@ -281,7 +281,7 @@ test.describe('Resume page', () => {
     await page.goto('/en/resume', { timeout: 90_000 })
 
     // The header block is the owner (settings), not a duplicated CV model.
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Adham Kishawi')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Adham Kishawi')
     await expect(page.locator('main:visible')).toContainText('Web Developer')
     await expect(page.locator('main:visible a[href^="mailto:"]')).toBeVisible()
     await expect(page.locator('main:visible a[href^="https://github.com/"]')).toBeVisible()
@@ -312,7 +312,7 @@ test.describe('Resume page', () => {
     }
 
     // …while the CV itself (name, contact) stays on the sheet.
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Adham Kishawi')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Adham Kishawi')
     await expect(page.locator('main:visible a[href^="mailto:"]')).toBeVisible()
   })
 })
@@ -328,7 +328,7 @@ test.describe('FAQ page', () => {
   test('groups the published entries and omits empty topics', async ({ page }) => {
     await page.goto('/en/faq', { timeout: 90_000 })
 
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('FAQ')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('FAQ')
 
     // Only pricing + technical have published entries; hiring, freelance and
     // general are omitted entirely (FR-021) — in the canonical order.
@@ -350,7 +350,7 @@ test.describe('FAQ page', () => {
     await page.goto('/ar/faq', { timeout: 90_000 })
 
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('الأسئلة الشائعة')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('الأسئلة الشائعة')
 
     const headings = page.locator('main:visible h2')
     await expect(headings).toHaveCount(2)
@@ -369,7 +369,7 @@ test.describe('Privacy page', () => {
   test('renders lastUpdated, intro and sections in English', async ({ page }) => {
     await page.goto('/en/privacy', { timeout: 90_000 })
 
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Privacy')
     await expect(page.locator('main:visible')).toContainText('Last updated:')
     // ISO date kept as an LTR run inside the page text.
     await expect(page.locator('main:visible bdi[dir="ltr"]', { hasText: '2026-12-10' })).toBeVisible()
@@ -385,7 +385,7 @@ test.describe('Privacy page', () => {
     await page.goto('/ar/privacy', { timeout: 90_000 })
 
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('الخصوصية')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('الخصوصية')
     await expect(page.locator('main:visible')).toContainText('آخر تحديث')
     await expect(page.locator('main:visible bdi[dir="ltr"]', { hasText: '2026-12-10' })).toBeVisible()
     await expect(page.locator('main:visible')).toContainText('سياسة بيانات الاختبار')

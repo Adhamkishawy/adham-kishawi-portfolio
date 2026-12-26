@@ -32,7 +32,8 @@ export default function InkWords({ text, opening = false }: InkWordsProps) {
             <span className="ink-word" style={{ '--word-index': Math.min(index, 6) } as CSSProperties}>
               <span className="ink-dry">{word}</span>
               <span className="ink-wet">
-                <span>{word}</span>
+                {/* Drawn by CSS, so the word is not in the page's text once more. */}
+                <span data-word={word} />
               </span>
             </span>
           </Fragment>

@@ -172,7 +172,7 @@ test.describe('Work filters', () => {
     // Only case-beta is a product with the nextjs skill.
     await expect(page.locator('main:visible article')).toHaveCount(1)
     await expect(page.locator('main:visible article a[href="/en/work/case-beta"]').first()).toBeVisible()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Work')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Work')
 
     // The skill alone shows beta too.
     await page.goto('/en/work?skill=nextjs')
@@ -415,13 +415,13 @@ test.describe('draft and unknown slugs', () => {
     test(`${name} answers HTTP 404`, async ({ page }) => {
       const response = await page.goto(path)
       expect(response?.status()).toBe(404)
-      await expect(page.locator('main h1')).toHaveText('Page not found')
+      await expect(page.locator('main h1')).toHaveAccessibleName('Page not found')
     })
   }
 
   test('an unknown Arabic slug answers the localized Arabic 404', async ({ page }) => {
     const response = await page.goto('/ar/work/does-not-exist')
     expect(response?.status()).toBe(404)
-    await expect(page.locator('main h1')).toHaveText('الصفحة دي مش موجودة')
+    await expect(page.locator('main h1')).toHaveAccessibleName('الصفحة دي مش موجودة')
   })
 })

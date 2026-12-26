@@ -154,7 +154,7 @@ test.describe('localized 404', () => {
     const response = await page.goto('/en/missing')
     expect(response?.status()).toBe(404)
     expect(response?.headers()['content-language']).toBe('en')
-    await expect(page.locator('main h1')).toHaveText('Page not found')
+    await expect(page.locator('main h1')).toHaveAccessibleName('Page not found')
     await expect(page.locator('main a')).toHaveAttribute('href', '/en')
   })
 
@@ -162,7 +162,7 @@ test.describe('localized 404', () => {
     const response = await page.goto('/ar/missing')
     expect(response?.status()).toBe(404)
     expect(response?.headers()['content-language']).toBe('ar')
-    await expect(page.locator('main h1')).toHaveText('الصفحة دي مش موجودة')
+    await expect(page.locator('main h1')).toHaveAccessibleName('الصفحة دي مش موجودة')
     await expect(page.locator('main a')).toHaveAttribute('href', '/ar')
   })
 })
