@@ -124,7 +124,7 @@ export default async function ContactPage({ params, searchParams }: ContactPageP
             <PageIntro station="door" title={tContact('title')} lead={s.contact.responseTimePromise} />
 
             <div className="contact-columns">
-              <div>
+              <div className="paper paper-card">
                 <ContactForm
                   locale={locale}
                   responsePromise={s.contact.responseTimePromise}

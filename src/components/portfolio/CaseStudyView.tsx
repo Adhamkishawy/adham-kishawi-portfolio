@@ -78,14 +78,13 @@ export default async function CaseStudyView({
           the work itself (the same art as its card). Never mirrored in RTL. */}
       {study.coverImage ? (
         <figure className="-mt-4 sm:-mt-8">
-          <div dir="ltr" className="monitor monitor-standing">
+          <div dir="ltr" className="monitor-standing">
             {/* eslint-disable-next-line @next/next/no-img-element -- CMS media URL, sized by CSS */}
             <img
               src={study.coverImage.src}
               alt={study.coverImage.alt}
               decoding="async"
               fetchPriority="high"
-              className="block aspect-[16/10] w-full rounded-sm object-cover"
             />
           </div>
           {coverTwin?.caption ? (

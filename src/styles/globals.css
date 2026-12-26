@@ -96,6 +96,11 @@
     background-color: color-mix(in srgb, var(--surface) 88%, var(--ink) 12%);
   }
 
+  /* On a sheet of paper the field stays warm like the paper, also by lamplight. */
+  [data-appearance='night'] .paper .studio-input {
+    background-color: #fff6df;
+  }
+
   .studio-input::placeholder {
     color: color-mix(in srgb, var(--muted) 88%, transparent);
   }
@@ -850,8 +855,12 @@
     rotate: var(--lean);
     /* A physical sheet: dark ink in both moods. */
     --ink: #221a14;
-    --muted: #5d5045;
+    --muted: #54483d;
     --accent: #24409a;
+    --surface: #fffdf9;
+    --on-accent: #ffffff;
+    --season: #2b5b84;
+    color-scheme: light;
     color: var(--ink);
   }
 
@@ -1718,9 +1727,35 @@
     padding-inline: max(1.25rem, calc(50vw - 33rem));
   }
 
+  /* The words are on a sheet of the studio's own paper, hung in the room. */
   .page-intro-copy {
+    --ink: #221a14;
+    --muted: #4f4338;
+    --accent: #24409a;
+    --surface: #fffdf9;
+    --on-accent: #ffffff;
+    --season: #2b5b84;
+    color-scheme: light;
     position: relative;
-    margin-block-start: -2.5rem;
+    isolation: isolate;
+    margin-block-start: -5rem;
+    padding: clamp(1.7rem, 3.4vw, 3rem) clamp(1.5rem, 3.4vw, 3.1rem) clamp(1.9rem, 3.6vw, 3.2rem);
+    color: var(--ink);
+    rotate: -0.5deg;
+  }
+
+  .page-intro-copy::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: url('/studio/near/letter.webp') 0 0 / 100% 100% no-repeat;
+    filter: drop-shadow(0 1rem 0.9rem rgb(20 12 8 / 0.38));
+    pointer-events: none;
+  }
+
+  [data-appearance='night'] .page-intro-copy::before {
+    filter: brightness(0.88) drop-shadow(0 1rem 0.9rem rgb(8 6 14 / 0.55));
   }
 
   .page-intro-title {
@@ -1776,7 +1811,7 @@
     --anchor: 0.5;
     margin-inline: calc(-1 * max(1.25rem, calc(50vw - 33rem)));
     block-size: clamp(19rem, 82vw, 27rem);
-    mask-image: linear-gradient(to bottom, #000 58%, rgb(0 0 0 / 0.55) 76%, transparent 96%);
+    border-block-end: 2px solid #2a1a10;
   }
 
   .page-vista-frame {
@@ -1803,9 +1838,9 @@
   @media (min-width: 768px) {
     .page-intro {
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       min-block-size: clamp(30rem, 78svh, 48rem);
-      padding-block: 9rem clamp(3.5rem, 9svh, 6rem);
+      padding-block: 9rem clamp(2.5rem, 6svh, 4rem);
     }
 
     .page-intro-copy {
@@ -1821,7 +1856,6 @@
       z-index: -1;
       margin: 0;
       block-size: auto;
-      mask-image: linear-gradient(to bottom, #000 64%, rgb(0 0 0 / 0.6) 80%, transparent 98%);
     }
 
     [dir='rtl'] .page-vista {
@@ -1829,20 +1863,6 @@
       --to: left;
     }
 
-    /* Paper under the copy, solid where there are words. */
-    .page-vista::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-image: linear-gradient(
-        to var(--to),
-        var(--bg) 38%,
-        color-mix(in srgb, var(--bg) 90%, transparent) 48%,
-        color-mix(in srgb, var(--bg) 52%, transparent) 56%,
-        color-mix(in srgb, var(--bg) 16%, transparent) 65%,
-        transparent 73%
-      );
-    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -4657,7 +4677,7 @@
   }
 
   .room-object[data-station='monitor'] .station-heading:lang(ar) {
-    padding-block: 0.16em 0.08em;
+    padding-block: 0.26em 0.1em;
   }
 
   [data-appearance='night'] .room-object[data-station='monitor'] .station-heading {
@@ -5037,14 +5057,6 @@
   }
 
   /* ---- The monitor (ProjectMonitor) ---- */
-  .monitor {
-    padding: clamp(0.6rem, 1.4vw, 1.1rem);
-    border: 2px solid #0c0f18;
-    border-radius: clamp(0.7rem, 1.6vw, 1.3rem);
-    background: linear-gradient(170deg, #2b303c, #171a24 40%);
-    box-shadow: 0 2.4rem 3rem -1.8rem rgb(20 14 10 / 0.7);
-  }
-
   /*
    * His computer (ProjectMonitor), with the proportions of the painted one on
    * the desk (DESK_MONITOR and DESK_SCREEN of studio-scene.ts), so it covers
@@ -5862,8 +5874,12 @@
     rotate: var(--lean);
     /* A physical sheet: dark ink in both moods. */
     --ink: #221a14;
-    --muted: #5d5045;
+    --muted: #54483d;
     --accent: #24409a;
+    --surface: #fffdf9;
+    --on-accent: #ffffff;
+    --season: #2b5b84;
+    color-scheme: light;
     color: var(--ink);
   }
 
@@ -5900,10 +5916,36 @@
     --lean: 0.3deg;
   }
 
-  /* The monitor on its foot, with a cover on the glass. */
+  /* The painted computer of Home on its foot, with a cover on the glass. */
   .monitor-standing {
     position: relative;
+    isolation: isolate;
+    aspect-ratio: 1.458;
     margin-block-end: 4.5rem;
+  }
+
+  .monitor-standing > img {
+    position: absolute;
+    inset: 6.28% auto auto 4.19%; /* logical-css-ignore: a painted object, never mirrored */
+    inline-size: 91.53%;
+    block-size: 73.35%;
+    max-inline-size: none;
+    object-fit: cover;
+    object-position: 50% 0;
+  }
+
+  [data-appearance='night'] .monitor-standing {
+    filter: brightness(0.88);
+  }
+
+  .monitor-standing::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: url('/studio/near/monitor.webp') 0 0 / 100% 100% no-repeat;
+    filter: drop-shadow(0 1.2rem 1rem rgb(42 26 16 / 0.35));
+    pointer-events: none;
   }
 
   .monitor-standing::after {
@@ -5911,10 +5953,11 @@
     position: absolute;
     inset-block-start: 100%;
     inset-inline: 38%;
+    z-index: -1;
     block-size: 3.6rem;
-    border: 2px solid #0c0f18;
+    border: 2px solid #2a1a10;
     border-block-start: 0;
-    background: linear-gradient(#8d929c, #cfd3da 40%, #a7acb6);
+    background: linear-gradient(#a59d90, #d9d1c2 45%, #b9b0a1);
     clip-path: polygon(16% 0, 84% 0, 90% 78%, 100% 100%, 0 100%, 10% 78%);
   }
 

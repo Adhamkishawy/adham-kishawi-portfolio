@@ -49,3 +49,10 @@
 - [X] T035 The wall goes on above its painting: no black band over the bookcase on a phone at night (`scripts/clean-wall.py`)
 - [X] T036 An open book or note always takes clicks, also while the camera still travels
 - [X] T037 Wider skill books on phones; darker small print; one kind of digit in Arabic
+
+## Inner pages in the same room, 2026-12-27 (round 2 kept: OpenCode 7, agy 7)
+
+- [X] T038 Every inner page opens on the painted room with its intro on a sheet of paper (`.page-vista`, `PageIntro.tsx`, `scripts/generate-wall-edges.py`)
+- [X] T039 The contact form is written on paper, with cream fields by day and by night
+- [X] T040 A case study's cover stands on the painted computer (`.monitor-standing` in CaseStudyView.tsx)
+- [X] T041 The animation library loads in one step and the reveals are set up in the next, for a shorter first freeze on Home (StudioMotionLoader.tsx)
