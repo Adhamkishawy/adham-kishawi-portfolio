@@ -119,6 +119,7 @@ const INITIAL_CONTEXT: CompanionDockContext = {
   selectedBranch: null,
   bubble: null,
   hasWaved: false,
+  afterStand: null,
   motionGate: 'static',
   hiddenByVisitor: false,
   throwCount: 0,
@@ -181,14 +182,16 @@ const PARTICLE_SLOTS = Array.from({ length: MAX_PARTICLES }, (_, i) => i)
 const ANTICIPATION_SEC = 0.15
 /** Painted land-squat hold (jump05) after a floor jump touchdown. */
 const LAND_HOLD_SEC = 0.18
-/** Painted perch-settle run (sitCard01..03) after landing on a card. */
-const PERCH_SETTLE_SEC = 0.44
-/** Perch-settle frame rate: 3 / 6.82 ≈ 0.44 s so all 3 sitCard frames span the drop+cushion evenly. */
-const PERCH_SETTLE_FPS = 6.82
+/** Painted perch-settle run (the whole sitCard sequence) after landing on a card. */
+const PERCH_SETTLE_SEC = 0.55
+/** Every sitCard frame gets an equal share of the settle. */
+const PERCH_SETTLE_FPS = ACTION_SEQUENCES.sitCard.frameUrls.length / PERCH_SETTLE_SEC
+/** From this frame on he is seated: his feet hang below the card's edge. */
+const SEATED_FROM = ACTION_SEQUENCES.sitCard.frameUrls.indexOf('/studio/mascot/sitCard02b.webp')
 /** State-machine timeout for crouchToSit / crouchToStand. */
-const SIT_TRANSITION_MS = 480
-/** Sit frame rate: 3 / 6.25 = 0.48 s exact — 160 ms per beat so all 3 sitFloor frames glide smoothly. */
-const SIT_TRANSITION_FPS = 6.25
+const SIT_TRANSITION_MS = 560
+/** Every sitFloor frame gets an equal share of the move. */
+const SIT_TRANSITION_FPS = (ACTION_SEQUENCES.sitFloor.frameUrls.length * 1000) / SIT_TRANSITION_MS
 /** fall01..02 impact bounce + heavy exhale (aligns with fallOnFloor curve). */
 const FALL_ON_FLOOR_MS = 760
 /** fall03→03b→04→04b kneel coil + effortful rise (aligns with getUpPush curve, 160 ms per frame). */
@@ -197,8 +200,8 @@ const GET_UP_PUSH_MS = 640
 const DUST_OFF_MS = 1_360
 /** fall08 annoyed side-eye glare (aligns with angry curve). */
 const ANGRY_MS = 1_150
-/** Batch 21 warm greeting: ~9 wrist beats of the 3-angle wave cycle. */
-const WAVE_MS = 1_550
+/** The arm up, 12 wrist beats at 9 fps (three full swings), and the arm down. */
+const WAVE_MS = 1_733
 
 /**
  * 007b on-twos: which painted action sequence each activity belongs to. The
@@ -451,6 +454,10 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   })
   const landHoldUntilRef = useRef(0)
   const perchSettleUntilRef = useRef(0)
+  /** The card he is hopping down from: he must not come back down onto it. */
+  const leavingPerchRef = useRef<string | null>(null)
+  /** Getting to his feet on a card: the sit-down backwards, then what he rose for. */
+  const perchRiseRef = useRef<{ until: number; then: () => void } | null>(null)
   // The loop clock outlives the rAF effect: the effect restarts when
   // `livingDesktop` flips (resize across 640 px, print preview, OS motion
   // setting), and the holds above are stored against this clock. A clock that
@@ -684,6 +691,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     // playing over the new idle position.
     landHoldUntilRef.current = 0
     perchSettleUntilRef.current = 0
+    perchRiseRef.current = null
     walkPhaseRef.current = 0
     prevWalkSlotRef.current = -1
     pendulumRef.current = createPendulum()
@@ -949,7 +957,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       end = { ms: SIT_TRANSITION_MS, fire: () => actor.send({ type: 'CALM_DOWN' }) }
     } else if (activity === 'glassesOnTransition') {
       end = { ms: 520, fire: () => actor.send({ type: 'SHADES_SETTLED' }) }
-    } else if (activity === 'coolGuide' && !bodyRef.current.perchId) {
+    } else if (activity === 'coolGuide') {
       end = { ms: 5_400, fire: () => actor.send({ type: 'TAKE_OFF_SHADES' }) }
     } else if (activity === 'glassesOffTransition') {
       end = { ms: 480, fire: () => actor.send({ type: 'CALM_DOWN' }) }
@@ -1183,9 +1191,10 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
             spriteHeight: DESKTOP_H,
             floorY,
           },
-          perches,
+          leavingPerchRef.current ? perches.filter((p) => p.id !== leavingPerchRef.current) : perches,
           b.vy < 0,
         )
+        if (stepped.grounded) leavingPerchRef.current = null
         const bouncedWall =
           Math.sign(preVx) !== 0 &&
           Math.sign(stepped.vx) !== 0 &&
@@ -1204,7 +1213,10 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         // frames draw flat and un-sliced; the pose keeps squash + tilt.
         const airOverrideSrc =
           useWarpRef.current && act === 'jump'
-            ? ACTION_SEQUENCES.jump.frameUrls[selectJumpFrameIndex(stepped.vy, 'airborne')]
+            ? ACTION_SEQUENCES.jump.frameUrls[
+                // Touching down stops him (vy 0), which must not read as the apex.
+                selectJumpFrameIndex(stepped.vy, stepped.grounded ? 'landing' : 'airborne')
+              ]
             : undefined
         if (airOverrideSrc) {
           // Batch 13: velocity-driven flight stretch + athletic lean on top of
@@ -1238,7 +1250,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
           const thrown = wasThrownRef.current
           wasThrownRef.current = false
           // Batch 13: a perch touchdown hands off softly into the painted
-          // perchSettle cushion (1.04/0.96) so sitCard01..03 flow into the
+          // perchSettle cushion (1.04/0.96) so the sitCard run flows into the
           // seated prop pose without snapping; floor and thrown landings keep
           // the full velocity-based impact squash.
           if (!thrown && stepped.perchId) {
@@ -1275,6 +1287,14 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       // 5. Grounded / floor-living / action sub-frame beats (typing, blinking, waving, dusting, reading)
       stepSquashSpring(sq, dt)
       const isSittingPerch = act === 'sitCoffee' || act === 'sitLaptop' || act === 'sitBook'
+      const rise = perchRiseRef.current
+      if (rise && (!isSittingPerch || !b.perchId || elapsed >= rise.until)) {
+        perchRiseRef.current = null
+        if (isSittingPerch && b.perchId) {
+          rise.then()
+          return
+        }
+      }
       const isFloorPose =
         act === 'floorLaptop' ||
         act === 'floorCoffee' ||
@@ -1311,7 +1331,10 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         altFrame = subFrameRef.current.alt
       }
 
-      const curPose = poseForActivity(act, altFrame)
+      // While his arm is still on its way up (or down) the resting pose stands in
+      // for a painted frame that is not decoded yet, never the raised hand.
+      const armMoving = act === 'wave' && selectWaveFrameIndex(elapsedInAct, WAVE_MS / 1000) >= 3
+      const curPose = armMoving ? 'idle' : poseForActivity(act, altFrame)
       setActivePoseDirect(curPose)
 
       const cursorDx = cursorRef.current.active ? cursorRef.current.x - b.x : 0
@@ -1388,31 +1411,36 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
             elapsed: LAND_HOLD_SEC - (landHoldUntilRef.current - elapsed),
             dur: LAND_HOLD_SEC,
           }
-        } else if (
-          (act === 'sitLaptop' || act === 'sitCoffee' || act === 'sitBook') &&
-          elapsed < perchSettleUntilRef.current
-        ) {
+        } else if (isSittingPerch && (perchRiseRef.current || elapsed < perchSettleUntilRef.current)) {
+          const rising = perchRiseRef.current
+          const since = elapsed - ((rising?.until ?? perchSettleUntilRef.current) - PERCH_SETTLE_SEC)
           const settleIdx = sampleOnTwosFrame(
-            elapsed - (perchSettleUntilRef.current - PERCH_SETTLE_SEC),
-            3,
+            since,
+            ACTION_SEQUENCES.sitCard.frameUrls.length,
             PERCH_SETTLE_FPS,
             false,
-            false,
+            Boolean(rising),
           )
           overrideSrc = ACTION_SEQUENCES.sitCard.frameUrls[settleIdx]
-          // sitCard01/02 still stand/squat on the ledge (feet at the 308
+          // The frames before SEATED_FROM still stand/squat on the ledge (feet at the 308
           // baseline) but the box is anchored for the seated pose: lift them
           // so the feet meet the card instead of sinking 44 px into it.
-          if (settleIdx < 2) anchorLiftPx = SIT_TO_STAND_ANCHOR_PX
+          if (settleIdx < SEATED_FROM) anchorLiftPx = SIT_TO_STAND_ANCHOR_PX
           painted = {
-            kind: 'perchSettle',
-            elapsed: elapsed - (perchSettleUntilRef.current - PERCH_SETTLE_SEC),
+            kind: rising ? 'crouchToStand' : 'perchSettle',
+            elapsed: since,
             dur: PERCH_SETTLE_SEC,
           }
         } else if (act === 'crouchToSit' || act === 'crouchToStand') {
           overrideSrc =
             ACTION_SEQUENCES.sitFloor.frameUrls[
-              sampleOnTwosFrame(elapsedInAct, 3, SIT_TRANSITION_FPS, false, act === 'crouchToStand')
+              sampleOnTwosFrame(
+                elapsedInAct,
+                ACTION_SEQUENCES.sitFloor.frameUrls.length,
+                SIT_TRANSITION_FPS,
+                false,
+                act === 'crouchToStand',
+              )
             ]
           painted = { kind: act, elapsed: elapsedInAct, dur: SIT_TRANSITION_MS / 1000 }
         } else if (
@@ -1438,10 +1466,10 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
                     : ANGRY_MS / 1000,
           }
         } else if (act === 'wave') {
-          // Batch 21: the greeting plays the 3-angle locked-body wrist cycle
+          // The arm is raised, then the greeting plays the locked-body wrist cycle
           // (neutral -> inward -> neutral -> outward) under the warm greeting
           // sway, instead of flipping between the two old mismatched bodies.
-          overrideSrc = ACTION_SEQUENCES.wave.frameUrls[selectWaveFrameIndex(elapsedInAct)]
+          overrideSrc = ACTION_SEQUENCES.wave.frameUrls[selectWaveFrameIndex(elapsedInAct, WAVE_MS / 1000)]
           painted = { kind: 'wave', elapsed: elapsedInAct, dur: WAVE_MS / 1000 }
         }
         // Batch 13: painted acting frames ride their physical curve — GPU-
@@ -1632,15 +1660,21 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         return
       }
 
-      // If perched on a card, gracefully hop down back to the floor.
+      // If perched on a card, get to his feet there, then hop down to the floor.
       if (b.perchId) {
-        b.perchId = null
-        b.grounded = false
-        b.vy = -290
-        b.vx = b.x < viewportWidth() / 2 ? 200 : -200
-        impulseSquash(squashRef.current, 0.9, 1.12)
-        emitDustBurst(b.x, b.y, 4, 85)
-        actor.send({ type: 'START_JUMP', facing: b.vx < 0 ? 'left' : 'right' })
+        const hopDown = () => {
+          leavingPerchRef.current = b.perchId
+          b.perchId = null
+          b.grounded = false
+          b.vy = -290
+          b.vx = b.x < viewportWidth() / 2 ? 200 : -200
+          impulseSquash(squashRef.current, 0.9, 1.12)
+          emitDustBurst(b.x, b.y, 4, 85)
+          actor.send({ type: 'START_JUMP', facing: b.vx < 0 ? 'left' : 'right' })
+        }
+        if (perchRiseRef.current) return
+        if (activity === 'idle') hopDown()
+        else perchRiseRef.current = { until: loopClockRef.current + PERCH_SETTLE_SEC, then: hopDown }
         return
       }
 
@@ -1720,9 +1754,11 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       // Batch 12: grabbing him cancels any painted hold mid-read.
       landHoldUntilRef.current = 0
       perchSettleUntilRef.current = 0
+      perchRiseRef.current = null
       wasThrownRef.current = false
       pendulumRef.current = createPendulum()
       impulseSquash(squashRef.current, 0.94, 1.07)
+      leavingPerchRef.current = null
       actor.send({ type: 'GRAB' })
     }
     if (!d.dragging) return
@@ -1779,6 +1815,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     // Batch 12: the throw invalidates any painted hold still on the clock.
     landHoldUntilRef.current = 0
     perchSettleUntilRef.current = 0
+    perchRiseRef.current = null
     pendulumRef.current = createPendulum()
     impulseSquash(squashRef.current, 0.9, 1.12)
     perchesRef.current = scanVisiblePerches()
@@ -1807,6 +1844,11 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     setMenuPos(null)
     setFocusAvoid(false)
     if (!actor) return
+    const act = actor.getSnapshot().context.activity
+    const isPerched =
+      livingDesktop &&
+      Boolean(bodyRef.current.perchId) &&
+      (act === 'sitLaptop' || act === 'sitCoffee' || act === 'sitBook')
     if (cmd === 'tour') {
       setDialogAnchor({
         left: Math.max(16, Math.min(viewportWidth() - 352, Math.round(bodyRef.current.x - 168))),
@@ -1819,6 +1861,12 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     } else if (cmd === 'hide') {
       writeCompanionHidden(true)
       actor.send({ type: 'HIDE' })
+    } else if (isPerched && (cmd === 'laptop' || cmd === 'coffee' || cmd === 'book')) {
+      // He is already sitting on a card: he only changes what is in his hands.
+      actor.send({
+        type: 'PERCH_SIT',
+        activity: cmd === 'laptop' ? 'sitLaptop' : cmd === 'coffee' ? 'sitCoffee' : 'sitBook',
+      })
     } else if (cmd === 'laptop' || cmd === 'coffee' || cmd === 'book') {
       bodyRef.current.perchId = null
       bodyRef.current.y = Math.max(DESKTOP_H + 20, window.innerHeight - 10)
@@ -1826,10 +1874,18 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       const next: FloorActivity =
         cmd === 'laptop' ? 'floorLaptop' : cmd === 'coffee' ? 'floorCoffee' : 'floorBook'
       actor.send({ type: 'CROUCH_DOWN', next })
-    } else if (cmd === 'shades') {
-      actor.send({ type: 'PUT_ON_SHADES', line: getReaction('shadesOn') })
-    } else if (cmd === 'stretch') {
-      actor.send({ type: 'STRETCH', line: getReaction('yawnNight') })
+    } else {
+      const start = () =>
+        actor.send(
+          cmd === 'shades'
+            ? { type: 'PUT_ON_SHADES', line: getReaction('shadesOn') }
+            : { type: 'STRETCH', line: getReaction('yawnNight') },
+        )
+      if (isPerched) {
+        perchRiseRef.current = { until: loopClockRef.current + PERCH_SETTLE_SEC, then: start }
+      } else {
+        start()
+      }
     }
   }
 
@@ -2350,6 +2406,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
               wasThrownRef.current = false
               landHoldUntilRef.current = 0
               perchSettleUntilRef.current = 0
+              perchRiseRef.current = null
               pendulumRef.current = createPendulum()
               perchesRef.current = scanVisiblePerches()
               actor.send({

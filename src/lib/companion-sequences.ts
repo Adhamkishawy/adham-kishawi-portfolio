@@ -70,9 +70,13 @@ export const ACTION_SEQUENCES: Record<ActionSequenceId, ActionSequenceDef> = {
     loop: false,
     reversible: true,
     fallbackPoses: ['crouchDown', 'sitLaptop'],
+    // 00 and 02b (feature 010): the knees giving on landing, and the weight
+    // going back onto the edge before the arms come down.
     frameUrls: [
+      '/studio/mascot/sitCard00.webp',
       '/studio/mascot/sitCard01.webp',
       '/studio/mascot/sitCard02.webp',
+      '/studio/mascot/sitCard02b.webp',
       '/studio/mascot/sitCard03.webp',
     ],
   },
@@ -82,7 +86,9 @@ export const ACTION_SEQUENCES: Record<ActionSequenceId, ActionSequenceDef> = {
     loop: false,
     reversible: true,
     fallbackPoses: ['crouchDown', 'sitFloorLaptopA'],
+    // 00 (feature 010): the knees bend before he is down on his heels.
     frameUrls: [
+      '/studio/mascot/sitFloor00.webp',
       '/studio/mascot/sitFloor01.webp',
       '/studio/mascot/sitFloor02.webp',
       '/studio/mascot/sitFloor03.webp',
@@ -139,6 +145,9 @@ export const ACTION_SEQUENCES: Record<ActionSequenceId, ActionSequenceDef> = {
       '/studio/mascot/wave01.webp',
       '/studio/mascot/wave02.webp',
       '/studio/mascot/wave03.webp',
+      // The arm on its way up; played backwards on the way down.
+      '/studio/mascot/waveUp1.webp',
+      '/studio/mascot/waveUp2.webp',
     ],
   },
 }
@@ -233,16 +242,22 @@ export interface ResolvedSequenceFrame {
   fallbackPose: MascotPoseId
 }
 
+/** Seconds each painted arm-raising frame is held, on the way up and down. */
+export const WAVE_ARM_STEP_SEC = 0.1
+
 /**
- * 4-beat ping-pong greeting cycle at 9 fps: neutral -> inward -> neutral ->
- * outward (batch 21). A gentle 3-angle wrist swing instead of the old robotic
- * 2-frame flip; dead or non-finite time resolves safely to the neutral pose.
+ * The whole greeting: the arm comes up (3, 4), the wrist swings in a 4-beat
+ * ping-pong at 9 fps (neutral -> inward -> neutral -> outward, batch 21), and
+ * the arm goes back down (4, 3) so he ends on the resting pose instead of
+ * dropping his hand in one frame. Dead time reads as the start of the wave.
  */
-export function selectWaveFrameIndex(elapsedInActivitySec: number): number {
-  if (!Number.isFinite(elapsedInActivitySec) || elapsedInActivitySec <= 0) return 1
+export function selectWaveFrameIndex(elapsedInActivitySec: number, durationSec: number): number {
+  const t = Number.isFinite(elapsedInActivitySec) ? Math.max(0, elapsedInActivitySec) : 0
+  const left = durationSec - t
+  if (t < WAVE_ARM_STEP_SEC || left <= WAVE_ARM_STEP_SEC) return 3
+  if (t < WAVE_ARM_STEP_SEC * 2 || left <= WAVE_ARM_STEP_SEC * 2) return 4
   const pattern = [1, 0, 1, 2] as const
-  const beat = Math.floor(elapsedInActivitySec * 9) % pattern.length
-  return pattern[beat]
+  return pattern[Math.floor((t - WAVE_ARM_STEP_SEC * 2) * 9) % pattern.length]
 }
 
 /**

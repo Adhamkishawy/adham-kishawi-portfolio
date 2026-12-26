@@ -72,6 +72,11 @@ PIVOT = (72.0, 98.0)    # wrist-to-cuff junction centre (px, py)
 ANGLE_INWARD_DEG = 14.0  # toward the head (head sits right of the hand)
 ANGLE_OUTWARD_DEG = -14.0
 
+# The master stands 16 px further right than `idle.webp` (measured on the legs
+# and the head), so he slid sideways when the wave began and ended. Every output
+# is moved onto the idle's feet; the geometry above stays in master pixels.
+ALIGN_DX = -16
+
 # Wrist overlap: rows 96..98 of the wrist's own columns rotate WITH the hand
 # (also kept static in the base below), making the junction skin-over-skin.
 # x <= 78 keeps the shoulder corner (x 84..94) 100% static.
@@ -201,7 +206,7 @@ def build_frame(master: np.ndarray, pil_angle: float) -> np.ndarray:
 
 def encode(img_arr: np.ndarray, path: Path, max_bytes: int) -> str:
     """Save WebP: lossless when it fits the budget, else lossy q92 method 6."""
-    img = Image.fromarray(img_arr, 'RGBA')
+    img = Image.fromarray(np.roll(img_arr, ALIGN_DX, axis=1), 'RGBA')
     buf = io.BytesIO()
     img.save(buf, 'WEBP', lossless=True, quality=92, method=6)
     mode = 'lossless'
@@ -379,13 +384,12 @@ def main() -> None:
         assert cxs.max() < ROI_MAX_X and cys.max() < ROI_MAX_Y, \
             f'{tag}: edits escaped the ROI'
 
-    # 4. Encode. wave02 is a byte-exact copy of the locked master; wave01/03
+    # 4. Encode. wave02 is the locked master itself; wave01/03
     #    bytes are shared with wave.webp/waveB.webp (identical pixel content).
     modes: dict[str, str] = {}
     modes['wave01.webp / wave.webp (+14)'] = encode(f01, MASCOT_DIR / 'wave01.webp', SEQ_BUDGET_EACH)
     shutil.copyfile(MASCOT_DIR / 'wave01.webp', MASCOT_DIR / 'wave.webp')
-    shutil.copyfile(BACKUP_DIR / 'waveB.webp', MASCOT_DIR / 'wave02.webp')
-    modes['wave02.webp (0, byte-copy)'] = 'byte-copy of master'
+    modes['wave02.webp (0)'] = encode(f02, MASCOT_DIR / 'wave02.webp', SEQ_BUDGET_EACH)
     modes['wave03.webp / waveB.webp (-14)'] = encode(f03, MASCOT_DIR / 'wave03.webp', SEQ_BUDGET_EACH)
     shutil.copyfile(MASCOT_DIR / 'wave03.webp', MASCOT_DIR / 'waveB.webp')
 
@@ -420,9 +424,10 @@ def main() -> None:
 
     # Decoded (post-WebP) body lock: lossy encodes quantize independently, so
     # this is informational (the in-memory guarantee above is the hard gate).
-    dec01 = load_rgba(MASCOT_DIR / 'wave01.webp')
-    dec02 = load_rgba(MASCOT_DIR / 'wave02.webp')
-    dec03 = load_rgba(MASCOT_DIR / 'wave03.webp')
+    dec01, dec02, dec03 = (
+        np.roll(load_rgba(MASCOT_DIR / f'{n}.webp'), -ALIGN_DX, axis=1)
+        for n in ('wave01', 'wave02', 'wave03')
+    )
     print(f'decoded webp_max_body_diff outside ROI: 01v02={max_diff_outside_roi(dec01, dec02)}, '
           f'03v02={max_diff_outside_roi(dec03, dec02)}, '
           f'01v03={max_diff_outside_roi(dec01, dec03)}')
