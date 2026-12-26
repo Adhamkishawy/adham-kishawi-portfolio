@@ -280,24 +280,14 @@ def mirrored(im, both=False):
     return out
 
 
-def even(im, keep=.45):
-    """Keep the paper grain, calm the large light changes so a repeat never shows."""
-    a = np.asarray(im).astype(np.float32)
-    low = np.asarray(im.filter(ImageFilter.GaussianBlur(24))).astype(np.float32)
-    return Image.fromarray(np.clip(a - low * (1 - keep) + a.mean((0, 1)) * (1 - keep), 0, 255).astype(np.uint8))
-
-
-back = even(bk.crop((386, 1014, 443, 1088)), .12)
-save(mirrored(back.resize((back.width * 3, back.height * 3), Image.LANCZOS), True), 'shelf-back', q=80)
 plank = bk.crop((206, 950, 426, 971))
-save(mirrored(plank.resize((plank.width * 3, plank.height * 3), Image.LANCZOS)), 'shelf-plank', q=84)
 cloth = np.asarray(bk.crop((213, 836, 236, 922)).convert('L').resize((92, 344), Image.LANCZOS)).astype(np.float32)
 cloth = np.clip(cloth / np.percentile(cloth, 92), 0, 1) * 255
 save(Image.fromarray(cloth.astype(np.uint8)).convert('RGB'), 'book-cloth', q=84)
 
 
 # The board and the frames as things of their own (feature 012): painted
-# stand-ins for the far view, and the cork for the page's own board.
+# stand-ins for the far view (the page's own board: scripts/prepare-near.py).
 wall = Image.open(f'{ART}wall-empty-morning.png').convert('RGB')
 cork_at = [(757, 338, 775, 360), (826, 300, 827, 301)]
 rng = np.random.default_rng(7)
@@ -316,7 +306,6 @@ def cork(w, h):
     return im
 
 
-save(mirrored(cork(360, 300), True), 'cork', q=78)
 
 K = 3
 board = Image.new('RGB', (340 * K, 250 * K))

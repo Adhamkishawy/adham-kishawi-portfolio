@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from
 import StepSketch from '@/components/portfolio/StepSketch'
 import { Link } from '@/i18n/navigation'
 import type { PublicProcessStep } from '@/lib/content/content-mappers'
+import { noteOpening } from '@/lib/note-opening'
 
 export type BoardOffer = {
   id: string
@@ -32,7 +33,7 @@ interface ServiceBoardProps {
   offers: BoardOffer[]
   steps: PublicProcessStep[]
   texts: BoardTexts
-  /** The way to the Services page, pinned beside the steps' heading. */
+  /** The way to the Services page, hung on the board's lower edge. */
   allLabel: string
 }
 
@@ -79,7 +80,7 @@ export default function ServiceBoard({ offers, steps, texts, allLabel }: Service
                 onClick={(event) => take(event, offer)}
               >
                 <strong className="note-title">{offer.title}</strong>
-                <span className="note-text">{offer.summary}</span>
+                <span className="note-text">{noteOpening(offer.summary)}</span>
                 <span className="note-foot">
                   {offer.time ? <bdi>{offer.time}</bdi> : null}
                   <span className="note-open">{texts.open}</span>
@@ -88,9 +89,6 @@ export default function ServiceBoard({ offers, steps, texts, allLabel }: Service
             </li>
           ))}
         </ul>
-        <p className="cork-all">
-          <Link href="/services">{allLabel}</Link>
-        </p>
         {steps.length > 0 ? (
           <div data-home-process="">
             <h3 id="home-process-heading" className="cork-heading">
@@ -108,6 +106,9 @@ export default function ServiceBoard({ offers, steps, texts, allLabel }: Service
           </div>
         ) : null}
       </div>
+      <p className="cork-all">
+        <Link href="/services">{allLabel}</Link>
+      </p>
       {taken ? <UnfoldedNote {...taken} texts={texts} onClose={() => setTaken(null)} /> : null}
     </div>
   )

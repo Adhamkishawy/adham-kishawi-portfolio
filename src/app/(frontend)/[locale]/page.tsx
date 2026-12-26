@@ -198,17 +198,15 @@ export default async function HomePage({ params }: HomePageProps) {
                 <section
                   id="skills"
                   aria-labelledby="skills-heading"
-                  data-reveal
                   data-station="shelf"
-                  className="station-section"
+                  data-room-object="shelves"
+                  className="station-section room-object"
                 >
                   <h2 id="skills-heading" className="station-heading">
                     <InkWords text={t('skillsHeading')} />
                   </h2>
-                  <p data-reveal-lead className="mt-4 max-w-[46ch] text-pretty text-lg leading-relaxed text-muted">
-                    {t('bookcase.lead')}
-                  </p>
-                  <div data-reveal-item className="mt-7">
+                  <p className="room-object-lead">{t('bookcase.lead')}</p>
+                  <div data-room-anchor="" className="shelf-place">
                     <HomeBookcase
                       shelves={skillShelves(skillGroups, allProjects)}
                       books={bookVolumes(books)}
@@ -294,7 +292,7 @@ export default async function HomePage({ params }: HomePageProps) {
 
                 {s.contact.email ? (
                   // The address and its copy pill travel together (T043).
-                  <p data-reveal-item className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <p data-reveal-item className="mt-7 flex flex-wrap items-center gap-x-1 gap-y-2">
                     <a href={`mailto:${s.contact.email}`} className="finale-email">
                       <bdi dir="ltr">{s.contact.email}</bdi>
                     </a>
@@ -302,7 +300,7 @@ export default async function HomePage({ params }: HomePageProps) {
                       email={s.contact.email}
                       label={tChannels('copyEmail')}
                       copiedLabel={tChannels('copied')}
-                      variant="pill"
+                      variant="icon"
                     />
                   </p>
                 ) : null}
@@ -310,7 +308,7 @@ export default async function HomePage({ params }: HomePageProps) {
                 <div data-reveal-item className="mt-7 flex flex-wrap items-center gap-3">
                   <Link
                     href="/contact"
-                    className="inline-flex min-h-12 items-center rounded-full bg-accent px-6 text-base font-medium text-on-accent transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98]"
+                    className="inline-flex min-h-12 items-center rounded-full bg-accent px-5 text-base sm:px-6 font-medium text-on-accent transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98]"
                   >
                     {t('contactFormLink')}
                   </Link>
@@ -319,7 +317,7 @@ export default async function HomePage({ params }: HomePageProps) {
                       href={s.contact.whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-12 items-center rounded-full border-[1.5px] border-ink-line/35 bg-surface px-6 text-base font-medium text-ink transition-colors duration-150 hover:border-accent hover:text-accent"
+                      className="inline-flex min-h-12 items-center rounded-full border-[1.5px] border-ink-line/35 bg-surface px-5 text-base sm:px-6 font-medium text-ink transition-colors duration-150 hover:border-accent hover:text-accent"
                     >
                       {tChannels('whatsapp')}
                     </a>
@@ -329,7 +327,7 @@ export default async function HomePage({ params }: HomePageProps) {
                 <CairoClock
                   locale={locale}
                   label={t('localTimeLabel')}
-                  className="mt-7 text-sm text-muted"
+                  className="mt-7 text-base text-muted"
                 />
               </section>
             </div>
@@ -338,7 +336,8 @@ export default async function HomePage({ params }: HomePageProps) {
           </div>
         </main>
       </RouteViewTransition>
-      <SiteFooter contact={s.contact} social={s.social} />
+      {/* The letter above already gives the address and WhatsApp. */}
+      <SiteFooter contact={s.contact} social={s.social} exclude={['email', 'whatsapp']} />
     </>
   )
 }

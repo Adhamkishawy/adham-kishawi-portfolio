@@ -43,6 +43,7 @@ import {
   STREET_Z,
   SWING,
   WINDOW,
+  bareWallLevel,
   betweenCameras,
   branchLevel,
   chairLevel,
@@ -153,6 +154,7 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
   const roomStage = find('[data-scene-stage="room"]')
   const street = find('[data-scene-stage="street"]')
   const branch = host.querySelector<HTMLElement>('.scene-branch')
+  const bareWall = find('[data-plate="bare-wall"]')
   const sashes = Array.from(host.querySelectorAll<HTMLElement>('.scene-sash'))
   const lights = {
     dawn: find('[data-light="dawn"]'),
@@ -245,9 +247,9 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     }
     const dir = root.dir === 'rtl' ? 'rtl' : 'ltr'
     const framing = (id: StationId) => responsiveCameraPose(STATIONS[id], fw, fh, dir)
-    const side = dir === 'rtl' ? 1 - SPLIT_FRAMING.anchorLtr : SPLIT_FRAMING.anchorLtr
     const still = (q: number, camera: Point3): CameraStop => ({ q, camera: () => camera })
-    const welcomeStop = welcomeCamera(framing('desk'), fw >= SPLIT_MIN_WIDTH ? side : 0.5, fw, fh, lens)
+    // In both languages he stands on the left: the free wall for the words is on his other side.
+    const welcomeStop = welcomeCamera(framing('desk'), fw >= SPLIT_MIN_WIDTH ? 1 - SPLIT_FRAMING.anchorLtr : 0.5, fw, fh, lens)
     stops = [still(0, welcomeStop)]
     // The room runs on under the footer: its links stand on the painted floor.
     const bottom = document.body.getBoundingClientRect().bottom
@@ -474,6 +476,7 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
         if (shown >= 0.5) turnCast(cast, sun, lamp, night)
       }
     }
+    light(bareWall, bareWallLevel(q))
     const chairShown = p < 1 ? '' : chairLevel(seen.z).toFixed(3)
     for (const part of chair) write(part, 'opacity', chairShown === '1.000' ? '' : chairShown)
     for (const shadow of shadows) {

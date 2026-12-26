@@ -8,14 +8,14 @@ type ContactLinksProps = {
   /** Footer displays large 44x44 icon-only tiles that fill with brand color on hover. */
   iconOnly?: boolean
   /** Channels already shown elsewhere in the same block (never listed twice). */
-  exclude?: readonly ItemKey[]
+  exclude?: readonly ContactChannel[]
 }
 
-type ItemKey = 'email' | 'phone' | 'whatsapp' | keyof PublicSiteSettings['social']
+export type ContactChannel = 'email' | 'phone' | 'whatsapp' | keyof PublicSiteSettings['social']
 
 const SOCIAL_ORDER = ['linkedin', 'github', 'facebook', 'instagram'] as const
 
-function ContactIcon({ kind, className }: { kind: ItemKey; className: string }) {
+function ContactIcon({ kind, className }: { kind: ContactChannel; className: string }) {
   switch (kind) {
     case 'email':
       return (
@@ -100,7 +100,7 @@ export default async function ContactLinks({
 }: ContactLinksProps) {
   const t = await getTranslations('contact')
 
-  const items: Array<{ key: ItemKey; href: string; external: boolean }> = []
+  const items: Array<{ key: ContactChannel; href: string; external: boolean }> = []
 
   if (contact.email && !exclude.includes('email')) {
     items.push({ key: 'email', href: `mailto:${contact.email}`, external: false })

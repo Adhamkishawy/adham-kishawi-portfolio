@@ -1,0 +1,27 @@
+You are the art producer for a hand-painted web portfolio. Generate illustrations with your image generator (`generate_image`, Nano Banana). Do not run git. Do not use anything in `references/`. No code changes.
+
+SAVING: keep each accepted picture where your image generator puts it by itself (your own artifacts folder) and give me its full path in the report. If you are allowed to, also save it under the given name in `art/013-near-objects/`; if that is refused, do not try another way, just report the path.
+
+STYLE LOCK for every image: `art/005-spike/studio-wide-morning.png` and `art/style-reference/hero-studio-day.jpg`: hand-drawn warm dark-brown ink outlines that vary in width and wobble a little, soft gouache/watercolour washes with visible pigment and brush texture, light paper texture, muted palette, calm editorial storybook look. Not 3D render, not photo, not flat vector, not anime. No text, letters, numbers, logos, people or animals.
+
+GOAL: the camera of the site comes very close to things in the painted room, and the page's words are then written on them. We need those things painted large, EMPTY, perfectly straight-on (no perspective, edges parallel to the picture's edges, no tilt), filling the picture with a margin of about 4% on each side. They must look like the same painter came closer with the same brush.
+
+KEY COLOUR: where I ask for key, paint one perfectly flat pure magenta (#FF00FF): no shadow, no texture, no gradient, no glow on it. No magenta or pink anywhere on the object.
+
+Make these images, in this order. Maximum 2 tries each.
+
+1. `bookcase-top.png` (3:2). The TOP part of the room's own bookcase, seen straight on and close: reference `art/013-near-objects/ref-bookcase.png` (same wood, same colours, same ink). The flat top board with its small overhang, the two upright side boards, and exactly TWO tall empty shelf compartments, one above the other, of equal height, each closed below by a horizontal shelf board. The side boards are cut off by the bottom edge of the picture (the bookcase carries on below). Every compartment 100% empty: only the brown wooden back panel with a soft shadow under the board above it. Background left, right and above: key.
+
+2. `monitor-near.png` (3:2). The desktop computer screen of the room, seen straight on and close: reference `art/013-near-objects/ref-monitor.png`; same proportions, same thin dark bezel, same pale silver-grey chin below the glass, painted with soft washes, a few brush marks and gentle light from the left. No stand, no desk, no logo. The glass is flat key, and so is everything around the computer.
+
+3. `corkboard.png` (3:2). A large empty cork notice board in a slim honey-brown wooden frame with mitred corners, straight on: painted wood grain, slightly worn edges, natural cork with small painted flecks and soft uneven washes, a soft shadow of the frame on the cork along the top and left. No pins, no paper. Outside the frame: key.
+
+4. `papers.png` (3:2). FOUR separate blank sheets of paper on key, not touching, each straight (not tilted): top row: two cream note sheets, wider than tall (about 4:3), the first with one softly curled lower corner, the second with a lightly torn lower edge; bottom row: one pale yellow note sheet and one pale blue-grey note sheet, same size as each other (about 4:3). Real watercolour paper: fine ink outline, slightly uneven edges, faint folds and washes near the edges, clean quiet middle. No pins, no tape, no lines, no drop shadow.
+
+5. `letter.png` (4:5 portrait). One large blank cream sheet of heavy letter paper, straight on, that has been folded twice: two very faint horizontal creases, slightly uneven deckled edges, fine ink outline, a slightly lifted lower corner, warm quiet washes, clean middle. Everything else key.
+
+6. `frame-near.png` (3:2). A handsome hand-made wooden picture frame hanging straight, medium-brown wood like the bookcase, mitred corners, a simple rounded profile with one groove, light from the left; inside it a wide ivory cardboard mat with a bevelled inner edge, and an EMPTY ivory paper in the middle. Everything outside the frame: key.
+
+If the generator says it has no capacity (HTTP 503), wait three minutes and try the same picture again, up to eight times; this does not count as a try. If it reports a used-up quota, stop and say so with the reset time.
+
+REPORT: for each file: full path, pixel size, tries, and honest visible defects (tilt, perspective, objects that should not be there, colour on the key).

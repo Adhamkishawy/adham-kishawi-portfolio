@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, ChevronDown } from 'lucide-react'
 import type { CSSProperties } from 'react'
 
 import AvailabilityBadge from '@/components/portfolio/AvailabilityBadge'
@@ -74,6 +74,10 @@ export default async function StudioHero({ s, profile, locale, hasFeaturedProjec
             <span data-hero-season="">{tSeason(`inCairo.${getSeasonPreset(s.activeSeason).id}`)}</span>
           </div>
         </div>
+        <p style={enter(1500)} className="hero-enter hero-inside">
+          {t('stepInside')}
+          <ChevronDown aria-hidden="true" className="size-5 shrink-0" />
+        </p>
       </div>
 
       <div aria-hidden="true" className="hero-travel" />

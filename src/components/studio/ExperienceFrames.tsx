@@ -37,7 +37,9 @@ export default function ExperienceFrames({ entries, heading, fullStoryLabel, sto
                 <h3>
                   {entry.title}
                   <span className="sr-only">, </span>
-                  <bdi>{entry.organization}</bdi>
+                  <span className="framed-where">
+                    <bdi>{entry.organization}</bdi>
+                  </span>
                 </h3>
                 <p className="framed-time">
                   <BidiText text={entry.timeframe} />

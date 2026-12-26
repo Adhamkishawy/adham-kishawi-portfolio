@@ -29,3 +29,13 @@
 - [X] T021 A better way to show one project in the list on Work
 - [X] T022 About page redesigned
 - [X] T023 About as one gallery wall he walks along with the scroll (`src/components/about/AboutGallery.tsx`, `src/lib/gallery.ts`); plain page on small screens, reduced motion, no JavaScript and texts too tall for the wall
+
+## Design council, round 1 of Home, 2026-12-26 (baseline: GLM 6–7, OpenCode 6, agy 5–6)
+
+- [X] T024 Close-up objects painted by the artist instead of drawn with CSS: bookcase, computer, cork board, four papers, letter, frames (`art/briefs/013-near-objects.txt`, `scripts/prepare-near.py`, `public/studio/near/`)
+- [X] T025 [US4] Skills on the top shelves of the room's own bookcase, one case and not two (`ROOM_OBJECTS.shelves` in src/lib/studio-scene.ts)
+- [X] T026 [US1] Whole sentences on the service notes, never cut (src/lib/note-opening.ts)
+- [X] T027 The welcome on bare wall beside him; on a phone it is a sheet he holds under his face
+- [X] T028 The last letter: painted paper, clear of him and of the header, one copy sign beside the address; on a phone his face and shoulders stand above it (`farewellPose`)
+- [X] T029 [US3] Frames re-hung, sized to their text
+- [X] T030 A quiet line at the opening that says the page goes inside
