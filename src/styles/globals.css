@@ -2735,7 +2735,9 @@
       calc(-1 * var(--cam-y) * var(--u)),
       calc((1500 - var(--cam-z)) * var(--u))
     );
-    will-change: transform;
+    /* No will-change: it keeps every plate at the largest size it was ever drawn, and on the way
+       back the street appears right in front of the lens. That filled the graphics memory, and the
+       opening came back with pieces missing. */
   }
 
   .scene-plate {
