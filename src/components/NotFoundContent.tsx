@@ -1,10 +1,10 @@
 import { getLocale, getTranslations } from 'next-intl/server'
 import { ArrowRight } from 'lucide-react'
 
+import HomeLink from '@/components/HomeLink'
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
 import PageIntro from '@/components/studio/PageIntro'
-import { Link } from '@/i18n/navigation'
 import { routing, type Locale } from '@/i18n/routing'
 import { getPublicSettingsSafe } from '@/lib/settings'
 
@@ -30,13 +30,12 @@ export default async function NotFoundContent() {
       <main id="main" className="page-main">
         <div className="page-flow">
           <PageIntro station="door" kicker="404" title={t('title')} lead={t('body')}>
-            <Link
-              href="/"
+            <HomeLink
               className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent no-underline transition-opacity hover:opacity-90"
             >
               <span>{t('backHome')}</span>
               <ArrowRight aria-hidden="true" className="size-4 shrink-0 rtl:rotate-180" />
-            </Link>
+            </HomeLink>
           </PageIntro>
         </div>
       </main>

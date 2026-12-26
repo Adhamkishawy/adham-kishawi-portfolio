@@ -15,7 +15,7 @@ import { buildPageMetadata } from '@/lib/metadata'
 import { getPublicSettingsSafe } from '@/lib/settings'
 import '@/styles/globals.css'
 
-import { fontVariables } from '../fonts'
+import { preloadedFonts } from '../fonts'
 
 type RootLayoutProps = {
   children: ReactNode
@@ -91,17 +91,20 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
       // the season falls back to 'default' — the shell never depends on the database.
       dir={settings?.dir ?? (locale === 'ar' ? 'rtl' : 'ltr')}
       data-season={settings?.activeSeason ?? 'default'}
-      className={fontVariables}
       suppressHydrationWarning
     >
       <head>
         {/* T068 (US5): set data-appearance + color-scheme on <html> before the
             first paint, so the page never flashes the wrong appearance
-            (research.md §6). First element in <head>; never throws;
+            (research.md §6). First script in <head>; never throws;
             data-cfasync="false" keeps Cloudflare Rocket Loader from deferring
             it. <html> keeps suppressHydrationWarning because this mutates the
             dataset and style before hydration. */}
         <script data-cfasync="false" dangerouslySetInnerHTML={{ __html: appearanceScript }} />
+        {/* Only this language's faces: next/font would preload both scripts. */}
+        {preloadedFonts(locale).map((href) => (
+          <link key={href} rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href={href} />
+        ))}
       </head>
       {/* Browser extensions (e.g. Grammarly's data-gr-* attributes) mutate <body> before
           hydration; suppressHydrationWarning is shallow so children stay strictly checked. */}

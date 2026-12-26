@@ -25,7 +25,7 @@ http
         const headers = { ...from.headers }
         const packs =
           TEXT.test(String(headers['content-type'])) &&
-          !headers['content-encoding'] &&
+          (headers['content-encoding'] ?? 'identity') === 'identity' &&
           /\bbr\b/.test(String(req.headers['accept-encoding']))
         if (!packs) {
           res.writeHead(from.statusCode ?? 502, headers)

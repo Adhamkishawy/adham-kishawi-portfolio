@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
+import { existsSync, readFileSync } from 'node:fs'
+
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { fontVariables } from '@/app/(frontend)/fonts'
+import { preloadedFonts } from '@/app/(frontend)/fonts'
 import CatchAll from '@/app/(frontend)/[locale]/[...rest]/page'
 import LocaleError from '@/app/(frontend)/[locale]/error'
 import RootLayout, * as layout from '@/app/(frontend)/[locale]/layout'
@@ -14,10 +16,6 @@ import { MESSAGES } from './helpers/render-pages'
 
 const data = vi.hoisted(() => ({ settings: vi.fn(), tour: vi.fn(async () => null) }))
 
-vi.mock('next/font/google', () => {
-  const font = (o: { variable: string }) => ({ variable: `v${o.variable}` })
-  return { Baloo_Bhaijaan_2: font, IBM_Plex_Mono: font, IBM_Plex_Sans: font, IBM_Plex_Sans_Arabic: font }
-})
 // The real provider infers the locale from the RSC request; record what crosses it instead.
 vi.mock('next-intl', async (original) => ({
   ...(await original<typeof import('next-intl')>()),
@@ -77,12 +75,11 @@ describe('root layout', () => {
     expect(meta.description).toBeUndefined()
   })
 
-  it('sets lang, dir, season and fonts, with the appearance script first in head', async () => {
+  it('sets lang, dir and season, with the appearance script as the first script', async () => {
     const doc = await html('en')
     const root = doc.documentElement
     expect([root.lang, root.dir, root.dataset.season]).toEqual(['en', 'ltr', 'winter'])
-    expect(root.className).toBe(fontVariables)
-    expect(doc.head.firstElementChild!.innerHTML).toBe('/*appearance*/')
+    expect(doc.head.querySelector('script')!.innerHTML).toBe('/*appearance*/')
     expect(doc.querySelector('main')!.textContent).toBe('child')
     expect(doc.querySelector('[data-client-namespaces]')!.getAttribute('data-client-namespaces')).toBe(
       'unavailable,companion',
@@ -102,8 +99,23 @@ describe('root layout', () => {
     expect(doc.querySelector('[data-stub="ambient"]')!.getAttribute('data-props')).toContain('subtle')
   })
 
-  it('joins the four font variables', () => {
-    expect(fontVariables).toBe('v--font-display v--font-body-latin v--font-body-arabic v--font-mono')
+  it.each([
+    ['en', 'arabic'],
+    ['ar', 'latin'],
+  ])('%s preloads its own two faces and no %s one', async (locale, other) => {
+    const links = [...(await html(locale)).querySelectorAll('link[rel="preload"][as="font"]')]
+    const hrefs = links.map((link) => link.getAttribute('href')!)
+    expect(hrefs).toEqual(preloadedFonts(locale))
+    expect(hrefs).toHaveLength(2)
+    expect(hrefs.some((href) => href.includes(`${other}.v`))).toBe(false)
+    for (const link of links) expect(link.hasAttribute('crossorigin')).toBe(true)
+  })
+
+  it('every font file in the style sheet exists, and what is preloaded is in it', () => {
+    const css = readFileSync('src/styles/fonts.css', 'utf8')
+    const files = [...css.matchAll(/url\('([^']+)'\)/g)].map((match) => match[1])
+    for (const file of files) expect(existsSync(`public${file}`), file).toBe(true)
+    for (const href of [...preloadedFonts('en'), ...preloadedFonts('ar')]) expect(files).toContain(href)
   })
 })
 
