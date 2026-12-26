@@ -250,6 +250,9 @@ export default function WorkOrbit({ items, isRtl, labels, children }: WorkOrbitP
   const Next = isRtl ? ArrowLeft : ArrowRight
   return (
     <div className="orbit" data-work-orbit="" data-orbit-dir={isRtl ? 'rtl' : 'ltr'}>
+      {/* The wall is a CSS background, which a browser finds only after the style sheet. */}
+      <link rel="preload" as="image" href="/studio/scene/wall-hung-sm.webp" media="(max-width: 767px)" fetchPriority="high" />
+      <link rel="preload" as="image" href="/studio/scene/wall-hung.webp" media="(min-width: 768px)" fetchPriority="high" />
       <div className="orbit-copy">{children}</div>
       <div
         className="orbit-stage"

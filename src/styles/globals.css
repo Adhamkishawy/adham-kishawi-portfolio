@@ -569,6 +569,12 @@
     mask-image: linear-gradient(to bottom, transparent, #000 52%);
   }
 
+  /* Both stand on the page's bottom edge, and while the page is still arriving
+     that edge is somewhere in the window: wait for its last line. */
+  .site-shell:not(:has(> [data-shell-end])) :is(.studio-room-floor, .studio-room-wainscot) {
+    visibility: hidden;
+  }
+
   [data-appearance='night'] .studio-room-floor {
     --tile: url('/studio/floor/floor-night.webp');
     background-color: #5f4636;

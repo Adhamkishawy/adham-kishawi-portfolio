@@ -140,6 +140,8 @@ const LIGHT_REACH = 1300
  */
 export async function startStage(host: HTMLElement, route: readonly StationId[]): Promise<Stop> {
   const { gsap, ScrollTrigger } = await loadGsap()
+  // Reading GSAP and setting the stage are two jobs: let the page answer between them.
+  await new Promise((resolve) => setTimeout(resolve))
   const film = host.parentElement
   const view = host.querySelector<HTMLElement>('[data-scene]')
   const room = host.querySelector<HTMLElement>('[data-scene-room]')

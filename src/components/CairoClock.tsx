@@ -1,8 +1,9 @@
 'use client'
 
-import { useSyncExternalStore } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 
 import {
+  CAIRO_TIME_WARMUPS,
   cairoTimeAttribute,
   formatCairoTime,
   msUntilNextMinute,
@@ -20,7 +21,7 @@ let open = false
  * throttle background timers). The snapshot is the current minute number, so
  * it stays stable between ticks.
  */
-function subscribe(onChange: () => void): () => void {
+function subscribe(locale: SiteLocale, onChange: () => void): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined
   const schedule = () => {
     timer = setTimeout(() => {
@@ -32,12 +33,21 @@ function subscribe(onChange: () => void): () => void {
     if (document.visibilityState === 'visible') onChange()
   }
   schedule()
-  const cancelOpening = open
-    ? undefined
-    : whenQuiet(() => {
-        open = true
-        onChange()
-      })
+  let cancelOpening: (() => void) | undefined
+  const warmUp = (step: number) => {
+    if (open) return
+    cancelOpening = whenQuiet(() => {
+      const next = CAIRO_TIME_WARMUPS[step]
+      if (next) {
+        next(locale)
+        warmUp(step + 1)
+        return
+      }
+      open = true
+      onChange()
+    })
+  }
+  warmUp(0)
   document.addEventListener('visibilitychange', onVisible)
   return () => {
     if (timer) clearTimeout(timer)
@@ -64,7 +74,8 @@ type CairoClockProps = {
  * text when it gets there, it never interrupts.
  */
 export default function CairoClock({ locale, label, className }: CairoClockProps) {
-  const minute = useSyncExternalStore(subscribe, getMinute, getServerMinute)
+  const follow = useCallback((onChange: () => void) => subscribe(locale, onChange), [locale])
+  const minute = useSyncExternalStore(follow, getMinute, getServerMinute)
   const now = minute === null ? null : new Date(minute * 60_000)
 
   return (

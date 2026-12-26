@@ -47,6 +47,12 @@ export function cairoTimeAttribute(date: Date): string {
   return `${hour}:${minute}`
 }
 
+/** Opens the two formatters above one at a time, so neither holds the page up. */
+export const CAIRO_TIME_WARMUPS: readonly ((locale: SiteLocale) => unknown)[] = [
+  (locale) => formatCairoTime(new Date(0), locale),
+  () => cairoTimeAttribute(new Date(0)),
+]
+
 /** Milliseconds until the next whole minute (always > 0), so a clock ticks on the minute. */
 export function msUntilNextMinute(nowMs: number): number {
   const remainder = nowMs % 60_000

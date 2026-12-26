@@ -125,6 +125,9 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
                 idle-deferred and never loaded on the critical path. */}
             <CompanionDockLoader tour={companionTour} />
           </NextIntlClientProvider>
+          {/* Tells the style sheet the page has arrived to its last line, so what
+              stands on the page's bottom edge can show (globals.css). */}
+          <span hidden data-shell-end="" />
         </div>
         {/* T033 (US3): the seasonal particle layer for every public route —
             idle-deferred, suppressed by environment, and 'off' renders nothing.
