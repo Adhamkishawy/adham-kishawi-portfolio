@@ -135,8 +135,8 @@ export default buildConfig({
   // 2FA is custom per the T047 spike and arrives in batch B).
   // Feature 002 content model (T010–T019): 8 owner-only collections + 2 globals,
   // all behind the verified-2FA gate and revalidation hooks (data-model.md §2–§3).
-  // No Media collection: uploads need object storage and R2 is off (docs/rnd/00-decisions.md, 2026-12-09).
-  // Static images live in public/ and are served by Workers Static Assets.
+  // No Media collection: project pictures are uploaded into KV by their own field
+  // (specs/011-work-orbit; R2 is off, docs/rnd/00-decisions.md). Other static images live in public/.
   collections: [
     Users,
     AuthEvents,
@@ -191,6 +191,8 @@ export default buildConfig({
       }),
     ],
   }),
+  // Where project pictures are stored (src/lib/project-pictures.ts). Server only.
+  custom: { pictures: cloudflare.env.NEXT_INC_CACHE_KV },
   logger: isProduction ? cloudflareLogger : undefined,
   plugins: [
     // payload-totp goes here (task T051) and MUST stay the LAST plugin: it needs the x-pathname header set in src/proxy.ts.

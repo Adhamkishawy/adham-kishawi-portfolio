@@ -19,14 +19,14 @@ type ProjectCardProps = {
 }
 
 /**
- * A project on the Work page (FR-004), hung like a print: the cover, then the
- * title, what it is, what came out of it and the stack, on the page's own
- * paper (globals.css → `.work-wall`, `.project-print`).
+ * A project on the Work page (FR-004): one large sheet from his portfolio, the
+ * picture bled to its edges and one sentence beside it. The sheets lie on each
+ * other while the page scrolls, so one project is looked at at a time
+ * (globals.css → `.work-prints`, `.project-print`).
  *
- * The title is the ONE link and its hit area covers the whole print, so the
+ * The title is the ONE link and its hit area covers the whole sheet, so the
  * accessible name is the title alone. The cover never mirrors in Arabic
- * (`dir="ltr"`). Stack names are plain text here (FR-016 only requires skill
- * links on Home, Resume and the Case Study). Server component: no client JS.
+ * (`dir="ltr"`). Server component: no client JS.
  */
 export default async function ProjectCard({
   project,
@@ -37,6 +37,8 @@ export default async function ProjectCard({
   const t = await getTranslations({ locale, namespace: 'work' })
   const Heading = (headingLevel === 3 ? 'h3' : 'h2') as 'h2' | 'h3'
   const href = `/work/${project.slug}`
+  // One sentence: what came out of it, or what it is while there is no result yet.
+  const line = project.outcomeHeadline || project.summary
 
   return (
     <article data-project-card={project.slug} className="project-print group">
@@ -77,41 +79,32 @@ export default async function ProjectCard({
         )}
       </div>
 
-      <div className="project-print-text mt-6 space-y-3">
+      <div className="project-print-text">
+        <p className="project-print-kind">
+          {t(`categories.${project.category}`)}
+          {project.year ? (
+            <>
+              {' '}
+              <BidiText text={project.year} />
+            </>
+          ) : null}
+        </p>
         <Heading className="project-print-title">
           <Link href={href} data-card-link className="no-underline">
             {project.title}
           </Link>
         </Heading>
-
-        <div className="max-w-[60ch]">
-          {project.summary ? (
-            <p className="text-pretty text-lg leading-relaxed text-ink/90">
-              {project.summary}
-            </p>
-          ) : null}
-          {project.outcomeHeadline ? (
-            <p className="mt-3 leading-relaxed text-muted">{project.outcomeHeadline}</p>
-          ) : null}
-          {project.skills.length > 0 ? (
-            <ul className="mt-4 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-sm text-muted">
-              {project.skills.map((skill) => (
-                <li key={skill.slug}>
-                  <bdi>{skill.name}</bdi>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <p className="mt-5 flex flex-wrap items-baseline gap-x-5 gap-y-1">
-            <span className="project-print-cta">{t('readCaseStudy')}</span>
-            <span className="text-sm text-muted">{t(`categories.${project.category}`)}</span>
-            {project.year ? (
-              <span className="text-sm text-muted">
-                <BidiText text={project.year} />
-              </span>
-            ) : null}
-          </p>
-        </div>
+        {line ? <p className="project-print-line">{line}</p> : null}
+        {project.skills.length > 0 ? (
+          <ul className="project-print-skills">
+            {project.skills.map((skill) => (
+              <li key={skill.slug}>
+                <bdi>{skill.name}</bdi>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <span className="project-print-cta">{t('readCaseStudy')}</span>
       </div>
     </article>
   )

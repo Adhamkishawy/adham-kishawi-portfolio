@@ -45,7 +45,7 @@ describe('runSeed (US4: fresh environments, idempotent)', () => {
 
     const settings = await payload.findGlobal({ slug: 'site-settings', overrideAccess: true })
     expect(settings?.ownerName).toEqual({ en: 'Adham Kishawi', ar: 'أدهم قيشاوي' })
-    expect(settings?.ownerRole).toEqual({ en: 'Web Developer', ar: 'مطوّر ويب' })
+    expect(settings?.ownerRole).toEqual({ en: 'Full-stack developer', ar: 'مطوّر Full-stack' })
     expect(settings?.ownerIntro).toEqual({
       en: 'Arabic and English from the first line of code, pages that open fast on any phone, and a dashboard so you can edit it all yourself.',
       ar: 'عربي وإنجليزي من أول سطر كود، وصفحات بتفتح بسرعة على أي موبايل، ولوحة تحكم تعدّل منها كل حاجة بنفسك.',

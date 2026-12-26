@@ -44,7 +44,7 @@ test.describe('008 companion sound', () => {
   }, testInfo) => {
     const locale = testInfo.project.name === 'ar-desktop' ? 'ar' : 'en'
     await page.addInitScript(countAudioContexts)
-    await page.goto(`/${locale}/about`, { waitUntil: 'load' })
+    await page.goto(`/${locale}/services`, { waitUntil: 'load' })
 
     const dialog = await openTour(page)
     const sound = dialog.locator('[data-companion-sound]')

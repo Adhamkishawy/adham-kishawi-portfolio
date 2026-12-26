@@ -1,7 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 
 import ContactLinks from '@/components/ContactLinks'
-import { Link } from '@/i18n/navigation'
 import type { PublicSiteSettings } from '@/lib/settings'
 
 type SiteFooterProps = {
@@ -13,10 +12,11 @@ type SiteFooterProps = {
  * Compact Centered Studio Floor Footer: rests directly on the hardwood
  * floorboards (`StudioRoomStage`) below the baseboard molding with NO card
  * chrome and NO redundant `#contact` clock/copy duplicates — keeping the brand
- * icon dock and a tight single row for FAQ, Privacy, and the coffee coaster.
+ * icon dock and the coffee coaster. No page links (Adham, 2026-12-26): the
+ * companion leads to the FAQ, the contact form to the privacy page.
  */
 export default async function SiteFooter({ contact, social }: SiteFooterProps) {
-  const [t, tNav] = await Promise.all([getTranslations('home'), getTranslations('nav')])
+  const t = await getTranslations('home')
 
   return (
     <footer className="site-footer relative mx-auto w-full pt-5 pb-2 sm:pb-3">
@@ -26,29 +26,6 @@ export default async function SiteFooter({ contact, social }: SiteFooterProps) {
         </div>
 
         <div className="site-footer-row">
-          {/* Secondary pages kept out of the top bar: the FAQ, and the privacy
-              policy the contact form's data disclosure relies on (Feature 004). */}
-          <nav aria-label={tNav('footerLabel')}>
-            <ul className="flex items-center gap-2.5 text-sm">
-              <li>
-                <Link
-                  href="/faq"
-                  className="studio-floor-pill inline-flex min-h-11 items-center rounded-full px-3.5 text-sm font-medium"
-                >
-                  {tNav('faq')}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/privacy"
-                  className="studio-floor-pill inline-flex min-h-11 items-center rounded-full px-3.5 text-sm font-medium"
-                >
-                  {tNav('privacy')}
-                </Link>
-              </li>
-            </ul>
-          </nav>
-
           {/* Feature 005 (US4, contracts/coffee-footer.md): inert bilingual coffee
               signature (`data-coffee-anchor`) resting on the floor band. */}
           <p

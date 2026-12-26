@@ -36,6 +36,14 @@ describe('ProjectCard', () => {
     expect(image.getAttribute('loading')).toBe('lazy')
     expect(image.parentElement!.getAttribute('dir')).toBe('ltr')
     expect(screen.getByRole('listitem').textContent).toBe('React')
+    // One sentence: what came out of it, never both.
+    expect(screen.getByText('Faster')).toBeTruthy()
+    expect(screen.queryByText('Summary')).toBeNull()
+  })
+
+  it('says what it is while there is no result yet', async () => {
+    await renderServer(<ProjectCard project={{ ...project, outcomeHeadline: '' }} locale="en" />)
+    expect(screen.getByText('Summary')).toBeTruthy()
   })
 
   it('supports h3 and eager loading', async () => {

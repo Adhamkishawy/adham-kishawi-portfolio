@@ -14,6 +14,9 @@ import { CONTENT_CACHE_LIFE, bySortOrder, withOutageFallback } from './shared'
 
 export type { PublicCaseStudy, PublicProjectCard } from '@/lib/content/projects-mapper'
 
+/** Demo projects (seed:dummy) fill the page while there are few real ones; production never shows them. */
+const isPublicSlug = (slug: string) => process.env.NODE_ENV !== 'production' || !slug.startsWith('demo-')
+
 /**
  * Cached published project readers (T031, US1, contracts/public-content.md).
  *
@@ -56,7 +59,7 @@ async function findPublishedProjectDocs(locale: Locale) {
   // neighbors; the in-memory sort makes the order deterministic even if the
   // query's tie-breaking ever changes.
   return {
-    docs: [...projects.docs].sort(bySortOrder),
+    docs: projects.docs.filter((doc) => isPublicSlug(doc.slug)).sort(bySortOrder),
     skillsById: mapSkillGroupsAndSkills(groups.docs, skills.docs, locale).skillsById,
   }
 }
@@ -110,7 +113,7 @@ const readPublishedProjectSlugs = unstable_cache(
       sort: 'sortOrder',
       where: { status: { equals: 'published' } },
     })
-    return result.docs.map((doc) => doc.slug)
+    return result.docs.map((doc) => doc.slug).filter(isPublicSlug)
   },
   ['published-project-slugs'],
   { tags: ['projects'], revalidate: CONTENT_CACHE_LIFE.revalidate },

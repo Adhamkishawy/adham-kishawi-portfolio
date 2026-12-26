@@ -118,8 +118,8 @@ async function scene(
 test('film the companion', async ({ browser }) => {
   test.setTimeout(600_000)
 
-  await scene(browser, 'about-desktop', { width: 1440, height: 900 }, async (page) => {
-    await page.goto('/en/about', { waitUntil: 'load', timeout: 120_000 })
+  await scene(browser, 'services-desktop', { width: 1440, height: 900 }, async (page) => {
+    await page.goto('/en/services', { waitUntil: 'load', timeout: 120_000 })
     await page.waitForSelector('[data-companion-trigger]', { timeout: 60_000 })
     await page.waitForTimeout(25_000) // autonomous life: walks, perches, idles
     for (let i = 0; i < 12; i++) {
@@ -153,14 +153,15 @@ test('film the companion', async ({ browser }) => {
   })
 
   await scene(browser, 'work-rtl', { width: 1280, height: 800 }, async (page) => {
-    await page.goto('/ar/work', { waitUntil: 'load', timeout: 120_000 })
+    await page.goto('/ar/services', { waitUntil: 'load', timeout: 120_000 })
     await page.waitForSelector('[data-companion-trigger]', { timeout: 60_000 })
     await page.waitForTimeout(20_000)
   })
 
   await scene(browser, 'faq-mobile', { width: 390, height: 844, isMobile: true }, async (page) => {
     await page.goto('/en/faq', { waitUntil: 'load', timeout: 120_000 })
-    await page.waitForSelector('[data-companion-trigger]', { timeout: 60_000 })
+    // Attached, not visible: on a phone he steps aside while words are under him.
+    await page.waitForSelector('[data-companion-trigger]', { state: 'attached', timeout: 60_000 })
     await page.waitForTimeout(6_000)
     await page.mouse.wheel(0, 600)
     await page.waitForTimeout(4_000)

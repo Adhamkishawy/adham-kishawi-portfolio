@@ -9,6 +9,7 @@ import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import PageIntro from '@/components/studio/PageIntro'
+import { Link } from '@/i18n/navigation'
 import { routing } from '@/i18n/routing'
 import { clampPrefill, CONTACT_LIMITS, isContactIntent } from '@/lib/contact/schema'
 import { buildPageMetadata } from '@/lib/metadata'
@@ -123,16 +124,26 @@ export default async function ContactPage({ params, searchParams }: ContactPageP
             <PageIntro station="door" title={tContact('title')} lead={s.contact.responseTimePromise} />
 
             <div className="contact-columns">
-              <ContactForm
-                locale={locale}
-                responsePromise={s.contact.responseTimePromise}
-                labels={labels}
-                siteKey={process.env.TURNSTILE_SITE_KEY ?? ''}
-                initial={{
-                  message: clampPrefill(message, CONTACT_LIMITS.message),
-                  intent: isContactIntent(intent) ? intent : '',
-                }}
-              />
+              <div>
+                <ContactForm
+                  locale={locale}
+                  responsePromise={s.contact.responseTimePromise}
+                  labels={labels}
+                  siteKey={process.env.TURNSTILE_SITE_KEY ?? ''}
+                  initial={{
+                    message: clampPrefill(message, CONTACT_LIMITS.message),
+                    intent: isContactIntent(intent) ? intent : '',
+                  }}
+                />
+                <p className="mt-5">
+                  <Link
+                    href="/privacy"
+                    className="inline-flex min-h-6 items-center text-muted underline decoration-1 underline-offset-4 hover:text-ink"
+                  >
+                    {t('privacy')}
+                  </Link>
+                </p>
+              </div>
 
               <ContactChannels contact={s.contact} social={s.social} />
             </div>

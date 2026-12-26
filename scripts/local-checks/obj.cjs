@@ -1,0 +1,11 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- plain node script, run by hand */
+// node obj.cjs repo out loc w h station fractions(-1 = station framing … 0 = object at rest … 1 = next) [mode]
+const {chromium}=require(process.argv[2]+'/node_modules/@playwright/test');const [,,,out,loc,w,h,st,fr,mode='day']=process.argv;
+setTimeout(()=>{console.log('TIMEOUT');process.exit(2)},80000);
+(async()=>{const b=await chromium.launch({channel:'msedge',args:['--enable-gpu','--use-angle=d3d11','--ignore-gpu-blocklist']});
+const c=await b.newContext({viewport:{width:+w,height:+h},colorScheme:mode==='night'?'dark':'light',reducedMotion:mode==='reduce'?'reduce':'no-preference'});const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message.slice(0,300)));p.on('console',m=>{if(m.type()==='error')console.log('C',m.text().slice(0,200))});
+await p.goto('http://localhost:3100/'+loc,{waitUntil:'load',timeout:60000});if(mode!=='reduce')await p.waitForFunction(()=>document.documentElement.dataset.studioStage==='live',null,{timeout:25000}).catch(()=>console.log('not live'));await p.waitForTimeout(600);
+const m=await p.evaluate(st=>{const v=document.querySelector(`[data-station-vista="${st}"]`).getBoundingClientRect();const n=document.querySelector(`[data-room-object][data-station="${st}"]`);const t=n.style.transform;n.style.transform='none';const a=(n.querySelector('[data-room-anchor]')||n).getBoundingClientRect();n.style.transform=t;const vh=innerHeight;return {a:v.top+scrollY+v.height/2-vh/2,g:a.top+scrollY-Math.max(104,(vh-a.height)/2),h:a.height,w:a.width}},st);console.log(JSON.stringify(m));
+let i=0;for(const f of fr.split(',')){const y=+f<=0?m.g+(m.g-m.a)*+f:m.g+(+f)*+h;await p.evaluate(y=>scrollTo(0,y),y);await p.waitForTimeout(1500);await p.screenshot({path:`${out}/ob-${i++}.jpg`,type:'jpeg',quality:78})}
+console.log('rest transform',await p.evaluate(st=>document.querySelector(`[data-room-object][data-station="${st}"]`).style.transform,st),'overflow',await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth));
+await Promise.race([b.close(),new Promise(r=>setTimeout(r,2500))]);process.exit(0)})().catch(e=>{console.log(e.message.slice(0,500));process.exit(1)})

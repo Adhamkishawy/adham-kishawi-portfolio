@@ -4,23 +4,26 @@ import { notFound } from 'next/navigation'
 
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
-import FeaturedWork from '@/components/studio/FeaturedWork'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import StoryTeaserBand from '@/components/studio/StoryTeaserBand'
-import SplitWords from '@/components/studio/SplitWords'
+import InkWords from '@/components/studio/InkWords'
 import StationVista from '@/components/studio/StationVista'
 import StudioDayLoader from '@/components/studio/StudioDayLoader'
 import StudioHero from '@/components/studio/StudioHero'
+import StudioScene from '@/components/studio/StudioScene'
 import { routing } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import CairoClock from '@/components/CairoClock'
 import CopyEmailButton from '@/components/contact/CopyEmailButton'
-import FramesExperience from '@/components/studio/FramesExperience'
-import HomeProcessRow from '@/components/studio/HomeProcessRow'
-import HomeServices from '@/components/studio/HomeServices'
-import HomeSkills from '@/components/studio/HomeSkills'
+import type { BookcaseTexts } from '@/components/studio/bookcase-texts'
+import ExperienceFrames from '@/components/studio/ExperienceFrames'
+import HomeBookcase from '@/components/studio/HomeBookcase'
+import ProjectMonitor, { type MonitorTexts } from '@/components/studio/ProjectMonitor'
+import ServiceBoard, { type BoardTexts } from '@/components/studio/ServiceBoard'
+import { bookVolumes, shelfProjects, skillShelves } from '@/lib/bookcase'
 import { getPublicAboutProfileSafe } from '@/lib/content/about'
-import { selectHomeExperience } from '@/lib/content/content-mappers'
+import { getPublishedBooksSafe } from '@/lib/content/books'
+import { selectHomeExperience, visibleStartingPrice } from '@/lib/content/content-mappers'
 import { getFeaturedProjectsSafe, getPublishedProjectsSafe } from '@/lib/content/projects'
 import { getHomeServicesSafe, getPublishedProcessStepsSafe } from '@/lib/content/services'
 import { getPublishedSkillGroupsSafe } from '@/lib/content/skills'
@@ -38,11 +41,12 @@ type HomePageProps = {
 /**
  * Home — "A Day in the Studio" (specs/005-studio-immersion/studio-day.md §2).
  *
- * One composition, carried from the hero to the last line: the copy sits on
- * calm paper on the inline-start side, the painted room and Adham stand on the
- * other. Every section after the hero is a station of the room
+ * One scene, carried from the street to the last line (specs/010): through
+ * the snowy window into the studio, then the copy sits on calm paper on the
+ * inline-start side while the room and Adham stand on the other. Every
+ * section after the welcome is a station of the room
  * (`data-station`), opened by its painted vista. In page order: featured work
- * → monitor (his screen shows the project being read), skills → shelf,
+ * → monitor (his screen shows the project being read), his bookcase (skills and books) → shelf,
  * services + process → board, experience + story → frames (the story teaser
  * alone while no experience is published), contact → door. The footer's links
  * stand on the painted floor.
@@ -83,6 +87,7 @@ export default async function HomePage({ params }: HomePageProps) {
     processSteps,
     skillGroups,
     timeline,
+    books,
   ] = await Promise.all([
     getPublicAboutProfileSafe(locale),
     getFeaturedProjectsSafe(locale),
@@ -91,15 +96,15 @@ export default async function HomePage({ params }: HomePageProps) {
     getPublishedProcessStepsSafe(locale),
     getPublishedSkillGroupsSafe(locale),
     getPublishedTimelineSafe(locale),
+    getPublishedBooksSafe(locale),
   ])
   // The frames station: the compact experience timeline when there is one,
   // otherwise the illustrated-story teaser alone.
   const homeExperience = selectHomeExperience(timeline.experience)
 
-  const [t, tWork, tServices, tChannels] = await Promise.all([
+  const [t, tWork, tChannels] = await Promise.all([
     getTranslations('home'),
     getTranslations('work'),
-    getTranslations('services'),
     getTranslations('contact.channels'),
   ])
 
@@ -138,17 +143,17 @@ export default async function HomePage({ params }: HomePageProps) {
       <SiteHeader locale={locale} name={s.owner.name} ambientEffects={s.ambientEffects} />
       <RouteViewTransition>
         <main id="main">
+          {/* One painted room behind the whole page, street to door (StudioScene). */}
+          <div data-studio-film className="studio-film">
+          <StudioScene />
           <StudioHero
             s={s}
             profile={profile}
-            activeSeason={s.activeSeason}
             locale={locale}
             hasFeaturedProjects={featuredProjects.length > 0}
           />
 
-          {/* The stations: the desktop stage lives behind them (StudioDayLoader).
-              On the cinematic layout they start flush under the hero, so the
-              hero's camera hands off straight into the stage. */}
+          {/* The stations: the scene's camera travels behind them (StudioDayLoader). */}
           <div className="studio-home-flow px-4 sm:px-6">
           <div data-studio-day className="studio-day">
             <StudioDayLoader route={route} />
@@ -159,27 +164,30 @@ export default async function HomePage({ params }: HomePageProps) {
                 <section
                   id="featured-work"
                   aria-labelledby="featured-work-heading"
-                  data-reveal
                   data-station="monitor"
-                  className="station-section"
+                  data-room-object="screen"
+                  className="station-section room-object"
                 >
                   <h2 id="featured-work-heading" className="station-heading">
-                    <SplitWords text={t('featuredProjectsHeading')} />
+                    <InkWords text={t('featuredProjectsHeading')} />
                   </h2>
-                  <div className="mt-8 sm:mt-10">
-                    <FeaturedWork
-                      projects={featuredProjects}
-                      exploreLabel={t('exploreProject')}
-                      categories={projectCategories}
-                    />
-                  </div>
-                  <p data-reveal-lead className="mt-12 sm:mt-14">
-                    <Link href="/work" className="station-link text-lg">
-                      {t('viewAllWork', {
-                        count: formatLocaleCount(allProjects.length, locale),
-                      })}
-                    </Link>
-                  </p>
+                  <ProjectMonitor
+                    isRtl={locale === 'ar'}
+                    texts={t.raw('monitor') as MonitorTexts}
+                    all={{
+                      href: '/work',
+                      label: t('viewAllWork', { count: formatLocaleCount(allProjects.length, locale) }),
+                    }}
+                    projects={featuredProjects.map((project) => ({
+                      slug: project.slug,
+                      title: project.title,
+                      line: project.outcomeHeadline || project.summary,
+                      category: projectCategories[project.category] ?? project.category,
+                      year: project.year,
+                      metric: project.primaryMetric,
+                      cover: project.coverImage,
+                    }))}
+                  />
                 </section>
               </div>
             ) : null}
@@ -195,10 +203,19 @@ export default async function HomePage({ params }: HomePageProps) {
                   className="station-section"
                 >
                   <h2 id="skills-heading" className="station-heading">
-                    <SplitWords text={t('skillsHeading')} />
+                    <InkWords text={t('skillsHeading')} />
                   </h2>
-                  <div className="mt-8 sm:mt-10">
-                    <HomeSkills groups={skillGroups} />
+                  <p data-reveal-lead className="mt-4 max-w-[46ch] text-pretty text-lg leading-relaxed text-muted">
+                    {t('bookcase.lead')}
+                  </p>
+                  <div data-reveal-item className="mt-7">
+                    <HomeBookcase
+                      shelves={skillShelves(skillGroups, allProjects)}
+                      books={bookVolumes(books)}
+                      projects={shelfProjects(allProjects)}
+                      locale={locale}
+                      texts={t.raw('bookcase') as BookcaseTexts}
+                    />
                   </div>
                 </section>
               </div>
@@ -210,31 +227,26 @@ export default async function HomePage({ params }: HomePageProps) {
                 <section
                   id="services"
                   aria-labelledby="services-heading"
-                  data-reveal
                   data-station="board"
-                  className="station-section"
+                  data-room-object="board"
+                  className="station-section room-object"
                 >
                   <h2 id="services-heading" className="station-heading">
-                    <SplitWords text={t('servicesHeading')} />
+                    <InkWords text={t('servicesHeading')} />
                   </h2>
-                  <div className="mt-8 sm:mt-10">
-                    <HomeServices
-                      services={homeServices}
-                      locale={locale}
-                      showPrice={s.showServicePrices}
-                    />
-                  </div>
-                  <p data-reveal-lead className="mt-5">
-                    <Link href="/services" className="station-link">
-                      {t('viewAllServices')}
-                    </Link>
-                  </p>
-
-                  {/* How we'll work: the dashboard's process steps (omitted when empty). */}
-                  <HomeProcessRow
+                  <ServiceBoard
+                    offers={homeServices.map((service) => ({
+                      id: service.id,
+                      title: service.title,
+                      summary: service.summary,
+                      idealFor: service.idealFor,
+                      deliverables: service.deliverables,
+                      time: service.timelineEstimate,
+                      price: visibleStartingPrice(service, s.showServicePrices),
+                    }))}
                     steps={processSteps}
-                    heading={tServices('processHeading')}
-                    locale={locale}
+                    allLabel={t('viewAllServices')}
+                    texts={t.raw('board') as BoardTexts}
                   />
                 </section>
               </div>
@@ -243,7 +255,7 @@ export default async function HomePage({ params }: HomePageProps) {
             <div className="station-group">
               {vista('frames')}
               {homeExperience.length > 0 ? (
-                <FramesExperience
+                <ExperienceFrames
                   entries={homeExperience}
                   heading={t('experienceHeading')}
                   fullStoryLabel={t('experienceFullStory')}
@@ -268,10 +280,10 @@ export default async function HomePage({ params }: HomePageProps) {
                 aria-labelledby="contact-heading"
                 data-reveal
                 data-station="door"
-                className="station-section station-finale"
+                className="station-section station-finale letter"
               >
                 <h2 id="contact-heading" className="finale-heading">
-                  <SplitWords text={t('contactHeading')} />
+                  <InkWords text={t('contactHeading')} />
                 </h2>
                 <p
                   data-reveal-lead
@@ -321,6 +333,7 @@ export default async function HomePage({ params }: HomePageProps) {
                 />
               </section>
             </div>
+          </div>
           </div>
           </div>
         </main>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>تجربة: الدخول من الشباك</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="track">
+  <div id="view">
+    <!-- the room -->
+    <div class="stage" id="room" aria-hidden="true"><div id="floorWorld" class="world"></div>
+        <div class="world" id="roomWorld"></div></div>
+    <div id="dawn" aria-hidden="true"></div>
+    <div id="glow" aria-hidden="true"></div>
+    <!-- the house wall outside -->
+    <div class="stage" id="out"><div class="world" id="outWorld"></div></div>
+    <canvas id="snow" aria-hidden="true"></canvas>
+    <p id="hint">انزل عشان تدخل</p>
+  </div>
+</div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs id="defs"></defs></svg>
+<script src="main.js"></script>
+</body>
+</html>

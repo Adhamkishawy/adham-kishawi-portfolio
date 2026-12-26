@@ -60,10 +60,11 @@ const { stubbed } = vi.hoisted(() => ({
 vi.mock('@/components/SiteHeader', () => stubbed('header'))
 vi.mock('@/components/SiteFooter', () => stubbed('footer'))
 vi.mock('@/components/studio/PageFinale', () => stubbed('finale'))
-vi.mock('@/components/ui/inkwell-scroll-comic', () => stubbed('comic'))
+vi.mock('@/components/about/BuildFilm', () => stubbed('film'))
+vi.mock('@/components/about/PageSpeed', () => stubbed('speed'))
+vi.mock('@/components/about/BookRow', () => stubbed('books'))
 vi.mock('@/components/contact/ContactForm', () => stubbed('form'))
 vi.mock('@/components/contact/ContactChannels', () => stubbed('channels'))
-vi.mock('@/components/portfolio/Bookshelf', () => stubbed('bookshelf'))
 vi.mock('@/components/portfolio/TimelineList', () => stubbed('timeline'))
 vi.mock('@/components/portfolio/SkillBadgeList', () => stubbed('skills'))
 vi.mock('@/components/portfolio/FaqSearch', () => stubbed('faqsearch'))
@@ -71,6 +72,7 @@ vi.mock('@/components/portfolio/EmptyCollectionNotice', () => stubbed('empty'))
 vi.mock('@/components/portfolio/ServiceCard', () => stubbed('service'))
 vi.mock('@/components/portfolio/ProcessList', () => stubbed('process'))
 vi.mock('@/components/portfolio/ProjectCard', () => stubbed('project'))
+vi.mock('@/components/portfolio/WorkOrbit', () => stubbed('orbit'))
 vi.mock('@/components/portfolio/WorkFilterBar', () => stubbed('filters'))
 vi.mock('@/components/portfolio/CaseStudyView', () => stubbed('case'))
 
@@ -153,7 +155,9 @@ describe('about', () => {
   it('omits every optional block when the dashboard is empty', async () => {
     const container = await show(about)
     expect(container.querySelectorAll('section')).toHaveLength(1)
-    expect(stubProps(container, 'comic')[0].captions).toHaveLength(6)
+    expect(container.querySelector('h1')!.textContent).toContain(MESSAGES.en.about.headline)
+    expect(container.querySelector('#studio-story #film-heading')).toBeTruthy()
+    expect(stubProps(container, 'film')[0].lines).toHaveLength(4)
   })
 
   const profile = {
@@ -172,7 +176,9 @@ describe('about', () => {
     for (const id of ['story', 'values', 'languages', 'experience', 'education', 'bookshelf'])
       expect(container.querySelector(`#${id}-heading`), id).toBeTruthy()
     expect(stubProps(container, 'timeline')).toHaveLength(2)
-    expect(stubProps(container, 'bookshelf')[0].isRtl).toBe(true)
+    expect(container.querySelector('#bookshelf a')!.getAttribute('href')).toBe('/#skills')
+    expect(stubProps(container, 'books')[0].books).toHaveLength(1)
+    expect(stubProps(container, 'speed')[0]).toMatchObject({ locale: 'ar', template: expect.stringContaining('{seconds}') })
   })
 
   it('skips empty profile blocks and an empty experience list', async () => {
@@ -182,8 +188,9 @@ describe('about', () => {
     expect(container.querySelector('#education-heading')).toBeTruthy()
     expect(container.querySelector('#experience-heading')).toBeNull()
     expect(container.querySelector('#story-heading')).toBeNull()
-    // No profile photo: the only images left are the intro's painted room (decorative).
-    expect(container.querySelector('img:not([data-page-vista] img)')).toBeNull()
+    // No profile photo: no empty frame, and what is left is painted decoration.
+    expect(container.querySelector('.framed')).toBeNull()
+    expect(Array.from(container.querySelectorAll('img')).every((img) => img.alt === '')).toBe(true)
   })
 })
 
@@ -253,7 +260,7 @@ describe('resume', () => {
     data.settings.mockResolvedValue({ ...settings, contact: {}, social: {} })
     data.origin.mockReturnValueOnce(undefined as never)
     const container = await show(resume)
-    expect(container.querySelector('h1')!.textContent).toBe('Adham')
+    expect(container.querySelector('h1 .sr-only')!.textContent).toBe('Adham')
     expect(container.querySelectorAll('li')).toHaveLength(0)
     expect(stubProps(container, 'empty')[0]).toMatchObject({ collection: 'resume', className: 'print-hidden' })
   })
@@ -310,6 +317,14 @@ describe('work', () => {
     data.projects.mockResolvedValue(projects)
     const cards = stubProps(await show(work), 'project')
     expect(cards.map((c) => c.eager)).toEqual([true, false, false, false])
+  })
+
+  it('opens on the ring of projects; a filter goes straight to its results', async () => {
+    data.projects.mockResolvedValue(projects)
+    expect(stubProps(await show(work), 'orbit')[0].items).toHaveLength(4)
+    expect(stubProps(await show(work, 'en', { skill: 'nextjs' }), 'orbit')).toHaveLength(0)
+    data.projects.mockResolvedValue(projects.slice(0, 2))
+    expect(stubProps(await show(work), 'orbit')).toHaveLength(0)
   })
 
   it('offers one reset when filters match nothing, and keeps them in the header path', async () => {

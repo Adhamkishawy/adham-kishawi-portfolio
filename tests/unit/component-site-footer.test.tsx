@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, within } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import SiteFooter from '@/components/SiteFooter'
@@ -12,7 +12,7 @@ vi.mock('@/i18n/navigation', async () => (await import('./helpers/render-intl'))
 afterEach(cleanup)
 
 describe('SiteFooter', () => {
-  it.each(['en', 'ar'] as const)('has contact icons, FAQ and privacy links (%s)', async (locale) => {
+  it.each(['en', 'ar'] as const)('has contact icons and the coffee line, and no page links (%s)', async (locale) => {
     const m = messages[locale]
     await renderServer(
       <SiteFooter
@@ -22,9 +22,8 @@ describe('SiteFooter', () => {
       { locale },
     )
     expect(screen.getByRole('link', { name: m.contact.email })).toBeTruthy()
-    const nav = screen.getByRole('navigation', { name: m.nav.footerLabel })
-    expect(within(nav).getByRole('link', { name: m.nav.faq }).getAttribute('href')).toBe('/faq')
-    expect(within(nav).getByRole('link', { name: m.nav.privacy }).getAttribute('href')).toBe('/privacy')
+    expect(screen.queryByRole('navigation')).toBeNull()
+    for (const link of screen.getAllByRole('link')) expect(link.getAttribute('href')).toMatch(/^(mailto:|https:)/)
     expect(screen.getByText(m.home.madeWithCoffee)).toBeTruthy()
   })
 })

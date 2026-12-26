@@ -13,6 +13,7 @@ import {
   validateRequiredOnPublish,
   validateSlug,
 } from '../fields/validators'
+import { projectPictureEndpoint } from '../endpoints/project-picture'
 import { makeRevalidateCollectionHooks } from '../hooks/revalidateContent'
 
 /**
@@ -47,6 +48,8 @@ export const Projects: CollectionConfig = {
   },
   // FR-019 (data-model.md §1.4): drop the `projects` tag after every save/delete.
   hooks: makeRevalidateCollectionHooks(['projects']),
+  // Picture uploads (specs/011-work-orbit US2): POST /api/projects/picture.
+  endpoints: [projectPictureEndpoint],
   fields: [
     // --- Identity & listing (data-model.md §2.3) ---
     {
@@ -391,7 +394,8 @@ export const Projects: CollectionConfig = {
           name: 'src',
           type: 'text',
           required: true,
-          label: { en: 'Source', ar: 'المصدر' },
+          label: { en: 'Picture', ar: 'الصورة' },
+          admin: { components: { Field: '/components/admin/PictureField#PictureField' } },
           validate: combineTextValidations(
             validateAssetRef,
             validateAltPairOnPublish({

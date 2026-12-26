@@ -115,8 +115,12 @@ test.describe('US1: contact form — happy path, validation, counters & prefill'
     await page.locator('main form').getByLabel(l === 'ar' ? 'الرسالة' : 'Message').fill('Now a valid message.')
     await page.locator('main form').getByLabel(l === 'ar' ? 'الاسم' : 'Name').fill('') // still one error left
     await waitForTurnstileToken(page)
-    await page.getByRole('button', { name: locale() === 'ar' ? 'أرسل الرسالة' : 'Send message' }).click()
-    await expect(alert.filter({ hasText: l === 'ar' ? 'اكتب اسمك' : 'Enter your name' })).toBeVisible({ timeout: 45_000 })
+    // The page scrolls to the first error; on a slow machine a click sent
+    // before it has painted there can land beside the button. Press again.
+    await expect(async () => {
+      await page.getByRole('button', { name: l === 'ar' ? 'أرسل الرسالة' : 'Send message' }).click()
+      await expect(alert.filter({ hasText: l === 'ar' ? 'اكتب اسمك' : 'Enter your name' })).toBeVisible({ timeout: 15_000 })
+    }).toPass({ timeout: 60_000 })
     await expect(page.locator('main form').getByLabel(l === 'ar' ? 'الرسالة' : 'Message')).toHaveValue('Now a valid message.')
   })
 

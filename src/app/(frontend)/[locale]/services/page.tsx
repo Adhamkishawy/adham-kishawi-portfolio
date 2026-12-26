@@ -11,6 +11,7 @@ import ProcessList from '@/components/portfolio/ProcessList'
 import ServiceCard from '@/components/portfolio/ServiceCard'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import PageFinale from '@/components/studio/PageFinale'
+import InkWords from '@/components/studio/InkWords'
 import PageIntro from '@/components/studio/PageIntro'
 import { routing } from '@/i18n/routing'
 import { selectServicesFaqEntries } from '@/lib/content/content-mappers'
@@ -103,7 +104,7 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
               <h2 id="offers-heading" className="sr-only">
                 {t('offersHeading')}
               </h2>
-              <ul className="rule-list">
+              <ul className="paper-stack">
                 {services.map((service) => (
                   <li key={service.id}>
                     <ServiceCard service={service} locale={locale} showPrice={s.showServicePrices} />
@@ -114,11 +115,13 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
           )}
 
           {steps.length > 0 ? (
-            <section aria-labelledby="process-heading" className="ledger">
-              <h2 id="process-heading" className="ledger-heading">
-                {t('processHeading')}
-              </h2>
-              <ProcessList steps={steps} locale={locale} />
+            <section aria-labelledby="process-heading" className="cork">
+              <div className="cork-inside">
+                <h2 id="process-heading" className="cork-heading">
+                  {t('processHeading')}
+                </h2>
+                <ProcessList steps={steps} locale={locale} />
+              </div>
             </section>
           ) : null}
 
@@ -126,7 +129,7 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
           {questions.length > 0 ? (
             <section aria-labelledby="services-faq-heading" className="ledger">
               <h2 id="services-faq-heading" className="ledger-heading">
-                {t('faqHeading')}
+                <InkWords text={t('faqHeading')} />
               </h2>
               <FaqList entries={questions} />
             </section>

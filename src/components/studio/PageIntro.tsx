@@ -3,6 +3,8 @@ import type { CSSProperties, ReactNode } from 'react'
 import { Vignette } from '@/components/studio/StationVista'
 import { LAMP_FOCAL, PAINTING, stationLook, type StationId } from '@/lib/studio-day'
 
+import PageTitle from './PageTitle'
+
 /** The room's stations in painting order, left to right (time of day follows it). */
 const ROOM: readonly StationId[] = ['monitor', 'shelf', 'board', 'frames', 'door']
 
@@ -72,7 +74,7 @@ export default function PageIntro({ station, kicker, title, lead, children }: Pa
             {kicker}
           </p>
         ) : null}
-        <h1 className="page-intro-title">{title}</h1>
+        <PageTitle title={title} />
         {lead ? <p className="page-intro-lead">{lead}</p> : null}
         {children}
       </div>

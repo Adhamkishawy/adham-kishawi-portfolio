@@ -8,16 +8,19 @@ import SiteHeader from '@/components/SiteHeader'
 import EmptyCollectionNotice from '@/components/portfolio/EmptyCollectionNotice'
 import ProjectCard from '@/components/portfolio/ProjectCard'
 import WorkFilterBar from '@/components/portfolio/WorkFilterBar'
+import WorkOrbit from '@/components/portfolio/WorkOrbit'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import PageIntro from '@/components/studio/PageIntro'
+import PageTitle from '@/components/studio/PageTitle'
 import { routing } from '@/i18n/routing'
-import { Link } from '@/i18n/navigation'
+import { Link, getPathname } from '@/i18n/navigation'
 import { getPublishedProjectsSafe } from '@/lib/content/projects'
 import { filterProjects } from '@/lib/content/projects-mapper'
 import { getPublishedSkillsSafe } from '@/lib/content/skills'
 import { buildPageMetadata } from '@/lib/metadata'
 import { getPublicSettingsSafe } from '@/lib/settings'
 import { buildWorkHref, parseWorkFilters } from '@/lib/work-filters'
+import { orbitProjects } from '@/lib/work-orbit'
 
 type WorkPageProps = {
   params: Promise<{ locale: string }>
@@ -75,6 +78,8 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
     getPublishedSkillsSafe(locale),
   ])
   const projects = filterProjects(allProjects, filters)
+  // The ring opens the page; a filtered list goes straight to its results.
+  const orbit = filters.category || filters.skill ? [] : orbitProjects(allProjects)
 
   return (
     <>
@@ -89,7 +94,26 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
       <RouteViewTransition>
         <main id="main" className="page-main">
         <div className="page-flow">
-          <PageIntro station="monitor" title={t('title')} lead={t('lead')} />
+          {orbit.length > 0 ? (
+            <WorkOrbit
+              isRtl={locale === 'ar'}
+              labels={{ next: t('orbit.next'), previous: t('orbit.previous'), demo: t('orbit.demo') }}
+              items={orbit.map((project) => ({
+                slug: project.slug,
+                href: getPathname({ locale, href: `/work/${project.slug}` }),
+                title: project.title,
+                cover: project.coverImage?.src,
+                category: t(`categories.${project.category}`),
+                year: project.year,
+                demo: project.slug.startsWith('demo-'),
+              }))}
+            >
+              <PageTitle title={t('title')} />
+              <p className="page-intro-lead">{t('lead')}</p>
+            </WorkOrbit>
+          ) : (
+            <PageIntro station="monitor" title={t('title')} lead={t('lead')} />
+          )}
 
           {allProjects.length === 0 ? (
             /* Zero published projects at all (US4, T063 / FR-021): the honest
@@ -120,7 +144,7 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
                   </Link>
                 </section>
               ) : (
-                <ul className="work-wall">
+                <ul className="work-prints">
                   {projects.map((project, index) => (
                     <li key={project.slug}>
                       <ProjectCard project={project} locale={locale} eager={index === 0} />

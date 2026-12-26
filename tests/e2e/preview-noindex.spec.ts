@@ -69,7 +69,7 @@ test.describe('unknown page on the Worker (FR-008)', () => {
     // The internal marker never leaks: the custom worker strips it.
     expect(response?.headers()['x-portfolio-not-found']).toBeUndefined()
     expect(response?.headers()['content-language']).toBe('en')
-    await expect(page.locator('main h1')).toHaveText('Page not found')
+    await expect(page.locator('main h1')).toHaveAccessibleName('Page not found')
     await expect(page.locator('main a')).toHaveAttribute('href', '/en')
   })
 
@@ -78,7 +78,7 @@ test.describe('unknown page on the Worker (FR-008)', () => {
 
     expect(response?.status()).toBe(404)
     expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow')
-    await expect(page.locator('main h1')).toHaveText('Page not found')
+    await expect(page.locator('main h1')).toHaveAccessibleName('Page not found')
   })
 
   test('/ar/work/nonexistent answers a real HTTP 404 with the localized page', async ({ page }) => {
@@ -86,6 +86,6 @@ test.describe('unknown page on the Worker (FR-008)', () => {
 
     expect(response?.status()).toBe(404)
     expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow')
-    await expect(page.locator('main h1')).toHaveText('الصفحة دي مش موجودة')
+    await expect(page.locator('main h1')).toHaveAccessibleName('الصفحة دي مش موجودة')
   })
 })
