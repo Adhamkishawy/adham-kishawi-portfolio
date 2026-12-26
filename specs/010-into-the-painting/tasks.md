@@ -34,4 +34,4 @@
 ## Phase 6: Polish
 
 - [ ] T017 Lighthouse on a production build (axe, parity and validation.md are done)
-- [ ] T018 Painted sash, snowy branch and empty bookcase when the image quota returns
+- [X] T018 Painted sash, snowy branch and empty bookcase when the image quota returns

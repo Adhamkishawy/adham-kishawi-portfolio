@@ -2,6 +2,7 @@
 Feature 010 "Into the painting": public/studio/scene/<name>.webp and a small <name>-sm.webp.
 Run from the repo root: python scripts/prepare-scene.py"""
 import os
+import sys
 import numpy as np
 from PIL import Image, ImageFilter, ImageDraw
 
@@ -34,6 +35,18 @@ def save(im, name, width=None, q=86):
     im.save(f'{OUT}{name}.webp', quality=q, method=6)
     im.resize((round(im.width * SMALL), round(im.height * SMALL)), Image.LANCZOS).save(f'{OUT}{name}-sm.webp', quality=q - 6, method=6)
     print(name, im.size, os.path.getsize(f'{OUT}{name}.webp') // 1024, 'KB')
+
+
+def branch():
+    """The snowy branch between the visitor and the house. Alone: python scripts/prepare-scene.py branch"""
+    im = key(Image.open(f'{ART}branch-snow.png'))
+    left, top, right, bottom = im.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox()
+    save(im.crop((0, top - 2, right + 2, bottom + 2)), 'branch', q=84)
+
+
+if sys.argv[1:] == ['branch']:
+    branch()
+    raise SystemExit
 
 
 def shadow(im, name):
@@ -206,6 +219,7 @@ print('DESK_SCREEN', [round(float(v), 4) for v in (x0 / d.shape[1], y0 / d.shape
 
 if os.path.exists(f'{ART}sash.png'):
     sash()
+branch()
 if os.path.exists(f'{ART}rug-top.png'):
     im = key(Image.open(f'{ART}rug-top.png'))
     save(im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()), 'rug', 1100)

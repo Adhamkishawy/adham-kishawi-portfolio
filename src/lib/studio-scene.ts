@@ -29,6 +29,13 @@ export const FLOOR_Y = 1546
 /** The house wall that holds the window the visitor comes in through. */
 export const STREET_Z = 2900
 export const ROOM_DEPTH = 2850
+/** The snowy branch in front of the house: the visitor passes it on the way to the window. */
+export const BRANCH = { z: STREET_Z + 1400, w: 385, h: 385 * (438 / 791) } as const
+
+/** It melts away just before the camera reaches it. */
+export function branchLevel(cameraZ: number): number {
+  return clamp01((cameraZ - BRANCH.z - 140) / 420)
+}
 
 export type Point3 = { x: number; y: number; z: number }
 

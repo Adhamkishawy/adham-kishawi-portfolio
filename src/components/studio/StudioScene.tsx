@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 
 import { HERO_FIGURE } from '@/lib/studio-day'
 import {
+  BRANCH,
   DESK_SCREEN,
   FIGURE_Z,
   FLOOR_Y,
@@ -216,6 +217,7 @@ export default function StudioScene() {
             <Plate name="house" res={0.79} x={HOUSE.left} y={HOUSE.top} w={HOUSE.w} h={HOUSE.h} z={STREET_Z} art="house" priority className="scene-house" />
             <Plate name="sash-left" x={windowLeft} y={windowTop} w={WINDOW_SIZE.w / 2} h={WINDOW_SIZE.h} z={STREET_Z + 6} art="sash" className="scene-sash scene-sash-left" />
             <Plate name="sash-right" x={WINDOW.x} y={windowTop} w={WINDOW_SIZE.w / 2} h={WINDOW_SIZE.h} z={STREET_Z + 6} art="sash" className="scene-sash scene-sash-right" />
+            <Plate name="branch" res={1.7} x={0} y={0} w={BRANCH.w} h={BRANCH.h} z={BRANCH.z} art="branch" className="scene-branch" />
           </div>
         </div>
         <canvas data-scene-snow className="scene-snow" />
