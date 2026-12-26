@@ -7,4 +7,4 @@
 - [X] T005 [US1] Ring in src/components/portfolio/WorkOrbit.tsx on the Work page
 - [X] T006 [US1] Browser tests in tests/e2e/us13-work-orbit.spec.ts
 - [X] T007 [US3] Production filter for demo projects in src/lib/content/projects.ts and `pnpm seed:dummy -- --projects`
-- [ ] T008 Checks in both languages, phone, night, reduced motion; validation.md
+- [X] T008 Checks in both languages, phone, night, reduced motion; validation.md

@@ -7,7 +7,7 @@
 - [X] T005 [US2] src/components/studio/ProjectMonitor.tsx with the liquid drag; tests
 - [X] T006 [US3] src/components/studio/ExperienceFrames.tsx; tests
 - [X] T007 [US4] Envelope and mailbox on the contact form; tests
-- [ ] T008 Checks in both languages, phone, night, reduced motion, no JavaScript; validation.md
+- [X] T008 Checks in both languages, phone, night, reduced motion, no JavaScript; validation.md
 - [X] T009 [US5] Objects on Services, case studies and About in src/components/portfolio/ and src/styles/globals.css
 
 ## Adham's feedback, 2026-12-26 (details in docs/rnd/07-handoff-2026-12-26.md)

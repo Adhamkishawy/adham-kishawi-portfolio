@@ -14,7 +14,7 @@
 - [X] T007 [US1] Camera, light, shadows, poses and snow in src/components/studio/studio-day-runtime.ts
 - [X] T008 [US1] Remove the flat hero, its hand-off and its styles (StudioHeroArt.tsx, StudioHeroLive.tsx, globals.css)
 - [X] T009 [US1] Update the Home specs in tests/e2e/ and tests/unit/
-- [ ] T010 [US1] Check both languages, phone, night, reduced motion, no JavaScript and frame rate in a real browser
+- [X] T010 [US1] Check both languages, phone, night, reduced motion, no JavaScript and frame rate in a real browser
 
 ## Phase 3: User Story 2 - His bookcase (P2)
 
@@ -33,5 +33,5 @@
 
 ## Phase 6: Polish
 
-- [ ] T017 Lighthouse, axe and parity gates; validation.md
+- [X] T017 Lighthouse, axe and parity gates; validation.md
 - [ ] T018 Painted sash, snowy branch and empty bookcase when the image quota returns
