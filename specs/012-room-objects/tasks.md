@@ -20,11 +20,11 @@
 
 ## Adham's second round, 2026-12-26 (screenshots at 1737 px)
 
-- [ ] T015 [US2] Leaving the computer: it must stand on the desk (stand, desk, chair), never float over the chair, in src/components/studio/studio-day-runtime.ts
-- [ ] T016 The street wall covers the view at every mouse position and window size, in src/lib/studio-scene.ts
-- [ ] T017 His shadow follows his pose, place and the light instead of one fixed drawing, in scripts/prepare-scene.py and studio-day-runtime.ts
-- [ ] T018 A cursor of its own over ink words, in src/styles/globals.css
-- [ ] T019 Remove the FAQ and Privacy pills from the footer; both pages stay reachable where they are needed
-- [ ] T020 Another icon beside Services in the header
-- [ ] T021 A better way to show one project in the list on Work
-- [ ] T022 About page redesigned
+- [X] T015 [US2] Leaving the computer: it must stand on the desk (stand, desk, chair), never float over the chair, in src/components/studio/studio-day-runtime.ts
+- [X] T016 The street wall covers the view at every mouse position and window size, in src/lib/studio-scene.ts
+- [X] T017 His shadow follows his pose, place and the light instead of one fixed drawing, in scripts/prepare-figures.py and studio-day-runtime.ts
+- [X] T018 A cursor of its own over ink words, in src/components/studio/ink-cursor.ts
+- [X] T019 Remove the FAQ and Privacy pills from the footer; both pages stay reachable where they are needed
+- [X] T020 Another icon beside Services in the header
+- [X] T021 A better way to show one project in the list on Work
+- [X] T022 About page redesigned

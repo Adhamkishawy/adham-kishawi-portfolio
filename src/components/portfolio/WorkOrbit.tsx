@@ -1,12 +1,13 @@
 'use client'
 
 import { ArrowLeft, ArrowRight } from 'lucide-react'
+import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 
-import { Link } from '@/i18n/navigation'
 import { orbitCruise, orbitFront, orbitPlace, orbitRest, orbitThrow, orbitTurnTo } from '@/lib/work-orbit'
 
-export type OrbitItem = { slug: string; title: string; cover?: string; category: string; year: string; demo: boolean }
+/** `href` is the full address with its language, made on the server. */
+export type OrbitItem = { slug: string; href: string; title: string; cover?: string; category: string; year: string; demo: boolean }
 
 interface WorkOrbitProps {
   items: OrbitItem[]
@@ -270,7 +271,7 @@ export default function WorkOrbit({ items, isRtl, labels, children }: WorkOrbitP
           {items.map((item, i) => (
             <li key={item.slug} data-orbit-card="" data-front={i === front ? '' : undefined} className="orbit-card" style={placeStyle(i, count, 0)}>
               <Link
-                href={`/work/${item.slug}`}
+                href={item.href}
                 draggable={false}
                 dir={isRtl ? 'rtl' : 'ltr'}
                 onFocus={() => {
@@ -309,7 +310,7 @@ export default function WorkOrbit({ items, isRtl, labels, children }: WorkOrbitP
           onBlur={() => watched(false)}
         >
           <span key={now.slug} className="orbit-name">
-            <Link href={`/work/${now.slug}`} className="orbit-title">
+            <Link href={now.href} className="orbit-title">
               {now.title}
             </Link>
             <span>

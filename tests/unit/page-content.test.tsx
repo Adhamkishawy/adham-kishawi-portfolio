@@ -60,7 +60,9 @@ const { stubbed } = vi.hoisted(() => ({
 vi.mock('@/components/SiteHeader', () => stubbed('header'))
 vi.mock('@/components/SiteFooter', () => stubbed('footer'))
 vi.mock('@/components/studio/PageFinale', () => stubbed('finale'))
-vi.mock('@/components/ui/inkwell-scroll-comic', () => stubbed('comic'))
+vi.mock('@/components/about/BuildFilm', () => stubbed('film'))
+vi.mock('@/components/about/PageSpeed', () => stubbed('speed'))
+vi.mock('@/components/about/BookRow', () => stubbed('books'))
 vi.mock('@/components/contact/ContactForm', () => stubbed('form'))
 vi.mock('@/components/contact/ContactChannels', () => stubbed('channels'))
 vi.mock('@/components/portfolio/TimelineList', () => stubbed('timeline'))
@@ -153,7 +155,9 @@ describe('about', () => {
   it('omits every optional block when the dashboard is empty', async () => {
     const container = await show(about)
     expect(container.querySelectorAll('section')).toHaveLength(1)
-    expect(stubProps(container, 'comic')[0].captions).toHaveLength(6)
+    expect(container.querySelector('h1')!.textContent).toContain(MESSAGES.en.about.headline)
+    expect(container.querySelector('#studio-story #film-heading')).toBeTruthy()
+    expect(stubProps(container, 'film')[0].lines).toHaveLength(4)
   })
 
   const profile = {
@@ -173,6 +177,8 @@ describe('about', () => {
       expect(container.querySelector(`#${id}-heading`), id).toBeTruthy()
     expect(stubProps(container, 'timeline')).toHaveLength(2)
     expect(container.querySelector('#bookshelf a')!.getAttribute('href')).toBe('/#skills')
+    expect(stubProps(container, 'books')[0].books).toHaveLength(1)
+    expect(stubProps(container, 'speed')[0]).toMatchObject({ locale: 'ar', template: expect.stringContaining('{seconds}') })
   })
 
   it('skips empty profile blocks and an empty experience list', async () => {
@@ -182,8 +188,9 @@ describe('about', () => {
     expect(container.querySelector('#education-heading')).toBeTruthy()
     expect(container.querySelector('#experience-heading')).toBeNull()
     expect(container.querySelector('#story-heading')).toBeNull()
-    // No profile photo: the only images left are the intro's painted room (decorative).
-    expect(container.querySelector('img:not([data-page-vista] img)')).toBeNull()
+    // No profile photo: no empty frame, and what is left is painted decoration.
+    expect(container.querySelector('.framed')).toBeNull()
+    expect(Array.from(container.querySelectorAll('img')).every((img) => img.alt === '')).toBe(true)
   })
 })
 

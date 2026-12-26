@@ -95,6 +95,7 @@ function page({ route = ROUTE } = {}) {
   return document.querySelector<HTMLElement>('[data-studio-stage-host]')!
 }
 
+const $$ = (s: string) => Array.from(document.querySelectorAll<HTMLElement>(s))
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!
 const stageView = () => $('[data-scene]')
 const pose = (id: string) => $(`[data-scene-room] [data-pose="${id}"]`)
@@ -349,6 +350,26 @@ describe('startStage', () => {
     expect($('[data-scene-room]').style.transform).not.toBe(before)
     expect($('[data-shadow="desk"]').style.transform).not.toBe(shadow)
     stop()
+  })
+
+  it('each pose throws its own shadow, laid on the floor and up the wall', async () => {
+    const stop = await stage(page(), ROUTE)
+    const poses = new Set($$('[data-cast-pose]').map((node) => node.dataset.castPose))
+    // Every station of the route, and the welcome.
+    expect(poses).toEqual(new Set(['desk', ...ROUTE]))
+    for (const pose of poses)
+      expect($$(`[data-cast-pose="${pose}"]`).map((node) => node.dataset.cast).sort()).toEqual(['floor', 'lamp', 'wall'])
+    go(2400)
+    // Only the shadow of the pose on show is seen, and it leans with the light.
+    const seen = new Set($$('[data-cast-pose]').filter((node) => node.dataset.shown !== '0').map((n) => n.dataset.castPose))
+    expect(seen.size).toBeGreaterThan(0)
+    expect(seen.size).toBeLessThan(poses.size)
+    const id = [...seen][0]
+    expect($(`[data-cast-pose="${id}"][data-cast="floor"] img`).style.transform).toContain('skewX')
+    expect($(`[data-cast-pose="${id}"][data-cast="wall"] img`).style.transform).toContain('translate3d')
+    expect($(`[data-cast-pose="${id}"] img`).getAttribute('src')).toBe(`/studio/scene/figure-${id}-shadow.webp`)
+    stop()
+    expect(new Set($$('[data-cast-pose]').map((node) => node.dataset.castPose)).size).toBe(1)
   })
 
   it("focus on the opening copy from further down brings the visitor back to it", async () => {

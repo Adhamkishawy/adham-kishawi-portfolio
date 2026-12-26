@@ -73,7 +73,7 @@ test.describe('navigation', () => {
       {
         link: 'header:visible nav a[href="/en/about"]:visible',
         url: '/en/about',
-        h1: 'About',
+        h1: 'I build the whole thing',
         inHeaderNav: true,
       },
       {
@@ -165,7 +165,7 @@ test.describe('About page', () => {
     await page.goto('/en/about', { timeout: 90_000 })
 
     // Seeded story (two paragraphs) and the profile-driven blocks.
-    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('About')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('I build the whole thing')
     await expect(page.locator('main:visible')).toContainText('E2E fixture story, first paragraph.')
     await expect(page.locator('main:visible')).toContainText('Second paragraph of the fixture story.')
     await expect(page.locator('main:visible')).toContainText('Clarity')
@@ -187,7 +187,7 @@ test.describe('About page', () => {
     await page.goto('/ar/about', { timeout: 90_000 })
 
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('عني')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('ببني الموقع من أوله لآخره')
     await expect(page.locator('main:visible')).toContainText('الوضوح')
     await expect(
       page.locator('[aria-labelledby="languages-heading"] li').filter({ hasText: 'العربية' }),

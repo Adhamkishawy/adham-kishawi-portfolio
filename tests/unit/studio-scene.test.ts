@@ -17,20 +17,25 @@ import {
   LENS,
   ROOM_OBJECTS,
   STREET_Z,
+  SWING,
   WELCOME_X,
   WINDOW,
   WINDOW_SIZE,
   betweenCameras,
+  chairLevel,
   dawnLevel,
   entryCamera,
   figurePlate,
+  figureShadow,
   figureX,
+  lampShadow,
   objectCamera,
   objectShift,
   project,
   sashOpening,
   sceneCameraAt,
   stationCamera,
+  sunShadow,
   wallTransform,
   welcomeCamera,
   type Point3,
@@ -231,5 +236,65 @@ describe('objects that carry content', () => {
     expect(board.x - board.w / 2).toBeGreaterThan(bookcase.x + bookcase.w / 2)
     expect(frames.x - frames.w / 2).toBeGreaterThan(board.x + board.w / 2)
     expect(frames.x + frames.w / 2).toBeLessThan(2430)
+  })
+})
+
+describe('his shadow', () => {
+  it('the sun crosses over: one side in the morning, the other at the end, shortest at noon', () => {
+    expect(sunShadow(0).lean).toBeGreaterThan(0.3)
+    expect(sunShadow(1).lean).toBeLessThan(-0.3)
+    expect(sunShadow(0.5).drop).toBeGreaterThan(sunShadow(0).drop)
+    expect(sunShadow(0.5).drop).toBeGreaterThan(sunShadow(1).drop)
+  })
+
+  it('always falls downwards, wherever the pointer pushes the light', () => {
+    for (const day of [0, 0.25, 0.5, 0.8, 0.9, 1])
+      for (const pointer of [-1, 0, 1]) {
+        const { lean, drop } = sunShadow(day, pointer)
+        expect(drop).toBeGreaterThan(0.2)
+        expect(Math.abs(lean)).toBeLessThan(0.65)
+      }
+    expect(sunShadow(0.2, 1).lean).toBeLessThan(sunShadow(0.2, -1).lean)
+  })
+
+  it('the lamp throws it away from the desk, longer with distance and never absurd', () => {
+    const near = lampShadow(1900)
+    const far = lampShadow(4200)
+    expect(far.length).toBeGreaterThan(near.length)
+    for (const x of [0, 900, 1900, 3000, 9000]) {
+      expect(lampShadow(x).length).toBeGreaterThanOrEqual(0.9)
+      expect(lampShadow(x).length).toBeLessThanOrEqual(1.7)
+    }
+  })
+
+  it.each(['desk', ...STATION_IDS] as StationId[])('%s: its own outline is wider and shorter than the pose, cut at the soles', (id) => {
+    const pose = figurePlate(id)
+    const shadow = figureShadow(id)
+    expect(shadow.w).toBeGreaterThan(pose.w)
+    expect(shadow.h).toBeGreaterThan(pose.h)
+    expect(shadow.h).toBeLessThan(pose.h * 1.1)
+  })
+})
+
+describe('what must never show', () => {
+  it('the chair is gone before the camera reaches it, and whole from the room', () => {
+    expect(chairLevel(FURNITURE.chair.z + 100)).toBe(0)
+    expect(chairLevel(2200)).toBe(1)
+    expect(chairLevel(FURNITURE.chair.z + 630)).toBeCloseTo(0.5, 6)
+  })
+
+  it('the street wall covers the opening view at every size and pointer position', () => {
+    // `--cam-x` / `--cam-z` of `.studio-stage-view` in globals.css.
+    const eyes = (fw: number) => (fw < 1024 ? [{ x: 1620, z: 7200 }] : [1190, 2050].map((x) => ({ x, z: 5200 })))
+    for (const [fw, fh] of [...VIEWS, [1024, 768], [1366, 768], [1737, 876]] as const) {
+      const lens = lensOf(fw, fh)
+      for (const { x, z } of eyes(fw))
+        for (const swing of [-1, 1]) {
+          const eye = { x: x + swing * SWING.x, y: 1010, z }
+          const edge = (at: number) => project({ x: at, y: 1010, z: STREET_Z }, eye, lens).x
+          expect(edge(HOUSE.left), `${fw} at ${x}: left`).toBeLessThanOrEqual(-fw / 2)
+          expect(edge(HOUSE.left + HOUSE.w), `${fw} at ${x}: right`).toBeGreaterThanOrEqual(fw / 2)
+        }
+    }
   })
 })

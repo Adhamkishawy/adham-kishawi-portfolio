@@ -78,6 +78,9 @@ export const HOUSE = {
 // Adham
 // ---------------------------------------------------------------------------
 
+/** The pointer swings the camera this far (world units), so near things pass in front of far ones. */
+export const SWING = { x: 95, y: 42 } as const
+
 /** How far in front of the wall he stands. */
 export const FIGURE_Z = 560
 /** World units per pixel of a pose picture (every pose is painted at one body scale). */

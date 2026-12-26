@@ -254,7 +254,7 @@
   },
   "about": {
     "title": "About",
-    "lead": "Who I am, how I work, and the long way from blank sketchbook pages to production software.",
+    "headline": "I build the whole thing",
     "description": "About Adham Kishawi — the story, the values, the languages, the experience and the education.",
     "storyHeading": "My story",
     "valuesHeading": "My values",
@@ -266,23 +266,16 @@
       "subtitle": "I read a lot, mostly Arabic fiction, and Ahmed Khaled Tawfik above all. These are some of the books on my shelf.",
       "link": "Open the bookcase in the studio"
     },
-    "comic": {
-      "sectionHeading": "How a build unfolds",
-      "chapterPrefix": "Ch.",
-      "scrollHint": "Scroll inside to read",
-      "ctaLabel": "Start a project",
-      "outroTitle": "Ready for the next build.",
-      "outroSubtitle": "Bilingual craft, clear structure, fast pages.",
-      "panelOneAlt": "Morning studio desk with an open blank sketchbook and wireframe layouts",
-      "panelTwoAlt": "Portrait of Adham Kishawi seated at his studio desk",
-      "panelThreeAlt": "Late-night studio desk under a warm lamp with a finished bilingual interface",
-      "cap1": "Chapter I. Every project begins quietly: an empty desk, fresh paper, and real questions.",
-      "cap2": "I map the layout structure on paper before writing a single component.",
-      "cap3": "From there, everything connects around people and real bilingual reading flow.",
-      "cap4": "I'm Adham Kishawi — a full-stack developer building fast Arabic and English apps.",
-      "cap5": "One clean commit at a time, often late when the studio is quiet.",
-      "cap6": "Until the interface feels effortless on the first tap."
-    }
+    "film": {
+      "heading": "From a page in my notebook to a working site",
+      "line1": "It starts on paper: the pages, the words, and who needs what.",
+      "line2": "Then a rough version stands up, so you can click through it early.",
+      "line3": "Then I write it: the database, the API and every screen, in Arabic and English.",
+      "line4": "It is done when it opens fast, reads right both ways, and you can edit it yourself.",
+      "cta": "Start a project"
+    },
+    "speed": "This page opened in '{'seconds'}' seconds on your screen.",
+    "resumeLink": "Open the full resume"
   },
   "services": {
     "title": "Services",

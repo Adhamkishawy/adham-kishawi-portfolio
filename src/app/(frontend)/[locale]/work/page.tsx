@@ -13,7 +13,7 @@ import RouteViewTransition from '@/components/studio/RouteViewTransition'
 import PageIntro from '@/components/studio/PageIntro'
 import PageTitle from '@/components/studio/PageTitle'
 import { routing } from '@/i18n/routing'
-import { Link } from '@/i18n/navigation'
+import { Link, getPathname } from '@/i18n/navigation'
 import { getPublishedProjectsSafe } from '@/lib/content/projects'
 import { filterProjects } from '@/lib/content/projects-mapper'
 import { getPublishedSkillsSafe } from '@/lib/content/skills'
@@ -100,6 +100,7 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
               labels={{ next: t('orbit.next'), previous: t('orbit.previous'), demo: t('orbit.demo') }}
               items={orbit.map((project) => ({
                 slug: project.slug,
+                href: getPathname({ locale, href: `/work/${project.slug}` }),
                 title: project.title,
                 cover: project.coverImage?.src,
                 category: t(`categories.${project.category}`),
@@ -143,7 +144,7 @@ export default async function WorkPage({ params, searchParams }: WorkPageProps) 
                   </Link>
                 </section>
               ) : (
-                <ul className="work-wall">
+                <ul className="work-prints">
                   {projects.map((project, index) => (
                     <li key={project.slug}>
                       <ProjectCard project={project} locale={locale} eager={index === 0} />

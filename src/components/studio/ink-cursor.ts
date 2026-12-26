@@ -36,7 +36,7 @@ export function startInkCursor(): () => void {
     drop.setAttribute('aria-hidden', 'true')
     return drop
   })
-  document.body.append(...drops, pen)
+  for (const node of [...drops, pen]) document.body.appendChild(node)
 
   let on = false
   let x = 0

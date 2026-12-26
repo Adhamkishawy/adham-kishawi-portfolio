@@ -41,6 +41,7 @@ import {
   LENS,
   ROOM_OBJECTS,
   STREET_Z,
+  SWING,
   WINDOW,
   betweenCameras,
   chairLevel,
@@ -128,8 +129,6 @@ function el<K extends keyof HTMLElementTagNameMap>(
 const FIGURE_SHOWN_THRESHOLD = 0.08
 /** Station progress from which the monitor shows the projects. */
 const SCREEN_ON = 0.9
-/** The pointer swings the camera this far (world units), so near things pass in front of far ones. */
-const SWING = { x: 95, y: 42 }
 const FLAKES = 240
 /** The night picture is 6400 units wide (globals.css): its centre never leaves the view by more than this. */
 const LIGHT_REACH = 1300

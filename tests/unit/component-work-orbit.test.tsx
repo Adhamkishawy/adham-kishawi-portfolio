@@ -7,10 +7,9 @@ import WorkOrbit from '@/components/portfolio/WorkOrbit'
 
 import { installBrowserFakes } from './helpers/studio-dom'
 
-vi.mock('@/i18n/navigation', async () => (await import('./helpers/render-pages')).navigationMock())
-
 const items = ['One', 'Two', 'Three', 'Four'].map((title, i) => ({
   slug: title.toLowerCase(),
+  href: `/en/work/${title.toLowerCase()}`,
   title,
   cover: i === 1 ? undefined : `/work/${i}.webp`,
   category: 'Client work',
@@ -49,7 +48,7 @@ describe('WorkOrbit', () => {
     const host = document.createElement('div')
     host.innerHTML = renderToStaticMarkup(ring())
     const links = Array.from(host.querySelectorAll('[data-orbit-card] a'))
-    expect(links.map((a) => [a.getAttribute('href'), a.textContent])).toEqual(items.map((i) => [`/work/${i.slug}`, i.title]))
+    expect(links.map((a) => [a.getAttribute('href'), a.textContent])).toEqual(items.map((i) => [i.href, i.title]))
     expect(host.querySelector('[data-front] a')!.textContent).toBe('One')
     expect(host.querySelector('.orbit-adham')!.getAttribute('aria-hidden')).toBe('true')
     expect(host.querySelector('.orbit-stage')!.getAttribute('dir')).toBe('ltr')
