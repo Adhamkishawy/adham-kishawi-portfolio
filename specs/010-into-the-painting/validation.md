@@ -14,7 +14,21 @@ Local measurements on 2026-12-26 with the scripts in `scripts/local-checks/`, de
 | SC-002 (axe) | `tests/e2e/us14-room-objects.spec.ts`, day and night, English; both languages in the site-wide axe suite |
 | SC-003 (no sideways overflow) | `widths.cjs`: none on 7 pages, 11 widths from 320 to 1920 px, both languages |
 
-**Not measured:** loading speed (LCP) and response time (INP) on a production build. On the development
-server the largest picture appeared after 1.1 s (phone size) to 1.7 s (desktop), which is only a hint.
+## Loading speed
+
+Lighthouse on the production build served by the local Worker on GitHub (run 51964668598, commit
+`f96a9bf`), phone, slow network, processor slowed four times, middle of three runs. Budgets: largest
+picture 2500 ms, blocking time 200 ms, layout shift 0.1. All six pages pass.
+
+| Page | Score before | Score now | Largest picture | Blocking time | Layout shift |
+|---|---|---|---|---|---|
+| Home, English | 88 | 97 | 1611 ms | 155 ms | 0 |
+| Home, Arabic | 74 | 99 | 1611 ms | 69 ms | 0 |
+| Work | 82 | 100 | 1698 ms | 44 ms | 0 |
+| About | 99 | 100 | 1233 ms | 45 ms | 0 |
+| Services | 90 | 98 | 2288 ms | 35 ms | 0 |
+| Contact | 88 | 98 | 2207 ms | 37 ms | 0 |
+
+Response time to a real visitor's taps (INP) can only be measured on the live site.
 
 **Not done:** the four pencil drawings (T016), the snowy branch (part of T018).

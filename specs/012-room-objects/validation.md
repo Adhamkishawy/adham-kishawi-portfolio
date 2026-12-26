@@ -15,5 +15,5 @@
 | 1280 × 720 | 581 / 616 | 593 / 616 | 386 / 616 |
 | 390 × 844 | 627 / 740 | scrolls (one note per row) | 609 / 740 |
 
-**Not checked:** the letter falling into the mailbox was seen as an animation and in a unit test, not
-after a real sent message.
+The letter falling into the mailbox was watched after real messages sent on this machine (Arabic on a
+desktop window, English on a phone), 2026-12-26.
