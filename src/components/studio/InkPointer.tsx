@@ -101,12 +101,12 @@ function inkHeadings(timers: number[]): () => void {
   }
 
   // Seen, but the camera is still on its way to the object it is written on.
-  const arriving = new Map<Element, HTMLElement>()
-  const arrivals = new MutationObserver((changes) => {
-    for (const { target } of changes) {
-      const heading = arriving.get(target as Element)
-      if (!heading || 'away' in (target as HTMLElement).dataset) continue
-      arriving.delete(target as Element)
+  // One object can carry several headings (the services board has two).
+  const arriving = new Set<HTMLElement>()
+  const arrivals = new MutationObserver(() => {
+    for (const heading of arriving) {
+      if (heading.closest('[data-away]')) continue
+      arriving.delete(heading)
       soak(heading)
     }
   })
@@ -119,7 +119,7 @@ function inkHeadings(timers: number[]): () => void {
         const object = heading.closest<HTMLElement>('[data-away]')
         if (!object) soak(heading)
         else {
-          arriving.set(object, heading)
+          arriving.add(heading)
           arrivals.observe(object, { attributes: true, attributeFilter: ['data-away'] })
         }
       }

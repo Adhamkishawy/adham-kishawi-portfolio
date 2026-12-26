@@ -31,6 +31,7 @@ import {
   pickFloorActivity,
   pickPageActivity,
   poseForActivity,
+  readCompanionCalled,
   readCompanionHidden,
   rectsOverlap,
   resolveRouteHint,
@@ -50,10 +51,9 @@ import {
   type RectLike,
 } from '@/lib/companion-dock'
 import {
-  COMPANION_ASIDE_ATTR,
+  COMPANION_OUT_ATTR,
   COMPANION_ROOMY_WIDTH,
   coversPageContent,
-  subscribeCompanionCall,
 } from '@/lib/companion-words'
 import {
   computeAliveIdle,
@@ -370,13 +370,14 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   const [focusAvoid, setFocusAvoid] = useState(false)
   const [dialogAnchor, setDialogAnchor] = useState<{ left: number; bottom: number } | null>(null)
   const [menuPos, setMenuPos] = useState<{ left: number; top: number } | null>(null)
+  /** The visitor asked for him with the corner button: nothing sends him away then. */
+  const [called, setCalled] = useState(readCompanionCalled)
   /** True while the big painted Adham (005/006) is on screen: the small one steps away. */
-  const [awayForBigFigure, setAwayForBigFigure] = useState(bigFigureVisibleNow)
+  const [bigFigure, setBigFigure] = useState(bigFigureVisibleNow)
+  const awayForBigFigure = bigFigure && !called
   /** True while he would stand on the page's words (narrow windows, companion-words.ts). */
   const [aside, setAside] = useState(false)
-  const away = awayForBigFigure || aside
-  /** Scroll position at which the visitor called him over, or null. */
-  const calledAtRef = useRef<number | null>(null)
+  const away = awayForBigFigure || (aside && !called)
 
   const actorElRef = useRef<HTMLDivElement>(null)
   const spriteBoxRef = useRef<HTMLSpanElement>(null)
@@ -739,6 +740,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   useEffect(() => {
     if (!actor) return
     return subscribeCompanionHidden((hidden) => {
+      setCalled(!hidden)
       actor.send({ type: hidden ? 'HIDE' : 'SHOW' })
       if (!hidden) {
         window.requestAnimationFrame(() => placeAtDefaultCorner())
@@ -838,7 +840,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     if (seqId) warpCanvasRef.current?.ensureActionLoaded(seqId)
   }, [useWarpCanvas, activity, away])
 
-  // Decisions §3: never on screen together with the big painted figure. Watch
+  // Decisions §3: he leaves the screen to the big painted figure, unless called. Watch
   // every `[data-figure]` on the current page; the header toggle stays usable.
   // Two sources: in-flow figures (hero, still vignettes) via IntersectionObserver,
   // and the fixed studio stage, which publishes `data-studio-figure` on <html>.
@@ -851,8 +853,8 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     const sync = () => {
       const away = isBigFigureInView(visibility, stageFigureShownNow())
       window.clearTimeout(returnTimer)
-      if (away) setAwayForBigFigure(true)
-      else returnTimer = window.setTimeout(() => setAwayForBigFigure(false), BIG_FIGURE_RETURN_DELAY_MS)
+      if (away) setBigFigure(true)
+      else returnTimer = window.setTimeout(() => setBigFigure(false), BIG_FIGURE_RETURN_DELAY_MS)
     }
     // A figure only counts once it is properly on screen (15% in from the
     // top/bottom edges): a sliver peeking in no longer sends him away.
@@ -1907,6 +1909,8 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         active === document.body ||
         !host ||
         host.contains(active) ||
+        // His own corner button never fades him: pressing it is how he is called.
+        active.closest('[data-companion-toggle]') ||
         menuRef.current?.contains(active)
       ) {
         setFocusAvoid(false)
@@ -1934,32 +1938,27 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   // aside while something readable or pressable is under him, and is back once
   // his spot is clear. An open tour or menu, or a drag, is the visitor's choice.
   useEffect(() => {
-    const root = document.documentElement
     let timer = 0
-    const settle = (next: boolean) => {
-      setAside(next)
-      root.dataset[COMPANION_ASIDE_ATTR] = next ? 'true' : 'false'
-    }
     const check = () => {
       window.clearTimeout(timer)
       const host = livingDesktop ? spriteBoxRef.current : triggerRef.current
       if (
         !host ||
         hiddenByVisitor ||
+        called ||
         awayForBigFigure ||
         window.innerWidth >= COMPANION_ROOMY_WIDTH
       ) {
-        return settle(false)
+        return setAside(false)
       }
       const busy =
         dialog !== 'closed' ||
         Boolean(menuPos) ||
         Boolean(dragRef.current) ||
-        calledAtRef.current !== null ||
         host.contains(document.activeElement) ||
         triggerRef.current?.contains(document.activeElement)
       const over = !busy && coversPageContent(host.getBoundingClientRect())
-      settle(over)
+      setAside(over)
       // While he is out, he walks and the page can change under him: look
       // again. Aside, he waits for the page to move.
       if (!over) timer = window.setTimeout(check, WORDS_RECHECK_MS)
@@ -1968,31 +1967,15 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       window.clearTimeout(timer)
       timer = window.setTimeout(check, WORDS_SETTLE_MS)
     }
-    const onScroll = () => {
-      const calledAt = calledAtRef.current
-      if (calledAt !== null && Math.abs(window.scrollY - calledAt) > 40) calledAtRef.current = null
-      later()
-    }
-    const onCall = () => {
-      calledAtRef.current = window.scrollY
-      check()
-    }
     check()
-    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('scroll', later, { passive: true })
     window.addEventListener('resize', later, { passive: true })
-    const unsubscribeCall = subscribeCompanionCall(onCall)
-    const unsubscribeShow = subscribeCompanionHidden((hidden) => {
-      if (!hidden) onCall()
-    })
     return () => {
       window.clearTimeout(timer)
-      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('scroll', later)
       window.removeEventListener('resize', later)
-      unsubscribeCall()
-      unsubscribeShow()
-      delete root.dataset[COMPANION_ASIDE_ATTR]
     }
-  }, [actor, livingDesktop, dialog, menuPos, hiddenByVisitor, awayForBigFigure, pathname])
+  }, [actor, livingDesktop, dialog, menuPos, hiddenByVisitor, called, awayForBigFigure, pathname])
 
   // 008: sound cues. With sound on from an earlier visit, nothing is created
   // until the first click or key press on the page (no autoplay).
@@ -2096,6 +2079,15 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   }, [actor, dialog])
 
   const dockVisible = shouldShowCompanionDock({ hiddenByVisitor, isPrint })
+
+  // The corner button turns around what is really on screen.
+  const out = Boolean(actor) && dockVisible && !away
+  useEffect(() => {
+    const root = document.documentElement
+    root.dataset[COMPANION_OUT_ATTR] = String(out)
+    return () => void delete root.dataset[COMPANION_OUT_ATTR]
+  }, [out])
+
   if (!dockVisible) return null
 
   const routeHint = resolveRouteHint(pathname, tour.routeHints)

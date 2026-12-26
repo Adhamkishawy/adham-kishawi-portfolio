@@ -28,3 +28,11 @@ Clause). Liquid Drag is the reference for changing projects on the monitor.
 
 **Open:** dashboard picture uploads are still off (00-decisions §4, hosting). Adham must be able to add
 project pictures himself, so this needs a free storage answer before the projects work.
+
+## Amendment, 2026-12-26: the corner button decides
+
+Adham: the button must show and hide the small companion at any moment, with the big figure on screen or without it.
+
+- Never pressed: he still steps away for the big figure and for the page's words, as before.
+- Pressed while he is not there: he comes and stays everywhere, on every page, until the next press.
+- Pressed while he is there: he goes and stays away.
