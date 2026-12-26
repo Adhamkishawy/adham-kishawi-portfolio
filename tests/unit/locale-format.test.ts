@@ -5,6 +5,7 @@ import {
   formatCairoTime,
   formatLocaleCount,
   intlLocaleTag,
+  latinDigits,
   msUntilNextMinute,
 } from '@/lib/locale-format'
 
@@ -12,18 +13,24 @@ import {
 const plain = (text: string) => text.replace(/[  ]/g, ' ')
 
 describe('intlLocaleTag', () => {
-  it('maps the site locales to Intl tags (Egyptian Arabic for Arabic-Indic digits)', () => {
+  it('maps the site locales to Intl tags (Egyptian Arabic, written with Latin digits)', () => {
     expect(intlLocaleTag('en')).toBe('en-US')
-    expect(intlLocaleTag('ar')).toBe('ar-EG')
+    expect(intlLocaleTag('ar')).toBe('ar-EG-u-nu-latn')
   })
 })
 
 describe('formatLocaleCount', () => {
-  it('formats counts in the locale numerals', () => {
+  it('formats counts in one kind of digit', () => {
     expect(formatLocaleCount(3, 'en')).toBe('3')
-    expect(formatLocaleCount(3, 'ar')).toBe('٣')
-    expect(formatLocaleCount(12, 'ar')).toBe('١٢')
+    expect(formatLocaleCount(3, 'ar')).toBe('3')
+    expect(formatLocaleCount(12, 'ar')).toBe('12')
     expect(formatLocaleCount(0, 'en')).toBe('0')
+  })
+})
+
+describe('latinDigits', () => {
+  it('writes dashboard text in the page\'s digits and leaves the words', () => {
+    expect(latinDigits('بردّ خلال ٢٤ ساعة، من ٣ لـ 6')).toBe('بردّ خلال 24 ساعة، من 3 لـ 6')
   })
 })
 
@@ -38,11 +45,11 @@ describe('formatCairoTime (Africa/Cairo)', () => {
     expect(plain(formatCairoTime(new Date('2026-12-17T12:05:00Z'), 'en'))).toBe('2:05 PM')
   })
 
-  it('renders Arabic-Indic digits and the Arabic day period in Arabic', () => {
+  it('renders the same digits and the Arabic day period in Arabic', () => {
     const ar = plain(formatCairoTime(winter, 'ar'))
-    expect(ar).toContain('٢:١٤')
+    expect(ar).toContain('2:14')
     expect(ar).toContain('ص')
-    expect(ar).not.toMatch(/[0-9]/)
+    expect(ar).not.toMatch(/[٠-٩]/)
   })
 
   it('follows the Cairo time zone, including summer time', () => {

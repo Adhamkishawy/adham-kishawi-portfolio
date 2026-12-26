@@ -810,7 +810,8 @@ function turnCast({ on, img, x }: Cast, sun: ShadowLight, lamp: number, night: n
     style.transform = `rotate(${angle.toFixed(2)}deg) scale(0.62,${length.toFixed(3)})`
     return
   }
-  style.opacity = (0.4 * (1 - 0.72 * Math.max(night, lamp))).toFixed(3)
+  // One light at a time: the lamp lit, the sun's shadow is gone from the wall.
+  style.opacity = (0.4 * (1 - 0.72 * night) * (1 - lamp)).toFixed(3)
   style.transform =
     on === 'floor'
       ? `skewX(${((-Math.atan(sun.lean) * 180) / Math.PI).toFixed(2)}deg) scaleY(${(1 / sun.drop).toFixed(3)})`

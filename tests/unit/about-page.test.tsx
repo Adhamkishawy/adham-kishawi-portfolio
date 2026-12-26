@@ -304,7 +304,7 @@ describe('PageSpeed', () => {
     expect(screen.getByText('Opened in 0.8 s')).toBeTruthy()
     rerender(<PageSpeed template="فتحت في {seconds} ث" locale="ar" />)
     arrive(812)
-    expect(document.querySelector('.creed-proof')!.textContent).toMatch(/٠٫٨/)
+    expect(document.querySelector('.creed-proof')!.textContent).toMatch(/0\.8/)
   })
 
   it('says nothing after a link from another page', () => {

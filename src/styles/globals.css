@@ -2041,11 +2041,9 @@
     left: calc(var(--figure) * 0.7); /* logical-css-ignore: the room is physical, never mirrored */
     inline-size: max-content;
     max-inline-size: 15rem;
-    padding: 0.7rem 1rem 0.8rem;
-    border: 1.5px solid #2a1a10;
-    border-radius: 0.15rem;
-    background: #fffdf7;
-    box-shadow: 0.2rem 0.45rem 0.6rem -0.25rem rgb(42 26 16 / 0.5);
+    padding: 0.85rem 1.2rem 1rem;
+    background: url('/studio/near/note-torn.webp') 0 0 / 100% 100% no-repeat;
+    box-shadow: 0 0.6rem 0.6rem -0.4rem rgb(42 26 16 / 0.55);
     color: #3d332b;
     font-size: 0.875rem;
     line-height: 1.5;
@@ -2176,11 +2174,9 @@
 
   .hung-card {
     max-inline-size: 21rem;
-    padding: 0.85rem 1.1rem 0.95rem;
-    border: 1.5px solid #2a1a10;
-    border-radius: 0.15rem;
-    background: #fffdf7;
-    box-shadow: 0.2rem 0.45rem 0.6rem -0.25rem rgb(42 26 16 / 0.5);
+    padding: 1rem 1.3rem 1.15rem;
+    background: url('/studio/near/note-torn.webp') 0 0 / 100% 100% no-repeat;
+    box-shadow: 0 0.6rem 0.6rem -0.4rem rgb(42 26 16 / 0.55);
     color: #2b221b;
     font-size: 1.125rem;
     line-height: 1.5;
@@ -4686,7 +4682,7 @@
   }
 
   /* A short window: the whole board still fits in it. */
-  @media (min-width: 1024px) and (max-height: 849px) {
+  @media (min-width: 1024px) and (max-height: 939px) {
     .cork {
       --rail: 1.6rem;
     }
@@ -4777,6 +4773,11 @@
     background-image: url('/studio/near/note-torn.webp');
   }
 
+  /* Torn along the foot: its last line stands clear of the ragged edge. */
+  .cork-notes > li:nth-child(even) .note {
+    padding-block-end: 1.75rem;
+  }
+
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     /* It swings a little on its pin. */
     .note:hover {
@@ -4814,8 +4815,9 @@
     gap: 0.15rem;
     margin-block-start: auto;
     padding-block-start: 0.4rem;
-    color: #5d5045;
+    color: #51453b;
     font-size: 0.95rem;
+    text-wrap: balance;
   }
 
   .note-open {
@@ -5111,22 +5113,28 @@
   .glass-foot {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
+    align-items: center;
+    gap: 0.5rem 1rem;
     font-size: 0.95rem;
   }
 
+  /* The one thing to press here. */
   .glass-foot > :first-child {
-    color: #24409a;
+    padding: 0.5rem 1.15rem 0.55rem;
+    border-radius: 999px;
+    background: #24409a;
+    color: #fff;
     font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 0.3em;
+    transition: background-color 160ms ease;
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .glass article:hover h3 a,
-    .glass article:hover .glass-foot > :first-child {
+    .glass article:hover h3 a {
       color: #15286b;
-      text-decoration-thickness: 2px;
+    }
+
+    .glass article:hover .glass-foot > :first-child {
+      background: #15286b;
     }
   }
 
@@ -5801,11 +5809,13 @@
   .paper {
     --lean: -0.35deg;
     position: relative;
-    padding: clamp(1.9rem, 4vw, 3.25rem) clamp(1.35rem, 4vw, 3.25rem);
-    border: 2px solid #2a1a10;
-    border-radius: 0.2rem 0.4rem 0.25rem 0.5rem;
-    background: linear-gradient(168deg, #fffdf7, #f7efdd);
-    box-shadow: 0 1.5rem 1.8rem -1.3rem rgb(42 26 16 / 0.55);
+    --rim: 1.35rem;
+    padding: calc(clamp(1.9rem, 4vw, 3.25rem) - var(--rim)) calc(clamp(1.6rem, 4vw, 3.25rem) - var(--rim));
+    /* The board's torn watercolour paper, its edges kept whole at any size. */
+    border: var(--rim) solid transparent;
+    border-image: url('/studio/near/note-torn.webp') 40 fill / 1 / 0 stretch;
+    background: none;
+    box-shadow: 0 1.5rem 1.8rem -1.3rem rgb(42 26 16 / 0.6);
     rotate: var(--lean);
     /* A physical sheet: dark ink in both moods. */
     --ink: #221a14;
@@ -5821,7 +5831,7 @@
   .paper::before {
     content: '';
     position: absolute;
-    inset-block-start: -0.55rem;
+    inset-block-start: calc(-0.55rem - var(--rim));
     inset-inline-start: calc(50% - 0.6rem);
     inline-size: 1.2rem;
     block-size: 1.2rem;

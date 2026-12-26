@@ -56,6 +56,6 @@ describe('CairoClock', () => {
     const { container } = renderIntl(<CairoClock locale="ar" label="القاهرة" />, { locale: 'ar' })
     expect(container.textContent).toContain('القاهرة')
     expect(time(container).textContent).toBe(formatCairoTime(new Date('2026-01-15T00:14:00Z'), 'ar'))
-    expect(time(container).textContent).toContain('٢:١٤')
+    expect(time(container).textContent).toContain('2:14')
   })
 })

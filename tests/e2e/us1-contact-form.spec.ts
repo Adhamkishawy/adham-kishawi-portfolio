@@ -81,8 +81,8 @@ test.describe('US1: contact form — happy path, validation, counters & prefill'
     // is ambiguous by design.
     const status = page.locator('main').getByRole('status').filter({ hasText: successText() })
     await expect(status).toBeVisible({ timeout: 150_000 })
-    // The promise comes from SiteSettings (seeded: 24 hours / ٢٤ ساعة).
-    await expect(status).toContainText(locale() === 'ar' ? '٢٤' : '24')
+    // The promise comes from SiteSettings (seeded: 24 hours).
+    await expect(status).toContainText('24')
     // Terminal state: the submit button is gone (no resubmission).
     await expect(page.getByRole('button', { name: /Send message|أرسل الرسالة/ })).toHaveCount(0)
   })

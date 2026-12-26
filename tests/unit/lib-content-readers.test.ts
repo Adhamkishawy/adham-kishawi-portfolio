@@ -170,6 +170,14 @@ describe('site settings', () => {
     expect(mapped.contact.whatsappUrl).toContain('201000000000')
   })
 
+  it('shows the reply promise in the digits of the page, however it was typed', () => {
+    const mapped = settings.mapSiteSettings(
+      { contact: { responseTimePromise: { ar: 'بردّ خلال ٢٤ ساعة' } } as never },
+      'ar',
+    )
+    expect(mapped.contact.responseTimePromise).toBe('بردّ خلال 24 ساعة')
+  })
+
   it('uses safe defaults for a missing document', () => {
     const mapped = settings.mapSiteSettings(null, 'ar')
     expect(mapped.dir).toBe('rtl')

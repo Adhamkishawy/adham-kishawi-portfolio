@@ -69,7 +69,7 @@ type CairoClockProps = {
 }
 
 /**
- * Adham's local time — "In Cairo it's 2:14 AM" / "الساعة في القاهرة ٢:١٤ ص" — updated once a
+ * Adham's local time — "In Cairo it's 2:14 AM" / "الساعة في القاهرة 2:14 ص" — updated once a
  * minute on the minute. `aria-live="off"`: assistive tech reads it as plain
  * text when it gets there, it never interrupts.
  */
