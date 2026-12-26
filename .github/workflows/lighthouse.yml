@@ -93,6 +93,11 @@ jobs:
             }
           '
           tail -30 preview.log
+      - name: Where the script time goes
+        if: always()
+        run: |
+          pnpm exec playwright install --with-deps chromium > /dev/null
+          for p in /en /en/contact; do node scripts/local-checks/profile.cjs "$p" http://localhost:8080 | cut -c1-260; done
       - name: Upload the reports
         if: always()
         uses: actions/upload-artifact@v6
