@@ -33,5 +33,5 @@
 
 ## Phase 6: Polish
 
-- [X] T017 Lighthouse, axe and parity gates; validation.md
+- [ ] T017 Lighthouse on a production build (axe, parity and validation.md are done)
 - [ ] T018 Painted sash, snowy branch and empty bookcase when the image quota returns
