@@ -29,7 +29,7 @@
 
 ## Phase 5: User Story 4 - Pencil process (P3)
 
-- [ ] T016 [US4] Pencil drawings (painted art) and their drawing-in on the process steps
+- [X] T016 [US4] Pencil drawings (painted art) and their drawing-in on the process steps
 
 ## Phase 6: Polish
 

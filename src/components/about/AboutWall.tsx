@@ -21,7 +21,7 @@ interface AboutWallProps {
  */
 export default function AboutWall({ title, photo, label, children }: AboutWallProps) {
   return (
-    <div className="about-wall">
+    <div className="about-wall" data-part="" data-look="frames">
       <div aria-hidden="true" className="about-room">
         <span className="about-room-wall" />
         <span className="about-room-floor" />

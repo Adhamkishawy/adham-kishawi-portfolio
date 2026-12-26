@@ -33,7 +33,7 @@ FRAMES: dict[str, tuple[int, int, int, str, str]] = {
     'sitFloor01b': (196, 308, 0, 'sitFloor01', 'sitFloor02'),
     'sitFloor02b': (185, 308, 0, 'sitFloor02', 'sitFloor03'),
     'jump00': (252, 308, 0, 'idle', 'jump01'),
-    'jump05b': (266, 308, 0, 'jump05', 'idle'),
+    'jump05b': (279, 308, 0, 'jump05', 'idle'),
 }
 
 

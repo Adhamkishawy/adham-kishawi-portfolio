@@ -117,12 +117,12 @@ describe('On-twos action sequence engine (companion-sequences, 007b)', () => {
     expect(sampleOnTwosFrame(beatSec - 0.005, count, SIT_FPS, false, true)).toBe(0)
   })
 
-  it('promotes all 41 approved action frames with exact paths and on-disk files', () => {
+  it('promotes all 45 approved action frames with exact paths and on-disk files', () => {
     // 007b batch 11 promotion: walk01..08, sitCard01..03, sitFloor01..03,
     // jump01..05 and fall01..08.webp (27 painted WebPs); batch 14 adds the 6
     // painted fall in-betweens fall01b/02b/03b/04b/06b/07b.webp; batch 21 adds
     // the locked-body wrist swing wave01..03.webp; feature
-    // 010 adds five in-betweens (sitCard00/02b, sitFloor00, waveUp1/2) — 41
+    // 010 adds nine in-betweens (sitCard00/02b, sitFloor00/01b/02b, waveUp1/2, jump00/05b) — 45
     // total, all approved and shipped from `public/studio/mascot/`.
     const expected: Record<ActionSequenceId, readonly string[]> = {
       walk: [
@@ -145,15 +145,19 @@ describe('On-twos action sequence engine (companion-sequences, 007b)', () => {
       sitFloor: [
         '/studio/mascot/sitFloor00.webp',
         '/studio/mascot/sitFloor01.webp',
+        '/studio/mascot/sitFloor01b.webp',
         '/studio/mascot/sitFloor02.webp',
+        '/studio/mascot/sitFloor02b.webp',
         '/studio/mascot/sitFloor03.webp',
       ],
       jump: [
+        '/studio/mascot/jump00.webp',
         '/studio/mascot/jump01.webp',
         '/studio/mascot/jump02.webp',
         '/studio/mascot/jump03.webp',
         '/studio/mascot/jump04.webp',
         '/studio/mascot/jump05.webp',
+        '/studio/mascot/jump05b.webp',
       ],
       fallRecover: [
         '/studio/mascot/fall01.webp',
@@ -192,8 +196,8 @@ describe('On-twos action sequence engine (companion-sequences, 007b)', () => {
         expect(size, `${url} < 18 KB`).toBeLessThan(18_000)
       }
     }
-    // 8 + 5 + 4 + 5 + 14 + 5: every painted 007b WebP is live in the dock.
-    expect(promotedTotal).toBe(41)
+    // 8 + 5 + 6 + 7 + 14 + 5: every painted 007b WebP is live in the dock.
+    expect(promotedTotal).toBe(45)
     // In-flight safety: an unloaded painted frame still resolves to the pose
     // sprite, so a decoding cycle never flashes or stalls.
     const fallback = resolveSequenceFrameSrc(ACTION_SEQUENCES.walk, 2, new Set())
@@ -249,26 +253,26 @@ describe('On-twos action sequence engine (companion-sequences, 007b)', () => {
 
 describe('Jump frame selection (selectJumpFrameIndex, 007b batch 11)', () => {
   it('pins the anticipation crouch and land squash frames by phase', () => {
-    expect(selectJumpFrameIndex(0, 'anticipation')).toBe(0) // jump01 crouch
-    expect(selectJumpFrameIndex(-900, 'anticipation')).toBe(0) // vy ignored
-    expect(selectJumpFrameIndex(0, 'landing')).toBe(4) // jump05 squash
-    expect(selectJumpFrameIndex(600, 'landing')).toBe(4) // vy ignored
+    expect(selectJumpFrameIndex(0, 'anticipation')).toBe(0) // jump00 knees bending
+    expect(selectJumpFrameIndex(-900, 'anticipation', 0.7)).toBe(1) // jump01 crouch, vy ignored
+    expect(selectJumpFrameIndex(0, 'landing')).toBe(5) // jump05 squash
+    expect(selectJumpFrameIndex(600, 'landing', 0.9)).toBe(6) // jump05b rising, vy ignored
   })
 
   it('tracks the physics while airborne: takeoff, apex tuck, falling', () => {
-    expect(selectJumpFrameIndex(-600, 'airborne')).toBe(1) // rising fast -> takeoff
-    expect(selectJumpFrameIndex(-181, 'airborne')).toBe(1) // still rising
-    expect(selectJumpFrameIndex(-180, 'airborne')).toBe(2) // apex boundary
-    expect(selectJumpFrameIndex(0, 'airborne')).toBe(2) // apex tuck
-    expect(selectJumpFrameIndex(180, 'airborne')).toBe(2) // apex boundary
-    expect(selectJumpFrameIndex(181, 'airborne')).toBe(3) // falling fast
-    expect(selectJumpFrameIndex(900, 'airborne')).toBe(3) // terminal descent
+    expect(selectJumpFrameIndex(-600, 'airborne')).toBe(2) // rising fast -> takeoff
+    expect(selectJumpFrameIndex(-181, 'airborne')).toBe(2) // still rising
+    expect(selectJumpFrameIndex(-180, 'airborne')).toBe(3) // apex boundary
+    expect(selectJumpFrameIndex(0, 'airborne')).toBe(3) // apex tuck
+    expect(selectJumpFrameIndex(180, 'airborne')).toBe(3) // apex boundary
+    expect(selectJumpFrameIndex(181, 'airborne')).toBe(4) // falling fast
+    expect(selectJumpFrameIndex(900, 'airborne')).toBe(4) // terminal descent
   })
 
   it('treats dead vy inputs as the apex tuck, never a wrong frame', () => {
-    expect(selectJumpFrameIndex(Number.NaN, 'airborne')).toBe(2)
-    expect(selectJumpFrameIndex(Number.POSITIVE_INFINITY, 'airborne')).toBe(2)
-    expect(selectJumpFrameIndex(Number.NEGATIVE_INFINITY, 'airborne')).toBe(2)
+    expect(selectJumpFrameIndex(Number.NaN, 'airborne')).toBe(3)
+    expect(selectJumpFrameIndex(Number.POSITIVE_INFINITY, 'airborne')).toBe(3)
+    expect(selectJumpFrameIndex(Number.NEGATIVE_INFINITY, 'airborne')).toBe(3)
   })
 })
 

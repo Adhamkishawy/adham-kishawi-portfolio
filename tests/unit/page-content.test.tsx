@@ -60,7 +60,6 @@ const { stubbed } = vi.hoisted(() => ({
 vi.mock('@/components/SiteHeader', () => stubbed('header'))
 vi.mock('@/components/SiteFooter', () => stubbed('footer'))
 vi.mock('@/components/studio/PageFinale', () => stubbed('finale'))
-vi.mock('@/components/about/BuildFilm', () => stubbed('film'))
 vi.mock('@/components/about/PageSpeed', () => stubbed('speed'))
 vi.mock('@/components/about/BookRow', () => stubbed('books'))
 vi.mock('@/components/contact/ContactForm', () => stubbed('form'))
@@ -154,10 +153,12 @@ describe.each(PAGES)('%s page: shared contract', (name, module) => {
 describe('about', () => {
   it('omits every optional block when the dashboard is empty', async () => {
     const container = await show(about)
-    expect(container.querySelectorAll('section')).toHaveLength(1)
+    // How a site is made, and the visitor's own frame.
+    expect(container.querySelectorAll('section')).toHaveLength(2)
     expect(container.querySelector('h1')!.textContent).toContain(MESSAGES.en.about.headline)
     expect(container.querySelector('#studio-story #film-heading')).toBeTruthy()
-    expect(stubProps(container, 'film')[0].lines).toHaveLength(4)
+    expect(container.querySelectorAll('.hung > li')).toHaveLength(4)
+    expect(container.querySelector('.your-frame a')!.getAttribute('href')).toBe('/contact')
   })
 
   const profile = {
@@ -189,7 +190,7 @@ describe('about', () => {
     expect(container.querySelector('#experience-heading')).toBeNull()
     expect(container.querySelector('#story-heading')).toBeNull()
     // No profile photo: no empty frame, and what is left is painted decoration.
-    expect(container.querySelector('.framed')).toBeNull()
+    expect(container.querySelector('.about-portrait')).toBeNull()
     expect(Array.from(container.querySelectorAll('img')).every((img) => img.alt === '')).toBe(true)
   })
 })

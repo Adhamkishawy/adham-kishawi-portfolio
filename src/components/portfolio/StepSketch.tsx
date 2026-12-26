@@ -1,5 +1,5 @@
 /** Pencil drawings for the way of working, one per step (scripts/prepare-steps.py). */
-const SKETCHES = 3
+const SKETCHES = 4
 const WIDTH = 480
 const HEIGHT = 336
 

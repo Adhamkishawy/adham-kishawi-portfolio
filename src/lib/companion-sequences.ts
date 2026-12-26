@@ -90,7 +90,9 @@ export const ACTION_SEQUENCES: Record<ActionSequenceId, ActionSequenceDef> = {
     frameUrls: [
       '/studio/mascot/sitFloor00.webp',
       '/studio/mascot/sitFloor01.webp',
+      '/studio/mascot/sitFloor01b.webp',
       '/studio/mascot/sitFloor02.webp',
+      '/studio/mascot/sitFloor02b.webp',
       '/studio/mascot/sitFloor03.webp',
     ],
   },
@@ -101,11 +103,13 @@ export const ACTION_SEQUENCES: Record<ActionSequenceId, ActionSequenceDef> = {
     reversible: false,
     fallbackPoses: ['crouchDown', 'jumpFall'],
     frameUrls: [
+      '/studio/mascot/jump00.webp',
       '/studio/mascot/jump01.webp',
       '/studio/mascot/jump02.webp',
       '/studio/mascot/jump03.webp',
       '/studio/mascot/jump04.webp',
       '/studio/mascot/jump05.webp',
+      '/studio/mascot/jump05b.webp',
     ],
   },
   fallRecover: {
@@ -176,14 +180,16 @@ export function sampleOnTwosFrame(
 export type JumpPhase = 'anticipation' | 'airborne' | 'landing'
 
 /**
- * Maps jump physics state to the 5-frame hand-painted jump sequence:
- * 0 anticipation crouch -> 1 takeoff -> 2 apex tuck -> 3 falling -> 4 land squash.
+ * Maps jump physics state to the 7-frame hand-painted jump sequence:
+ * 0 knees bending -> 1 anticipation crouch -> 2 takeoff -> 3 apex tuck ->
+ * 4 falling -> 5 land squash -> 6 rising out of it. On the ground `progress`
+ * (0 to 1 through the crouch or the landing) picks the frame.
  */
-export function selectJumpFrameIndex(vy: number, phase: JumpPhase): number {
-  if (phase === 'anticipation') return 0
-  if (phase === 'landing') return 4
-  if (!Number.isFinite(vy) || Math.abs(vy) <= 180) return 2
-  return vy < -180 ? 1 : 3
+export function selectJumpFrameIndex(vy: number, phase: JumpPhase, progress = 0): number {
+  if (phase === 'anticipation') return progress < 0.4 ? 0 : 1
+  if (phase === 'landing') return progress < 0.55 ? 5 : 6
+  if (!Number.isFinite(vy) || Math.abs(vy) <= 180) return 3
+  return vy < -180 ? 2 : 4
 }
 
 export type FallRecoverActivity = 'fallOnFloor' | 'getUpPush' | 'dustOff' | 'angry'

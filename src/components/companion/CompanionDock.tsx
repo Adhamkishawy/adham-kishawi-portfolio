@@ -178,10 +178,10 @@ const PARTICLE_SLOTS = Array.from({ length: MAX_PARTICLES }, (_, i) => i)
 // land on the same beats. Batch 22 retimes the sit / stand / perch / get-up
 // arcs to natural human weight-transfer pacing with fully continuous
 // smoothstep easing — zero pops, zero snaps.
-/** Pre-launch anticipation coil (jump01) before jumping onto a perch. */
-const ANTICIPATION_SEC = 0.15
-/** Painted land-squat hold (jump05) after a floor jump touchdown. */
-const LAND_HOLD_SEC = 0.18
+/** Pre-launch anticipation coil (jump00, jump01) before jumping onto a perch. */
+const ANTICIPATION_SEC = 0.2
+/** Painted land-squat hold (jump05, jump05b) after a floor jump touchdown. */
+const LAND_HOLD_SEC = 0.26
 /** Painted perch-settle run (the whole sitCard sequence) after landing on a card. */
 const PERCH_SETTLE_SEC = 0.55
 /** Every sitCard frame gets an equal share of the settle. */
@@ -1034,7 +1034,9 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         if (useWarpRef.current) {
           warpCanvasRef.current?.ensureActionLoaded('jump')
           crouchOverrideSrc =
-            ACTION_SEQUENCES.jump.frameUrls[selectJumpFrameIndex(0, 'anticipation')]
+            ACTION_SEQUENCES.jump.frameUrls[
+              selectJumpFrameIndex(0, 'anticipation', 1 - c.remaining / ANTICIPATION_SEC)
+            ]
         }
         // Batch 13: the painted crouch (jump01) still draws whole and
         // un-sliced, but now rides the physical anticipation coil (sink,
@@ -1405,7 +1407,8 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         let painted: { kind: PaintedActionKind; elapsed: number; dur: number } | null = null
         let anchorLiftPx = 0
         if (act === 'idle' && elapsed < landHoldUntilRef.current) {
-          overrideSrc = ACTION_SEQUENCES.jump.frameUrls[selectJumpFrameIndex(0, 'landing')]
+          const landed = 1 - (landHoldUntilRef.current - elapsed) / LAND_HOLD_SEC
+          overrideSrc = ACTION_SEQUENCES.jump.frameUrls[selectJumpFrameIndex(0, 'landing', landed)]
           painted = {
             kind: 'landHold',
             elapsed: LAND_HOLD_SEC - (landHoldUntilRef.current - elapsed),
