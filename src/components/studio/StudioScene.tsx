@@ -16,6 +16,7 @@ import {
   WINDOW,
   WINDOW_SIZE,
   figurePlate,
+  figureShadow,
 } from '@/lib/studio-scene'
 
 const ART = '/studio/scene'
@@ -86,6 +87,38 @@ function WallShadow({ of, art, x, top, w, h, z }: { of: string; art: string; x: 
   )
 }
 
+/** How wide a wall or floor his shadow may wander over, in widths of its picture. */
+const CAST_ROOM = 3.4
+
+/**
+ * Adham's own shadow, one set per pose: it runs from his soles over the floor
+ * (`floor`), climbs the wall (`wall`), and lies the other way when the lamp is
+ * lit (`lamp`). The runtime copies the set for his other poses and turns all
+ * of them with the light (studio-day-runtime.ts).
+ */
+function FigureCast({ on, x }: { on: 'wall' | 'floor' | 'lamp'; x: number }) {
+  const { w, h } = figureShadow('desk')
+  const box =
+    on === 'lamp'
+      ? { '--x': x, '--y': FLOOR_Y - 1, '--w': 1, '--h': 1, '--z': FIGURE_Z }
+      : on === 'floor'
+        ? { '--x': x - (w * CAST_ROOM) / 2, '--y': FLOOR_Y - 1, '--w': w * CAST_ROOM, '--h': FIGURE_Z, '--z': 0 }
+        : { '--x': x - (w * CAST_ROOM) / 2, '--y': FLOOR_Y - h, '--w': w * CAST_ROOM, '--h': h, '--z': 2 }
+  return (
+    <div
+      data-cast={on}
+      data-cast-pose="desk"
+      data-shown="1"
+      data-flat={on === 'wall' ? undefined : ''}
+      className={`scene-plate scene-cast scene-cast-${on}`}
+      style={{ ...box, '--sw': w, '--sh': h } as CSSProperties}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- decorative shadow */}
+      <img src={`${ART}/figure-desk-shadow.webp`} alt="" decoding="async" draggable={false} />
+    </div>
+  )
+}
+
 function FootShadow({ name, x, w, z }: { name: string; x: number; w: number; z: number }) {
   return (
     <Plate name={`foot-${name}`} flat x={x - (w * 1.1) / 2} y={FLOOR_Y - 2} w={w * 1.1} h={190} z={z - 95} className="scene-foot" />
@@ -118,14 +151,15 @@ export default function StudioScene() {
             {Object.entries(FURNITURE).map(([id, thing]) => (
               <FootShadow key={id} name={id} x={thing.x} w={thing.w} z={thing.z} />
             ))}
-            <FootShadow name="figure" x={WELCOME_X} w={welcome.w} z={FIGURE_Z} />
+            <FigureCast on="floor" x={WELCOME_X} />
+            <FigureCast on="lamp" x={WELCOME_X} />
           </div>
           <div className="scene-world" data-scene-world data-scene-room>
             <Plate name="wall" res={0.67} x={WALL_PLATE.x - WALL_PLATE.w / 2} y={FLOOR_Y - WALL_PLATE.h} w={WALL_PLATE.w} h={WALL_PLATE.h} z={0} art="wall" />
             {Object.entries(FURNITURE).map(([id, thing]) => (
               <WallShadow key={id} of={id} art={id} x={thing.x} top={FLOOR_Y - thing.h} w={thing.w} h={thing.h} z={thing.z} />
             ))}
-            <WallShadow of="figure" art="figure" x={WELCOME_X} top={welcome.top} w={welcome.w} h={welcome.h} z={FIGURE_Z} />
+            <FigureCast on="wall" x={WELCOME_X} />
             {(['board', 'frames'] as const).map((id) => {
               const { x, y, z, w, h } = ROOM_OBJECTS[id]
               return (

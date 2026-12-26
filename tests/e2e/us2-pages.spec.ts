@@ -52,7 +52,7 @@ test.describe('language switch across all routes', () => {
 test.describe('navigation', () => {
   test.skip(!AGAINST_SEED, 'needs the deterministic e2e seed fixtures')
 
-  test('header and footer links reach all seven routes with aria-current', async ({ page }) => {
+  test('header links reach every main route with aria-current', async ({ page }) => {
     test.setTimeout(360_000)
     await page.goto('/en', { timeout: 90_000 })
 
@@ -87,19 +87,6 @@ test.describe('navigation', () => {
         url: '/en/resume',
         h1: 'Adham Kishawi',
         inHeaderNav: true,
-      },
-      {
-        // FAQ and Privacy live in the footer since the 2026-12-16 redesign (befb797).
-        link: 'footer:visible a[href="/en/faq"]',
-        url: '/en/faq',
-        h1: 'FAQ',
-        inHeaderNav: false,
-      },
-      {
-        link: 'footer:visible a[href="/en/privacy"]',
-        url: '/en/privacy',
-        h1: 'Privacy',
-        inHeaderNav: false,
       },
       {
         // Home is the AK brand mark since the floating nav (d4cf974) — it sits
@@ -151,6 +138,18 @@ test.describe('navigation', () => {
       await closeMenuIfOpen()
       await expect(page.getByRole('heading', { level: 1 })).toContainText(h1)
     }
+  })
+
+  // The footer carries no page links (Adham, 2026-12-26): what happens to a
+  // message is answered next to the form that sends it.
+  test('the contact form leads to the privacy page, the footer to no page', async ({ page }) => {
+    await page.goto('/en/contact', { timeout: 90_000 })
+    await expect(page.locator('footer a[href^="/"]')).toHaveCount(0)
+    const link = page.locator('main:visible a[href="/en/privacy"]')
+    await link.focus()
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL('/en/privacy', { timeout: 45_000 })
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Privacy')
   })
 })
 
@@ -282,7 +281,7 @@ test.describe('Resume page', () => {
 
     // The header block is the owner (settings), not a duplicated CV model.
     await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Adham Kishawi')
-    await expect(page.locator('main:visible')).toContainText('Web Developer')
+    await expect(page.locator('main:visible')).toContainText('Full-stack developer')
     await expect(page.locator('main:visible a[href^="mailto:"]')).toBeVisible()
     await expect(page.locator('main:visible a[href^="https://github.com/"]')).toBeVisible()
 

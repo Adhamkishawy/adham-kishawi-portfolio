@@ -114,6 +114,17 @@ def unpink(im, hole):
 
 
 HOUSE_TOP = 460
+HOUSE_SIDE = 72                # the same on the left and right, for a view that swings with the pointer
+PAPER = 18                     # the painting fades to bare paper this close to its edge
+
+
+def widen(a):
+    """The house wall carried past its left and right edges: the painting mirrored, without its paper edge."""
+    n = HOUSE_SIDE + PAPER
+    left, right = a[:, PAPER:PAPER + n][:, ::-1], a[:, -PAPER - n:-PAPER][:, ::-1]
+    return np.concatenate([left, a[:, PAPER:-PAPER], right], 1)
+
+
 BARS = (0, .265, .63)          # crossbars placed so none of them crosses Adham's face
 
 
@@ -184,8 +195,7 @@ def piece(name, width):
 
 for name, width in (('desk', 1500), ('chair', 700), ('bookcase', 900)):
     piece(name, width)
-# Adham throws the same soft shadow in every pose; his pictures are public/studio/poses.
-shadow(Image.open('public/studio/adham-hero-figure.webp').convert('RGBA'), 'figure')
+# Adham's shadows, one per pose, come from scripts/prepare-figures.py.
 
 # Where his monitor's glass is, in fractions of the desk plate (DESK_SCREEN in src/lib/studio-scene.ts).
 d = np.asarray(Image.open(f'{OUT}desk.webp').convert('RGBA')).astype(int)
@@ -221,7 +231,8 @@ if os.path.exists(f'{ART}outside-dawn.png'):
     tall = np.asarray(im).astype(np.float32)       # more wall above the window, for tall phone screens
     up = np.flip(calm(tall[2:60], 0, HOUSE_TOP), 0)
     up[..., 3] = 255
-    save(Image.fromarray(np.concatenate([up, tall], 0).clip(0, 255).astype(np.uint8), 'RGBA'), 'house', 2688)
+    tall = widen(np.concatenate([up, tall], 0))
+    save(Image.fromarray(tall.clip(0, 255).astype(np.uint8), 'RGBA'), 'house', 2 * tall.shape[1])
 
 
 # The Home bookcase (feature 010 US2) is built from this same painting: its back

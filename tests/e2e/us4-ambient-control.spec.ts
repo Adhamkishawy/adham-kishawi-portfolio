@@ -34,8 +34,9 @@ test.describe('placement, hit target & constant accessible name', () => {
     // WCAG 2.5.8 / contract §2: at least a 44×44 px hit area.
     const box = await toggle.boundingBox()
     expect(box).not.toBeNull()
-    expect(box!.height).toBeGreaterThanOrEqual(44)
-    expect(box!.width).toBeGreaterThanOrEqual(44)
+    // Half a pixel of tolerance: layout rounds 44 px to 43.999…
+    expect(box!.height).toBeGreaterThanOrEqual(43.5)
+    expect(box!.width).toBeGreaterThanOrEqual(43.5)
 
     // Floating nav (d4cf974, 2026-12-16): ONE unified control cluster in the
     // pill bar — lamp switch, language switch and this toggle side by side —

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 
+import { startInkCursor } from './ink-cursor'
 import { HEAD_SETS, HEAD_WORDS, INK_DRY, INK_NEXT, INK_START } from './ink-timing'
 
 /** Until the last word of a heading is dry. */
@@ -19,7 +20,8 @@ let firstPage = true
  * - headings further down wait unwritten and soak in when they come into
  *   view. One that lives on an object of the room also waits for the camera
  *   to arrive (`[data-away]`, studio-day-runtime.ts);
- * - carries the pointer to the word under it, so the ink gets wet there.
+ * - carries the pointer to the word under it, so the ink gets wet there,
+ *   and turns the pointer itself into a pen (ink-cursor.ts).
  */
 export default function InkPointer() {
   useEffect(() => {
@@ -39,6 +41,7 @@ export default function InkPointer() {
     if (hero) window.addEventListener('scroll', onScroll, { passive: true })
 
     const stopHeadings = inkHeadings(timers)
+    const stopCursor = startInkCursor()
 
     const onPointer = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') return
@@ -55,6 +58,7 @@ export default function InkPointer() {
     return () => {
       timers.forEach((timer) => window.clearTimeout(timer))
       stopHeadings()
+      stopCursor()
       window.removeEventListener('scroll', onScroll)
       document.removeEventListener('pointermove', onPointer)
     }

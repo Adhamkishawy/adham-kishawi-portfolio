@@ -9,7 +9,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react'
-import { BriefcaseBusiness, FileText, Send, Sparkles, UserRound } from 'lucide-react'
+import { BriefcaseBusiness, FileText, PencilRuler, Send, UserRound } from 'lucide-react'
 import { AnimatePresence, domAnimation, LazyMotion, m, MotionConfig } from 'motion/react'
 import { annotate } from 'rough-notation'
 import type { RoughAnnotation } from 'rough-notation/lib/model'
@@ -37,7 +37,7 @@ export function NavLinkIcon({ icon, className }: { icon: NavIconKey; className?:
     case 'about':
       return <UserRound {...props} />
     case 'services':
-      return <Sparkles {...props} />
+      return <PencilRuler {...props} />
     case 'resume':
       return <FileText {...props} />
     case 'contact':

@@ -17,3 +17,14 @@
 - [X] T012 "Full-stack developer" in messages, seeds, local content and sharing pictures
 - [X] T013 Stronger Work ring that keeps turning by itself, in src/components/portfolio/WorkOrbit.tsx
 - [X] T014 [US1] Services board fits the window height, in src/components/studio/ServiceBoard.tsx
+
+## Adham's second round, 2026-12-26 (screenshots at 1737 px)
+
+- [ ] T015 [US2] Leaving the computer: it must stand on the desk (stand, desk, chair), never float over the chair, in src/components/studio/studio-day-runtime.ts
+- [ ] T016 The street wall covers the view at every mouse position and window size, in src/lib/studio-scene.ts
+- [ ] T017 His shadow follows his pose, place and the light instead of one fixed drawing, in scripts/prepare-scene.py and studio-day-runtime.ts
+- [ ] T018 A cursor of its own over ink words, in src/styles/globals.css
+- [ ] T019 Remove the FAQ and Privacy pills from the footer; both pages stay reachable where they are needed
+- [ ] T020 Another icon beside Services in the header
+- [ ] T021 A better way to show one project in the list on Work
+- [ ] T022 About page redesigned

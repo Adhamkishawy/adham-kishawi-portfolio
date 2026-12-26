@@ -17,7 +17,6 @@
     "faq": "FAQ",
     "contact": "Contact",
     "privacy": "Privacy",
-    "footerLabel": "More pages",
     "menuOpen": "Open navigation menu",
     "menuClose": "Close navigation menu"
   },
@@ -47,7 +46,8 @@
       "messagePlaceholder": "Tell me about the role, project scope, or timeline…",
       "counter": "'{'count'}' / '{'max'}'",
       "submit": "Send message",
-      "submitting": "Sending…"
+      "submitting": "Sending…",
+      "privacy": "What happens to what you send"
     },
     "errors": {
       "name": "Enter your name (up to 100 characters).",

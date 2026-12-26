@@ -43,20 +43,25 @@ import {
   STREET_Z,
   WINDOW,
   betweenCameras,
+  chairLevel,
   dawnLevel,
   entryCamera,
   figurePlate,
+  figureShadow,
   figureX,
+  lampShadow,
   objectCamera,
   objectShift,
   project,
   sashOpening,
   stationCamera,
+  sunShadow,
   wallTransform,
   welcomeCamera,
   type Point3,
   type RoomObjectId,
   type ScreenBox,
+  type ShadowLight,
 } from '@/lib/studio-scene'
 
 type Stop = () => void
@@ -172,6 +177,12 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     figures.set(id, layer)
     room.appendChild(layer)
   }
+  // His shadow in every pose: copies of the welcome's (StudioScene, FigureCast).
+  const casts = new Map<StationId, Cast[]>()
+  const deskCasts = Array.from(host.querySelectorAll<HTMLElement>('[data-cast]'))
+  for (const id of figures.keys()) {
+    casts.set(id, deskCasts.map((node) => (id === 'desk' ? castOf(node) : copyCast(node, id))))
+  }
   const screen = createProjectScreen(film, find('[data-scene-screen]'))
   const shadows = Array.from(host.querySelectorAll<HTMLElement>('[data-shadow]')).map((node) => ({
     node,
@@ -181,7 +192,8 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     y: num(node, '--y'),
     w: num(node, '--w'),
   }))
-  const foot = find('[data-plate="foot-figure"]')
+  /** The chair and its shadows (see chairLevel). */
+  const chair = ['[data-plate="chair"]', '[data-plate="foot-chair"]', '[data-shadow="chair"]'].map(find)
   // Sections that live on a thing in the room (specs/012-room-objects).
   const objects = new Map<StationId, RoomSection>()
   for (const id of route) {
@@ -247,7 +259,9 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     route.forEach((id, i) => {
       const camera = stationCamera(id, framing(id), fw, fh, lens)
       stops.push(still(i + 1, camera))
-      placeFigure(figures.get(id), figureX(id, camera, fw >= SPLIT_MIN_WIDTH), id)
+      const x = figureX(id, camera, fw >= SPLIT_MIN_WIDTH)
+      placeFigure(figures.get(id), x, id)
+      for (const cast of casts.get(id) ?? []) placeCast(cast, x)
       const vista = film.querySelector<HTMLElement>(`[data-station-vista="${id}"]`)
       const rect = vista?.getBoundingClientRect()
       const move = rect
@@ -289,7 +303,6 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
       }
     }
     snow.resize(fw, fh)
-    placed = undefined
   }
 
   // ---- Frame (transform + opacity only) ----------------------------------
@@ -335,11 +348,14 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     screen?.hydrate()
     for (const [id, layer] of [...figures.entries()]) {
       if (id === 'desk') continue
+      for (const { img } of casts.get(id) ?? []) img.src = `/studio/scene/figure-${id}-shadow.webp`
       hydrateFigure(
         layer,
         id,
         () => {
           posesLive = posesLive.filter((live) => live !== id)
+          for (const { node } of casts.get(id) ?? []) node.remove()
+          casts.delete(id)
           layer.remove()
           figures.delete(id)
           dirty = true
@@ -350,18 +366,6 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
         },
       )
     }
-  }
-
-  /** The station whose pose the shadows currently follow. */
-  let placed: StationId | undefined
-  const followShadow = (id: StationId) => {
-    if (placed === id) return
-    placed = id
-    const layer = figures.get(id)
-    if (!layer) return
-    const centre = num(layer, '--x') + num(layer, '--w') / 2
-    for (const shadow of shadows) if (shadow.id === 'figure') shadow.x = centre - shadow.w / 2
-    foot?.style.setProperty('--x', String(centre - num(foot, '--w') / 2))
   }
 
   const proxy = { p: 0 }
@@ -425,7 +429,8 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     // Light: warm dawn behind the window, then the hours of the day.
     const lampOn = isLampOn()
     const dawn = dawnLevel(entry)
-    const { weights } = plateMix(dayProgress(q, route.length), lampOn ? NIGHT_SHIFT_SEQUENCE : DAY_SEQUENCE)
+    const day = dayProgress(q, route.length)
+    const { weights } = plateMix(day, lampOn ? NIGHT_SHIFT_SEQUENCE : DAY_SEQUENCE)
     const night = (weights.night ?? 0) * (1 - dawn)
     const lamp = lampLevel(q, fullRoute, lampOn) * (1 - dawn)
     light(lights.dawn, dawn * 0.72)
@@ -452,22 +457,28 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
 
     // Adham, and the shadows that lean away from the light.
     const figureWeights = holdPose(poseWeights(q, fullRoute, posesLive))
+    const sun = sunShadow(day, pointer.sx)
     let strongest = 0
     for (const [id, layer] of figures) {
       const weight = figureWeights[id] ?? 0
       strongest = Math.max(strongest, weight)
       // Close to an object he has stepped out of the picture.
-      showFigure(layer, near > 0.5 ? 0 : weight)
-      if (weight >= 0.5) followShadow(id)
+      const shown = near > 0.5 ? 0 : weight
+      showFigure(layer, shown)
+      for (const cast of casts.get(id) ?? []) {
+        showFigure(cast.node, shown)
+        if (shown >= 0.5) turnCast(cast, sun, lamp, night)
+      }
     }
+    const chairShown = p < 1 ? '' : chairLevel(seen.z).toFixed(3)
+    for (const part of chair) write(part, 'opacity', chairShown === '1.000' ? '' : chairShown)
     for (const shadow of shadows) {
-      if (shadow.id === 'figure') write(shadow.node, 'opacity', near > 0.5 ? '0' : '')
-      const x = shadow.x + shadow.z * (0.1 - (0.75 * pointer.sx - 0.09) * 0.42)
+      const x = shadow.x + shadow.z * sun.lean * 0.5
       const y = shadow.y - shadow.z * (0.05 + 0.06 * pointer.sy)
       write(shadow.node, 'transform', `translate3d(${(x * unit).toFixed(1)}px,${(y * unit).toFixed(1)}px,${(2 * unit).toFixed(1)}px)`)
     }
     // Up close the page's own screen takes over.
-    screen?.render(scroll + fh / 2, q >= SCREEN_ON && near < 0.4)
+    screen?.render(scroll + fh / 2, q >= SCREEN_ON && near < 0.55)
     stops.forEach(({ section }, i) => {
       if (section) hangSection(section, scroll, seen, p < 1 ? -1 : at - i)
     })
@@ -621,6 +632,12 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     screen?.stop()
     host.style.removeProperty('--stage-tail')
     for (const [id, layer] of figures) if (id !== 'desk') layer.remove()
+    for (const [id, set] of casts) {
+      for (const { node } of set) {
+        if (id === 'desk') node.dataset.shown = '1'
+        else node.remove()
+      }
+    }
     for (const node of last.keys()) {
       for (const prop of ['opacity', 'transform', 'visibility']) node.style.removeProperty(prop)
     }
@@ -743,6 +760,54 @@ function buildFigure(id: StationId): HTMLElement {
 
 function placeFigure(layer: HTMLElement | undefined, centre: number, id: StationId): void {
   layer?.style.setProperty('--x', String(centre - figurePlate(id).w / 2))
+}
+
+/** One surface his shadow falls on, for one pose. */
+type Cast = { on: string; node: HTMLElement; img: HTMLImageElement; x: number }
+
+function castOf(node: HTMLElement): Cast {
+  return {
+    on: node.dataset.cast ?? '',
+    node,
+    img: node.querySelector('img') as HTMLImageElement,
+    x: num(node, '--x') + (node.dataset.cast === 'lamp' ? 0 : num(node, '--w') / 2),
+  }
+}
+
+/** The same surface for another pose; its picture is fetched together with the pose. */
+function copyCast(desk: HTMLElement, id: StationId): Cast {
+  const node = desk.cloneNode(true) as HTMLElement
+  node.dataset.castPose = id
+  node.dataset.shown = '0'
+  const { w, h } = figureShadow(id)
+  node.style.setProperty('--sw', String(w))
+  node.style.setProperty('--sh', String(h))
+  const cast = castOf(node)
+  cast.img.removeAttribute('src')
+  desk.parentNode?.insertBefore(node, desk.nextSibling)
+  return cast
+}
+
+function placeCast(cast: Cast, centre: number): void {
+  cast.x = centre
+  const left = cast.on === 'lamp' ? centre : centre - num(cast.node, '--w') / 2
+  cast.node.style.setProperty('--x', String(left))
+}
+
+/** Turns a shadow away from the light: the sun lays it over the floor and up the wall, the lamp along the floor. */
+function turnCast({ on, img, x }: Cast, sun: ShadowLight, lamp: number, night: number): void {
+  const { style } = img
+  if (on === 'lamp') {
+    const { angle, length } = lampShadow(x)
+    style.opacity = (0.75 * lamp).toFixed(3)
+    style.transform = `rotate(${angle.toFixed(2)}deg) scale(0.62,${length.toFixed(3)})`
+    return
+  }
+  style.opacity = (0.4 * (1 - 0.72 * Math.max(night, lamp))).toFixed(3)
+  style.transform =
+    on === 'floor'
+      ? `skewX(${((-Math.atan(sun.lean) * 180) / Math.PI).toFixed(2)}deg) scaleY(${(1 / sun.drop).toFixed(3)})`
+      : `translate3d(calc(${(sun.lean * FIGURE_Z).toFixed(1)} * var(--u)),calc(${(sun.drop * FIGURE_Z).toFixed(1)} * var(--u)),0)`
 }
 
 /**

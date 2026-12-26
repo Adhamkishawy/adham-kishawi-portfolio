@@ -56,6 +56,8 @@ export const LAMP: Point3 = { x: 936, y: 826, z: 420 }
 export const WINDOW = { x: 1620, y: 1010 } as const
 const HOUSE_WIDTH = 3400
 const HOUSE_PAINTING_HEIGHT = (HOUSE_WIDTH * 756) / 1344
+/** The same wall carried on past both sides of the painting (72 px of 1344), for the pointer's swing. */
+const HOUSE_SIDE = (HOUSE_WIDTH * 72) / 1344
 const OPENING = { x: 0.3661, y: 0.205, w: 0.2641, h: 0.5635 } as const
 export const WINDOW_SIZE = {
   w: OPENING.w * HOUSE_WIDTH,
@@ -63,12 +65,12 @@ export const WINDOW_SIZE = {
 } as const
 /** The house picture with the extra wall added above it for tall screens (460 px of 1344). */
 export const HOUSE = {
-  left: WINDOW.x - (OPENING.x + OPENING.w / 2) * HOUSE_WIDTH,
+  left: WINDOW.x - (OPENING.x + OPENING.w / 2) * HOUSE_WIDTH - HOUSE_SIDE,
   top:
     WINDOW.y -
     (OPENING.y + OPENING.h / 2) * HOUSE_PAINTING_HEIGHT -
     (HOUSE_WIDTH * 460) / 1344,
-  w: HOUSE_WIDTH,
+  w: HOUSE_WIDTH + 2 * HOUSE_SIDE,
   h: HOUSE_PAINTING_HEIGHT + (HOUSE_WIDTH * 460) / 1344,
 } as const
 
@@ -122,6 +124,55 @@ export function figureX(id: StationId, camera: Point3, split = false): number {
     return camera.x + onHisPlane + figurePlate(id).w / 2
   }
   return camera.x + ((wallColumn(id) - camera.x) * (camera.z - FIGURE_Z)) / camera.z
+}
+
+// ---------------------------------------------------------------------------
+// His shadow
+// ---------------------------------------------------------------------------
+
+/** Soft margin around his outline in a shadow picture (scripts/prepare-figures.py). */
+const SHADOW_PAD = { x: 0.14, top: 0.1 } as const
+
+/** A pose's shadow picture in world units. Its bottom edge is the line of his soles. */
+export function figureShadow(id: StationId): { w: number; h: number } {
+  const { w, h } = figurePlate(id)
+  return { w: w * (1 + 2 * SHADOW_PAD.x), h: h * (1 - SOLE_MARGIN[id] + SHADOW_PAD.top) }
+}
+
+/**
+ * Where the light sends a shadow, per unit of depth behind the thing that
+ * throws it: `lean` sideways and `drop` down.
+ */
+export type ShadowLight = { lean: number; drop: number }
+
+/** The sun over the day (0 morning … 1 the end): low, high at noon, then from the other side. */
+export function sunShadow(day: number, pointer = 0): ShadowLight {
+  const other = calmEase(clamp01((day - 0.8) / 0.18))
+  return {
+    lean: lerp(0.46, -0.44, other) - 0.14 * pointer,
+    drop: 0.24 + 0.12 * Math.sin(Math.PI * clamp01(day)),
+  }
+}
+
+/**
+ * The lamp on his desk throws his shadow along the floor, away from it.
+ * `angle` turns the picture (degrees, seen from above), `length` stretches it.
+ */
+export function lampShadow(x: number): { angle: number; length: number } {
+  const dx = x - LAMP.x
+  const dz = FIGURE_Z - LAMP.z
+  return {
+    angle: 90 + (Math.atan2(dz, dx) * 180) / Math.PI,
+    length: clamp(Math.hypot(dx, dz) / 620, 0.9, 1.7),
+  }
+}
+
+/**
+ * The chair stands between the visitor and the desk: it goes as the camera
+ * passes over it, so its back never rises in front of the screen being read.
+ */
+export function chairLevel(cameraZ: number): number {
+  return clamp01((cameraZ - FURNITURE.chair.z - 420) / 420)
 }
 
 // ---------------------------------------------------------------------------
