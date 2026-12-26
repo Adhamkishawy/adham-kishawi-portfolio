@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from 'react'
+
 /** The visitor's own opening words on the sheet: enough to know it as theirs. */
 const LINES = 96
 
@@ -6,12 +8,18 @@ const LINES = 96
  * sheet with the visitor's own words folds, slides into an envelope and drops
  * into the painted mailbox by the studio door. Decorative (`aria-hidden`): the
  * status text beside it carries the news at once. CSS only; reduced motion
- * shows the letter already in the box (globals.css `.sent`).
+ * shows the letter already in the box (globals.css `.sent`). The form it
+ * replaces is taller, so the scene is brought to the middle of the window.
  */
 export default function SentLetter({ message, dir }: { message: string; dir: 'ltr' | 'rtl' }) {
+  const scene = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    scene.current?.scrollIntoView?.({ block: 'center', behavior: 'instant' })
+  }, [])
+
   const words = message.trim().replace(/\s+/g, ' ')
   return (
-    <div aria-hidden="true" dir="ltr" className="sent">
+    <div ref={scene} aria-hidden="true" dir="ltr" className="sent">
       {/* eslint-disable-next-line @next/next/no-img-element -- painted cut-out, sized by CSS */}
       <img src="/studio/scene/mailbox.webp" alt="" width={456} height={528} className="sent-box" />
       <div className="sent-flight">
