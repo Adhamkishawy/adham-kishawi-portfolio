@@ -70,3 +70,4 @@
 - [X] T050 [US3] The Experience sheet came out empty on a real graphics card: paper and shadow on their own layer, away from the words (globals.css `.exhibition-who::before`)
 - [X] T051 About's shelf has its painted covers back and a painted plank; both shelves share `volumeStyle` (bookcase.ts, BookRow.tsx, `scripts/prepare-plank.py`)
 - [X] T052 [US3] The exhibition takes the length of its wall: larger pictures and words, the sheet leads (judge's note, globals.css `.exhibition`)
+- [X] T053 The bookcase ends on a board of its own and the painted one behind it goes out of sight; each Experience card leads with what the work is (judge's notes; StudioScene.tsx, `scripts/prepare-case-base.py`, ExperienceFrames.tsx)

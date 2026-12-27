@@ -74,10 +74,11 @@ function Plate({ name, standIn, x, y, w, h, z, flat, res, className = '', art, p
 }
 
 /** The soft shadow a thing throws on the wall behind it; the runtime moves it with the light. */
-function WallShadow({ of, art, x, top, w, h, z }: { of: string; art: string; x: number; top: number; w: number; h: number; z: number }) {
+function WallShadow({ of, standIn, art, x, top, w, h, z }: { of: string; standIn?: string; art: string; x: number; top: number; w: number; h: number; z: number }) {
   return (
     <div
       data-shadow={of}
+      data-stand-in={standIn}
       data-depth-z={z}
       className="scene-plate scene-shadow"
       style={
@@ -162,7 +163,7 @@ export default function StudioScene() {
             <Plate name="bare-wall" x={BARE_WALL.x} y={BARE_WALL.y} w={BARE_WALL.w} h={BARE_WALL.h} z={BARE_WALL.z} art="bare-wall" />
             <Plate name="sun-patch" x={SUN_PATCH.x} y={SUN_PATCH.y} w={SUN_PATCH.w} h={SUN_PATCH.h} z={SUN_PATCH.z} art="sun-patch" />
             {Object.entries(FURNITURE).map(([id, thing]) => (
-              <WallShadow key={id} of={id} art={id} x={thing.x} top={FLOOR_Y - thing.h} w={thing.w} h={thing.h} z={thing.z} />
+              <WallShadow key={id} of={id} standIn={id === 'bookcase' ? 'shelves' : undefined} art={id} x={thing.x} top={FLOOR_Y - thing.h} w={thing.w} h={thing.h} z={thing.z} />
             ))}
             <FigureCast on="wall" x={WELCOME_X} />
             {(['board', 'frames'] as const).map((id) => {
@@ -171,7 +172,7 @@ export default function StudioScene() {
                 <Plate key={id} name={id} standIn={id} x={x - w / 2} y={y - h / 2} w={w} h={h} z={z} art={id} className="scene-hung" />
               )
             })}
-            <Plate name="bookcase" x={bookcase.x - bookcase.w / 2} y={FLOOR_Y - bookcase.h} w={bookcase.w} h={bookcase.h} z={bookcase.z} art="bookcase" />
+            <Plate name="bookcase" standIn="shelves" x={bookcase.x - bookcase.w / 2} y={FLOOR_Y - bookcase.h} w={bookcase.w} h={bookcase.h} z={bookcase.z} art="bookcase" />
             <Plate name="desk" x={desk.x - desk.w / 2} y={FLOOR_Y - desk.h} w={desk.w} h={desk.h} z={desk.z} art="desk">
               <span
                 data-scene-screen

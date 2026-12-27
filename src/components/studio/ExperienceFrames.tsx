@@ -16,6 +16,19 @@ interface ExperienceFramesProps {
 /** A short bracket stays on one line: "(NestJS وPostgreSQL)" broken in two reads backwards in Arabic. */
 const keepBrackets = (line: string) => line.replace(/\([^()]{1,28}\)/g, (bracket) => bracket.replace(/ /g, '\u00a0'))
 
+/** "What it is: how he does it": the part before the first break leads the card. */
+function WorkLine({ line }: { line: string }) {
+  const text = keepBrackets(line)
+  const at = text.search(/[:،,]/) + 1
+  if (at === 0 || at > text.length - 12) return text
+  return (
+    <>
+      <strong>{text.slice(0, at)}</strong>
+      {text.slice(at)}
+    </>
+  )
+}
+
 /** Three paintings of his desk for the three things he does there (scripts/prepare-near.py). */
 const PAINTINGS = ['control', 'video', 'method']
 
@@ -77,7 +90,9 @@ export default function ExperienceFrames({ entries, heading, fullStoryLabel, sto
                   {/* eslint-disable-next-line @next/next/no-img-element -- static art, sized by CSS */}
                   <img src={`/studio/near/work-${PAINTINGS[index]}.webp`} alt="" width={800} height={600} loading="lazy" decoding="async" />
                 </span>
-                <p className="exhibition-card">{keepBrackets(line)}</p>
+                <p className="exhibition-card">
+                  <WorkLine line={line} />
+                </p>
               </li>
             ))}
           </ul>
