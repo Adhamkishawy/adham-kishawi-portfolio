@@ -4879,6 +4879,11 @@
     padding-block: 0;
   }
 
+  /* The exhibition takes the length of its wall. */
+  html:root [data-studio-film] .station-section.room-object[data-station='frames'] {
+    max-inline-size: 85rem;
+  }
+
   html:root [data-studio-film] .station-section.room-object::before {
     content: none;
   }
@@ -5942,7 +5947,16 @@
     }
 
     .exhibition[data-works] {
-      grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr);
+      grid-template-columns: minmax(0, clamp(17.5rem, 23.5vw, 21.5rem)) minmax(0, 1fr);
+    }
+
+    /* Who and where leads; the pictures follow. */
+    .exhibition-who {
+      font-size: clamp(1rem, 0.55rem + 0.72vw, 1.2rem);
+    }
+
+    .exhibition-role h3 {
+      font-size: clamp(1.9rem, 3.35vw, 3.1rem);
     }
 
     /* Hung by hand: the middle one a little lower, each card under its picture. */
@@ -5956,7 +5970,8 @@
 
     .exhibition-card {
       justify-self: center;
-      inline-size: 94%;
+      inline-size: 97%;
+      font-size: clamp(0.95rem, 0.55rem + 0.6vw, 1.1rem);
     }
   }
 
