@@ -154,8 +154,8 @@ export interface HomeExperienceEntry {
   title: string
   organization: string
   timeframe: string
-  /** The first highlight, when there is one: the single line under the role. */
-  line?: string
+  /** What he does there, one line each: every line hangs beside its painting. */
+  works: string[]
 }
 
 /**
@@ -170,16 +170,13 @@ export function selectHomeExperience(
   return experience
     .filter((entry) => entry.title.trim() && entry.organization.trim())
     .slice(0, limit)
-    .map((entry) => {
-      const line = entry.highlights[0]?.trim()
-      return {
-        id: entry.id,
-        title: entry.title,
-        organization: entry.organization,
-        timeframe: entry.timeframe,
-        ...(line ? { line } : {}),
-      }
-    })
+    .map((entry) => ({
+      id: entry.id,
+      title: entry.title,
+      organization: entry.organization,
+      timeframe: entry.timeframe,
+      works: entry.highlights.map((line) => line.trim()).filter(Boolean),
+    }))
 }
 
 // --- Services ---

@@ -1388,7 +1388,7 @@
     flex: none;
     block-size: 2rem;
     /* It takes no room: it waits in the space under the opening. */
-    margin-block: calc(-1 * var(--between)) -2rem;
+    margin-block: calc(1.6rem - var(--between)) -3.6rem;
     margin-inline: calc(50% - 50vw);
     background: linear-gradient(var(--bg) 55%, transparent);
     pointer-events: none;

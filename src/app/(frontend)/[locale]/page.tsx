@@ -258,7 +258,7 @@ export default async function HomePage({ params }: HomePageProps) {
                   entries={homeExperience}
                   heading={t('experienceHeading')}
                   fullStoryLabel={t('experienceFullStory')}
-                  story={{ heading: t('storyHeading'), ctaLabel: t('storyCta') }}
+                  story={{ ctaLabel: t('storyCta') }}
                 />
               ) : (
                 <StoryTeaserBand
