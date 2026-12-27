@@ -121,7 +121,16 @@ export default async function ContactPage({ params, searchParams }: ContactPageP
         <main id="main" className="page-main">
           <section id="contact" className="page-flow">
             {/* The response promise: the same trust line the auto-reply carries. */}
-            <PageIntro station="door" title={tContact('title')} lead={s.contact.responseTimePromise} />
+            <PageIntro station="door" title={tContact('title')} lead={s.contact.responseTimePromise}>
+              {/* The form and the other ways follow; on a phone they are a long way down. */}
+              {s.contact.email ? (
+                <p className="intro-email">
+                  <a href={`mailto:${s.contact.email}`}>
+                    <bdi dir="ltr">{s.contact.email}</bdi>
+                  </a>
+                </p>
+              ) : null}
+            </PageIntro>
 
             <div className="contact-columns">
               <div className="paper paper-card">

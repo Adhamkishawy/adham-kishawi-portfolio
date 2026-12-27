@@ -23,15 +23,15 @@ export default function TimelineList({ entries }: TimelineListProps) {
           key={entry.id}
           className="py-7 first:border-t-0 first:pt-0 last:border-b-0 last:pb-0 print-avoid-break"
         >
-          <p className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-            <span className="font-[family-name:var(--font-display)] text-2xl font-semibold">
-              {entry.title}
-            </span>
-            <span className="text-[0.9375rem] tabular-nums opacity-80">
+          <p className="font-[family-name:var(--font-display)] text-2xl font-semibold">
+            {entry.title}
+          </p>
+          <p className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-0.5">
+            <span className="text-lg font-medium text-accent">{entry.organization}</span>
+            <span className="text-base tabular-nums opacity-80">
               <BidiText text={entry.timeframe} />
             </span>
           </p>
-          <p className="mt-1 text-lg font-medium text-accent">{entry.organization}</p>
           {entry.location ? <p className="mt-0.5 text-sm opacity-80">{entry.location}</p> : null}
           {entry.highlights.length > 0 ? (
             <ul className="mt-4 max-w-[64ch] list-disc space-y-2 ps-5 text-base leading-relaxed">

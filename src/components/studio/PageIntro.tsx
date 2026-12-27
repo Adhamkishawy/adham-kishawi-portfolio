@@ -55,6 +55,7 @@ export default function PageIntro({ station, kicker, title, lead, children }: Pa
   } as CSSProperties
 
   return (
+    <>
     <div className="page-intro">
       <div data-page-vista={station} aria-hidden="true" dir="ltr" className="page-vista" style={style}>
         <div className="page-vista-frame">
@@ -79,5 +80,8 @@ export default function PageIntro({ station, kicker, title, lead, children }: Pa
         {children}
       </div>
     </div>
+    {/* Once the room has scrolled away: no half lines between the header and the window's edge. */}
+    <span aria-hidden="true" className="page-veil" />
+    </>
   )
 }

@@ -95,6 +95,8 @@ export default async function ProjectCard({
           </Link>
         </Heading>
         {line ? <p className="project-print-line">{line}</p> : null}
+        {/* Above the tools: the next sheet slides over the foot of this one. */}
+        <span className="project-print-cta">{t('readCaseStudy')}</span>
         {project.skills.length > 0 ? (
           <ul className="project-print-skills">
             {project.skills.map((skill) => (
@@ -104,7 +106,6 @@ export default async function ProjectCard({
             ))}
           </ul>
         ) : null}
-        <span className="project-print-cta">{t('readCaseStudy')}</span>
       </div>
     </article>
   )

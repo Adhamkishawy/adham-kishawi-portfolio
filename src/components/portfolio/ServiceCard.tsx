@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 
+import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { visibleStartingPrice, type PublicServiceOffer } from '@/lib/content/content-mappers'
 
@@ -23,6 +24,10 @@ type ServiceCardProps = {
 export default async function ServiceCard({ service, locale, showPrice = false }: ServiceCardProps) {
   const t = await getTranslations({ locale, namespace: 'services' })
   const startingPrice = visibleStartingPrice(service, showPrice)
+  const ask = new URLSearchParams({
+    intent: 'freelance_project',
+    message: t('askMessage', { service: service.title }),
+  })
 
   return (
     <article className="paper paper-offer ledger">
@@ -39,6 +44,16 @@ export default async function ServiceCard({ service, locale, showPrice = false }
             <BidiText text={startingPrice} />
           </p>
         ) : null}
+        {/* Straight to the form, with the first line already written. */}
+        <p className="mt-6">
+          <Link
+            href={`/contact?${ask}`}
+            className="offer-ask"
+          >
+            {t('ask')}
+            <span className="sr-only">: {service.title}</span>
+          </Link>
+        </p>
       </div>
 
       <div className="ledger-body">

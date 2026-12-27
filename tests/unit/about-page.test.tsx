@@ -307,6 +307,13 @@ describe('PageSpeed', () => {
     expect(document.querySelector('.creed-proof')!.textContent).toMatch(/0\.8/)
   })
 
+  it('says nothing on a connection too slow to prove anything', () => {
+    landedOn('/')
+    render(<PageSpeed template="Opened in {seconds} s" locale="en" />)
+    arrive(17_000)
+    expect(document.querySelector('.creed-proof')!.textContent!.trim()).toBe('')
+  })
+
   it('says nothing after a link from another page', () => {
     landedOn('/en/work')
     render(<PageSpeed template="Opened in {seconds} s" locale="en" />)

@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 
 import InkWords from '@/components/studio/InkWords'
@@ -67,9 +68,17 @@ export default async function CaseStudyView({
 
   return (
     <article className="page-flow pt-10 sm:pt-16">
+      <span aria-hidden="true" className="page-veil" />
+      <div className="case-opening">
       <header>
+        <p className="mb-4">
+          <Link href="/work" className="case-back">
+            <ArrowLeft aria-hidden="true" className="size-[1.125rem] rtl:-scale-x-100" />
+            {t('backToWork')}
+          </Link>
+        </p>
         <PageTitle title={study.title} className="case-title max-w-[18ch]" />
-        <p className="mt-6 max-w-[48ch] text-xl leading-relaxed text-pretty text-muted sm:text-2xl sm:leading-relaxed">
+        <p className="mt-6 max-w-[40ch] text-xl leading-relaxed text-pretty text-muted">
           {study.outcomeHeadline}
         </p>
       </header>
@@ -77,7 +86,7 @@ export default async function CaseStudyView({
       {/* The project's cover on his monitor, large: the first thing a visitor sees of
           the work itself (the same art as its card). Never mirrored in RTL. */}
       {study.coverImage ? (
-        <figure className="-mt-4 sm:-mt-8">
+        <figure className="max-lg:mt-10">
           <div dir="ltr" className="monitor-standing">
             {/* eslint-disable-next-line @next/next/no-img-element -- CMS media URL, sized by CSS */}
             <img
@@ -92,6 +101,7 @@ export default async function CaseStudyView({
           ) : null}
         </figure>
       ) : null}
+      </div>
 
       {/* 1. The facts */}
       <aside aria-labelledby="case-tldr-heading" className="paper paper-card">
@@ -334,11 +344,14 @@ export default async function CaseStudyView({
       {/* 9. Prev / next published case study + contact */}
       <nav
         aria-label={t('backToWork')}
-        className="flex flex-col gap-8 border-t border-ink/15 pt-8 sm:flex-row sm:items-start sm:justify-between"
+        className="case-steps"
       >
         {study.prev ? (
           <Link href={`/work/${study.prev.slug}`} className="case-step group">
-            <span className="text-muted">{t('previousProject')}</span>
+            <span className="case-step-way">
+              <ArrowLeft aria-hidden="true" className="size-[1.125rem] rtl:-scale-x-100" />
+              {t('previousProject')}
+            </span>
             <span className="case-step-title">{study.prev.title}</span>
           </Link>
         ) : (
@@ -348,7 +361,10 @@ export default async function CaseStudyView({
         )}
         {study.next ? (
           <Link href={`/work/${study.next.slug}`} className="case-step group sm:ms-auto sm:text-end">
-            <span className="text-muted">{t('nextProject')}</span>
+            <span className="case-step-way sm:justify-end">
+              {t('nextProject')}
+              <ArrowRight aria-hidden="true" className="size-[1.125rem] rtl:-scale-x-100" />
+            </span>
             <span className="case-step-title">{study.next.title}</span>
           </Link>
         ) : study.prev ? (

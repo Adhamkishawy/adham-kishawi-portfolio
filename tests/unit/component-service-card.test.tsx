@@ -8,6 +8,7 @@ import type { PublicServiceOffer } from '@/lib/content/content-mappers'
 import { cleanup, messages, renderServer } from './helpers/render-intl'
 
 vi.mock('next-intl/server', async () => (await import('./helpers/render-intl')).nextIntlServerMock())
+vi.mock('@/i18n/navigation', async () => (await import('./helpers/render-pages')).navigationMock())
 
 afterEach(cleanup)
 
@@ -36,6 +37,15 @@ describe('ServiceCard', () => {
     expect(container.textContent).toContain(`${t.timelineLabel}: 2–4 weeks`)
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
     expect(container.querySelector('[data-service-price]')!.textContent).toBe('EGP 10,000')
+  })
+
+  it.each(['en', 'ar'] as const)('leads to the form with the service already named (%s)', async (locale) => {
+    await renderServer(<ServiceCard service={service} locale={locale} />, { locale })
+    const link = screen.getByRole('link', { name: `${messages[locale].services.ask}: Websites` })
+    const to = new URL(link.getAttribute('href')!, 'https://site.test')
+    expect(to.pathname).toBe('/contact')
+    expect(to.searchParams.get('intent')).toBe('freelance_project')
+    expect(to.searchParams.get('message')).toContain('Websites')
   })
 
   it('hides the price by default and omits empty blocks', async () => {
