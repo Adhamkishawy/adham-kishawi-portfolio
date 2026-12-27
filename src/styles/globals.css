@@ -7170,9 +7170,10 @@
 
   /* One soft lamp-side shadow: the sprite redraws every frame, and a double
      16 px blur was re-rasterised each time (the floor contact shadow is a
-     separate element already). */
+     separate element already). He was painted by day: at night he takes the
+     lamp's dimmer, warmer light like everything else in the room. */
   [data-appearance='night'] .mascot-sprite-box {
-    filter: drop-shadow(-2px 4px 7px color-mix(in srgb, #f2b65a 26%, rgba(0, 0, 0, 0.45)));
+    filter: brightness(0.82) sepia(0.16) drop-shadow(-2px 4px 7px color-mix(in srgb, #f2b65a 26%, rgba(0, 0, 0, 0.45)));
   }
 
   .mascot-pose-img {
