@@ -66,3 +66,4 @@
 - [X] T046 Services: each offer leads to the form with its name written
 - [X] T047 Contact and Resume: address at once, one clear PDF button, shorter openings
 - [X] T048 Contact stays in the phone header; no half lines above the header
+- [X] T049 Inner pages: the painted room ends in a torn sheet, not a straight line (`scripts/prepare-torn-edge.py`, globals.css `.page-vista::after`)

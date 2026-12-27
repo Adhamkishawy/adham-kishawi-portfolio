@@ -1785,6 +1785,25 @@
     padding-inline: max(1.25rem, calc(50vw - 33rem));
   }
 
+  /* The rest of the page is one big sheet: its torn edge lies over the foot of the room. */
+  .page-vista::before,
+  .page-vista::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset-inline: 0;
+    inset-block-end: -1px;
+    block-size: clamp(1rem, 0.8rem + 0.7vw, 1.5rem);
+    background: var(--bg);
+    mask: url('/studio/near/torn-edge.webp') 50% 100% / auto 100% repeat-x;
+    pointer-events: none;
+  }
+
+  .page-vista::before {
+    inset-block-end: 4px;
+    background: rgb(42 26 16 / 0.34);
+  }
+
   /* The words are on a sheet of the studio's own paper, hung in the room. */
   .page-intro-copy {
     --ink: #221a14;
@@ -1810,6 +1829,13 @@
     background: url('/studio/near/letter.webp') 0 0 / 100% 100% no-repeat;
     filter: drop-shadow(0 1rem 0.9rem rgb(20 12 8 / 0.38));
     pointer-events: none;
+  }
+
+  /* Close to the next sheet, so its shadow is short. */
+  @media (max-width: 767px) {
+    .page-intro-copy::before {
+      filter: drop-shadow(0 0.35rem 0.4rem rgb(20 12 8 / 0.34));
+    }
   }
 
   [data-appearance='night'] .page-intro-copy::before {
@@ -1891,9 +1917,10 @@
 
   .page-vista {
     --anchor: 0.5;
+    position: relative;
+    isolation: isolate;
     margin-inline: calc(-1 * max(1.25rem, calc(50vw - 33rem)));
     block-size: clamp(19rem, 82vw, 27rem);
-    border-block-end: 2px solid #2a1a10;
   }
 
   .page-vista-frame {
