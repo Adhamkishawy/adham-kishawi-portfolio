@@ -83,8 +83,11 @@ test.describe('painted companion on the desktop stage', () => {
 
       for (const id of route) {
         await scrollToAndSettle(page, await arrivalScroll(page, id))
+        // Whoever stands there stays until the next pose can paint: on a slow machine that takes a while.
+        await expect
+          .poll(async () => (await stageOpacities(page))[id], { message: `${id} pose at its station`, timeout: 12_000 })
+          .toBeGreaterThanOrEqual(0.95)
         const ops = await stageOpacities(page)
-        expect(ops[id], `${id} pose at its station`).toBeGreaterThanOrEqual(0.95)
         for (const [other, value] of Object.entries(ops)) {
           if (other !== id) expect(value, `${other} hidden at ${id}`).toBeLessThanOrEqual(0.05)
         }

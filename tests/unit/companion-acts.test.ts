@@ -8,7 +8,6 @@ import {
   ACT_IDS,
   ACT_MEMORY,
   REST_OF_ACT,
-  UNPAINTED,
   actFits,
   actFrameUrls,
   actLife,
@@ -26,7 +25,6 @@ import {
 } from '@/lib/companion-acts'
 import { answerTouch, findTouchTarget, flyPlane, followPerch, scanVisiblePerches, stationInView } from '@/lib/companion-stage'
 
-const PAINTED = ACT_IDS.filter((id) => !UNPAINTED.has(id))
 const ROOT = join(import.meta.dirname, '..', '..')
 const PLACES: ActPlace[] = ['projects', 'books', 'board', 'wall', 'desk', 'letter']
 const scene = (over: Partial<ActScene> = {}): ActScene => ({ places: ['desk'], night: false, winter: false, ...over })
@@ -45,7 +43,7 @@ describe('what he can do (feature 013)', () => {
     expect(new Set(ACT_IDS.flatMap((id) => actFrameUrls(id).slice(0, 1))).size + Object.keys(REST_OF_ACT).length).toBe(ACT_IDS.length)
   })
 
-  it.each(PAINTED)('%s has its painted frames, light enough to fetch on the way', (id) => {
+  it.each(ACT_IDS)('%s has its painted frames, light enough to fetch on the way', (id) => {
     const urls = actFrameUrls(id)
     expect(urls.length > 0 || id in REST_OF_ACT).toBe(true)
     for (const url of urls) {
@@ -54,15 +52,6 @@ describe('what he can do (feature 013)', () => {
       expect(statSync(path).size).toBeLessThanOrEqual(20 * 1024)
     }
     if (getAct(id).stance === 'stand') expect(getAct(id).ms).toBeGreaterThanOrEqual(2_000)
-  })
-
-  it('never draws an act whose frames are still being painted', () => {
-    const random = dice(5)
-    for (let i = 0; i < 400; i += 1)
-      for (const stance of ['stand', 'floor'] as const) {
-        const id = pickAct(stance, scene({ places: PLACES, night: i % 2 === 0, winter: true }), [], random)!
-        expect(UNPAINTED.has(id), id).toBe(false)
-      }
   })
 
   it('has words in both languages for every line', () => {
@@ -103,7 +92,7 @@ describe('what he can do (feature 013)', () => {
       expect(done.slice(-ACT_MEMORY)).not.toContain(id)
       done.push(id)
     }
-    expect(new Set(done).size).toBeGreaterThanOrEqual(11)
+    expect(new Set(done).size).toBeGreaterThanOrEqual(12)
   })
 
   it('takes only what is possible right now, and says so when nothing is', () => {

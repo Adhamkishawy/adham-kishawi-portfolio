@@ -93,7 +93,17 @@ def take_plane(small: Image.Image) -> tuple[Image.Image, Image.Image, tuple[int,
         raise SystemExit(f'{PLANE_OF}: the plane touches his hand, cut it apart in the sheet first')
     ys, xs = np.where(parts[1])
     box = (max(0, xs.min() - 2), max(0, ys.min() - 2), xs.max() + 3, ys.max() + 3)
-    plane = small.crop(box)
+    alone = np.array(small)
+    alone[parts[0], 3] = 0
+    for _ in range(2):  # the soft edge of his fingertips goes with them
+        hand = parts[0].copy()
+        hand[1:] |= parts[0][:-1]
+        hand[:-1] |= parts[0][1:]
+        hand[:, 1:] |= parts[0][:, :-1]
+        hand[:, :-1] |= parts[0][:, 1:]
+        parts[0] = hand & ~parts[1]
+        alone[parts[0], 3] = 0
+    plane = Image.fromarray(alone, 'RGBA').crop(box)
     a[box[1]:box[3], box[0]:box[2], 3][~parts[0][box[1]:box[3], box[0]:box[2]]] = 0
     return Image.fromarray(a, 'RGBA'), plane, ((box[0] + box[2]) // 2, (box[1] + box[3]) // 2)
 
