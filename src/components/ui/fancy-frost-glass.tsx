@@ -109,6 +109,8 @@ export interface FrostGlassLiveOptions {
 export interface FrostGlassInitOptions extends FrostGlassLiveOptions {
   seed?: number
   releaseContext?: boolean
+  /** The ice can be drawn from now on; until then the caller shows its stand-in. */
+  onReady?: () => void
 }
 
 export interface FrostGlassEngine {
@@ -538,14 +540,11 @@ function compile(gl: WebGLRenderingContext, type: number, source: string): WebGL
   if (!shader) return null
   gl.shaderSource(shader, source)
   gl.compileShader(shader)
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    gl.deleteShader(shader)
-    return null
-  }
   return shader
 }
 
-function setupGl(gl: WebGLRenderingContext): GlResources | null {
+/** Hands the program to the graphics driver. Asking how it went makes the page wait, so nothing is asked here. */
+function startProgram(gl: WebGLRenderingContext): WebGLProgram | null {
   const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX_SHADER)
   const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER)
   const program = gl.createProgram()
@@ -561,6 +560,34 @@ function setupGl(gl: WebGLRenderingContext): GlResources | null {
   gl.linkProgram(program)
   gl.deleteShader(vertex)
   gl.deleteShader(fragment)
+  return program
+}
+
+/** How often to look whether the driver is done (ms). */
+const COMPILE_POLL = 120
+
+/**
+ * Calls `done` once the program can be asked about without holding the page up:
+ * at once where the browser cannot tell (then the answer is waited for, as
+ * ever). Returns the way to stop waiting.
+ */
+function whenCompiled(gl: WebGLRenderingContext, program: WebGLProgram, done: () => void): () => void {
+  const parallel = gl.getExtension('KHR_parallel_shader_compile') as { COMPLETION_STATUS_KHR: number } | null
+  if (!parallel) {
+    done()
+    return () => {}
+  }
+  let timer = 0
+  const look = () => {
+    if (gl.isContextLost()) return
+    if (gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) done()
+    else timer = window.setTimeout(look, COMPILE_POLL)
+  }
+  timer = window.setTimeout(look, COMPILE_POLL)
+  return () => window.clearTimeout(timer)
+}
+
+function setupGl(gl: WebGLRenderingContext, program: WebGLProgram): GlResources | null {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     gl.deleteProgram(program)
     return null
@@ -611,8 +638,23 @@ export function createFrostGlass(
   if (!gl) return null
   const context = gl
 
-  let resources = setupGl(context)
-  if (!resources) return null
+  let resources: GlResources | null = null
+  let stopWaiting = () => {}
+  /** False when it is already known that there will be no ice. */
+  function prepare(): boolean {
+    const program = startProgram(context)
+    if (!program) return false
+    let failed = false
+    stopWaiting = whenCompiled(context, program, () => {
+      resources = setupGl(context, program)
+      failed = !resources
+      if (failed) return
+      heatDirty = true
+      options.onReady?.()
+      if (started) wake()
+    })
+    return !failed
+  }
 
   const live: Required<FrostGlassLiveOptions> = {
     coverage: options.coverage ?? FROST_GLASS_DEFAULTS.coverage,
@@ -631,6 +673,7 @@ export function createFrostGlass(
   const maskSeed = Math.floor(random() * 1e6)
 
   let destroyed = false
+  let started = false
   let contextLost = false
   let frame = 0
   let last = 0
@@ -824,7 +867,7 @@ export function createFrostGlass(
   }
 
   function shouldRun(): boolean {
-    return !destroyed && !contextLost && inView && pageVisible && changing()
+    return !destroyed && !contextLost && resources !== null && inView && pageVisible && changing()
   }
 
   function tick(now: number): void {
@@ -903,6 +946,7 @@ export function createFrostGlass(
   function onContextLost(event: Event): void {
     event.preventDefault()
     contextLost = true
+    stopWaiting()
     resources = null
     if (frame !== 0) cancelAnimationFrame(frame)
     frame = 0
@@ -910,12 +954,11 @@ export function createFrostGlass(
 
   function onContextRestored(): void {
     if (destroyed) return
-    resources = setupGl(context)
-    if (!resources) return
     contextLost = false
-    heatDirty = true
-    wake()
+    prepare()
   }
+
+  if (!prepare()) return null
 
   root.addEventListener('pointermove', onPointerMove)
   root.addEventListener('pointerdown', onPointerMove)
@@ -945,6 +988,7 @@ export function createFrostGlass(
     intersectionObserver.observe(canvas)
   }
 
+  started = true
   wake()
 
   return {
@@ -976,6 +1020,7 @@ export function createFrostGlass(
     destroy() {
       if (destroyed) return
       destroyed = true
+      stopWaiting()
       if (frame !== 0) cancelAnimationFrame(frame)
       frame = 0
       root.removeEventListener('pointermove', onPointerMove)
@@ -1077,16 +1122,20 @@ export function FrostGlass({
     const canvas = canvasRef.current
     const root = rootRef.current
     if (!wanted || !canvas || !root) return
+    let cancelled = false
     const instance = createFrostGlass(
       { canvas, root, blurLayer: blurRef.current },
-      { ...initRef.current, releaseContext: false },
+      {
+        ...initRef.current,
+        releaseContext: false,
+        onReady: () =>
+          queueMicrotask(() => {
+            if (!cancelled) setReady(true)
+          }),
+      },
     )
     if (!instance) return
     engineRef.current = instance
-    let cancelled = false
-    queueMicrotask(() => {
-      if (!cancelled) setReady(true)
-    })
     return () => {
       cancelled = true
       engineRef.current = null
