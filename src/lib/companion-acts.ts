@@ -1,0 +1,276 @@
+/**
+ * What the small painted Adham can do (specs/013-companion-life): one table,
+ * one line per act. An act is a painted frame or two, the place it needs
+ * (on his feet, on the edge of something, on the floor), and where on the site
+ * it makes sense. Pure: no DOM besides `askCompanion`, no React.
+ */
+
+export type ActStance = 'stand' | 'edge' | 'floor'
+
+/** What is in front of the visitor right now. */
+export type ActPlace = 'projects' | 'books' | 'board' | 'wall' | 'desk' | 'letter'
+
+/** Something in the page that answers when he touches it (globals.css `[data-touched]`). */
+export type ActTouch = 'level' | 'lift' | 'plane'
+
+/** Rest activities he already had before the acts: they stay in the same draw. */
+export type RestActivity = 'floorLaptop' | 'floorCoffee' | 'floorBook' | 'sitLaptop' | 'sitCoffee' | 'sitBook'
+
+export interface CompanionAct {
+  stance: ActStance
+  /** Painted frames with the seconds each is held; they repeat until the act ends. */
+  beats: ReadonlyArray<readonly [frame: string, seconds: number]>
+  /** How long he stays with it on his feet. Sitting acts last as long as he sits. */
+  ms?: number
+  /** Where it is at home. An act with no place fits everywhere. */
+  at?: readonly ActPlace[]
+  when?: 'winter' | 'night' | 'day'
+  touch?: ActTouch
+  /** His raised hand: px in front of him and above his feet. Every touch needs it. */
+  hand?: readonly [ahead: number, up: number]
+  /** Warm drink: where the steam rises, px from his middle and above his feet. */
+  steam?: readonly [dx: number, up: number]
+  cue?: 'clink' | 'page'
+  /** `companion.lines.<key>` in messages: said now and then, not every time. */
+  line?: string
+  /** Painted from the side: he may be turned towards what he does. */
+  turns?: true
+}
+
+const act = (def: CompanionAct) => def
+
+export const COMPANION_ACTS = {
+  // On his feet
+  phone: act({ stance: 'stand', beats: [['phone', 4]], ms: 4200 }),
+  call: act({ stance: 'stand', beats: [['call', 4]], ms: 5200, at: ['letter'] }),
+  note: act({ stance: 'stand', beats: [['note', 4]], ms: 4500, at: ['board', 'letter'], line: 'note' }),
+  sketch: act({ stance: 'stand', beats: [['sketch', 4]], ms: 5200, at: ['projects', 'wall'] }),
+  level: act({ stance: 'stand', beats: [['level', 3]], ms: 2600, at: ['wall', 'projects'], touch: 'level', hand: [38, 132], turns: true, line: 'level' }),
+  reach: act({ stance: 'stand', beats: [['reach', 3]], ms: 2400, at: ['books'], touch: 'lift', hand: [37, 148], turns: true, line: 'reach', cue: 'page' }),
+  carry: act({ stance: 'stand', beats: [['carry', 4]], ms: 3600, at: ['books'] }),
+  look: act({ stance: 'stand', beats: [['look', 4]], ms: 4200, at: ['wall', 'projects', 'board'], turns: true }),
+  water: act({ stance: 'stand', beats: [['water', 4]], ms: 3800, at: ['books', 'desk'], turns: true }),
+  tea: act({ stance: 'stand', beats: [['tea', 1.7], ['teaB', 1.2]], ms: 5800, steam: [-21, 110], line: 'tea', cue: 'clink' }),
+  music: act({ stance: 'stand', beats: [['music', 4]], ms: 5200 }),
+  present: act({ stance: 'stand', beats: [['present', 4]], ms: 3200, at: ['projects', 'board'] }),
+  pointUp: act({ stance: 'stand', beats: [['pointUp', 4]], ms: 2800, at: ['projects', 'wall'] }),
+  pointDown: act({ stance: 'stand', beats: [['pointDown', 4]], ms: 2800, at: ['desk', 'projects'] }),
+  think: act({ stance: 'stand', beats: [['think', 4]], ms: 3400, at: ['board', 'books'] }),
+  idea: act({ stance: 'stand', beats: [['idea', 4]], ms: 2400, at: ['board'], line: 'idea' }),
+  thanks: act({ stance: 'stand', beats: [['thanks', 4]], ms: 3000, at: ['letter'] }),
+  thumb: act({ stance: 'stand', beats: [['thumb', 4]], ms: 2400, at: ['letter', 'board'] }),
+  shake: act({ stance: 'stand', beats: [['shake', 4]], ms: 3000, at: ['letter'], turns: true, line: 'shake' }),
+  watch: act({ stance: 'stand', beats: [['watch', 4]], ms: 2400 }),
+  sleeves: act({ stance: 'stand', beats: [['sleeves', 4]], ms: 2800, at: ['desk', 'projects'] }),
+  cold: act({ stance: 'stand', beats: [['cold', 4]], ms: 3200, when: 'winter', line: 'cold' }),
+  snow: act({ stance: 'stand', beats: [['snow', 4]], ms: 3600, when: 'winter' }),
+  photo: act({ stance: 'stand', beats: [['photo', 4]], ms: 2800, at: ['projects', 'wall'] }),
+  letter: act({ stance: 'stand', beats: [['letter', 4]], ms: 3400, at: ['letter'], line: 'letter' }),
+  plane: act({ stance: 'stand', beats: [['planeFold', 2.1], ['planeThrow', 9]], ms: 3600, at: ['letter', 'board'], touch: 'plane', hand: [44, 118] }),
+  paint: act({ stance: 'stand', beats: [['paint', 4]], ms: 4600, at: ['wall', 'projects'], turns: true }),
+  sweep: act({ stance: 'stand', beats: [['sweep', 0.55], ['sweepB', 0.55]], ms: 4400, at: ['desk', 'letter'] }),
+  lace: act({ stance: 'stand', beats: [['lace', 4]], ms: 3000 }),
+  // On the edge of a card, a frame, the bookcase, the computer
+  edgeLaptop: act({ stance: 'edge', beats: [] }),
+  edgeCoffee: act({ stance: 'edge', beats: [] }),
+  edgeBook: act({ stance: 'edge', beats: [], at: ['books', 'desk'] }),
+  edgePhone: act({ stance: 'edge', beats: [['edgePhone', 4]] }),
+  edgeSketch: act({ stance: 'edge', beats: [['edgeSketch', 4]], at: ['projects', 'wall'] }),
+  edgeMusic: act({ stance: 'edge', beats: [['edgeMusic', 4]] }),
+  edgeSky: act({ stance: 'edge', beats: [['edgeSky', 4]] }),
+  edgeLegs: act({ stance: 'edge', beats: [['edgeLegs', 0.7], ['edgeLegsB', 0.7]] }),
+  edgeTea: act({ stance: 'edge', beats: [['edgeTea', 4]], steam: [-10, 64], cue: 'clink' }),
+  edgeWatch: act({ stance: 'edge', beats: [['edgeWatch', 4]], at: ['projects', 'letter'] }),
+  // On the floor
+  groundLaptop: act({ stance: 'floor', beats: [], at: ['projects', 'desk'] }),
+  groundCoffee: act({ stance: 'floor', beats: [] }),
+  groundBook: act({ stance: 'floor', beats: [], at: ['books', 'desk'] }),
+  groundSketch: act({ stance: 'floor', beats: [['groundSketch', 4]], at: ['projects', 'wall'] }),
+  groundNap: act({ stance: 'floor', beats: [['groundNap', 4]], when: 'night' }),
+  groundCards: act({ stance: 'floor', beats: [['groundCards', 4]], at: ['board'] }),
+  groundHouse: act({ stance: 'floor', beats: [['groundHouse', 4]], at: ['board', 'projects'] }),
+} as const satisfies Record<string, CompanionAct>
+
+export type ActId = keyof typeof COMPANION_ACTS
+
+export const ACT_IDS = Object.keys(COMPANION_ACTS) as ActId[]
+
+/** Known, but not painted yet (T009): out of the draw until their frames are in public/studio/mascot/acts. */
+export const UNPAINTED: ReadonlySet<ActId> = new Set<ActId>([
+  'photo', 'letter', 'plane', 'paint', 'sweep', 'lace', 'groundSketch', 'groundNap', 'groundCards', 'groundHouse',
+])
+
+/** The acts that were there first are drawn by their own code, not from this table's frames. */
+export const REST_OF_ACT: Readonly<Partial<Record<ActId, RestActivity>>> = {
+  edgeLaptop: 'sitLaptop',
+  edgeCoffee: 'sitCoffee',
+  edgeBook: 'sitBook',
+  groundLaptop: 'floorLaptop',
+  groundCoffee: 'floorCoffee',
+  groundBook: 'floorBook',
+}
+
+export const getAct = (id: ActId): CompanionAct => COMPANION_ACTS[id]
+
+export const actFrameUrl = (frame: string) => `/studio/mascot/acts/${frame}.webp`
+
+export function actFrameUrls(id: ActId): string[] {
+  return [...new Set(getAct(id).beats.map(([frame]) => actFrameUrl(frame)))]
+}
+
+/** The painted frame on show `elapsedSec` into an act. */
+export function sampleActFrame(id: ActId, elapsedSec: number): string | undefined {
+  const { beats } = getAct(id)
+  if (beats.length === 0) return undefined
+  const whole = beats.reduce((sum, [, seconds]) => sum + seconds, 0)
+  let t = Number.isFinite(elapsedSec) ? Math.max(0, elapsedSec) % whole : 0
+  for (const [frame, seconds] of beats) {
+    if (t < seconds) return actFrameUrl(frame)
+    t -= seconds
+  }
+  return actFrameUrl(beats[beats.length - 1][0])
+}
+
+/**
+ * The life on top of a painted act: he settles into it, breathes, and shifts
+ * his weight a little. Small numbers on purpose: a real person, not a puppet.
+ */
+export function actLife(elapsedSec: number): { sx: number; sy: number; ty: number; rotDeg: number } {
+  const t = Number.isFinite(elapsedSec) ? Math.max(0, elapsedSec) : 0
+  const settle = Math.exp(-t * 11)
+  const breath = Math.sin(t * 1.75)
+  return {
+    sx: 1 + 0.02 * settle,
+    sy: 1 - 0.03 * settle + 0.0045 * breath,
+    ty: 0,
+    rotDeg: 0.35 * Math.sin(t * 0.8) * (1 - settle),
+  }
+}
+
+export interface ActScene {
+  places: readonly ActPlace[]
+  night: boolean
+  winter: boolean
+}
+
+export function actFits(id: ActId, scene: ActScene): boolean {
+  const { when } = getAct(id)
+  return !when || (when === 'winter' ? scene.winter : (when === 'night') === scene.night)
+}
+
+/** How many acts he remembers: none of them comes back before this many others. */
+export const ACT_MEMORY = 9
+
+/**
+ * The next thing he does. What belongs to this place comes first (three times
+ * as likely), acts of other places are left for those places, and what he has
+ * just done waits its turn.
+ */
+export function pickAct(
+  stance: ActStance,
+  scene: ActScene,
+  recent: readonly ActId[],
+  random: () => number = Math.random,
+  can: (id: ActId) => boolean = () => true,
+): ActId | null {
+  const pool = ACT_IDS.filter((id) => {
+    const { stance: own, at } = getAct(id)
+    return own === stance && !UNPAINTED.has(id) && actFits(id, scene) && can(id) && (!at || at.some((place) => scene.places.includes(place)))
+  })
+  if (pool.length === 0) return null
+  // The longest memory that still leaves a choice.
+  let fresh: ActId[] = []
+  for (let n = Math.min(ACT_MEMORY, recent.length); n >= 0 && fresh.length === 0; n -= 1) {
+    const last = n === 0 ? [] : recent.slice(-n)
+    fresh = pool.filter((id) => !last.includes(id))
+  }
+  const weight = (id: ActId) => (getAct(id).at ? 3 : 1)
+  let ticket = random() * fresh.reduce((sum, id) => sum + weight(id), 0)
+  for (const id of fresh) {
+    ticket -= weight(id)
+    if (ticket < 0) return id
+  }
+  return fresh[fresh.length - 1]
+}
+
+/* ------------------------------------------------------ what he does next */
+
+/** Where he is: on the floor's boards, sitting there, on a ledge's top, sitting on its edge. */
+export type Footing = 'ground' | 'floor' | 'ledge' | 'edge'
+
+/** `swap` changes what is in his hands, `up` gets him on his feet, `down` off the ledge. */
+export type Move = 'act' | 'walk' | 'climb' | 'sit' | 'rest' | 'swap' | 'up' | 'down'
+
+const MOVES: Readonly<Record<Footing, ReadonlyArray<readonly [Move, number]>>> = {
+  ground: [['act', 6], ['walk', 2], ['climb', 4], ['sit', 3], ['rest', 1]],
+  ledge: [['act', 3], ['sit', 4], ['down', 1]],
+  floor: [['swap', 2], ['up', 3]],
+  edge: [['swap', 3], ['down', 2]],
+}
+
+/** After this many things in one spot he moves on. */
+const STAY: Readonly<Record<Footing, number>> = { ground: Infinity, ledge: 2, floor: 1, edge: 2 }
+
+/**
+ * His next move. `done` counts what he has already done in this spot; `last`
+ * are his moves so far, so he neither paces up and down nor stands there doing
+ * one act after another.
+ */
+export function nextMove(
+  footing: Footing,
+  done: number,
+  last: readonly Move[],
+  random: () => number = Math.random,
+): Move {
+  const leave = footing === 'floor' ? 'up' : 'down'
+  if (done >= STAY[footing]) return leave
+  const [before, previous] = last.slice(-2)
+  const open = MOVES[footing].filter(([move]) =>
+    footing !== 'ground' || (move === 'act' ? !(before === 'act' && previous === 'act') : move !== last.at(-1)),
+  )
+  let ticket = random() * open.reduce((sum, [, weight]) => sum + weight, 0)
+  for (const [move, weight] of open) {
+    ticket -= weight
+    if (ticket < 0) return move
+  }
+  return open[open.length - 1][0]
+}
+
+const PLACE_OF_STATION: Readonly<Record<string, ActPlace>> = {
+  monitor: 'projects',
+  shelf: 'books',
+  board: 'board',
+  frames: 'wall',
+  door: 'letter',
+}
+
+/** The places of a page: on Home the station in view, elsewhere what the page is about. */
+export function placesOf(pathname: string, station?: string | null): ActPlace[] {
+  const own = station ? PLACE_OF_STATION[station] : undefined
+  if (own) return [own]
+  const clean = pathname.replace(/^\/(en|ar)(?=\/|$)/, '') || '/'
+  if (clean.startsWith('/work')) return ['projects']
+  if (clean.startsWith('/services')) return ['board']
+  if (clean.startsWith('/about')) return ['wall', 'desk']
+  if (clean.startsWith('/contact')) return ['letter']
+  if (clean.startsWith('/resume')) return ['books', 'desk']
+  return ['desk']
+}
+
+/* ------------------------------------------------- the page asks him something */
+
+const ASK_EVENT = 'companionact'
+
+/** The page has news for him (a letter was sent, an address copied): he answers with an act. */
+export function askCompanion(id: ActId): void {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(ASK_EVENT, { detail: id }))
+}
+
+export function subscribeCompanionAsk(listener: (id: ActId) => void): () => void {
+  const on = (event: Event) => {
+    const id = (event as CustomEvent<unknown>).detail
+    if (typeof id === 'string' && Object.hasOwn(COMPANION_ACTS, id)) listener(id as ActId)
+  }
+  window.addEventListener(ASK_EVENT, on)
+  return () => window.removeEventListener(ASK_EVENT, on)
+}

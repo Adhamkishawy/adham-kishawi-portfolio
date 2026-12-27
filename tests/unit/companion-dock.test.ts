@@ -11,13 +11,13 @@ import {
   chooseClearPerchX,
   companionDockMachine,
   isBigFigureInView,
-  pickFloorActivity,
-  pickPageActivity,
   poseForActivity,
   rectsOverlap,
   resolveRouteHint,
+  restStance,
   selectBestPerch,
   shouldShowCompanionDock,
+  sitWith,
   stepMascotPhysics,
   type MascotPoseId,
 } from '@/lib/companion-dock'
@@ -73,6 +73,70 @@ describe('Awwwards mascot WebP cutouts (Feature 007 v2)', () => {
       totalBytes += size
     }
     expect(totalBytes).toBeLessThanOrEqual(220 * 1024)
+  })
+})
+
+describe('painted acts in the machine (feature 013)', () => {
+  const awake = () => {
+    const actor = createActor(companionDockMachine).start()
+    actor.send({ type: 'SET_MOTION_GATE', gate: 'full' })
+    actor.send({ type: 'WAVE_DONE' })
+    return { actor, now: () => actor.getSnapshot().context }
+  }
+
+  it('plays an act on his feet with its line, then rests', () => {
+    const { actor, now } = awake()
+    actor.send({ type: 'PLAY_ACT', act: 'tea', line: 'Tea first.', facing: 'left' })
+    expect(now()).toMatchObject({ activity: 'act', act: 'tea', bubble: 'Tea first.', facing: 'left' })
+    actor.send({ type: 'CALM_DOWN' })
+    expect(now()).toMatchObject({ activity: 'idle', act: null, bubble: null })
+  })
+
+  it('gets up from the floor before an act on his feet', () => {
+    const { actor, now } = awake()
+    actor.send(sitWith('groundNap'))
+    expect(now().activity).toBe('crouchToSit')
+    actor.send({ type: 'FINISH_CROUCH' })
+    expect(now()).toMatchObject({ activity: 'act', act: 'groundNap' })
+    expect(restStance(now())).toBe('floor')
+    actor.send({ type: 'PLAY_ACT', act: 'thanks', line: 'Got it.' })
+    expect(now()).toMatchObject({ activity: 'crouchToStand', bubble: null })
+    actor.send({ type: 'CALM_DOWN' })
+    expect(now()).toMatchObject({ activity: 'act', act: 'thanks', bubble: 'Got it.' })
+  })
+
+  it('only changes what is in his hands when he already sits there', () => {
+    const { actor, now } = awake()
+    actor.send(sitWith('groundLaptop'))
+    actor.send({ type: 'FINISH_CROUCH' })
+    expect(now().activity).toBe('floorLaptop')
+    actor.send(sitWith('groundCards'))
+    expect(now()).toMatchObject({ activity: 'act', act: 'groundCards' })
+    actor.send(sitWith('edgeSky', 'left'))
+    expect(now()).toMatchObject({ activity: 'act', act: 'edgeSky', facing: 'left' })
+    actor.send(sitWith('edgeBook'))
+    expect(now().activity).toBe('sitBook')
+    expect(restStance(now())).toBe('edge')
+  })
+
+  it('never starts an act with the tour open, hidden, or in calm mode', () => {
+    const { actor, now } = awake()
+    actor.send({ type: 'OPEN' })
+    actor.send({ type: 'PLAY_ACT', act: 'phone', line: null })
+    expect(now().activity).toBe('idle')
+    actor.send({ type: 'CLOSE' })
+    actor.send({ type: 'PLAY_ACT', act: 'phone', line: null })
+    expect(now().activity).toBe('act')
+    actor.send({ type: 'SET_MOTION_GATE', gate: 'static' })
+    expect(now().activity).toBe('idle')
+    actor.send({ type: 'PLAY_ACT', act: 'phone', line: null })
+    expect(now().activity).toBe('idle')
+  })
+
+  it('stands on the sprite of its posture until the painted frames are here', () => {
+    expect(poseForActivity('act', false, 'phone')).toBe('idle')
+    expect(MASCOT_POSES[poseForActivity('act', false, 'edgePhone')].sitting).toBe(true)
+    expect(poseForActivity('act', false, 'groundNap')).toBe('sitFloorCoffee')
   })
 })
 
@@ -325,17 +389,7 @@ describe('physics, perch selection, and layout helpers', () => {
     expect(floored.y).toBe(790)
   })
 
-  it('picks page-specific activities and valid perches cleanly', () => {
-    expect(pickPageActivity('/en/work', false)).toBe('sitLaptop')
-    expect(pickPageActivity('/ar/resume', true)).toBe('sitLaptop')
-    expect(pickPageActivity('/en/about', false)).toBe('sitBook')
-    expect(pickPageActivity('/en/services', false)).toBe('coolGuide')
-    expect(pickPageActivity('/en/services', true)).toBe('sitCoffee')
-    expect(pickPageActivity('/ar', false)).toBe('sitCoffee')
-    expect(pickFloorActivity('/en/work', false)).toBe('floorLaptop')
-    expect(pickFloorActivity('/ar/about', false)).toBe('floorBook')
-    expect(pickFloorActivity('/en', false)).toBe('floorCoffee')
-
+  it('picks valid perches cleanly', () => {
     const picked = selectBestPerch(
       [
         { id: 'too-narrow', left: 100, right: 180, top: 300 },

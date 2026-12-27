@@ -1,0 +1,27 @@
+You are the art producer for a hand-painted web portfolio. Paint sheets of one small painted man with your image generator (`generate_image`) and keep the accepted ones. Do not run git, do not change code, do not write notes files, do not use anything in `references/`. You are in a sandbox: leave the accepted images where the generator puts them and report their full paths.
+
+WHO, the same in every picture: the man in `art/007-mascot-sheet/sheet-5-floor-life.png` and `art/007-mascot-sheet/sheet-6-actions.png`. Jet-black short curly hair, clean-shaven with light stubble, beige zip utility jacket with shoulder epaulettes over a white henley, sunglasses hanging from the collar, dark brown trousers, black shoes. Dark-brown ink outline, soft gouache shading, light from the upper left.
+
+HOW: pass BOTH sheets above as references every time. One landscape 16:9 sheet = exactly FOUR full figures in one row, evenly spaced with wide empty gaps between them (no prop may touch the next figure), all the same body scale as each other, feet on one invisible line, plain flat paper background exactly like the references (#F7F3EC), no ground shadow, no text, no numbers, no frames. Calm, natural, mature acting of a real adult: no cartoon stretch, no gags. Hands have five fingers. Props are small, plain and painted in the same hand.
+
+Maximum 2 tries a sheet. Look at each result yourself; reject it if the face, clothes or proportions differ from the references, if limbs are wrong, or if figures touch.
+
+"Edge" poses: he sits on an INVISIBLE bench, thighs level, lower legs hanging down. Do not paint the bench.
+
+SHEETS, in this order:
+1. `acts-01`: (1) reading his phone in one hand, small smile; (2) talking on the phone, other hand in pocket; (3) writing in a small notebook with a pencil; (4) sketching on a drawing pad held on his forearm.
+2. `acts-02`: (1) seen from behind at three quarters, right arm up straightening something on a wall; (2) same view, reaching high to a shelf with one hand; (3) carrying a stack of four books in both arms, facing us; (4) leaning forward to look closely at something, hands clasped behind his back, side view facing right.
+3. `acts-03`: (1) holding a small brass watering can, pouring, side view facing right; (2) standing with a glass of tea; (3) standing sipping from that glass; (4) wearing large headphones, eyes closed, calm smile.
+4. `acts-04`: (1) presenting something to his left with an open palm, looking at us; (2) pointing up with one finger, looking up; (3) pointing down to the floor beside him, looking at us; (4) hand on his chin, thinking, looking up to the side.
+5. `acts-05`: (1) an idea: one finger raised, bright small smile; (2) hand on his heart, slight bow of the head, thanking; (3) thumb up at chest height; (4) offering a handshake to the right.
+6. `acts-06`: (1) checking his wristwatch; (2) rolling up his sleeve; (3) rubbing his cold hands together near his mouth, a little breath; (4) palm out and looking up, catching a snowflake.
+7. `acts-07`: (1) taking a photo with a small camera held at his eye; (2) holding an envelope with both hands, looking at it; (3) sending off a paper plane, arm forward, plane just leaving his hand to the right; (4) folding a sheet of paper into a plane.
+8. `acts-08`: (1) painting on an invisible wall with a small brush, palette in the other hand, side view facing right; (2) sweeping with a wooden broom; (3) same sweeping, broom on the other end of its stroke; (4) down on one knee tying his shoe.
+9. `acts-09` EDGE poses: (1) reading his phone; (2) sketching on a pad on his lap; (3) headphones on, eyes closed; (4) leaning back on both hands, looking up, content.
+10. `acts-10` EDGE poses: (1) legs swinging: left foot forward, looking at us; (2) same, right foot forward; (3) holding a tea glass; (4) elbows on knees, chin on his hands, watching what is in front of him.
+11. `acts-11` sitting ON THE FLOOR: (1) sketching on a pad, legs crossed; (2) dozing, back upright, chin on chest, arms folded; (3) sorting a few paper cards laid in front of him; (4) building a small house out of paper cards.
+12. `acts-12` second beats, same body and place as their first beat: (1) writing in the notebook, pencil at the end of the line, eyes on the page; (2) sketching standing, pencil lifted, looking up at his subject; (3) sketching on the edge, pencil lower on the pad; (4) phone call, laughing quietly, head tipped back a little.
+
+If the generator says it has no capacity (HTTP 503), wait three minutes and try again, up to eight times; this does not count as a try. If it reports a used-up quota, stop and say so.
+
+REPORT: for each sheet its full path, pixel size, tries, and honest visible defects.

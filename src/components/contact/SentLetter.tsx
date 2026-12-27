@@ -1,4 +1,6 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+
+import { askCompanion } from '@/lib/companion-acts'
 
 /** The visitor's own opening words on the sheet: enough to know it as theirs. */
 const LINES = 96
@@ -15,6 +17,11 @@ export default function SentLetter({ message, dir }: { message: string; dir: 'lt
   const scene = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     scene.current?.scrollIntoView?.({ block: 'center', behavior: 'instant' })
+  }, [])
+  // The small Adham says thank you once the letter is in the box.
+  useEffect(() => {
+    const timer = setTimeout(() => askCompanion('thanks'), 2600)
+    return () => clearTimeout(timer)
   }, [])
 
   const words = message.trim().replace(/\s+/g, ' ')

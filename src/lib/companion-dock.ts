@@ -1,5 +1,6 @@
 import { assign, setup } from 'xstate'
 
+import { REST_OF_ACT, getAct, type ActId, type ActStance } from '@/lib/companion-acts'
 import type { PublicCompanionTour, TourBranchId } from '@/lib/companion-tour-defaults'
 import type { MotionGate } from '@/lib/motion-gating'
 
@@ -103,16 +104,21 @@ export type MascotActivity =
   | 'sitLaptop'
   | 'sitCoffee'
   | 'sitBook'
+  /** One of the painted acts (companion-acts.ts); which one is `context.act`. */
+  | 'act'
 
 /** A move he can only make standing. */
 export interface StandingRequest {
-  activity: 'glassesOnTransition' | 'yawnStretch'
+  activity: 'glassesOnTransition' | 'yawnStretch' | 'act'
+  act?: ActId
   line: string | null
 }
 
 export interface CompanionDockContext {
   activity: MascotActivity
-  pendingFloorActivity: FloorActivity | null
+  /** The act he plays while `activity` is 'act' (or is about to sit down with). */
+  act: ActId | null
+  pendingFloorActivity: FloorActivity | 'act' | null
   /** Asked for while he sat on the floor: played once he is back on his feet. */
   afterStand: StandingRequest | null
   facing: MascotFacing
@@ -130,8 +136,9 @@ export type CompanionDockEvent =
   | { type: 'WAVE_DONE' }
   | { type: 'START_WALK'; facing: MascotFacing }
   | { type: 'START_JUMP'; facing: MascotFacing }
-  | { type: 'PERCH_SIT'; activity: 'sitLaptop' | 'sitCoffee' | 'sitBook' | 'coolGuide'; facing?: MascotFacing }
-  | { type: 'CROUCH_DOWN'; next: FloorActivity }
+  | { type: 'PERCH_SIT'; activity: 'sitLaptop' | 'sitCoffee' | 'sitBook' | 'coolGuide' | 'act'; act?: ActId; facing?: MascotFacing }
+  | { type: 'CROUCH_DOWN'; next: FloorActivity | 'act'; act?: ActId }
+  | { type: 'PLAY_ACT'; act: ActId; line: string | null; facing?: MascotFacing }
   | { type: 'FINISH_CROUCH' }
   | { type: 'STAND_UP' }
   | { type: 'PUT_ON_SHADES'; line: string | null }
@@ -153,13 +160,42 @@ export type CompanionDockEvent =
   | { type: 'HIDE' }
   | { type: 'SHOW' }
 
-function isOnFloor(activity: MascotActivity): boolean {
-  return activity === 'floorLaptop' || activity === 'floorCoffee' || activity === 'floorBook'
+/** How he holds himself when he is at rest or in an act; null in the middle of a move. */
+export function restStance({ activity, act }: Pick<CompanionDockContext, 'activity' | 'act'>): ActStance | null {
+  switch (activity) {
+    case 'idle':
+      return 'stand'
+    case 'floorLaptop':
+    case 'floorCoffee':
+    case 'floorBook':
+      return 'floor'
+    case 'sitLaptop':
+    case 'sitCoffee':
+    case 'sitBook':
+      return 'edge'
+    case 'act':
+      return act ? getAct(act).stance : 'stand'
+    default:
+      return null
+  }
+}
+
+/** The event that sits him down (or changes what is in his hands) with an edge or a floor act. */
+export function sitWith(id: ActId, facing?: MascotFacing): CompanionDockEvent {
+  const rest = REST_OF_ACT[id]
+  if (getAct(id).stance === 'floor') {
+    return rest
+      ? { type: 'CROUCH_DOWN', next: rest as FloorActivity }
+      : { type: 'CROUCH_DOWN', next: 'act', act: id }
+  }
+  return rest
+    ? { type: 'PERCH_SIT', activity: rest as 'sitLaptop' | 'sitCoffee' | 'sitBook', facing }
+    : { type: 'PERCH_SIT', activity: 'act', act: id, facing }
 }
 
 /** From the floor he gets up first; from his feet the move starts at once. */
-function standingMove(from: MascotActivity, request: StandingRequest) {
-  return isOnFloor(from)
+function standingMove(context: CompanionDockContext, request: StandingRequest) {
+  return restStance(context) === 'floor'
     ? {
         activity: 'crouchToStand' as const,
         pendingFloorActivity: null,
@@ -168,6 +204,7 @@ function standingMove(from: MascotActivity, request: StandingRequest) {
       }
     : {
         activity: request.activity,
+        act: request.act ?? null,
         pendingFloorActivity: null,
         afterStand: null,
         bubble: request.line,
@@ -180,6 +217,7 @@ function standingMove(from: MascotActivity, request: StandingRequest) {
  * - Floor living story arcs: `idle -> crouchToSit -> floorLaptop/Coffee/Book -> crouchToStand -> idle`.
  * - Daylight sunglasses arc: `idle -> glassesOnTransition -> coolGuide -> glassesOffTransition -> idle`.
  * - Night stretch arc: `idle -> yawnStretch -> idle`.
+ * - Painted acts (companion-acts.ts): `idle -> act -> idle` on his feet, or sitting with one.
  * - Throw physics crash arc: `grabbed -> thrown -> fallOnFloor -> getUpPush -> dustOff -> angry -> idle`.
  * - Freezes cleanly at calm `'idle'` when `motionGate === 'static'` or hidden.
  */
@@ -193,6 +231,7 @@ export const companionDockMachine = setup({
   initial: 'active',
   context: {
     activity: 'idle',
+    act: null,
     pendingFloorActivity: null,
     afterStand: null,
     facing: 'right',
@@ -254,6 +293,7 @@ export const companionDockMachine = setup({
                   // He lands first and then puts the shades on, never mid-air.
                   activity:
                     event.activity === 'coolGuide' ? ('glassesOnTransition' as const) : event.activity,
+                  act: event.act ?? null,
                   pendingFloorActivity: null,
                   facing: event.facing ?? context.facing,
                   bubble: null,
@@ -264,11 +304,12 @@ export const companionDockMachine = setup({
         CROUCH_DOWN: {
           actions: assign(({ context, event }) =>
             context.motionGate === 'full' && !context.hiddenByVisitor && context.dialog === 'closed'
-              ? isOnFloor(context.activity)
+              ? restStance(context) === 'floor'
                 ? // Already sitting there: he only changes what is in his hands.
-                  { activity: event.next, pendingFloorActivity: null, bubble: null }
+                  { activity: event.next, act: event.act ?? null, pendingFloorActivity: null, bubble: null }
                 : {
                     activity: 'crouchToSit' as const,
+                    act: event.act ?? null,
                     pendingFloorActivity: event.next,
                     bubble: null,
                   }
@@ -298,7 +339,7 @@ export const companionDockMachine = setup({
         PUT_ON_SHADES: {
           actions: assign(({ context, event }) =>
             context.motionGate === 'full' && !context.hiddenByVisitor && context.dialog === 'closed'
-              ? standingMove(context.activity, { activity: 'glassesOnTransition', line: event.line })
+              ? standingMove(context, { activity: 'glassesOnTransition', line: event.line })
               : {},
           ),
         },
@@ -317,7 +358,17 @@ export const companionDockMachine = setup({
         STRETCH: {
           actions: assign(({ context, event }) =>
             context.motionGate === 'full' && !context.hiddenByVisitor && context.dialog === 'closed'
-              ? standingMove(context.activity, { activity: 'yawnStretch', line: event.line })
+              ? standingMove(context, { activity: 'yawnStretch', line: event.line })
+              : {},
+          ),
+        },
+        PLAY_ACT: {
+          actions: assign(({ context, event }) =>
+            context.motionGate === 'full' && !context.hiddenByVisitor && context.dialog === 'closed'
+              ? {
+                  ...standingMove(context, { activity: 'act', act: event.act, line: event.line }),
+                  facing: event.facing ?? context.facing,
+                }
               : {},
           ),
         },
@@ -372,6 +423,7 @@ export const companionDockMachine = setup({
             const next = context.activity === 'crouchToStand' ? context.afterStand : null
             return {
               activity: next?.activity ?? ('idle' as const),
+              act: next?.act ?? null,
               pendingFloorActivity: null,
               afterStand: null,
               bubble: next?.line ?? null,
@@ -434,8 +486,21 @@ export const companionDockMachine = setup({
 
 /* ----------------------------------------------------- sprite pose mapping */
 
-export function poseForActivity(activity: MascotActivity, altFrame = false): MascotPoseId {
+/** The old sprite an act stands on: its anchor, and what shows without the painted frames. */
+const POSE_OF_STANCE: Readonly<Record<ActStance, MascotPoseId>> = {
+  stand: 'idle',
+  edge: 'sitCoffee',
+  floor: 'sitFloorCoffee',
+}
+
+export function poseForActivity(
+  activity: MascotActivity,
+  altFrame = false,
+  act: ActId | null = null,
+): MascotPoseId {
   switch (activity) {
+    case 'act':
+      return POSE_OF_STANCE[act ? getAct(act).stance : 'stand']
     case 'walk':
       return altFrame ? 'walkB' : 'walkA'
     case 'wave':
@@ -573,24 +638,8 @@ export function stepMascotPhysics(
   return { x, y, vx, vy, grounded, perchId }
 }
 
-export function pickPageActivity(
-  pathname: string,
-  isNight: boolean,
-): 'sitLaptop' | 'sitBook' | 'sitCoffee' | 'coolGuide' {
-  const clean = pathname.replace(/^\/(en|ar)(?=\/|$)/, '') || '/'
-  if (clean.startsWith('/work') || clean.startsWith('/resume')) return 'sitLaptop'
-  if (clean.startsWith('/about')) return 'sitBook'
-  if (clean.startsWith('/services')) return isNight ? 'sitCoffee' : 'coolGuide'
-  return 'sitCoffee'
-}
-
-export function pickFloorActivity(pathname: string, isNight: boolean): FloorActivity {
-  const clean = pathname.replace(/^\/(en|ar)(?=\/|$)/, '') || '/'
-  if (clean.startsWith('/work') || clean.startsWith('/resume')) return 'floorLaptop'
-  if (clean.startsWith('/about')) return 'floorBook'
-  if (clean.startsWith('/services')) return isNight ? 'floorCoffee' : 'floorLaptop'
-  return 'floorCoffee'
-}
+/** Any higher and his head would be behind the header. */
+export const HIGHEST_PERCH = 178
 
 export function selectBestPerch(
   candidates: readonly PerchSurface[],
@@ -605,7 +654,7 @@ export function selectBestPerch(
       width >= 170 &&
       p.left >= 16 &&
       p.right <= viewportW - 16 &&
-      p.top >= 190 &&
+      p.top >= HIGHEST_PERCH &&
       p.top <= viewportH - 110
     )
   })
