@@ -1616,11 +1616,18 @@
     inset: -0.45rem;
     background: #3a2c24;
     opacity: calc(1 - var(--ol));
+    transition: opacity 320ms ease;
     pointer-events: none;
   }
 
+  /* The one whose name is written below. */
   .orbit-card[data-front] a {
+    outline: 3px solid #24409a;
     cursor: pointer;
+  }
+
+  .orbit-card:not([data-front]) a::after {
+    opacity: calc(1.08 - var(--ol));
   }
 
   .orbit-card a:focus-visible {
@@ -1739,7 +1746,7 @@
     }
 
     .orbit-wall::after {
-      background-image: linear-gradient(to bottom, var(--bg) 34%, transparent 62%);
+      background-image: linear-gradient(to bottom, var(--bg) 47%, transparent 66%);
     }
 
     /* The buttons side by side over the name: the companion's own button
