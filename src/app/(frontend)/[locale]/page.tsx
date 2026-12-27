@@ -11,6 +11,7 @@ import StationVista from '@/components/studio/StationVista'
 import StudioDayLoader from '@/components/studio/StudioDayLoader'
 import StudioHero from '@/components/studio/StudioHero'
 import StudioScene from '@/components/studio/StudioScene'
+import WallTitle from '@/components/studio/WallTitle'
 import { routing } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import CairoClock from '@/components/CairoClock'
@@ -161,6 +162,7 @@ export default async function HomePage({ params }: HomePageProps) {
             {featuredProjects.length > 0 ? (
               <div className="station-group">
                 {vista('monitor')}
+                <WallTitle station="monitor" title={t('featuredProjectsHeading')} line={t('wall.projects')} />
                 <section
                   id="featured-work"
                   aria-labelledby="featured-work-heading"
@@ -196,6 +198,7 @@ export default async function HomePage({ params }: HomePageProps) {
             {skillGroups.length > 0 ? (
               <div className="station-group">
                 {vista('shelf')}
+                <WallTitle station="shelf" title={t('skillsHeading')} line={t('bookcase.lead')} />
                 <section
                   id="skills"
                   aria-labelledby="skills-heading"
@@ -223,6 +226,7 @@ export default async function HomePage({ params }: HomePageProps) {
             {homeServices.length > 0 ? (
               <div className="station-group">
                 {vista('board')}
+                <WallTitle station="board" title={t('servicesHeading')} line={t('wall.services')} />
                 <section
                   id="services"
                   aria-labelledby="services-heading"
@@ -254,6 +258,9 @@ export default async function HomePage({ params }: HomePageProps) {
 
             <div className="station-group">
               {vista('frames')}
+              {homeExperience.length > 0 ? (
+                <WallTitle station="frames" title={t('experienceHeading')} line={t('wall.experience')} />
+              ) : null}
               {homeExperience.length > 0 ? (
                 <ExperienceFrames
                   entries={homeExperience}

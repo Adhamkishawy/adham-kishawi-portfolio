@@ -30,7 +30,6 @@ export interface CompanionAct {
   hand?: readonly [ahead: number, up: number]
   /** Warm drink: where the steam rises, px from his middle and above his feet. */
   steam?: readonly [dx: number, up: number]
-  cue?: 'clink' | 'page'
   /** `companion.lines.<key>` in messages: said now and then, not every time. */
   line?: string
   /** Painted from the side: he may be turned towards what he does. */
@@ -46,11 +45,11 @@ export const COMPANION_ACTS = {
   note: act({ stance: 'stand', beats: [['note', 0.5], ['noteB', 0.5]], ms: 4500, at: ['board', 'letter'], line: 'note' }),
   sketch: act({ stance: 'stand', beats: [['sketch', 1.5], ['sketchB', 1.1]], ms: 5200, at: ['projects', 'wall'] }),
   level: act({ stance: 'stand', beats: [['level', 3]], ms: 2600, at: ['wall', 'projects'], touch: 'level', hand: [38, 132], turns: true, line: 'level' }),
-  reach: act({ stance: 'stand', beats: [['reach', 3]], ms: 2400, at: ['books'], touch: 'lift', hand: [37, 148], turns: true, line: 'reach', cue: 'page' }),
+  reach: act({ stance: 'stand', beats: [['reach', 3]], ms: 2400, at: ['books'], touch: 'lift', hand: [37, 148], turns: true, line: 'reach' }),
   carry: act({ stance: 'stand', beats: [['carry', 4]], ms: 3600, at: ['books'] }),
   look: act({ stance: 'stand', beats: [['look', 4]], ms: 4200, at: ['wall', 'projects', 'board'], turns: true }),
   water: act({ stance: 'stand', beats: [['water', 4]], ms: 3800, at: ['books', 'desk'], turns: true }),
-  tea: act({ stance: 'stand', beats: [['tea', 1.7], ['teaB', 1.2]], ms: 5800, steam: [-21, 110], line: 'tea', cue: 'clink' }),
+  tea: act({ stance: 'stand', beats: [['tea', 1.7], ['teaB', 1.2]], ms: 5800, steam: [-21, 110], line: 'tea' }),
   music: act({ stance: 'stand', beats: [['music', 4]], ms: 5200 }),
   present: act({ stance: 'stand', beats: [['present', 4]], ms: 3200, at: ['projects', 'board'] }),
   pointUp: act({ stance: 'stand', beats: [['pointUp', 4]], ms: 2800, at: ['projects', 'wall'] }),
@@ -79,7 +78,7 @@ export const COMPANION_ACTS = {
   edgeMusic: act({ stance: 'edge', beats: [['edgeMusic', 4]] }),
   edgeSky: act({ stance: 'edge', beats: [['edgeSky', 4]] }),
   edgeLegs: act({ stance: 'edge', beats: [['edgeLegs', 0.7], ['edgeLegsB', 0.7]] }),
-  edgeTea: act({ stance: 'edge', beats: [['edgeTea', 4]], steam: [-10, 64], cue: 'clink' }),
+  edgeTea: act({ stance: 'edge', beats: [['edgeTea', 4]], steam: [-10, 64] }),
   edgeWatch: act({ stance: 'edge', beats: [['edgeWatch', 4]], at: ['projects', 'letter'] }),
   // On the floor
   groundLaptop: act({ stance: 'floor', beats: [], at: ['projects', 'desk'] }),

@@ -104,6 +104,11 @@
     "skillsHeading": "Skills",
     "stepInside": "Scroll to step inside",
     "welcomeHeading": "Come in, this is where I work",
+    "wall": {
+      "projects": "Open any of them to see what it does and how it was built.",
+      "services": "What you can ask me for, and how the work goes from the first call.",
+      "experience": "Where I work now, and what I build there."
+    },
     "bookcase": {
       "lead": "Every skill has its book, next to the ones I really read. Pick any and it opens in front of you.",
       "skillsLabel": "Skills",
@@ -401,7 +406,6 @@
     "badgeLabel": "Guide",
     "askPlaceholder": "e.g. how much is a website?",
     "askSubmit": "Ask",
-    "soundLabel": "Sound effects",
     "restingNote": "Calm mode is on — ambient animations are paused.",
     "menuLabel": "Quick companion actions",
     "cmdTour": "Open tour guide",

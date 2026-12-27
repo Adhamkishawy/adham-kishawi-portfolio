@@ -765,6 +765,28 @@
     gap: 1rem;
   }
 
+  @keyframes wall-title-clear {
+    0%,
+    8% {
+      opacity: 0;
+    }
+
+    32%,
+    66% {
+      opacity: 1;
+    }
+
+    90%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* The section's name on the wall (WallTitle): only beside the living room, below. */
+  .wall-title {
+    display: none;
+  }
+
   [data-studio-day] [data-station][data-reveal] {
     border-top: 0;
     padding-block-start: 0.75rem;
@@ -3299,6 +3321,120 @@
         margin-inline: auto calc(var(--copy-start) - var(--flow-pad));
       }
 
+      /*
+       * The section's name on the wall. The painting runs out into bare wall
+       * behind the words, like a watercolour not yet finished, so ink stands
+       * on wall even where a desk or the door is. `--wall` is the wall's own
+       * colour at that station's hour.
+       */
+      html[data-js]:not([data-studio-stage='static']) .station-group:has(> .wall-title) {
+        position: relative;
+      }
+
+      html[data-js]:not([data-studio-stage='static']) .wall-title {
+        --wall: #f3ecdf;
+        --to: right;
+        position: absolute;
+        z-index: 0;
+        inset-block-start: 0;
+        inset-inline-start: calc(var(--copy-start) - var(--flow-pad));
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: clamp(0.75rem, 2.4svh, 1.5rem);
+        inline-size: calc(43vw - var(--copy-start));
+        block-size: clamp(20rem, 64svh, 42rem);
+        pointer-events: none;
+      }
+
+      html[data-js][dir='rtl'] .wall-title {
+        --to: left;
+      }
+
+      html[data-js] .wall-title::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset-block: -9rem;
+        inset-inline-start: calc(-1 * var(--copy-start));
+        inline-size: 60vw;
+        background: var(--wall);
+        mask-image:
+          linear-gradient(to var(--to), #000 58%, rgb(0 0 0 / 0.75) 70%, rgb(0 0 0 / 0.28) 85%, transparent),
+          linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.3) 4rem, #000 11rem, #000 calc(100% - 11rem), rgb(0 0 0 / 0.3) calc(100% - 4rem), transparent);
+        mask-composite: intersect;
+      }
+
+      /* Where scrolling can drive it, the wall clears the whole height of the view, so it has no edge above or below. */
+      @supports (animation-timeline: view()) {
+        html[data-js] .wall-title {
+          view-timeline: --wall-title block;
+        }
+
+        html[data-js] .wall-title::before {
+          position: fixed;
+          inset-block: 0;
+          inset-inline-start: 0;
+          mask-image: linear-gradient(to var(--to), #000 58%, rgb(0 0 0 / 0.75) 70%, rgb(0 0 0 / 0.28) 85%, transparent);
+          animation: wall-title-clear linear both;
+          animation-timeline: --wall-title;
+        }
+      }
+
+      /* The wall has already said it beside the bookcase; screen readers still get it here. */
+      html[data-js]:not([data-studio-stage='static']) .wall-title ~ .room-object > .room-object-lead {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        margin: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
+      html[data-js] .wall-title[data-wall-title='shelf'] {
+        --wall: #f1dcbf;
+      }
+
+      html[data-js] .wall-title[data-wall-title='board'] {
+        --wall: #e6c9ac;
+      }
+
+      html[data-js] .wall-title[data-wall-title='frames'] {
+        --wall: #ceb3aa;
+      }
+
+      /* By lamplight the far wall is plum, a little warmer on the lamp's side. */
+      html[data-js][data-appearance='night'] .wall-title[data-wall-title] {
+        --wall: #67505f;
+      }
+
+      html[data-js][data-appearance='night'][dir='rtl'] .wall-title[data-wall-title] {
+        --wall: #544563;
+      }
+
+      .wall-title-name {
+        font-family: var(--font-display);
+        font-size: clamp(3.25rem, 0.9rem + 4.9vw, 7rem);
+        font-weight: 600;
+        line-height: 0.98;
+        letter-spacing: -0.03em;
+        color: var(--ink);
+        text-wrap: balance;
+      }
+
+      .wall-title-name:lang(ar) {
+        line-height: 1.2;
+        letter-spacing: 0;
+      }
+
+      .wall-title-line {
+        max-inline-size: 34ch;
+        font-size: clamp(1.125rem, 0.9rem + 0.5vw, 1.5rem);
+        line-height: 1.55;
+        color: var(--ink);
+        text-wrap: pretty;
+      }
+
       /* Home's footer keeps to the copy's column, on the painted floor. */
       html[data-js]:not([data-studio-stage='static']) main:has([data-studio-day]) ~ .site-footer {
         max-inline-size: none;
@@ -4903,8 +5039,8 @@
     }
   }
 
-  /* The window is right behind this one: its words are inked on a strip of paper. */
-  .room-object[data-station='monitor'] .station-heading {
+  /* Inked on a strip of paper, so each object carries its name whatever is behind it. */
+  .room-object .station-heading {
     inline-size: fit-content;
     margin-inline: auto;
     padding: 0.02em 0.75em 0.08em;
@@ -4914,11 +5050,11 @@
     rotate: -0.6deg;
   }
 
-  .room-object[data-station='monitor'] .station-heading:lang(ar) {
+  .room-object .station-heading:lang(ar) {
     padding-block: 0.26em 0.1em;
   }
 
-  [data-appearance='night'] .room-object[data-station='monitor'] .station-heading {
+  [data-appearance='night'] .room-object .station-heading {
     filter: brightness(0.9);
   }
 
