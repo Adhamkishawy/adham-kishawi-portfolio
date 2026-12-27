@@ -111,6 +111,11 @@ export function shelfProjects(projects: readonly PublicProjectCard[]): ShelfProj
   return projects.map(({ slug, title, year }) => ({ slug, title, year }))
 }
 
+/** The words down a spine: a turned «و» between two Latin names reads as a Latin letter, so the spine says "&". */
+export function spineTitle(title: string): string {
+  return title.replace(/([A-Za-z0-9])\s+و\s*(?=[A-Za-z0-9])/g, '$1 & ')
+}
+
 export function bookVolumes(books: readonly PublicBook[]): BookVolume[] {
   return books.map((book) => ({
     kind: 'book',

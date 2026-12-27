@@ -63,13 +63,13 @@ const getServerMinute = () => null
 
 type CairoClockProps = {
   locale: SiteLocale
-  /** The visible place label, e.g. "In Cairo it's" / "الساعة في القاهرة". */
+  /** The visible place label, e.g. "In Ismailia it's" / "الساعة في الإسماعيلية". */
   label: string
   className?: string
 }
 
 /**
- * Adham's local time — "In Cairo it's 2:14 AM" / "الساعة في القاهرة 2:14 ص" — updated once a
+ * Adham's local time — "In Ismailia it's 2:14 AM" / "الساعة في الإسماعيلية 2:14 ص" — updated once a
  * minute on the minute. `aria-live="off"`: assistive tech reads it as plain
  * text when it gets there, it never interrupts.
  */

@@ -38,7 +38,7 @@ test.describe('coffee footer signature (US4)', () => {
         locale === 'en' ? /coffee/i : /قهوة/,
       )
       // The cup icon is decorative; the text itself is real content.
-      await expect(page.locator('[data-coffee-anchor] svg')).toHaveAttribute('aria-hidden', 'true')
+      await expect(page.locator('[data-coffee-anchor] img')).toHaveAttribute('alt', '')
     })
   }
 

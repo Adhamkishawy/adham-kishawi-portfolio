@@ -889,7 +889,10 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       const said = line !== undefined ? line : key && Math.random() < 0.55 ? lineOfRef.current(key) : null
       const target = targetOf(id)
       const start = () => {
-        actor.send({ type: 'PLAY_ACT', act: id, line: said, facing: target?.facing })
+        // A paper plane needs air: he throws it across the page, not off its near edge.
+        const open = bodyRef.current.x > viewportWidth() / 2 ? 'left' : 'right'
+        const facing = touch === 'plane' ? open : target?.facing
+        actor.send({ type: 'PLAY_ACT', act: id, line: said, facing })
         if (touch && target) window.setTimeout(() => answerTouch(target.el, touch), 620)
         if (touch === 'plane' && hand) {
           // It leaves with the second frame, if he was not interrupted before it.
@@ -1400,7 +1403,10 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
             if (standing) {
               landHoldUntilRef.current = elapsed + LAND_HOLD_SEC
               actor.send({ type: 'LAND', wasThrown: false, angryLine: '' })
-              window.setTimeout(() => playActRef.current(standing), LAND_HOLD_SEC * 1000)
+              window.setTimeout(() => {
+                // Someone may have asked him for something while he was landing.
+                if (!actor.getSnapshot().context.act) playActRef.current(standing)
+              }, LAND_HOLD_SEC * 1000)
             } else {
               perchSettleUntilRef.current = elapsed + PERCH_SETTLE_SEC
               actor.send(sitWith(takeActRef.current('edge') ?? 'edgeCoffee', pTarget ? curFacing : undefined))

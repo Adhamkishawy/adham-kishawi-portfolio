@@ -20,7 +20,8 @@ function fakeGl(overrides: Record<string, unknown> = {}) {
     getProgramParameter: () => true,
     createShader: () => ({}),
     createProgram: () => ({}),
-    getExtension: () => ({ loseContext: lose }),
+    getExtension: (name: string) => (name === 'WEBGL_lose_context' ? { loseContext: lose } : null),
+    isContextLost: () => false,
   }
   const gl = new Proxy({} as Record<string, unknown>, {
     get(_, key: string) {
@@ -122,10 +123,57 @@ describe('createFrostGlass engine', () => {
   const pointer = (el: Element, type: string, x = 5, y = 5) =>
     el.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: y }))
 
-  it('returns null without WebGL or when shaders/program fail', () => {
+  it('never holds the page up for the graphics driver: the ice starts when the program is done', () => {
+    vi.useFakeTimers()
+    const COMPLETION = 0x91b1
+    let compiled = false
+    const asked: number[] = []
+    const gl = fakeGl({
+      getExtension: (name: string) =>
+        name === 'KHR_parallel_shader_compile' ? { COMPLETION_STATUS_KHR: COMPLETION } : null,
+      getProgramParameter: (_: unknown, what: number) => {
+        asked.push(what)
+        return what === COMPLETION ? compiled : true
+      },
+    })
+    const onReady = vi.fn()
+    const { instance, calls } = engine({ onReady }, gl)
+    vi.advanceTimersByTime(500)
+    // Only the question that does not wait was asked, and nothing was drawn.
+    expect(new Set(asked)).toEqual(new Set([COMPLETION]))
+    expect(calls.getShaderParameter).toBeUndefined()
+    expect(onReady).not.toHaveBeenCalled()
+    run(100, 400)
+    expect(calls.drawArrays).toBeUndefined()
+
+    compiled = true
+    vi.advanceTimersByTime(130)
+    expect(onReady).toHaveBeenCalledOnce()
+    run(500, 900)
+    expect(calls.drawArrays).toHaveBeenCalled()
+    expect(instance.getState().grown).toBeGreaterThan(0)
+    instance.destroy()
+  })
+
+  it('stops asking once it is taken away', () => {
+    vi.useFakeTimers()
+    const gl = fakeGl({
+      getExtension: () => ({ COMPLETION_STATUS_KHR: 7, loseContext: vi.fn() }),
+      getProgramParameter: () => false,
+    })
+    const { instance, calls } = engine({}, gl)
+    vi.advanceTimersByTime(260)
+    const asked = calls.getProgramParameter.mock.calls.length
+    expect(asked).toBeGreaterThan(0)
+    instance.destroy()
+    vi.advanceTimersByTime(1_000)
+    expect(calls.getProgramParameter.mock.calls.length).toBe(asked)
+  })
+
+  it('returns null without WebGL or when the program fails', () => {
     for (const gl of [
       null,
-      fakeGl({ getShaderParameter: () => false }).gl,
+      fakeGl({ createProgram: () => null }).gl,
       fakeGl({ getProgramParameter: () => false }).gl,
     ]) {
       stubContexts(gl)

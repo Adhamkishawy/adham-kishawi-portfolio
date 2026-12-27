@@ -42,9 +42,9 @@ const act = (def: CompanionAct) => def
 export const COMPANION_ACTS = {
   // On his feet
   phone: act({ stance: 'stand', beats: [['phone', 4]], ms: 4200 }),
-  call: act({ stance: 'stand', beats: [['call', 4]], ms: 5200, at: ['letter'] }),
-  note: act({ stance: 'stand', beats: [['note', 4]], ms: 4500, at: ['board', 'letter'], line: 'note' }),
-  sketch: act({ stance: 'stand', beats: [['sketch', 4]], ms: 5200, at: ['projects', 'wall'] }),
+  call: act({ stance: 'stand', beats: [['call', 1.9], ['callB', 1.1]], ms: 5200, at: ['letter'] }),
+  note: act({ stance: 'stand', beats: [['note', 0.5], ['noteB', 0.5]], ms: 4500, at: ['board', 'letter'], line: 'note' }),
+  sketch: act({ stance: 'stand', beats: [['sketch', 1.5], ['sketchB', 1.1]], ms: 5200, at: ['projects', 'wall'] }),
   level: act({ stance: 'stand', beats: [['level', 3]], ms: 2600, at: ['wall', 'projects'], touch: 'level', hand: [38, 132], turns: true, line: 'level' }),
   reach: act({ stance: 'stand', beats: [['reach', 3]], ms: 2400, at: ['books'], touch: 'lift', hand: [37, 148], turns: true, line: 'reach', cue: 'page' }),
   carry: act({ stance: 'stand', beats: [['carry', 4]], ms: 3600, at: ['books'] }),
@@ -66,7 +66,7 @@ export const COMPANION_ACTS = {
   snow: act({ stance: 'stand', beats: [['snow', 4]], ms: 3600, when: 'winter' }),
   photo: act({ stance: 'stand', beats: [['photo', 4]], ms: 2800, at: ['projects', 'wall'] }),
   letter: act({ stance: 'stand', beats: [['letter', 4]], ms: 3400, at: ['letter'], line: 'letter' }),
-  plane: act({ stance: 'stand', beats: [['planeFold', 2.1], ['planeThrow', 9]], ms: 3600, at: ['letter', 'board'], touch: 'plane', hand: [44, 118] }),
+  plane: act({ stance: 'stand', beats: [['planeFold', 2.1], ['planeThrow', 9]], ms: 3600, at: ['letter', 'board'], touch: 'plane', hand: [49, 129], turns: true }),
   paint: act({ stance: 'stand', beats: [['paint', 4]], ms: 4600, at: ['wall', 'projects'], turns: true }),
   sweep: act({ stance: 'stand', beats: [['sweep', 0.55], ['sweepB', 0.55]], ms: 4400, at: ['desk', 'letter'] }),
   lace: act({ stance: 'stand', beats: [['lace', 4]], ms: 3000 }),
@@ -75,7 +75,7 @@ export const COMPANION_ACTS = {
   edgeCoffee: act({ stance: 'edge', beats: [] }),
   edgeBook: act({ stance: 'edge', beats: [], at: ['books', 'desk'] }),
   edgePhone: act({ stance: 'edge', beats: [['edgePhone', 4]] }),
-  edgeSketch: act({ stance: 'edge', beats: [['edgeSketch', 4]], at: ['projects', 'wall'] }),
+  edgeSketch: act({ stance: 'edge', beats: [['edgeSketch', 1.3], ['edgeSketchB', 0.8]], at: ['projects', 'wall'] }),
   edgeMusic: act({ stance: 'edge', beats: [['edgeMusic', 4]] }),
   edgeSky: act({ stance: 'edge', beats: [['edgeSky', 4]] }),
   edgeLegs: act({ stance: 'edge', beats: [['edgeLegs', 0.7], ['edgeLegsB', 0.7]] }),
@@ -94,11 +94,6 @@ export const COMPANION_ACTS = {
 export type ActId = keyof typeof COMPANION_ACTS
 
 export const ACT_IDS = Object.keys(COMPANION_ACTS) as ActId[]
-
-/** Known, but not painted yet (T009): out of the draw until their frames are in public/studio/mascot/acts. */
-export const UNPAINTED: ReadonlySet<ActId> = new Set<ActId>([
-  'photo', 'letter', 'plane', 'paint', 'sweep', 'lace', 'groundSketch', 'groundNap', 'groundCards', 'groundHouse',
-])
 
 /** The acts that were there first are drawn by their own code, not from this table's frames. */
 export const REST_OF_ACT: Readonly<Partial<Record<ActId, RestActivity>>> = {
@@ -175,7 +170,7 @@ export function pickAct(
 ): ActId | null {
   const pool = ACT_IDS.filter((id) => {
     const { stance: own, at } = getAct(id)
-    return own === stance && !UNPAINTED.has(id) && actFits(id, scene) && can(id) && (!at || at.some((place) => scene.places.includes(place)))
+    return own === stance && actFits(id, scene) && can(id) && (!at || at.some((place) => scene.places.includes(place)))
   })
   if (pool.length === 0) return null
   // The longest memory that still leaves a choice.

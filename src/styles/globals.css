@@ -545,12 +545,6 @@
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .studio-coffee-steam {
-      animation: none !important;
-    }
-  }
-
   /*
    * The foot of every page is the painting's own skirting and floorboards
    * (scripts/generate-floor-tiles.py): one seamless tile each, day and night.
@@ -734,28 +728,6 @@
     border-color: #0b5650;
     color: #ffffff;
     box-shadow: 0 8px 18px -6px rgba(15, 118, 110, 0.52);
-  }
-
-  .studio-coffee-steam {
-    transform-box: fill-box;
-    transform-origin: center bottom;
-  }
-
-  html[data-motion-active='true']:not([data-ambient-paused='true']) .studio-coffee-steam {
-    animation: coffee-steam-wisp 3.4s ease-in-out infinite;
-  }
-
-  @keyframes coffee-steam-wisp {
-    0%,
-    100% {
-      transform: translateY(0.5px);
-      opacity: 0.72;
-    }
-
-    50% {
-      transform: translateY(-2.2px);
-      opacity: 1;
-    }
   }
 
   /*
@@ -4330,6 +4302,18 @@
     pointer-events: none;
   }
 
+  /* It ends on a board of its own (scripts/prepare-case-base.py); the painted one behind it is out of sight. */
+  .case::after {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(100% - 2px);
+    inset-inline: -1.3%;
+    block-size: calc(1.65rem * var(--k));
+    background: url('/studio/near/case-base.webp') 0 0 / 100% 100% no-repeat;
+    filter: drop-shadow(0 0.9rem 0.8rem rgb(42 26 16 / 0.35));
+    pointer-events: none;
+  }
+
   .case-inside {
     container-type: inline-size;
   }
@@ -4505,7 +4489,26 @@
   .volume[data-offered] {
     z-index: 1;
     transform: translateY(0.4rem) scale(1.07);
-    filter: drop-shadow(0 0.4rem 0.35rem rgb(42 26 16 / 0.55));
+    /* Not a filter: it would redraw the words with it (see .exhibition-who). */
+    box-shadow: 0 0.45rem 0.55rem -0.1rem rgb(42 26 16 / 0.6);
+  }
+
+  /* A slip of paper on it says that these books open. */
+  .volume-tag {
+    position: absolute;
+    inset-block-start: -0.95rem;
+    left: 50%; /* logical-css-ignore: centred with translate, same both ways */
+    translate: -50% 0;
+    padding: 0.3rem 0.7rem 0.35rem;
+    background: url('/studio/near/note-torn.webp') 0 0 / 100% 100% no-repeat;
+    box-shadow: 0 0.25rem 0.3rem -0.1rem rgb(42 26 16 / 0.6);
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+    color: #24409a;
+    pointer-events: none;
   }
 
   .volume[data-out] {
@@ -4965,7 +4968,7 @@
     gap: clamp(1.1rem, 3.4svh, 2.25rem);
     /* Under the frame's inner ink line on every side. */
     margin: calc(var(--rail) * -0.16);
-    padding: clamp(1.1rem, 3svh, 2rem) clamp(0.7rem, 2.4vw, 2.1rem) clamp(2rem, 4svh, 2.6rem);
+    padding: clamp(1.1rem, 3svh, 2rem) clamp(0.7rem, 2.4vw, 2.1rem) clamp(1.3rem, 3svh, 2rem);
     background: #d9a765 url('/studio/near/cork.webp') 50% 0 / max(100%, 40rem) auto;
   }
 
@@ -4977,7 +4980,7 @@
 
     .cork-inside {
       gap: 0.65rem;
-      padding-block: 1.1rem 1.6rem;
+      padding-block: 1.1rem 1rem;
     }
 
     .cork .note {
@@ -5124,11 +5127,11 @@
     color: #2a1a10;
   }
 
-  /* A tag hung over the board's lower edge: the way to all of it. */
+  /* On the wall right under the board, clear of its frame: the way to all of it. */
   .cork-all {
     position: absolute;
     z-index: 2;
-    inset-block-end: calc(var(--rail) * -0.5 - 1.45rem);
+    inset-block-start: calc(100% + var(--rail) + 0.7rem);
     inset-inline: 0;
     display: flex;
     justify-content: center;
@@ -5888,6 +5891,18 @@
   }
 
   /* What he does there: a painting and its card. On a phone they stand side by side. */
+  .exhibition-there {
+    display: grid;
+    gap: clamp(0.9rem, 1.6svh, 1.25rem);
+  }
+
+  .exhibition-there > h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 1.1rem + 0.9vw, 1.9rem);
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
   .exhibition-works > li {
     display: grid;
     grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr);
@@ -5914,25 +5929,59 @@
     text-wrap: pretty;
   }
 
+  .exhibition-card strong {
+    font-weight: 700;
+  }
+
   .exhibition-card::before {
     background: url('/studio/near/note-torn.webp') 0 0 / 100% 100% no-repeat;
     filter: drop-shadow(0 0.5rem 0.45rem rgb(42 26 16 / 0.3));
   }
 
-  [data-appearance='night'] :is(.framed, .exhibition-who::before, .exhibition-card::before) {
+  [data-appearance='night'] :is(.framed, .exhibition-who::before, .exhibition-card::before, .exhibition-works::before) {
     filter: brightness(0.86);
   }
 
   @media (min-width: 640px) {
+    /* The paintings stand on one ledge, their cards hang under it. */
     .exhibition-works {
-      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-      align-items: start;
-      gap: clamp(1rem, 2vw, 1.75rem);
+      grid-template: auto auto auto / repeat(var(--works), minmax(0, 1fr));
+      gap: 0 clamp(1rem, 2vw, 1.75rem);
+    }
+
+    .exhibition-works::before {
+      content: '';
+      grid-area: 2 / 1 / 3 / -1;
+      block-size: clamp(1.1rem, 1.6vw, 1.5rem);
+      margin-inline: -1rem;
+      margin-block-start: -2px;
+      background: url('/studio/near/case-base.webp') 0 0 / 100% 100% no-repeat;
+      filter: drop-shadow(0 0.8rem 0.6rem rgb(42 26 16 / 0.4));
     }
 
     .exhibition-works > li {
-      grid-template-columns: minmax(0, 1fr);
-      align-items: start;
+      grid-row: 1 / span 3;
+      grid-template: subgrid / minmax(0, 1fr);
+      align-items: stretch;
+      gap: 0;
+    }
+
+    /* Said outright: the ledge already takes their cells. */
+    .exhibition-works > li:nth-child(1) {
+      grid-column: 1;
+    }
+
+    .exhibition-works > li:nth-child(2) {
+      grid-column: 2;
+    }
+
+    .exhibition-works > li:nth-child(3) {
+      grid-column: 3;
+    }
+
+    .exhibition-works .exhibition-card {
+      grid-row: 3;
+      margin-block-start: 0.9rem;
     }
 
     .exhibition-works .framed {
@@ -5957,15 +6006,6 @@
 
     .exhibition-role h3 {
       font-size: clamp(1.9rem, 3.35vw, 3.1rem);
-    }
-
-    /* Hung by hand: the middle one a little lower, each card under its picture. */
-    .exhibition-works > li:nth-child(2) {
-      margin-block-start: 2.6rem;
-    }
-
-    .exhibition-works > li:nth-child(3) {
-      margin-block-start: 0.9rem;
     }
 
     .exhibition-card {
@@ -6296,20 +6336,11 @@
     filter: brightness(0.88) drop-shadow(0 1.1rem 1rem rgb(8 6 14 / 0.55));
   }
 
-  /* A phone: a shorter letter, held under his face and shoulders. */
+  /* A phone: a short letter, low enough to see him to the waist and to cover the rest of him. */
   @media (max-width: 1023px) {
     html:root [data-studio-film] .station-section.letter {
-      padding-block: 1.6rem 1.9rem;
-      margin-block-end: 1.25rem;
-    }
-
-    .letter > :not(h2) {
-      margin-block-start: 0.9rem;
-    }
-
-    .letter > [data-reveal-lead] {
-      margin-block-start: 0.35rem;
-      font-size: 1.05rem;
+      padding: clamp(1.1rem, 3vw, 1.75rem) clamp(1.2rem, 5vw, 2.5rem) clamp(2rem, 5vw, 2.75rem);
+      margin-block-end: 0.35rem;
     }
   }
 
@@ -7139,9 +7170,10 @@
 
   /* One soft lamp-side shadow: the sprite redraws every frame, and a double
      16 px blur was re-rasterised each time (the floor contact shadow is a
-     separate element already). */
+     separate element already). He was painted by day: at night he takes the
+     lamp's dimmer, warmer light like everything else in the room. */
   [data-appearance='night'] .mascot-sprite-box {
-    filter: drop-shadow(-2px 4px 7px color-mix(in srgb, #f2b65a 26%, rgba(0, 0, 0, 0.45)));
+    filter: brightness(0.82) sepia(0.16) drop-shadow(-2px 4px 7px color-mix(in srgb, #f2b65a 26%, rgba(0, 0, 0, 0.45)));
   }
 
   .mascot-pose-img {

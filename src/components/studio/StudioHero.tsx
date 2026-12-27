@@ -71,7 +71,7 @@ export default async function StudioHero({ s, profile, locale, hasFeaturedProjec
           </div>
           <div style={enter(1200)} className="hero-enter hero-status">
             <AvailabilityBadge availability={s.availability} locale={locale} />
-            <span data-hero-season="">{tSeason(`inCairo.${getSeasonPreset(s.activeSeason).id}`)}</span>
+            <span data-hero-season="">{tSeason(`inTown.${getSeasonPreset(s.activeSeason).id}`)}</span>
           </div>
         </div>
         <p style={enter(1500)} className="hero-enter hero-inside">

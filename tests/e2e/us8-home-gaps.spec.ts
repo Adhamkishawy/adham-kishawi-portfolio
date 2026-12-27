@@ -20,7 +20,7 @@ const TEXT = {
     fullResume: 'Full resume',
     process: "How we'll work",
     allWork: /^All work \([0-9]+\)$/,
-    cairo: 'Cairo',
+    town: 'Ismailia',
     copy: 'Copy email address',
     copied: 'Copied!',
     time: /^\d{1,2}:\d{2}\s?[AP]M$/,
@@ -30,7 +30,7 @@ const TEXT = {
     fullResume: 'السيرة الذاتية كاملة',
     process: 'هنبقى شغالين إزاي',
     allWork: /^كل الشغل \([0-9]+\)$/,
-    cairo: 'القاهرة',
+    town: 'الإسماعيلية',
     copy: 'انسخ البريد الإلكتروني',
     copied: 'تم النسخ!',
     time: /^[0-9]{1,2}:[0-9]{2}\s?[صم]$/,
@@ -139,7 +139,7 @@ test('Cairo local time: label on the server, time after mount, ticks with the cl
   const clock = page.locator('#contact [data-cairo-clock]')
   await expect(clock).toHaveCount(1)
   await expect(clock).toHaveAttribute('aria-live', 'off')
-  await expect(clock).toContainText(t.cairo)
+  await expect(clock).toContainText(t.town)
   const time = clock.locator('time')
   await expect(time).toHaveText(t.time)
   await expect(time).toHaveAttribute('datetime', '02:14')
@@ -164,7 +164,7 @@ test('the server HTML carries the Cairo label but no time (no hydration mismatch
   const clocks = html.match(/<span[^>]*data-cairo-clock[^>]*>[\s\S]*?<\/time>/g) ?? []
   expect(clocks.length).toBeGreaterThanOrEqual(1)
   for (const clock of clocks) {
-    expect(clock).toContain(TEXT[locale].cairo)
+    expect(clock).toContain(TEXT[locale].town)
     expect(clock).toMatch(/<time[^>]*><\/time>/)
   }
 })

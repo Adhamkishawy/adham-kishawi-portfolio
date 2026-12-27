@@ -89,7 +89,7 @@ jobs:
               console.log(new URL(r.url).pathname, "perf", r.summary.performance, "a11y", r.summary.accessibility,
                 "FCP", Math.round(a["first-contentful-paint"].numericValue), "LCP", Math.round(a["largest-contentful-paint"].numericValue),
                 "TBT", Math.round(a["total-blocking-time"].numericValue), "CLS", a["cumulative-layout-shift"].numericValue.toFixed(3),
-                "SI", Math.round(a["speed-index"].numericValue), JSON.stringify(kb));
+                "SI", Math.round(a["speed-index"].numericValue), "machine", Math.round(j.environment.benchmarkIndex), JSON.stringify(kb));
             }
           '
           tail -30 preview.log
