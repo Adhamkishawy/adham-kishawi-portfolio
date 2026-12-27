@@ -54,6 +54,27 @@ afterEach(() => {
 })
 
 describe('HomeBookcase', () => {
+  it('offers one book until the visitor has opened any', () => {
+    let see: (entries: unknown[]) => void = () => {}
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: (entries: unknown[]) => void) {
+          see = callback
+        }
+        observe() {}
+        disconnect() {}
+      },
+    )
+    const { container } = render(shelf())
+    expect(container.querySelector('[data-offered]')).toBeNull()
+    act(() => see([{ isIntersecting: true }]))
+    const offered = container.querySelectorAll<HTMLElement>('[data-offered]')
+    expect(offered).toHaveLength(1)
+    fireEvent.click(offered[0])
+    expect(container.querySelector('[data-offered]')).toBeNull()
+  })
+
   it('server markup is complete: skills link to their work, books can be read, all reachable by Tab', () => {
     const host = document.createElement('div')
     host.innerHTML = renderToStaticMarkup(shelf('ar'))

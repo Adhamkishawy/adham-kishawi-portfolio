@@ -32,6 +32,7 @@ import {
   figureX,
   lampShadow,
   objectCamera,
+  objectMiddle,
   objectShift,
   project,
   sashOpening,
@@ -212,6 +213,17 @@ describe('objects that carry content', () => {
     expect(shift.y).toBeCloseTo(0, 6)
     expect(shift.scale).toBeCloseTo(1, 6)
     expect(camera.z).toBeGreaterThan(object.z)
+  })
+
+  it('the shelves lie on the bookcase by their top edge, however short the window makes them', () => {
+    const { shelves, board } = ROOM_OBJECTS
+    expect(objectMiddle(board, 1100, 600)).toBe(300)
+    for (const height of [380, 554, 700]) {
+      const middle = objectMiddle(shelves, 1000, height)
+      const camera = objectCamera(shelves, { cx: 700, cy: 180 + middle, w: 1000 }, fw, fh, lens)
+      const top = project({ x: shelves.x, y: shelves.y - shelves.h / 2, z: shelves.z }, camera, lens)
+      expect(fh / 2 + top.y).toBeCloseTo(180, 6)
+    }
   })
 
   it('scrolling the page pans the camera along the wall, without zooming', () => {

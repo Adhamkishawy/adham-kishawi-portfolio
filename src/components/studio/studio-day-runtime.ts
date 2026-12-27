@@ -54,6 +54,7 @@ import {
   figureX,
   lampShadow,
   objectCamera,
+  objectMiddle,
   objectShift,
   project,
   sashOpening,
@@ -709,7 +710,8 @@ function measureSection(section: RoomSection, scroll: number): void {
   section.height = rect.height || 1
   section.ownTop = own.top + scroll
   section.ownHeight = own.height || 1
-  node.style.transformOrigin = `${rect.left - own.left + rect.width / 2}px ${rect.top - own.top + rect.height / 2}px`
+  const middle = objectMiddle(section.object, section.width, section.height)
+  node.style.transformOrigin = `${rect.left - own.left + rect.width / 2}px ${rect.top - own.top + middle}px`
 }
 
 /** The section in the middle of the view, or its heading just under the header if it is taller. */
@@ -720,7 +722,7 @@ function restingScroll(section: RoomSection, fh: number): number {
 function boxOf(section: RoomSection, scroll: number): ScreenBox {
   return {
     cx: section.left + section.width / 2,
-    cy: section.top - scroll + section.height / 2,
+    cy: section.top - scroll + objectMiddle(section.object, section.width, section.height),
     w: section.width,
   }
 }

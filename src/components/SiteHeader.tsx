@@ -173,13 +173,14 @@ export default async function SiteHeader({
                 label={tSeason('ambientPauseLabel')}
                 ambientEffects={ambientEffects}
               />
+              {/* The way to him stays in sight on a phone, as its icon; the narrowest ones have it in the menu. */}
               <Link
                 href={contactItem.href}
                 aria-current={currentPath === contactItem.href ? 'page' : undefined}
-                className="studio-nav-cta ms-1 hidden min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold lg:inline-flex"
+                className="studio-nav-cta inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full text-sm font-semibold max-[374px]:hidden lg:ms-1 lg:px-4"
               >
                 <NavLinkIcon icon={contactItem.icon} className="size-4 shrink-0 rtl:-scale-x-100" />
-                <span>{contactItem.label}</span>
+                <span className="sr-only lg:not-sr-only">{contactItem.label}</span>
               </Link>
               <FloatingMobileMenuButton
                 menuOpenLabel={tNav('menuOpen')}

@@ -4329,6 +4329,10 @@
     column-gap: 2px;
   }
 
+  .case-reading {
+    position: relative;
+  }
+
   /* What stands beside the skill books: a plant and a camera, a globe and a clock. */
   .case-thing {
     display: none;
@@ -4457,6 +4461,13 @@
     }
   }
 
+  /* Pulled out a little, towards the visitor. */
+  .volume[data-offered] {
+    z-index: 1;
+    transform: translateY(0.4rem) scale(1.07);
+    filter: drop-shadow(0 0.4rem 0.35rem rgb(42 26 16 / 0.55));
+  }
+
   .volume[data-out] {
     visibility: hidden;
   }
@@ -4540,9 +4551,9 @@
   /* The cover, seen around the pages. */
   .bk-cloth {
     position: absolute;
-    inset: -0.6rem;
+    inset: -0.9rem;
     border: 2px solid #2a1a10;
-    border-radius: 0.6rem;
+    border-radius: 0.7rem;
     background: var(--cloth) url('/studio/scene/book-cloth.webp') center / 60% 100%;
     background-blend-mode: multiply;
     box-shadow: 0 2.5rem 4rem -1.5rem rgb(0 0 0 / 0.6);
@@ -4722,6 +4733,40 @@
     .bk-page-end {
       border-start-end-radius: 0.3rem;
       border-end-end-radius: 0.3rem;
+    }
+
+    /* The leaves under the open ones, a hair further out each. */
+    .bk-page {
+      background-image: radial-gradient(120% 90% at 50% 45%, #fdf8ec 55%, #f1e5ca);
+      --out: 1px;
+      box-shadow:
+        calc(var(--out) * 1.5) 1px 0 #d9c9a4,
+        calc(var(--out) * 3) 2px 0 #f6ecd5,
+        calc(var(--out) * 4.5) 3px 0 #cfbd94,
+        calc(var(--out) * 6) 4px 0 #f2e6cb,
+        calc(var(--out) * 7.5) 5px 0 #c4b086;
+    }
+
+    .bk-page-start,
+    [dir='rtl'] .bk-page-end {
+      --out: -1px;
+    }
+
+    [dir='rtl'] .bk-page-start {
+      --out: 1px;
+    }
+
+    /* A ribbon out of the spine. */
+    .bk::after {
+      content: '';
+      position: absolute;
+      inset-block-start: 100%;
+      inset-inline-start: calc(50% + 0.7rem);
+      inline-size: 0.85rem;
+      block-size: 3rem;
+      background: linear-gradient(#7d2116, #b23a26 35%, #96291b);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+      pointer-events: none;
     }
 
     /* The gutter: paper bends into the spine. */
