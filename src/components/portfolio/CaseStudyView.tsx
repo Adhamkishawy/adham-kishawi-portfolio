@@ -341,11 +341,9 @@ export default async function CaseStudyView({
         </section>
       ) : null}
 
-      {/* 9. Prev / next published case study + contact */}
-      <nav
-        aria-label={t('backToWork')}
-        className="case-steps"
-      >
+      {/* 9. Prev / next published case study + contact. The way back to all the work is at the top. */}
+      {study.prev || study.next ? (
+      <nav aria-label={t('moreWork')} className="case-steps">
         {study.prev ? (
           <Link href={`/work/${study.prev.slug}`} className="case-step group">
             <span className="case-step-way">
@@ -354,25 +352,18 @@ export default async function CaseStudyView({
             </span>
             <span className="case-step-title">{study.prev.title}</span>
           </Link>
-        ) : (
-          <Link href="/work" className="station-link text-lg">
-            {t('backToWork')}
-          </Link>
-        )}
+        ) : null}
         {study.next ? (
-          <Link href={`/work/${study.next.slug}`} className="case-step group sm:ms-auto sm:text-end">
+          <Link href={`/work/${study.next.slug}`} className="case-step group sm:col-start-2 sm:text-end">
             <span className="case-step-way sm:justify-end">
               {t('nextProject')}
               <ArrowRight aria-hidden="true" className="size-[1.125rem] rtl:-scale-x-100" />
             </span>
             <span className="case-step-title">{study.next.title}</span>
           </Link>
-        ) : study.prev ? (
-          <Link href="/work" className="station-link text-lg sm:ms-auto">
-            {t('backToWork')}
-          </Link>
         ) : null}
       </nav>
+      ) : null}
 
       <PageFinale
         id="contact"

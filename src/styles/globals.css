@@ -6741,6 +6741,14 @@
       transform 150ms ease;
   }
 
+  .companion-plane {
+    position: fixed;
+    z-index: 44;
+    inline-size: 2.9rem;
+    max-inline-size: none;
+    pointer-events: none;
+  }
+
   /* Out of the way while someone fills in the form with a thumb. */
   @media (max-width: 767px) {
     body:has(form :is(input, select, textarea):focus) .companion-corner-toggle {
