@@ -545,12 +545,6 @@
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .studio-coffee-steam {
-      animation: none !important;
-    }
-  }
-
   /*
    * The foot of every page is the painting's own skirting and floorboards
    * (scripts/generate-floor-tiles.py): one seamless tile each, day and night.
@@ -734,28 +728,6 @@
     border-color: #0b5650;
     color: #ffffff;
     box-shadow: 0 8px 18px -6px rgba(15, 118, 110, 0.52);
-  }
-
-  .studio-coffee-steam {
-    transform-box: fill-box;
-    transform-origin: center bottom;
-  }
-
-  html[data-motion-active='true']:not([data-ambient-paused='true']) .studio-coffee-steam {
-    animation: coffee-steam-wisp 3.4s ease-in-out infinite;
-  }
-
-  @keyframes coffee-steam-wisp {
-    0%,
-    100% {
-      transform: translateY(0.5px);
-      opacity: 0.72;
-    }
-
-    50% {
-      transform: translateY(-2.2px);
-      opacity: 1;
-    }
   }
 
   /*
@@ -6364,20 +6336,11 @@
     filter: brightness(0.88) drop-shadow(0 1.1rem 1rem rgb(8 6 14 / 0.55));
   }
 
-  /* A phone: a shorter letter, held under his face and shoulders. */
+  /* A phone: a short letter, low enough to see him to the waist and to cover the rest of him. */
   @media (max-width: 1023px) {
     html:root [data-studio-film] .station-section.letter {
-      padding-block: 1.6rem 1.9rem;
-      margin-block-end: 1.25rem;
-    }
-
-    .letter > :not(h2) {
-      margin-block-start: 0.9rem;
-    }
-
-    .letter > [data-reveal-lead] {
-      margin-block-start: 0.35rem;
-      font-size: 1.05rem;
+      padding: clamp(1.1rem, 3vw, 1.75rem) clamp(1.2rem, 5vw, 2.5rem) clamp(2rem, 5vw, 2.75rem);
+      margin-block-end: 0.35rem;
     }
   }
 

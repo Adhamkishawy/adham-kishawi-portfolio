@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import en from '../../messages/en.json'
 import ar from '../../messages/ar.json'
-import { DEMOS, bookVolumes, shelfProjects, skillDemo, skillShelves, volumeLook } from '@/lib/bookcase'
+import { DEMOS, bookVolumes, shelfProjects, skillDemo, skillShelves, spineTitle, volumeLook } from '@/lib/bookcase'
 import { SPINE_COLORS } from '@/lib/bookshelf'
 import type { PublicBook } from '@/lib/content/content-mappers'
 import type { PublicProjectCard } from '@/lib/content/projects-mapper'
@@ -44,6 +44,14 @@ describe('skill shelves', () => {
     }
     expect(ar.home.bookcase.demos.edge.cities).toHaveLength(en.home.bookcase.demos.edge.cities.length)
     expect(ar.home.bookcase.demos.history.steps).toHaveLength(en.home.bookcase.demos.history.steps.length)
+  })
+})
+
+describe('words on a spine', () => {
+  it('says "&" for a turned «و» between Latin names, and leaves Arabic titles alone', () => {
+    expect(spineTitle('Git و GitHub')).toBe('Git & GitHub')
+    expect(spineTitle('SQL / SQLite (D1)')).toBe('SQL / SQLite (D1)')
+    expect(spineTitle('يوتوبيا و الظل')).toBe('يوتوبيا و الظل')
   })
 })
 

@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic'
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react'
 
-import { volumeStyle, type BookVolume, type Shelf, type ShelfProject, type Volume } from '@/lib/bookcase'
+import { spineTitle, volumeStyle, type BookVolume, type Shelf, type ShelfProject, type Volume } from '@/lib/bookcase'
 import { buildWorkHref } from '@/lib/work-filters'
 
 import type { BookcaseTexts } from './bookcase-texts'
@@ -181,7 +181,7 @@ export default function HomeBookcase({ shelves, books, projects, locale, texts }
                           take(volume, event.currentTarget)
                         }}
                       >
-                        <bdi className="volume-title">{volume.title}</bdi>
+                        <bdi className="volume-title">{spineTitle(volume.title)}</bdi>
                         {isOffered(i) ? (
                           <span aria-hidden="true" className="volume-tag">
                             {texts.openMe}

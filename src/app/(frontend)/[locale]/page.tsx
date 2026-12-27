@@ -288,14 +288,14 @@ export default async function HomePage({ params }: HomePageProps) {
                 </h2>
                 <p
                   data-reveal-lead
-                  className="mt-5 max-w-[40ch] text-pretty text-lg leading-relaxed text-muted sm:text-xl"
+                  className="mt-1 max-w-[40ch] text-pretty text-lg leading-relaxed text-muted sm:text-xl lg:mt-5"
                 >
                   {s.contact.responseTimePromise}
                 </p>
 
                 {s.contact.email ? (
                   // The address and its copy pill travel together (T043).
-                  <p data-reveal-item className="mt-7 flex flex-wrap items-center gap-x-1 gap-y-2">
+                  <p data-reveal-item className="mt-2 flex flex-wrap items-center gap-x-1 gap-y-2 lg:mt-7">
                     <a href={`mailto:${s.contact.email}`} className="finale-email">
                       <bdi dir="ltr">{s.contact.email}</bdi>
                     </a>
@@ -308,7 +308,7 @@ export default async function HomePage({ params }: HomePageProps) {
                   </p>
                 ) : null}
 
-                <div data-reveal-item className="mt-7 flex flex-wrap items-center gap-3">
+                <div data-reveal-item className="mt-3 flex flex-wrap items-center gap-3 lg:mt-7">
                   <Link
                     href="/contact"
                     className="inline-flex min-h-12 items-center rounded-full bg-accent px-5 text-base sm:px-6 font-medium text-on-accent transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98]"
@@ -330,7 +330,7 @@ export default async function HomePage({ params }: HomePageProps) {
                 <CairoClock
                   locale={locale}
                   label={t('localTimeLabel')}
-                  className="mt-7 text-base text-muted"
+                  className="mt-3 text-base text-ink lg:mt-7"
                 />
               </section>
             </div>
