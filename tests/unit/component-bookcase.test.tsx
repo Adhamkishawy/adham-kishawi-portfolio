@@ -108,7 +108,9 @@ describe('HomeBookcase', () => {
     render(shelf())
     const spines = Array.from(document.querySelectorAll<HTMLElement>('.volume'))
     spines.forEach((spine, i) => {
-      spine.getBoundingClientRect = () => ({ left: (i % 3) * 50, width: 40, bottom: i < 3 ? 100 : 300 }) as DOMRect
+      spine.getBoundingClientRect = () =>
+        // The third one is pulled forward: a little lower, still on the first shelf.
+        ({ left: (i % 3) * 50, width: 40, height: 90, bottom: (i < 3 ? 100 : 300) + (i === 2 ? 8 : 0) }) as DOMRect
     })
     spines[1].focus()
     fireEvent.keyDown(spines[1], { key: 'ArrowDown' })
@@ -117,6 +119,9 @@ describe('HomeBookcase', () => {
     expect(document.activeElement).toBe(spines[1])
     fireEvent.keyDown(spines[1], { key: 'ArrowUp' })
     expect(document.activeElement).toBe(spines[1])
+    spines[2].focus()
+    fireEvent.keyDown(spines[2], { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(spines[5])
   })
 
   it('a skill book opens with the work and its pop-up, and focus comes back to it', async () => {

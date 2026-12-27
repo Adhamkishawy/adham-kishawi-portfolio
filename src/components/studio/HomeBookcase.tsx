@@ -106,14 +106,15 @@ export default function HomeBookcase({ shelves, books, projects, locale, texts }
     const rects = spines.current.slice(0, total).map((spine) => spine?.getBoundingClientRect())
     const here = rects[from]
     if (!here) return from
-    const row = (rect: DOMRect) => Math.round(rect.bottom)
-    const rows = [...new Set(rects.flatMap((rect) => (rect ? [row(rect)] : [])))].sort((a, b) => a - b)
-    const target = rows[rows.findIndex((value) => Math.abs(value - row(here)) <= 1) + direction]
-    if (target === undefined) return from
+    // A book that is rising or pulled forward still stands on its shelf: rows are a good part of a book apart.
+    const apart = here.height * 0.4
+    const beyond = rects.flatMap((rect) => (rect ? [(rect.bottom - here.bottom) * direction] : [])).filter((d) => d > apart)
+    if (beyond.length === 0) return from
+    const target = here.bottom + Math.min(...beyond) * direction
     let best = from
     let distance = Infinity
     rects.forEach((rect, i) => {
-      if (!rect || row(rect) !== target) return
+      if (!rect || Math.abs(rect.bottom - target) > apart) return
       const d = Math.abs(rect.left + rect.width / 2 - here.left - here.width / 2)
       if (d < distance) [best, distance] = [i, d]
     })
