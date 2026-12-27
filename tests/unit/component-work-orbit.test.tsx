@@ -81,7 +81,8 @@ describe('WorkOrbit', () => {
     expect(document.querySelectorAll('[data-front]')).toHaveLength(1)
   })
 
-  describe('with motion on', () => {
+  // Up to forty seconds of frames each: about 1.5 s alone, more on a busy machine.
+  describe('with motion on', { timeout: 20_000 }, () => {
     const pass = (ms: number) => act(async () => void vi.advanceTimersByTime(ms))
     const angle = () => document.querySelector<HTMLElement>('[data-orbit-card]')!.style.getPropertyValue('--ox')
     beforeEach(() => {

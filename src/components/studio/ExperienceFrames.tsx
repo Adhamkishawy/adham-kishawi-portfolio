@@ -11,6 +11,9 @@ interface ExperienceFramesProps {
   story: { heading: string; ctaLabel: string }
 }
 
+/** A short bracket stays on one line: "(NestJS وPostgreSQL)" broken in two reads backwards in Arabic. */
+const keepBrackets = (line: string) => line.replace(/\([^()]{1,28}\)/g, (bracket) => bracket.replace(/ /g, '\u00a0'))
+
 /**
  * The frames on the studio wall (specs/012-room-objects US3): where he has
  * worked, one frame per role from the dashboard's timeline, and beside them
@@ -37,13 +40,15 @@ export default function ExperienceFrames({ entries, heading, fullStoryLabel, sto
                 <h3>
                   {entry.title}
                   <span className="sr-only">, </span>
-                  <bdi>{entry.organization}</bdi>
+                  <span className="framed-where">
+                    <bdi>{entry.organization}</bdi>
+                  </span>
                 </h3>
                 <p className="framed-time">
                   <BidiText text={entry.timeframe} />
                 </p>
-                {entry.line ? <p>{entry.line}</p> : null}
-                <Link href="/about">{fullStoryLabel}</Link>
+                {entry.line ? <p>{keepBrackets(entry.line)}</p> : null}
+                <Link href="/resume">{fullStoryLabel}</Link>
               </div>
             </li>
           ))}

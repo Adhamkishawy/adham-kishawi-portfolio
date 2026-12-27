@@ -17,7 +17,7 @@ const localeOf = (projectName: string): Locale => (projectName === 'ar-desktop' 
 const TEXT = {
   en: {
     experience: 'Experience',
-    fullStory: 'Full story',
+    fullResume: 'Full resume',
     process: "How we'll work",
     allWork: /^All work \([0-9]+\)$/,
     cairo: 'Cairo',
@@ -27,13 +27,13 @@ const TEXT = {
   },
   ar: {
     experience: 'الخبرة',
-    fullStory: 'القصة كاملة',
+    fullResume: 'السيرة الذاتية كاملة',
     process: 'هنبقى شغالين إزاي',
-    allWork: /^كل الشغل \([٠-٩]+\)$/,
+    allWork: /^كل الشغل \([0-9]+\)$/,
     cairo: 'القاهرة',
     copy: 'انسخ البريد الإلكتروني',
     copied: 'تم النسخ!',
-    time: /^[٠-٩]{1,2}:[٠-٩]{2}\s?[صم]$/,
+    time: /^[0-9]{1,2}:[0-9]{2}\s?[صم]$/,
   },
 } as const
 
@@ -74,7 +74,7 @@ test('frames station: experience timeline + slim story teaser, one station, one 
   // Role + organization in one heading, then the timeframe.
   await expect(rows.first().locator('h3')).toHaveText(/\S/)
   await expect(rows.first().locator('p').first()).toHaveText(/\S/)
-  await expect(experience.locator(`a[href="/${locale}/about"]`)).toHaveText(t.fullStory)
+  await expect(experience.locator(`a[href="/${locale}/resume"]`)).toHaveText(t.fullResume)
   await expect(experience.locator(`a[href="/${locale}/about#studio-story"]`)).toBeVisible()
   // The old full band is gone while the experience shows.
   await expect(page.locator('#studio-story-teaser')).toHaveCount(0)
@@ -116,8 +116,8 @@ test('featured work: "All work (N)" counts the published projects', async ({ pag
   test.skip((await page.locator('#featured-work').count()) === 0, 'no featured projects')
   await expect(link).toHaveText(TEXT[locale].allWork)
 
-  const shown = (await link.textContent())!.match(/\(([0-9٠-٩]+)\)/)![1]
-  const count = Number(shown.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)))
+  const shown = (await link.textContent())!.match(/\(([0-9]+)\)/)![1]
+  const count = Number(shown)
 
   // The /work grid lists every published project once.
   await page.goto(`/${locale}/work`, { waitUntil: 'load', timeout: 90_000 })
@@ -143,7 +143,7 @@ test('Cairo local time: label on the server, time after mount, ticks with the cl
   const time = clock.locator('time')
   await expect(time).toHaveText(t.time)
   await expect(time).toHaveAttribute('datetime', '02:14')
-  await expect(time).toHaveText(locale === 'ar' ? /٢:١٤/ : /^2:14\s?AM$/)
+  await expect(time).toHaveText(locale === 'ar' ? /2:14/ : /^2:14\s?AM$/)
   await expect(page.locator('footer [data-cairo-clock]')).toHaveCount(0)
 
   // A minute later (the tab coming back into view triggers a catch-up tick).

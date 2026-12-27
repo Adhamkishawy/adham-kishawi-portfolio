@@ -348,7 +348,7 @@ export function responsiveCameraPose(
 }
 
 /** The painting's largest height at the farewell, in frame heights. */
-export const FAREWELL_MAX_HEIGHT = 1.5
+export const FAREWELL_MAX_HEIGHT = 1.75
 /** Clear of the floating header (px): his hair starts here at the farewell. */
 const FAREWELL_HEAD_Y = 92
 /** The section above fades into the band over about this many px. */
@@ -377,8 +377,9 @@ export function farewellPose(
   const { box } = STATION_POSES.door
   const ar = PAINTING.width / PAINTING.height
   const cover = Math.max(fw / ar, fh)
-  // Tall enough that the floor still reaches the bottom of the frame.
-  const reach = (fh - headY) / (1 - box.y)
+  // Tall enough that his shoes stay below the frame: he stands behind the
+  // letter, never cut in two by it.
+  const reach = (fh - headY) / (box.h - 0.02)
   const h = clamp(Math.max(band / HEAD_AND_SHOULDERS, reach), cover, Math.max(cover, FAREWELL_MAX_HEIGHT * fh))
   const y = clamp(headY - box.y * h, fh - h, 0)
   return { fx: box.x + box.w / 2, fy: (fh / 2 - y) / h, zoom: h / cover }

@@ -1,11 +1,13 @@
 import { getTranslations } from 'next-intl/server'
 
-import ContactLinks from '@/components/ContactLinks'
+import ContactLinks, { type ContactChannel } from '@/components/ContactLinks'
 import type { PublicSiteSettings } from '@/lib/settings'
 
 type SiteFooterProps = {
   contact: PublicSiteSettings['contact']
   social: PublicSiteSettings['social']
+  /** Channels the page has just given, not repeated here. */
+  exclude?: readonly ContactChannel[]
 }
 
 /**
@@ -15,14 +17,14 @@ type SiteFooterProps = {
  * icon dock and the coffee coaster. No page links (Adham, 2026-12-26): the
  * companion leads to the FAQ, the contact form to the privacy page.
  */
-export default async function SiteFooter({ contact, social }: SiteFooterProps) {
+export default async function SiteFooter({ contact, social, exclude }: SiteFooterProps) {
   const t = await getTranslations('home')
 
   return (
     <footer className="site-footer relative mx-auto w-full pt-5 pb-2 sm:pb-3">
       <div className="site-footer-stack">
         <div className="studio-footer-links">
-          <ContactLinks contact={contact} social={social} iconOnly />
+          <ContactLinks contact={contact} social={social} exclude={exclude} iconOnly />
         </div>
 
         <div className="site-footer-row">

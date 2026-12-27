@@ -1,8 +1,8 @@
 /**
  * Small, pure locale formatters shared by server components and client
- * islands: counts in the visitor's numerals and Adham's local time in Cairo.
- * Arabic uses the Egyptian tag so digits come out as Arabic-Indic numerals
- * (٣, ٢:١٤ م), matching the rest of ar.json.
+ * islands: counts and Adham's local time in Cairo. The site writes one kind of
+ * digit in both languages (3, 2:14 م): the content is full of years, prices and
+ * product names in Latin digits, and two kinds on one page read as a mistake.
  */
 export type SiteLocale = 'en' | 'ar'
 
@@ -11,10 +11,15 @@ export const CAIRO_TIME_ZONE = 'Africa/Cairo'
 
 /** The BCP 47 tag the Intl APIs get for a site locale. */
 export function intlLocaleTag(locale: SiteLocale): string {
-  return locale === 'ar' ? 'ar-EG' : 'en-US'
+  return locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US'
 }
 
-/** A whole number in the locale's numerals: `3` → "3" (en) / "٣" (ar). */
+/** "بردّ خلال ٢٤ ساعة" → "بردّ خلال 24 ساعة": dashboard text in the page's one kind of digit. */
+export function latinDigits(text: string): string {
+  return text.replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+}
+
+/** A whole number, grouped as the locale writes it. */
 export function formatLocaleCount(count: number, locale: SiteLocale): string {
   return new Intl.NumberFormat(intlLocaleTag(locale), { maximumFractionDigits: 0 }).format(count)
 }
@@ -23,7 +28,7 @@ export function formatLocaleCount(count: number, locale: SiteLocale): string {
 const visibleTime: Partial<Record<SiteLocale, Intl.DateTimeFormat>> = {}
 let machineTime: Intl.DateTimeFormat | undefined
 
-/** The visible time in Cairo: "2:14 AM" (en) / "٢:١٤ ص" (ar). */
+/** The visible time in Cairo: "2:14 AM" (en) / "2:14 ص" (ar). */
 export function formatCairoTime(date: Date, locale: SiteLocale): string {
   visibleTime[locale] ??= new Intl.DateTimeFormat(intlLocaleTag(locale), {
     hour: 'numeric',

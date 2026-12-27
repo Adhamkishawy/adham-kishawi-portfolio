@@ -107,8 +107,17 @@ test.describe('language switch', () => {
 // ---------------------------------------------------------------------------
 
 test.describe('footer links', () => {
-  test('contact and social links are present and well-formed in both locales', async ({ page }) => {
+  test('Home gives each channel once: address and WhatsApp in the letter, the rest below it', async ({ page }) => {
     await page.goto('/en')
+    for (const channel of ['a[href^="mailto:"]', 'a[href^="https://wa.me/"]']) {
+      await expect(page.locator(`#contact ${channel}`)).toHaveCount(1)
+      await expect(page.locator(`footer ${channel}`)).toHaveCount(0)
+    }
+    await expect(page.locator('footer a[href^="tel:+"]')).toHaveCount(1)
+  })
+
+  test('contact and social links are present and well-formed in both locales', async ({ page }) => {
+    await page.goto('/en/services')
     const enHrefs = await footerContactHrefs(page)
     expect(enHrefs.some((href) => href.startsWith('mailto:'))).toBe(true)
     expect(enHrefs.some((href) => href.startsWith('tel:+'))).toBe(true)
@@ -118,7 +127,7 @@ test.describe('footer links', () => {
     // <bdi>, so the phone link carries the number in its accessible name.
     await expect(page.locator('footer a[href^="tel:+"]')).toHaveAccessibleName(/\+\d{6,}/)
 
-    await page.goto('/ar')
+    await page.goto('/ar/services')
     const arHrefs = await footerContactHrefs(page)
     // Same underlying data in both locales (only the WhatsApp prefill may differ).
     expect(arHrefs.filter((href) => !href.includes('wa.me'))).toEqual(
@@ -127,12 +136,12 @@ test.describe('footer links', () => {
   })
 
   test('the WhatsApp prefill is in the page language', async ({ page }) => {
-    await page.goto('/en')
+    await page.goto('/en/services')
     const english = await whatsappPrefill(page)
     expect(english).toBeTruthy()
     expect(english).not.toMatch(ARABIC)
 
-    await page.goto('/ar')
+    await page.goto('/ar/services')
     const arabic = await whatsappPrefill(page)
     expect(arabic).toBeTruthy()
     expect(arabic).toMatch(ARABIC)
@@ -187,7 +196,7 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
 
     // Contact links are plain anchors too.
-    await expect(page.locator('footer a[href^="mailto:"]')).toHaveCount(1)
+    await expect(page.locator('#contact a[href^="mailto:"]')).toHaveCount(1)
     await expect(page.locator('footer a[href^="tel:+"]')).toHaveCount(1)
   })
 })

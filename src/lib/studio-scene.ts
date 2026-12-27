@@ -50,6 +50,17 @@ export const FURNITURE = {
 
 /** The wall picture, carried past the painting on three sides (scripts/prepare-scene.py). */
 export const WALL_PLATE = { x: PAINTING.width / 2, w: 5600, h: FLOOR_Y + 500 } as const
+/** Late sun from the window, across the wall where the board and the frames hang (scripts/prepare-window-light.py). */
+export const SUN_PATCH = { x: 1500, y: 560, w: 1000, h: 570, z: 1 } as const
+/**
+ * The wall beside him at the welcome without its door, mailbox and coat
+ * (scripts/prepare-bare-wall.py): the page's first words stand on it. The door
+ * is there again by the time the camera has turned to the desk.
+ */
+export const BARE_WALL = { x: 2130, y: 440, w: 1250, h: 1106, z: 1 } as const
+export function bareWallLevel(q: number): number {
+  return 1 - clamp01((q - 0.5) / 0.3)
+}
 export const RUG = { x: 700, w: 1500, z: 230, depth: 900 } as const
 
 /** The monitor's glass, in fractions of the desk plate (printed by prepare-scene.py). */
@@ -347,7 +358,7 @@ export function project(point: Point3, camera: Point3, lens: number) {
 // Objects that carry the page's content (specs/012-room-objects)
 // ---------------------------------------------------------------------------
 
-export type RoomObjectId = 'screen' | 'board' | 'frames'
+export type RoomObjectId = 'screen' | 'shelves' | 'board' | 'frames'
 
 /** Where an object hangs or stands: centre, width and depth, in world units. */
 export type RoomObject = Point3 & { w: number; h: number }
@@ -361,9 +372,17 @@ export const ROOM_OBJECTS: Readonly<Record<RoomObjectId, RoomObject>> = {
     w: DESK_MONITOR.w * FURNITURE.desk.w * 1.006,
     h: DESK_MONITOR.h * FURNITURE.desk.h * 1.006,
   },
+  /** The top two shelves of the bookcase, its whole width: his books stand in it, not beside it. */
+  shelves: {
+    x: FURNITURE.bookcase.x,
+    y: FLOOR_Y - FURNITURE.bookcase.h + 145,
+    z: FURNITURE.bookcase.z,
+    w: FURNITURE.bookcase.w * 1.004,
+    h: 290,
+  },
   /** The cork board and the frames on the wall, between the bookcase and the door. */
   board: { x: 1846, y: 836, z: 3, w: 340, h: 250 },
-  frames: { x: 2222, y: 836, z: 3, w: 330, h: 270 },
+  frames: { x: 2222, y: 836, z: 3, w: 306, h: 250 },
 }
 
 /** An element's box on screen: centre in px from the frame's top left, and width. */

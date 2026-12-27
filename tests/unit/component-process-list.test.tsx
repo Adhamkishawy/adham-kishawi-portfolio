@@ -19,7 +19,7 @@ describe('ProcessList', () => {
     )
     expect(screen.getByRole('list').tagName).toBe('OL')
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Talk', 'Build'])
-    expect(screen.getByText('١').closest('[aria-hidden="true"]')).not.toBeNull()
+    expect(screen.getByText('1').closest('[aria-hidden="true"]')).not.toBeNull()
   })
 
   it('pins a drawing beside each step it has one for, as decoration', () => {

@@ -96,6 +96,11 @@
     background-color: color-mix(in srgb, var(--surface) 88%, var(--ink) 12%);
   }
 
+  /* On a sheet of paper the field stays warm like the paper, also by lamplight. */
+  [data-appearance='night'] .paper .studio-input {
+    background-color: #fff6df;
+  }
+
   .studio-input::placeholder {
     color: color-mix(in srgb, var(--muted) 88%, transparent);
   }
@@ -850,8 +855,12 @@
     rotate: var(--lean);
     /* A physical sheet: dark ink in both moods. */
     --ink: #221a14;
-    --muted: #5d5045;
+    --muted: #54483d;
     --accent: #24409a;
+    --surface: #fffdf9;
+    --on-accent: #ffffff;
+    --season: #2b5b84;
+    color-scheme: light;
     color: var(--ink);
   }
 
@@ -1718,9 +1727,35 @@
     padding-inline: max(1.25rem, calc(50vw - 33rem));
   }
 
+  /* The words are on a sheet of the studio's own paper, hung in the room. */
   .page-intro-copy {
+    --ink: #221a14;
+    --muted: #4f4338;
+    --accent: #24409a;
+    --surface: #fffdf9;
+    --on-accent: #ffffff;
+    --season: #2b5b84;
+    color-scheme: light;
     position: relative;
-    margin-block-start: -2.5rem;
+    isolation: isolate;
+    margin-block-start: -5rem;
+    padding: clamp(1.7rem, 3.4vw, 3rem) clamp(1.5rem, 3.4vw, 3.1rem) clamp(1.9rem, 3.6vw, 3.2rem);
+    color: var(--ink);
+    rotate: -0.5deg;
+  }
+
+  .page-intro-copy::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: url('/studio/near/letter.webp') 0 0 / 100% 100% no-repeat;
+    filter: drop-shadow(0 1rem 0.9rem rgb(20 12 8 / 0.38));
+    pointer-events: none;
+  }
+
+  [data-appearance='night'] .page-intro-copy::before {
+    filter: brightness(0.88) drop-shadow(0 1rem 0.9rem rgb(8 6 14 / 0.55));
   }
 
   .page-intro-title {
@@ -1776,7 +1811,7 @@
     --anchor: 0.5;
     margin-inline: calc(-1 * max(1.25rem, calc(50vw - 33rem)));
     block-size: clamp(19rem, 82vw, 27rem);
-    mask-image: linear-gradient(to bottom, #000 58%, rgb(0 0 0 / 0.55) 76%, transparent 96%);
+    border-block-end: 2px solid #2a1a10;
   }
 
   .page-vista-frame {
@@ -1803,9 +1838,9 @@
   @media (min-width: 768px) {
     .page-intro {
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       min-block-size: clamp(30rem, 78svh, 48rem);
-      padding-block: 9rem clamp(3.5rem, 9svh, 6rem);
+      padding-block: 9rem clamp(2.5rem, 6svh, 4rem);
     }
 
     .page-intro-copy {
@@ -1821,7 +1856,6 @@
       z-index: -1;
       margin: 0;
       block-size: auto;
-      mask-image: linear-gradient(to bottom, #000 64%, rgb(0 0 0 / 0.6) 80%, transparent 98%);
     }
 
     [dir='rtl'] .page-vista {
@@ -1829,20 +1863,6 @@
       --to: left;
     }
 
-    /* Paper under the copy, solid where there are words. */
-    .page-vista::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-image: linear-gradient(
-        to var(--to),
-        var(--bg) 38%,
-        color-mix(in srgb, var(--bg) 90%, transparent) 48%,
-        color-mix(in srgb, var(--bg) 52%, transparent) 56%,
-        color-mix(in srgb, var(--bg) 16%, transparent) 65%,
-        transparent 73%
-      );
-    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -2041,11 +2061,9 @@
     left: calc(var(--figure) * 0.7); /* logical-css-ignore: the room is physical, never mirrored */
     inline-size: max-content;
     max-inline-size: 15rem;
-    padding: 0.7rem 1rem 0.8rem;
-    border: 1.5px solid #2a1a10;
-    border-radius: 0.15rem;
-    background: #fffdf7;
-    box-shadow: 0.2rem 0.45rem 0.6rem -0.25rem rgb(42 26 16 / 0.5);
+    padding: 0.85rem 1.2rem 1rem;
+    background: url('/studio/near/note-torn.webp') 0 0 / 100% 100% no-repeat;
+    box-shadow: 0 0.6rem 0.6rem -0.4rem rgb(42 26 16 / 0.55);
     color: #3d332b;
     font-size: 0.875rem;
     line-height: 1.5;
@@ -2176,11 +2194,9 @@
 
   .hung-card {
     max-inline-size: 21rem;
-    padding: 0.85rem 1.1rem 0.95rem;
-    border: 1.5px solid #2a1a10;
-    border-radius: 0.15rem;
-    background: #fffdf7;
-    box-shadow: 0.2rem 0.45rem 0.6rem -0.25rem rgb(42 26 16 / 0.5);
+    padding: 1rem 1.3rem 1.15rem;
+    background: url('/studio/near/note-torn.webp') 0 0 / 100% 100% no-repeat;
+    box-shadow: 0 0.6rem 0.6rem -0.4rem rgb(42 26 16 / 0.55);
     color: #2b221b;
     font-size: 1.125rem;
     line-height: 1.5;
@@ -3129,6 +3145,15 @@
         --to: left;
       }
 
+      /* The welcome stands on bare wall (BARE_WALL), to the right of him in both languages: no wash once the room is there. */
+      html[data-js][data-studio-stage='live'] [data-studio-film] .hero-welcome .station-section::before {
+        content: none;
+      }
+
+      html[data-js][dir='ltr']:not([data-studio-stage='static']) [data-studio-film] .hero-welcome .station-section {
+        margin-inline: auto calc(var(--copy-start) - var(--flow-pad));
+      }
+
       /* Home's footer keeps to the copy's column, on the painted floor. */
       html[data-js]:not([data-studio-stage='static']) main:has([data-studio-day]) ~ .site-footer {
         max-inline-size: none;
@@ -3289,6 +3314,16 @@
     height: 100%;
     max-width: none;
     user-select: none;
+  }
+
+  /* The wall goes on above its painting, for windows taller than it. */
+  [data-plate='wall']::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(100% - 1px);
+    block-size: 60%;
+    background: url('/studio/scene/wall-top.webp') 0 0 / 100% 100% no-repeat;
   }
 
   .scene-floor {
@@ -3600,10 +3635,11 @@
   }
 
   .hero-wall {
+    position: relative;
     display: flex;
     align-items: flex-start;
     min-block-size: 100svh;
-    padding: 6.1rem 1.25rem 1.5rem;
+    padding: 6.5rem 1.25rem 1.5rem;
   }
 
   .hero-wall-copy {
@@ -3612,7 +3648,7 @@
 
   .hero-name {
     font-family: var(--font-display);
-    font-size: min(16.5vw, 8.4svh);
+    font-size: min(15vw, 7.6svh);
     font-weight: 800;
     line-height: 0.92;
     letter-spacing: -0.03em;
@@ -3659,7 +3695,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.625rem;
-    margin-block-start: 0.9rem;
+    margin-block-start: 0.8rem;
   }
 
   .hero-cta {
@@ -3700,13 +3736,33 @@
     align-items: center;
     gap: 0.4rem 0.9rem;
     margin-block-start: 0.9rem;
-    font-size: 0.9375rem;
+    font-size: 1rem;
     font-weight: 500;
     color: var(--ink);
   }
 
+  /* One quiet line under the window: there is more, and it is inside. */
+  .hero-inside,
   .hero-travel {
     display: none;
+  }
+
+  .hero-inside {
+    position: absolute;
+    inset-block-end: clamp(1rem, 3svh, 2rem);
+    inset-inline: 0;
+    align-items: center;
+    gap: 0.4rem;
+    inline-size: fit-content;
+    min-block-size: 2.75rem;
+    margin-inline: auto;
+    padding: 0.35rem 1.3rem;
+    /* A torn strip of his paper, so it reads on the wall and on the glass. */
+    background: url('/studio/near/note-torn.webp') 0 0 / 100% 100% no-repeat;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #221a14;
+    pointer-events: none;
   }
 
   .hero-welcome {
@@ -4009,6 +4065,42 @@
       overflow-x: clip;
     }
 
+    html[data-js][data-studio-stage='live'] .hero-welcome .station-section {
+      border-block-start: 0;
+    }
+
+    html[data-js][data-studio-stage='live'] .hero-inside {
+      display: flex;
+    }
+
+    /* Beside no one on a phone: the welcome is a sheet of his paper, held
+       under his face, as the letter at the end of the page. */
+    @media (max-width: 1023px) {
+      html[data-js][data-studio-stage='live'] .hero-welcome .station-section {
+        --ink: #221a14;
+        --muted: #5d5045;
+        --accent: #24409a;
+        isolation: isolate;
+        margin-block-end: 1.5rem;
+        padding: 1.9rem 1.5rem 2.1rem;
+        color: var(--ink);
+      }
+
+      html[data-js][data-studio-stage='live'] [data-studio-film] .hero-welcome .station-section::before {
+        content: '';
+        z-index: -1;
+        inset: 0;
+        inline-size: auto;
+        background: url('/studio/near/letter.webp') 0 0 / 100% 100% no-repeat;
+        filter: drop-shadow(0 0.8rem 0.8rem rgb(20 12 8 / 0.35));
+        mask: none;
+      }
+
+      html[data-js][data-appearance='night'] [data-studio-film] .hero-welcome .station-section::before {
+        filter: brightness(0.88) drop-shadow(0 0.8rem 0.8rem rgb(8 6 14 / 0.5));
+      }
+    }
+
     @media (min-width: 1024px) {
       html[data-js]:not([data-save-data], [data-studio-stage='static']) .hero-welcome {
         align-content: center;
@@ -4038,28 +4130,35 @@
 @layer components {
   /*
    * The Home bookcase (specs/010-into-the-painting US2; HomeBookcase, OpenBook,
-   * SkillDemo). Its back board, planks and book cloth are cut from the painted
-   * bookcase of the room (scripts/prepare-scene.py), with the painting's own
-   * dark ink line around every piece. Spines and pages are physical things:
+   * SkillDemo): the top shelves of the room's painted bookcase, seen close
+   * (scripts/prepare-near.py). One painted shelf repeats for every row. Spines and pages are physical things:
    * they keep their colours under the lamp, only the light on them changes.
    */
   .case {
     --line: #2a1a10;
-    --row: 15.4rem;
-    --plank: 1.15rem;
+    --row: 14.6rem;
+    /* From the soles of the books to the lower edge of the painted board. */
+    --plank: 2.7rem;
     --k: 1;
     position: relative;
-    padding: 0.7rem;
-    border: 2px solid var(--line);
-    border-radius: 0.35rem 0.5rem 0.3rem 0.45rem;
-    background: #c08a56 url('/studio/scene/shelf-plank.webp') center / 24rem 100%;
-    box-shadow: 0 1.6rem 2.2rem -1.6rem rgb(42 26 16 / 0.6);
+    padding-block-start: calc(4.6rem * var(--k));
+    box-shadow: 0 1.2rem 1.3rem -0.5rem rgb(42 26 16 / 0.45);
+  }
+
+  /* The top board, a little wider than the case. */
+  .case::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0;
+    inset-inline: -2.12%;
+    block-size: calc(4.6rem * var(--k) + 1px);
+    background: url('/studio/near/case-top.webp') 0 0 / 100% 100% no-repeat;
+    pointer-events: none;
   }
 
   .case-inside {
     container-type: inline-size;
-    border: 2px solid var(--line);
-    background: #b07b50 url('/studio/scene/shelf-back.webp') 0 0 / 15rem auto;
   }
 
   [data-appearance='night'] .case {
@@ -4077,13 +4176,14 @@
   }
 
   .case-row {
-    column-gap: 0.95rem;
-    padding-inline: 0.85rem;
+    justify-content: center;
+    column-gap: 1.1rem;
+    padding-inline: 5.5%;
   }
 
   .case-group {
     position: relative;
-    padding-block-end: var(--plank);
+    padding-block-end: calc(var(--plank) * var(--k));
   }
 
   .case-volumes {
@@ -4099,26 +4199,13 @@
   .case-books > li {
     display: flex;
     align-items: flex-end;
-    block-size: calc(var(--row) * var(--k) + var(--plank));
-    padding-block-end: var(--plank);
+    block-size: calc((var(--row) + var(--plank)) * var(--k));
+    padding-block-end: calc(var(--plank) * var(--k));
   }
 
-  /* One plank per row, however many rows the books need. */
+  /* One painted shelf per row, however many rows the books need. */
   .case-row {
-    --tall: calc(var(--row) * var(--k) + var(--plank));
-    background: repeating-linear-gradient(
-        to bottom,
-        rgb(42 26 16 / 0.4) 0,
-        rgb(42 26 16 / 0.1) 1rem,
-        transparent 2.1rem,
-        transparent calc(var(--tall) - var(--plank)),
-        var(--line) calc(var(--tall) - var(--plank)),
-        var(--line) calc(var(--tall) - var(--plank) + 2px),
-        #d9aa72 calc(var(--tall) - var(--plank) + 2px),
-        #c9975f calc(var(--tall) - 2px),
-        var(--line) calc(var(--tall) - 2px),
-        var(--line) var(--tall)
-      );
+    background: url('/studio/near/case-shelf.webp') 0 0 / 100% calc((var(--row) + var(--plank)) * var(--k)) repeat-y;
   }
 
   /* The group's name on the edge of its plank. */
@@ -4128,10 +4215,11 @@
     inset-inline: 0;
     display: flex;
     align-items: center;
-    block-size: var(--plank);
+    justify-content: center;
+    block-size: calc(1.75rem * var(--k));
     font-family: var(--font-display);
-    font-size: 0.8rem;
-    font-weight: 600;
+    font-size: 0.95rem;
+    font-weight: 700;
     line-height: 1;
     white-space: nowrap;
     color: #2a1a10;
@@ -4199,6 +4287,12 @@
     inline-size: clamp(2.45rem, 9.2cqi, calc(var(--vol-w) * var(--k)));
   }
 
+  @media (max-width: 40rem) {
+    .volume[data-kind='skill'] {
+      inline-size: 3.05rem;
+    }
+  }
+
   .volume[data-kind='skill'] .volume-title {
     font-weight: 700;
     white-space: nowrap;
@@ -4224,12 +4318,32 @@
 
   @media (max-width: 40rem) {
     .case {
-      --k: 0.86;
-      padding: 0.45rem;
+      --k: 0.9;
     }
 
+    /* Spread along the shelf, so each name has room on the edge of its plank. */
     .case-row {
-      padding-inline: 0.55rem;
+      column-gap: 0.7rem;
+      justify-content: space-evenly;
+      padding-inline: 4.5%;
+    }
+
+    .case-books {
+      column-gap: 2px;
+      justify-content: center;
+    }
+
+    .case-label {
+      font-size: 0.85rem;
+    }
+
+    /* The first group has a shelf to itself: the others share the next one. */
+    .case-group:first-child:not(:last-child) {
+      flex-basis: 100%;
+    }
+
+    .case-group:first-child .case-volumes {
+      justify-content: center;
     }
   }
 
@@ -4254,6 +4368,13 @@
     overflow: auto;
     background: transparent;
     color: var(--bk-ink);
+  }
+
+  /* A book or a note opened while the camera still travels: its section is
+     switched off until it arrives, what is open in front of the visitor is not. */
+  [data-room-object] dialog[open] {
+    visibility: visible;
+    pointer-events: auto;
   }
 
   .open-book[open] {
@@ -4544,48 +4665,78 @@
     }
   }
 
-  /* The window is right behind this one: mist on its glass, so the ink reads. */
+  /* The window is right behind this one: its words are inked on a strip of paper. */
   .room-object[data-station='monitor'] .station-heading {
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 88%, transparent) 30%, transparent) 50% 50% /
-      min(100%, 44rem) 100% no-repeat;
-    padding-block: 0.1em;
+    inline-size: fit-content;
+    margin-inline: auto;
+    padding: 0.02em 0.75em 0.08em;
+    background: url('/studio/near/note-torn.webp') 0 0 / 100% 100% no-repeat;
+    box-shadow: 0 0.6rem 0.55rem -0.4rem rgb(42 26 16 / 0.5);
+    color: #221a14;
+    rotate: -0.6deg;
+  }
+
+  .room-object[data-station='monitor'] .station-heading:lang(ar) {
+    padding-block: 0.26em 0.1em;
+  }
+
+  [data-appearance='night'] .room-object[data-station='monitor'] .station-heading {
+    filter: brightness(0.9);
+  }
+
+  .room-object-lead {
+    margin-block: calc(-0.35 * clamp(0.75rem, 2svh, 1.5rem)) clamp(0.9rem, 2.6svh, 1.75rem);
+    margin-inline: auto;
+    max-inline-size: 60ch;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    text-align: center;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+
+  /* The two shelves are as wide as the bookcase they belong to, and as tall as the window leaves them. */
+  .shelf-place {
+    max-inline-size: 62rem;
+    margin-inline: auto;
+  }
+
+  @media (min-width: 1024px) {
+    .shelf-place .case {
+      --k: clamp(0.7, (100svh - 17.5rem) / 39.2rem, 1.1);
+    }
   }
 
   /* ---- The cork board (ServiceBoard) ---- */
   .cork {
     --line: #2a1a10;
-    padding: 0.8rem;
-    border: 2px solid var(--line);
-    border-radius: 0.4rem 0.5rem 0.35rem 0.45rem;
-    background: #c08a56 url('/studio/scene/shelf-plank.webp') center / 28rem 100%;
-    box-shadow: 0 2rem 2.6rem -1.8rem rgb(42 26 16 / 0.6);
+    position: relative;
+    --rail: clamp(1.6rem, 3.4vw, 2.9rem);
+    /* The painted frame (scripts/prepare-near.py) lies over the cork's edge. */
+    border: var(--rail) solid transparent;
+    border-image: url('/studio/near/cork-frame.webp') 56 / 1 / 0 stretch;
+    box-shadow: 0 1.5rem 1.6rem -0.8rem rgb(42 26 16 / 0.5);
     color: #221a14;
   }
 
   .cork-inside {
     display: grid;
     gap: clamp(1.1rem, 3.4svh, 2.25rem);
-    padding: clamp(1.4rem, 3.6svh, 2.4rem) clamp(1.25rem, 3vw, 2.75rem);
-    border: 2px solid var(--line);
-    background: #cf9f68 url('/studio/scene/cork.webp') 0 0 / 22rem auto;
-    box-shadow: inset 0 0.9rem 1.2rem -0.7rem rgb(42 26 16 / 0.55);
-  }
-
-  @media (max-width: 767px) {
-    .cork-inside {
-      background-image: url('/studio/scene/cork-sm.webp');
-    }
+    /* Under the frame's inner ink line on every side. */
+    margin: calc(var(--rail) * -0.16);
+    padding: clamp(1.1rem, 3svh, 2rem) clamp(0.7rem, 2.4vw, 2.1rem) clamp(2rem, 4svh, 2.6rem);
+    background: #d9a765 url('/studio/near/cork.webp') 50% 0 / max(100%, 40rem) auto;
   }
 
   /* A short window: the whole board still fits in it. */
-  @media (min-width: 1024px) and (max-height: 849px) {
+  @media (min-width: 1024px) and (max-height: 939px) {
     .cork {
-      padding: 0.5rem;
+      --rail: 1.6rem;
     }
 
     .cork-inside {
       gap: 0.65rem;
-      padding-block: 1.1rem 0.9rem;
+      padding-block: 1.1rem 1.6rem;
     }
 
     .cork .note {
@@ -4593,7 +4744,7 @@
     }
 
     .cork .note-text {
-      -webkit-line-clamp: 2;
+      line-height: 1.45;
     }
   }
 
@@ -4642,14 +4793,36 @@
     flex-direction: column;
     gap: 0.45rem;
     block-size: 100%;
-    padding: 1.35rem 1.35rem 0.95rem;
-    border: 2px solid var(--line);
-    border-radius: 0.15rem 0.3rem 0.2rem 0.4rem;
-    background: linear-gradient(168deg, #fffdf7, #f7efdd);
-    box-shadow: 0 0.9rem 0.9rem -0.6rem rgb(42 26 16 / 0.5);
+    position: relative;
+    isolation: isolate;
+    padding: 1.5rem 1.4rem 1.15rem;
     color: inherit;
     transform-origin: 50% 0;
     transition: transform 420ms var(--ease-out-quint);
+  }
+
+  /* The sheet: painted watercolour paper. Its curled corner stays away from the words. */
+  .note::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: url('/studio/near/note-curl.webp') 0 0 / 100% 100% no-repeat;
+    filter: drop-shadow(0 0.4rem 0.35rem rgb(42 26 16 / 0.42));
+    pointer-events: none;
+  }
+
+  [dir='rtl'] .note::before {
+    transform: scaleX(-1);
+  }
+
+  .cork-notes > li:nth-child(even) .note::before {
+    background-image: url('/studio/near/note-torn.webp');
+  }
+
+  /* Torn along the foot: its last line stands clear of the ragged edge. */
+  .cork-notes > li:nth-child(even) .note {
+    padding-block-end: 1.75rem;
   }
 
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -4676,27 +4849,22 @@
     text-wrap: balance;
   }
 
-  /* The start of it; the whole text is on the unfolded note. */
+  /* Its opening thought (noteOpening); the whole text is on the unfolded note. */
   .note-text {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    color: #4a3e34;
+    color: #3b3028;
     line-height: 1.6;
     text-wrap: pretty;
   }
 
   .note-foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.25rem 1rem;
+    display: grid;
+    justify-items: start;
+    gap: 0.15rem;
     margin-block-start: auto;
     padding-block-start: 0.4rem;
-    color: #5d5045;
-    font-size: 0.95rem;
+    color: #40342a;
+    font-size: 1rem;
+    text-wrap: balance;
   }
 
   .note-open {
@@ -4707,6 +4875,7 @@
   }
 
   .cork-heading {
+    grid-column: 1;
     font-family: var(--font-display);
     font-size: clamp(1.4rem, 1.1rem + 0.8vw, 1.85rem);
     font-weight: 700;
@@ -4714,36 +4883,45 @@
     color: #2a1a10;
   }
 
+  /* A tag hung over the board's lower edge: the way to all of it. */
+  .cork-all {
+    position: absolute;
+    z-index: 2;
+    inset-block-end: calc(var(--rail) * -0.5 - 1.45rem);
+    inset-inline: 0;
+    display: flex;
+    justify-content: center;
+    gap: clamp(0.5rem, 2vw, 1rem);
+    pointer-events: none;
+  }
+
+  .cork-all .cork-start {
+    border-radius: 999px;
+    background: #24409a;
+    color: #fff;
+    text-decoration: none;
+    transition: translate 160ms var(--ease-out-quint);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cork-all .cork-start:hover {
+      translate: 0 -2px;
+    }
+  }
+
   .cork-all a {
+    pointer-events: auto;
     display: inline-flex;
     align-items: center;
-    min-block-size: 2.75rem;
-    padding-inline: 1.1rem;
-    border: 2px solid var(--line);
-    border-radius: 0.2rem 0.35rem 0.25rem 0.3rem;
-    background: #fffdf7;
+    min-block-size: 2.9rem;
+    padding-inline: clamp(0.9rem, 3vw, 1.4rem);
+    white-space: nowrap;
+    background: url('/studio/near/note-torn.webp') 0 0 / 100% 100% no-repeat;
+    box-shadow: 0 0.55rem 0.5rem -0.35rem rgb(42 26 16 / 0.6);
     color: #24409a;
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 0.3em;
-  }
-
-  /* On the steps' own heading line where there is room for both. */
-  .cork-all {
-    grid-area: 3 / 1;
-    justify-self: start;
-  }
-
-  @media (min-width: 640px) {
-    .cork-all {
-      z-index: 1;
-      grid-area: 2 / 1;
-      place-self: start end;
-    }
-  }
-
-  .cork [data-home-process] {
-    grid-area: 2 / 1;
   }
 
   .cork-steps {
@@ -4753,15 +4931,13 @@
   }
 
   .cork-steps > li {
-    padding: 1.15rem 1.1rem 0.85rem;
-    border: 2px solid var(--line);
-    border-radius: 0.2rem 0.15rem 0.35rem 0.2rem;
-    background: #f3e6c4;
-    box-shadow: 0 0.7rem 0.7rem -0.5rem rgb(42 26 16 / 0.45);
+    padding: 1.25rem 1.2rem 1rem;
+    background: url('/studio/near/note-yellow.webp') 0 0 / 100% 100% no-repeat;
+    box-shadow: 0 0.6rem 0.55rem -0.4rem rgb(42 26 16 / 0.6);
   }
 
   .cork-steps > li:nth-child(even) {
-    background: #dfe7e2;
+    background-image: url('/studio/near/note-blue.webp');
   }
 
   /* The drawing over the title on a narrow note... */
@@ -4854,7 +5030,7 @@
     margin-block-start: 0.35rem;
     font-size: 0.95rem;
     line-height: 1.55;
-    color: #4a3e34;
+    color: #3b3028;
   }
 
   /* The string, sagging from one pin to the next in reading order. */
@@ -4881,14 +5057,6 @@
   }
 
   /* ---- The monitor (ProjectMonitor) ---- */
-  .monitor {
-    padding: clamp(0.6rem, 1.4vw, 1.1rem);
-    border: 2px solid #0c0f18;
-    border-radius: clamp(0.7rem, 1.6vw, 1.3rem);
-    background: linear-gradient(170deg, #2b303c, #171a24 40%);
-    box-shadow: 0 2.4rem 3rem -1.8rem rgb(20 14 10 / 0.7);
-  }
-
   /*
    * His computer (ProjectMonitor), with the proportions of the painted one on
    * the desk (DESK_MONITOR and DESK_SCREEN of studio-scene.ts), so it covers
@@ -4906,34 +5074,9 @@
     position: absolute;
     inset: 0 0 auto;
     aspect-ratio: 1.553;
-    border: max(2px, 0.42cqi) solid var(--line);
-    border-radius: 2.6cqi / 3.2cqi;
-    background:
-      linear-gradient(rgb(255 255 255 / 0.1), transparent 6%) 0 0 / 100% 85% no-repeat,
-      linear-gradient(#45464b, #3a3b40) 0 0 / 100% 85% no-repeat,
-      linear-gradient(#dcdee1, #c3c6ca 70%, #b3b6bb);
-    box-shadow: 0 1.6cqi 2.2cqi -1.2cqi rgb(42 26 16 / 0.55);
-  }
-
-  /* The ink line above the chin, and the camera. */
-  .pc-shell::before {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    inset-block-start: 85%;
-    border-block-start: max(1.5px, 0.3cqi) solid var(--line);
-  }
-
-  .pc-shell::after {
-    content: '';
-    position: absolute;
-    inset-block-start: 2.6%;
-    inset-inline-start: calc(50% - 0.45cqi);
-    inline-size: 0.9cqi;
-    aspect-ratio: 1;
-    border: max(1px, 0.16cqi) solid var(--line);
-    border-radius: 50%;
-    background: #26272c;
+    /* Painted (scripts/prepare-near.py); the glass is `.glass`. */
+    background: url('/studio/near/monitor.webp') 0 0 / 100% 100% no-repeat;
+    filter: drop-shadow(0 1cqi 1.1cqi rgb(42 26 16 / 0.4));
   }
 
   .pc-chin {
@@ -4944,7 +5087,7 @@
     font-family: var(--font-display);
     font-size: 2.7cqi;
     font-weight: 700;
-    color: #6d7076;
+    color: #6b665e;
   }
 
   .glass {
@@ -5025,22 +5168,28 @@
   .glass-foot {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
+    align-items: center;
+    gap: 0.5rem 1rem;
     font-size: 0.95rem;
   }
 
+  /* The one thing to press here. */
   .glass-foot > :first-child {
-    color: #24409a;
+    padding: 0.5rem 1.15rem 0.55rem;
+    border-radius: 999px;
+    background: #24409a;
+    color: #fff;
     font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 0.3em;
+    transition: background-color 160ms ease;
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .glass article:hover h3 a,
-    .glass article:hover .glass-foot > :first-child {
+    .glass article:hover h3 a {
       color: #15286b;
-      text-decoration-thickness: 2px;
+    }
+
+    .glass article:hover .glass-foot > :first-child {
+      background: #15286b;
     }
   }
 
@@ -5258,19 +5407,17 @@
 
     html[data-js] .glass-card {
       margin-block-start: 16cqi;
-      padding: 1.1rem 1.25rem 1.2rem;
-      border: 2px solid #2a1a10;
-      border-radius: 0.2rem 0.4rem 0.25rem 0.35rem;
-      background: #fdfaf3;
+      padding: 1.5rem 1.6rem 1.7rem;
+      background: url('/studio/near/note-torn.webp') 0 0 / 100% 100% no-repeat;
     }
 
     .dock {
       flex-wrap: wrap;
-      margin-block-start: 0.9rem;
-      padding: 0.4rem;
-      border: 2px solid #2a1a10;
-      border-radius: 0.8rem;
-      background: #fdfaf3;
+      margin-block-start: 0.6rem;
+      padding: 0.7rem 0.9rem 0.8rem;
+      border: 0;
+      border-radius: 0;
+      background: url('/studio/near/note-yellow.webp') 0 0 / 100% 100% no-repeat;
     }
 
     .dock .dock-app {
@@ -5281,7 +5428,7 @@
   @media (min-width: 768px) {
     html[data-js] .pc {
       /* The height left under the header and the heading, in the computer's own proportions. */
-      inline-size: min(100%, 74rem, (100svh - 14.25rem) * 1.553);
+      inline-size: min(100%, 74rem, (100svh - 15.75rem) * 1.553);
       min-inline-size: min(100%, 43rem);
       aspect-ratio: 1.553;
       margin-inline: auto;
@@ -5380,12 +5527,12 @@
   /* ---- The frames on the wall (ExperienceFrames) ---- */
   .gallery {
     display: grid;
-    gap: 1.75rem;
+    gap: 2rem;
   }
 
   .gallery-roles {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
     gap: 1.75rem;
     margin: 0;
     padding: 0;
@@ -5394,9 +5541,9 @@
 
   .framed {
     display: block;
-    /* Four mitred lengths of the painted wood (scripts/prepare-frame.py). */
-    border: 1rem solid #a9764a;
-    border-image: url('/studio/scene/frame.webp') 60 / 1 / 0 stretch;
+    /* The painted frame (scripts/prepare-near.py): its wood, or its wood and mat. */
+    border: clamp(1.1rem, 1.9vw, 1.75rem) solid #a9764a;
+    border-image: url('/studio/near/frame.webp') 95 / 1 / 0 stretch;
     background: #fdfaf2;
     box-shadow: 0.35rem 1.1rem 1.3rem -0.6rem rgb(42 26 16 / 0.55);
   }
@@ -5404,23 +5551,35 @@
   .framed-mat {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.65rem;
     block-size: 100%;
-    padding: clamp(1.4rem, 2.6vw, 2.3rem);
+    padding: clamp(1.4rem, 3.2vw, 3rem);
     background: #fdfaf2;
     box-shadow: inset 0 0.5rem 0.7rem -0.4rem rgb(42 26 16 / 0.4);
     color: #2a221b;
     line-height: 1.65;
   }
 
-  .framed-mat h3 {
-    font-family: var(--font-display);
-    font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.1rem);
-    font-weight: 700;
-    line-height: 1.2;
+  .gallery-roles > .framed {
+    border-width: clamp(2.1rem, 4.4vw, 4rem);
+    border-image: url('/studio/near/frame.webp') 172 fill / 1 / 0 stretch;
+    background: none;
   }
 
-  .framed-mat h3 bdi {
+  .gallery-roles .framed-mat {
+    padding: clamp(0.9rem, 2.2vw, 2rem);
+    background: none;
+    box-shadow: none;
+  }
+
+  .framed-mat h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 1.1rem + 2vw, 2.9rem);
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .framed-where {
     display: block;
     font-size: 0.72em;
     font-weight: 600;
@@ -5456,16 +5615,15 @@
     border: 2px solid #2a1a10;
   }
 
-  /* The little brass plate under a picture. */
+  /* The card under the two pictures. */
   .gallery-label {
     grid-column: 1 / -1;
     justify-self: center;
     display: grid;
     gap: 0.2rem;
-    padding: 0.7rem 1.4rem;
-    border: 2px solid #2a1a10;
-    border-radius: 0.25rem;
-    background: linear-gradient(170deg, #ecd9a4, #cfae62);
+    padding: 0.8rem 1.5rem 0.9rem;
+    background: url('/studio/near/note-torn.webp') 0 0 / 100% 100% no-repeat;
+    box-shadow: 0 0.6rem 0.55rem -0.4rem rgb(42 26 16 / 0.55);
     color: #221a14;
     text-align: center;
   }
@@ -5477,19 +5635,48 @@
   }
 
   .gallery-label span {
+    color: #24409a;
+    font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 0.3em;
   }
 
-  [data-appearance='night'] .framed {
-    filter: brightness(0.88);
+  [data-appearance='night'] .framed,
+  [data-appearance='night'] .gallery-label {
+    filter: brightness(0.86);
   }
 
   @media (min-width: 1024px) {
     .gallery {
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
       align-items: center;
       gap: 2.75rem;
+    }
+
+    .gallery .framed-mat {
+      justify-content: center;
+      min-block-size: min(21rem, 42svh);
+      font-size: 1.125rem;
+    }
+
+    .gallery .framed-mat a {
+      margin-block-start: 0.5rem;
+    }
+
+    /* The two pictures hang one over the other, a little out of line, as anyone hangs them. */
+    .gallery-story {
+      grid-template-columns: 1fr;
+      align-content: space-between;
+      gap: 1rem;
+    }
+
+    .gallery-story > .framed {
+      inline-size: min(84%, 43svh);
+      border-width: 0.9rem;
+    }
+
+    .gallery-story > .framed:nth-child(2) {
+      justify-self: end;
     }
   }
 
@@ -5677,16 +5864,22 @@
   .paper {
     --lean: -0.35deg;
     position: relative;
-    padding: clamp(1.9rem, 4vw, 3.25rem) clamp(1.35rem, 4vw, 3.25rem);
-    border: 2px solid #2a1a10;
-    border-radius: 0.2rem 0.4rem 0.25rem 0.5rem;
-    background: linear-gradient(168deg, #fffdf7, #f7efdd);
-    box-shadow: 0 1.5rem 1.8rem -1.3rem rgb(42 26 16 / 0.55);
+    --rim: 1.35rem;
+    padding: calc(clamp(1.9rem, 4vw, 3.25rem) - var(--rim)) calc(clamp(1.6rem, 4vw, 3.25rem) - var(--rim));
+    /* The board's torn watercolour paper, its edges kept whole at any size. */
+    border: var(--rim) solid transparent;
+    border-image: url('/studio/near/note-torn.webp') 40 fill / 1 / 0 stretch;
+    background: none;
+    box-shadow: 0 1.5rem 1.8rem -1.3rem rgb(42 26 16 / 0.6);
     rotate: var(--lean);
     /* A physical sheet: dark ink in both moods. */
     --ink: #221a14;
-    --muted: #5d5045;
+    --muted: #54483d;
     --accent: #24409a;
+    --surface: #fffdf9;
+    --on-accent: #ffffff;
+    --season: #2b5b84;
+    color-scheme: light;
     color: var(--ink);
   }
 
@@ -5697,7 +5890,7 @@
   .paper::before {
     content: '';
     position: absolute;
-    inset-block-start: -0.55rem;
+    inset-block-start: calc(-0.55rem - var(--rim));
     inset-inline-start: calc(50% - 0.6rem);
     inline-size: 1.2rem;
     block-size: 1.2rem;
@@ -5723,10 +5916,36 @@
     --lean: 0.3deg;
   }
 
-  /* The monitor on its foot, with a cover on the glass. */
+  /* The painted computer of Home on its foot, with a cover on the glass. */
   .monitor-standing {
     position: relative;
+    isolation: isolate;
+    aspect-ratio: 1.458;
     margin-block-end: 4.5rem;
+  }
+
+  .monitor-standing > img {
+    position: absolute;
+    inset: 6.28% auto auto 4.19%; /* logical-css-ignore: a painted object, never mirrored */
+    inline-size: 91.53%;
+    block-size: 73.35%;
+    max-inline-size: none;
+    object-fit: cover;
+    object-position: 50% 0;
+  }
+
+  [data-appearance='night'] .monitor-standing {
+    filter: brightness(0.88);
+  }
+
+  .monitor-standing::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: url('/studio/near/monitor.webp') 0 0 / 100% 100% no-repeat;
+    filter: drop-shadow(0 1.2rem 1rem rgb(42 26 16 / 0.35));
+    pointer-events: none;
   }
 
   .monitor-standing::after {
@@ -5734,10 +5953,11 @@
     position: absolute;
     inset-block-start: 100%;
     inset-inline: 38%;
+    z-index: -1;
     block-size: 3.6rem;
-    border: 2px solid #0c0f18;
+    border: 2px solid #2a1a10;
     border-block-start: 0;
-    background: linear-gradient(#8d929c, #cfd3da 40%, #a7acb6);
+    background: linear-gradient(#a59d90, #d9d1c2 45%, #b9b0a1);
     clip-path: polygon(16% 0, 84% 0, 90% 78%, 100% 100%, 0 100%, 10% 78%);
   }
 
@@ -5749,22 +5969,63 @@
     --on-accent: #ffffff;
     --surface: #fffdf7;
     margin-block: 2rem 4rem;
-    padding: clamp(1.75rem, 4vw, 3.25rem);
-    border: 2px solid #2a1a10;
-    border-radius: 0.25rem 0.45rem 0.3rem 0.5rem;
-    background: linear-gradient(168deg, #fffdf7, #f7efdd);
-    box-shadow: 0 2.2rem 2.6rem -1.8rem rgb(20 12 8 / 0.75);
+    padding: clamp(2.25rem, 4.4vw, 3.75rem) clamp(1.75rem, 4vw, 3.5rem) clamp(2.5rem, 4.8vw, 4rem);
+    container-type: inline-size;
+    isolation: isolate;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
     color: var(--ink);
     rotate: -0.5deg;
   }
 
+  /* The sheet itself, on its own layer: a shadow filter over the words made
+     the browser drop a strip of them. */
   html:root [data-studio-film] .station-section.letter::before {
-    content: none;
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    inline-size: auto;
+    border: 0;
+    border-radius: 0;
+    background: url('/studio/near/letter.webp') 0 0 / 100% 100% no-repeat;
+    box-shadow: none;
+    filter: drop-shadow(0 1.1rem 1rem rgb(20 12 8 / 0.4));
+    mask: none;
+    pointer-events: none;
+  }
+
+  html:root[data-appearance='night'] [data-studio-film] .station-section.letter::before {
+    filter: brightness(0.88) drop-shadow(0 1.1rem 1rem rgb(8 6 14 / 0.55));
+  }
+
+  /* A phone: a shorter letter, held under his face and shoulders. */
+  @media (max-width: 1023px) {
+    html:root [data-studio-film] .station-section.letter {
+      padding-block: 1.6rem 1.9rem;
+      margin-block-end: 1.25rem;
+    }
+
+    .letter > :not(h2) {
+      margin-block-start: 0.9rem;
+    }
+
+    .letter > [data-reveal-lead] {
+      margin-block-start: 0.35rem;
+      font-size: 1.05rem;
+    }
+  }
+
+  .letter .finale-heading {
+    font-size: clamp(2.75rem, 17cqi, 6rem);
   }
 
   @media (min-width: 1024px) {
     html:root [data-studio-film] .station-section.letter {
       min-block-size: 0;
+      max-inline-size: 38rem;
     }
   }
 

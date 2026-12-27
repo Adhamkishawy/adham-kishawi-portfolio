@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from
 import StepSketch from '@/components/portfolio/StepSketch'
 import { Link } from '@/i18n/navigation'
 import type { PublicProcessStep } from '@/lib/content/content-mappers'
+import { noteOpening } from '@/lib/note-opening'
 
 export type BoardOffer = {
   id: string
@@ -32,7 +33,9 @@ interface ServiceBoardProps {
   offers: BoardOffer[]
   steps: PublicProcessStep[]
   texts: BoardTexts
-  /** The way to the Services page, pinned beside the steps' heading. */
+  /** The way to the Services page, hung on the board's lower edge. */
+  /** The section's one action: straight to the contact page. */
+  startLabel: string
   allLabel: string
 }
 
@@ -49,7 +52,7 @@ const LEAN = [-1.6, 1.1, -0.7, 1.8, -1.2, 0.8]
  * a real ordered list; the string is drawn by their own borders, so any
  * number of steps works.
  */
-export default function ServiceBoard({ offers, steps, texts, allLabel }: ServiceBoardProps) {
+export default function ServiceBoard({ offers, steps, texts, startLabel, allLabel }: ServiceBoardProps) {
   const [taken, setTaken] = useState<{ offer: BoardOffer; from: DOMRect } | null>(null)
   const note = useRef<HTMLElement | null>(null)
 
@@ -79,7 +82,7 @@ export default function ServiceBoard({ offers, steps, texts, allLabel }: Service
                 onClick={(event) => take(event, offer)}
               >
                 <strong className="note-title">{offer.title}</strong>
-                <span className="note-text">{offer.summary}</span>
+                <span className="note-text">{noteOpening(offer.summary)}</span>
                 <span className="note-foot">
                   {offer.time ? <bdi>{offer.time}</bdi> : null}
                   <span className="note-open">{texts.open}</span>
@@ -88,9 +91,6 @@ export default function ServiceBoard({ offers, steps, texts, allLabel }: Service
             </li>
           ))}
         </ul>
-        <p className="cork-all">
-          <Link href="/services">{allLabel}</Link>
-        </p>
         {steps.length > 0 ? (
           <div data-home-process="">
             <h3 id="home-process-heading" className="cork-heading">
@@ -108,6 +108,12 @@ export default function ServiceBoard({ offers, steps, texts, allLabel }: Service
           </div>
         ) : null}
       </div>
+      <p className="cork-all">
+        <Link href="/contact" className="cork-start">
+          {startLabel}
+        </Link>
+        <Link href="/services">{allLabel}</Link>
+      </p>
       {taken ? <UnfoldedNote {...taken} texts={texts} onClose={() => setTaken(null)} /> : null}
     </div>
   )

@@ -135,7 +135,7 @@ export function volumeLook(volume: Volume): VolumeLook {
   if (volume.kind === 'skill') {
     // Skill books are the big ones: wide enough for a title set large.
     const jitter = (hashSeed(volume.id) % 100) / 99
-    return { height: 12.4 + jitter * 1.6, width: 3.4, cloth, ink, titleSize: length > 14 ? 1.05 : 1.3 }
+    return { height: 12.2 + jitter * 1.6, width: 4.4, cloth, ink, titleSize: length > 14 ? 1.1 : 1.5 }
   }
   const size = spineSize(volume.id, length)
   return {

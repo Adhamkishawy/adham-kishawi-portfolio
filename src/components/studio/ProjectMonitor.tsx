@@ -1,7 +1,7 @@
 'use client'
 
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import { flushSync } from 'react-dom'
 
 import { Link } from '@/i18n/navigation'
@@ -60,6 +60,8 @@ export default function ProjectMonitor({ projects, isRtl, texts, all }: ProjectM
   const pull = useRef<{ x: number; dx: number; moved: boolean } | null>(null)
   const settle = useRef(0)
   const still = useRef(false)
+  /** The pull that just ended began on the project's link: it was not a click. */
+  const pulled = useRef(false)
 
   useEffect(() => {
     still.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -129,7 +131,8 @@ export default function ProjectMonitor({ projects, isRtl, texts, all }: ProjectM
   }
 
   const onPointerDown = (event: PointerEvent<HTMLUListElement>) => {
-    if (count < 2 || event.button !== 0 || (event.target as Element).closest('a')) return
+    if (count < 2 || event.button !== 0) return
+    pulled.current = false
     cancelAnimationFrame(settle.current)
     pull.current = { x: event.clientX, dx: 0, moved: false }
   }
@@ -139,6 +142,7 @@ export default function ProjectMonitor({ projects, isRtl, texts, all }: ProjectM
     held.dx = (event.clientX - held.x) / Math.max(1, event.currentTarget.clientWidth)
     if (!held.moved && Math.abs(held.dx) > 0.01) {
       held.moved = true
+      pulled.current = true
       event.currentTarget.setPointerCapture(event.pointerId)
     }
     if (held.moved) paint(held.dx, Math.min(1, Math.abs(held.dx) * 1.9))
@@ -152,6 +156,14 @@ export default function ProjectMonitor({ projects, isRtl, texts, all }: ProjectM
       const side = held.dx < 0 ? 1 : -1
       show(current + side * forward, side, held.dx)
     }
+  }
+
+  // The words of a project are one big link: pulled from there it runs on, pressed it opens.
+  const onClickCapture = (event: MouseEvent) => {
+    if (!pulled.current) return
+    pulled.current = false
+    event.preventDefault()
+    event.stopPropagation()
   }
 
   /** The picture waiting on one side of the open one. */
@@ -181,6 +193,8 @@ export default function ProjectMonitor({ projects, isRtl, texts, all }: ProjectM
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
+        onClickCapture={onClickCapture}
+        onDragStart={(event) => event.preventDefault()}
       >
         {projects.map((project, i) => (
           <li key={project.slug} data-current={i === current ? '' : undefined} inert={ready && i !== current}>

@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from 'react'
 
+import { intlLocaleTag, type SiteLocale } from '@/lib/locale-format'
+
 interface PageSpeedProps {
   /** "This page opened in {seconds} seconds for you." */
   template: string
-  locale: string
+  locale: SiteLocale
 }
 
 /**
@@ -25,7 +27,7 @@ export default function PageSpeed({ template, locale }: PageSpeedProps) {
       if (!paint) return
       paints.disconnect()
       setSeconds(
-        (paint.startTime / 1000).toLocaleString(locale === 'ar' ? 'ar-EG' : 'en', {
+        (paint.startTime / 1000).toLocaleString(intlLocaleTag(locale), {
           minimumFractionDigits: 1,
           maximumFractionDigits: 1,
         }),

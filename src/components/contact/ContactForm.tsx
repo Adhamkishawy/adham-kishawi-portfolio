@@ -11,6 +11,7 @@ import {
   contactFormSchema,
   isContactIntent,
 } from '@/lib/contact/schema'
+import { intlLocaleTag } from '@/lib/locale-format'
 
 /**
  * The contact-form island (004 contracts/contact-form.md §1–§3, §5–§6): a
@@ -127,7 +128,7 @@ const CONTROLLED_FIELDS = ['name', 'email', 'company', 'intent', 'message'] as c
 
 /** The retry time on the visitor's own clock (the server only knows UTC). */
 function clockTime(iso: string, locale: 'en' | 'ar'): string {
-  return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+  return new Intl.DateTimeFormat(locale === 'ar' ? intlLocaleTag('ar') : 'en-GB', {
     hour: '2-digit',
     minute: '2-digit',
   }).format(new Date(iso))

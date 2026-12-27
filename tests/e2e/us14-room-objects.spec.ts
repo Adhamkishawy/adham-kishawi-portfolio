@@ -99,16 +99,20 @@ test('projects change on the monitor by name, by hand and by key', async ({ brow
   const first = (await shown.textContent())!
   await names.nth(1).click()
   await expect(shown).not.toHaveText(first)
-  const second = (await shown.textContent())!
 
   const glass = (await page.locator('.glass').boundingBox())!
   const y = glass.y + glass.height * 0.25
-  await page.mouse.move(glass.x + glass.width * 0.7, y)
-  await page.mouse.down()
-  await page.mouse.move(glass.x + glass.width * 0.25, y, { steps: 10 })
-  await page.mouse.up()
-  await expect(shown).not.toHaveText(second)
-  await expect(page).toHaveURL(/\/en$/)
+  // From the picture, then from the words beside it (one big link): neither opens the project.
+  for (const [from, to] of [[0.55, 0.1], [0.85, 0.4]]) {
+    const showing = (await shown.textContent())!
+    await expect(page.locator('.glass')).not.toHaveAttribute('data-liquid')
+    await page.mouse.move(glass.x + glass.width * from, y)
+    await page.mouse.down()
+    await page.mouse.move(glass.x + glass.width * to, y, { steps: 10 })
+    await page.mouse.up()
+    await expect(shown).not.toHaveText(showing)
+    await expect(page).toHaveURL(/\/en$/)
+  }
 
   await names.nth(0).focus()
   const before = (await shown.textContent())!

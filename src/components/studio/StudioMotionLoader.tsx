@@ -52,6 +52,10 @@ export default function StudioMotionLoader() {
         const { ScrollTrigger } = await import('gsap/ScrollTrigger')
         if (killed) return
         gsap.registerPlugin(ScrollTrigger)
+        // Loading the library and setting up every reveal in one go is the
+        // longest task on Home: let the visitor's own input in between.
+        await new Promise((resolve) => window.setTimeout(resolve, 0))
+        if (killed) return
 
       context = gsap.context(() => {
         revealChoreography(gsap, ScrollTrigger, (fn) => context?.add(fn))

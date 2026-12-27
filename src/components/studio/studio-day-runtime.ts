@@ -43,6 +43,7 @@ import {
   STREET_Z,
   SWING,
   WINDOW,
+  bareWallLevel,
   betweenCameras,
   branchLevel,
   chairLevel,
@@ -153,6 +154,8 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
   const roomStage = find('[data-scene-stage="room"]')
   const street = find('[data-scene-stage="street"]')
   const branch = host.querySelector<HTMLElement>('.scene-branch')
+  const bareWall = find('[data-plate="bare-wall"]')
+  const sunPatch = find('[data-plate="sun-patch"]')
   const sashes = Array.from(host.querySelectorAll<HTMLElement>('.scene-sash'))
   const lights = {
     dawn: find('[data-light="dawn"]'),
@@ -245,9 +248,9 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     }
     const dir = root.dir === 'rtl' ? 'rtl' : 'ltr'
     const framing = (id: StationId) => responsiveCameraPose(STATIONS[id], fw, fh, dir)
-    const side = dir === 'rtl' ? 1 - SPLIT_FRAMING.anchorLtr : SPLIT_FRAMING.anchorLtr
     const still = (q: number, camera: Point3): CameraStop => ({ q, camera: () => camera })
-    const welcomeStop = welcomeCamera(framing('desk'), fw >= SPLIT_MIN_WIDTH ? side : 0.5, fw, fh, lens)
+    // In both languages he stands on the left: the free wall for the words is on his other side.
+    const welcomeStop = welcomeCamera(framing('desk'), fw >= SPLIT_MIN_WIDTH ? 1 - SPLIT_FRAMING.anchorLtr : 0.5, fw, fh, lens)
     stops = [still(0, welcomeStop)]
     // The room runs on under the footer: its links stand on the painted floor.
     const bottom = document.body.getBoundingClientRect().bottom
@@ -474,6 +477,9 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
         if (shown >= 0.5) turnCast(cast, sun, lamp, night)
       }
     }
+    light(bareWall, bareWallLevel(q))
+    // The day's sun reaches this wall when the camera comes close to what hangs on it.
+    light(sunPatch, near * (1 - night) * (1 - lamp) * (1 - 0.45 * (weights.dusk ?? 0)))
     const chairShown = p < 1 ? '' : chairLevel(seen.z).toFixed(3)
     for (const part of chair) write(part, 'opacity', chairShown === '1.000' ? '' : chairShown)
     for (const shadow of shadows) {
@@ -807,7 +813,8 @@ function turnCast({ on, img, x }: Cast, sun: ShadowLight, lamp: number, night: n
     style.transform = `rotate(${angle.toFixed(2)}deg) scale(0.62,${length.toFixed(3)})`
     return
   }
-  style.opacity = (0.4 * (1 - 0.72 * Math.max(night, lamp))).toFixed(3)
+  // One light at a time: the lamp lit, the sun's shadow is gone from the wall.
+  style.opacity = (0.4 * (1 - 0.72 * night) * (1 - lamp)).toFixed(3)
   style.transform =
     on === 'floor'
       ? `skewX(${((-Math.atan(sun.lean) * 180) / Math.PI).toFixed(2)}deg) scaleY(${(1 / sun.drop).toFixed(3)})`

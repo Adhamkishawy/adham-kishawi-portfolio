@@ -12,7 +12,8 @@ type CopyEmailButtonProps = {
    * `pill`: the rounded chip beside the email on the Home contact station.
    * `quiet`: a muted text button for the footer.
    */
-  variant?: 'plain' | 'pill' | 'quiet'
+  /** `icon` shows only the sign; the label stays for screen readers and the tooltip. */
+  variant?: 'plain' | 'pill' | 'quiet' | 'icon'
 }
 
 const VARIANT_CLASS: Record<NonNullable<CopyEmailButtonProps['variant']>, string> = {
@@ -21,6 +22,7 @@ const VARIANT_CLASS: Record<NonNullable<CopyEmailButtonProps['variant']>, string
   pill: 'inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-ink-line/30 bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent',
   quiet:
     'inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap text-sm text-muted underline-offset-4 hover:text-ink hover:underline',
+  icon: 'inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:text-accent',
 }
 
 /** Old-browser copy path: a selected off-screen textarea + `execCommand('copy')`. */
@@ -91,9 +93,14 @@ export default function CopyEmailButton({
 
   return (
     <span className="print-hidden inline-flex items-center">
-      <button type="button" onClick={copy} className={VARIANT_CLASS[variant]}>
+      <button
+        type="button"
+        onClick={copy}
+        title={variant === 'icon' ? label : undefined}
+        className={VARIANT_CLASS[variant]}
+      >
         {variant === 'plain' ? null : <Icon aria-hidden="true" className="size-4 shrink-0" />}
-        <span>{copied ? copiedLabel : label}</span>
+        <span className={variant === 'icon' ? 'sr-only' : undefined}>{copied ? copiedLabel : label}</span>
       </button>
       <span role="status" className="sr-only">
         {copied ? copiedLabel : ''}

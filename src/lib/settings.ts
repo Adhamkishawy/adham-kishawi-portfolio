@@ -7,6 +7,7 @@ import {
   type SeasonId,
 } from '@/lib/seasons'
 import { CONTENT_CACHE_LIFE } from '@/lib/content/shared'
+import { latinDigits } from '@/lib/locale-format'
 import { getSharedPayload } from '@/lib/payload-singleton'
 import { buildWhatsAppUrl } from '@/lib/whatsapp'
 import type { SiteSetting } from '@/payload-types'
@@ -52,7 +53,7 @@ const SOCIAL_KEYS = ['linkedin', 'github', 'facebook', 'instagram'] as const
 // always a non-empty string, exactly like the ambientEffects 'subtle' legacy.
 export const RESPONSE_PROMISE_FALLBACK = {
   en: 'I usually reply within 24 hours.',
-  ar: 'بردّ عادةً خلال ٢٤ ساعة.',
+  ar: 'بردّ عادةً خلال 24 ساعة.',
 } as const
 
 function readString(value: unknown): string {
@@ -118,9 +119,9 @@ export function mapSiteSettings(
       email,
       phone,
       whatsappUrl,
-      responseTimePromise:
-        readBilingual(doc?.contact?.responseTimePromise, locale) ||
-        RESPONSE_PROMISE_FALLBACK[locale],
+      responseTimePromise: latinDigits(
+        readBilingual(doc?.contact?.responseTimePromise, locale) || RESPONSE_PROMISE_FALLBACK[locale],
+      ),
     },
     social,
     availability,
@@ -147,7 +148,7 @@ const readPublicSettings = unstable_cache(
 
     return mapSiteSettings(doc, locale)
   },
-  ['public-site-settings'],
+  ['public-site-settings', 'latin-digits'],
   // Same safety-net window as every content reader; saves revalidate on demand.
   { tags: ['site-settings'], revalidate: CONTENT_CACHE_LIFE.revalidate },
 )
