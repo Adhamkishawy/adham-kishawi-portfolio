@@ -1,3 +1,5 @@
+import { Fragment } from 'react'
+
 import BidiText from '@/components/portfolio/BidiText'
 import { Link } from '@/i18n/navigation'
 import type { HomeExperienceEntry } from '@/lib/content/content-mappers'
@@ -43,7 +45,13 @@ export default function ExperienceFrames({ entries, heading, fullStoryLabel, sto
             {entries.map((entry, index) => (
               <li key={entry.id} className="exhibition-role">
                 <h3>
-                  {entry.title}
+                  {/* A word with a hyphen (Full-stack) stays on one line. */}
+                  {entry.title.split(' ').map((word, i) => (
+                    <Fragment key={i}>
+                      {i > 0 ? ' ' : null}
+                      <span className="whitespace-nowrap">{word}</span>
+                    </Fragment>
+                  ))}
                   <span className="sr-only">, </span>
                   <span className="exhibition-where">
                     <bdi>{entry.organization}</bdi>

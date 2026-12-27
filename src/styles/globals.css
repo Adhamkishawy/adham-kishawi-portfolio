@@ -98,6 +98,7 @@
 
   /* On a sheet of paper the field stays warm like the paper, also by lamplight. */
   [data-appearance='night'] .paper .studio-input {
+    border-color: rgb(34 26 20 / 0.55);
     background-color: #fff6df;
   }
 
@@ -657,6 +658,12 @@
     border-color: color-mix(in srgb, var(--ink) 26%, transparent);
     background: color-mix(in srgb, var(--surface) 90%, #000000 10%);
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.34);
+  }
+
+  /* A line about the studio, not a button: no edge and no shadow. */
+  .studio-coffee-coaster.studio-coffee-coaster {
+    border-color: transparent;
+    box-shadow: none;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -1862,6 +1869,13 @@
     margin-block-start: 0.75rem;
   }
 
+  /* Beside the form it already stands in sight. */
+  @media (min-width: 1024px) {
+    .intro-email {
+      display: none;
+    }
+  }
+
   .intro-email a {
     display: inline-flex;
     align-items: center;
@@ -2174,9 +2188,11 @@
 
   @media (max-width: 1023px) {
     .about-wall {
-      --figure: min(56svh, 27rem, 82vw);
+      --figure: min(56svh, 27rem, 76vw);
       --floor: 6.5rem;
       --stand: 1.6rem;
+      /* Never wider than the page, whatever stands in the room. */
+      grid-template-columns: minmax(0, 1fr);
       row-gap: 2.5rem;
     }
 

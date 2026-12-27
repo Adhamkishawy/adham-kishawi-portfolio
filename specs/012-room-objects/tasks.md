@@ -61,7 +61,7 @@
 
 - [X] T042 Library: painted spines, a plant and a globe, a name on every shelf (`scripts/prepare-library.py`, HomeBookcase.tsx)
 - [X] T043 Books rise in turn when first seen and one stays half out; the open book is paper with a ribbon (OpenBook.tsx)
-- [ ] T044 [US3] Experience as an exhibition: a sheet about the role and a framed painting per piece of work (ExperienceFrames.tsx, `public/studio/near/work-*.webp`)
+- [X] T044 [US3] Experience as an exhibition: a sheet about the role and a framed painting per piece of work (ExperienceFrames.tsx, `public/studio/near/work-*.webp`)
 - [X] T045 Case study: title and computer side by side, a way back to Work, neighbours as two sheets
 - [X] T046 Services: each offer leads to the form with its name written
 - [X] T047 Contact and Resume: address at once, one clear PDF button, shorter openings
