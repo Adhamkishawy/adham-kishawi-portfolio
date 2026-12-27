@@ -67,3 +67,5 @@
 - [X] T047 Contact and Resume: address at once, one clear PDF button, shorter openings
 - [X] T048 Contact stays in the phone header; no half lines above the header
 - [X] T049 Inner pages: the painted room ends in a torn sheet, not a straight line (`scripts/prepare-torn-edge.py`, globals.css `.page-vista::after`)
+- [X] T050 [US3] The Experience sheet came out empty on a real graphics card: paper and shadow on their own layer, away from the words (globals.css `.exhibition-who::before`)
+- [X] T051 About's shelf has its painted covers back and a painted plank; both shelves share `volumeStyle` (bookcase.ts, BookRow.tsx, `scripts/prepare-plank.py`)
