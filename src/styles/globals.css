@@ -4996,7 +4996,7 @@
     gap: clamp(1.1rem, 3.4svh, 2.25rem);
     /* Under the frame's inner ink line on every side. */
     margin: calc(var(--rail) * -0.16);
-    padding: clamp(1.1rem, 3svh, 2rem) clamp(0.7rem, 2.4vw, 2.1rem) clamp(2rem, 4svh, 2.6rem);
+    padding: clamp(1.1rem, 3svh, 2rem) clamp(0.7rem, 2.4vw, 2.1rem) clamp(1.3rem, 3svh, 2rem);
     background: #d9a765 url('/studio/near/cork.webp') 50% 0 / max(100%, 40rem) auto;
   }
 
@@ -5008,7 +5008,7 @@
 
     .cork-inside {
       gap: 0.65rem;
-      padding-block: 1.1rem 1.6rem;
+      padding-block: 1.1rem 1rem;
     }
 
     .cork .note {
@@ -5155,11 +5155,11 @@
     color: #2a1a10;
   }
 
-  /* A tag hung over the board's lower edge: the way to all of it. */
+  /* On the wall right under the board, clear of its frame: the way to all of it. */
   .cork-all {
     position: absolute;
     z-index: 2;
-    inset-block-end: calc(var(--rail) * -0.5 - 1.45rem);
+    inset-block-start: calc(100% + var(--rail) + 0.7rem);
     inset-inline: 0;
     display: flex;
     justify-content: center;

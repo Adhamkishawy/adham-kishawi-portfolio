@@ -10,7 +10,7 @@
 - [X] T008 [US1] Sheets 01–03 painted and cut (12 frames)
 - [X] T009 [US1] Sheets 04–06, 09 and 10 painted, reviewed and cut (20 frames)
 - [X] T010 [US1] The paper plane really flies (`plane` in src/lib/companion-stage.ts); steam over the tea on a ledge
-- [ ] T011 Watched live on every page, phone and desktop, day and night
+- [X] T011 Watched live on every page, phone and desktop, day and night
 - [X] T012 [US1] Sheets 07, 08, 11 and 12 (16 frames): then empty `UNPAINTED` and give note, sketch, edgeSketch and call their second beat
 - [X] T013 [US2] On the ground he walks to a spot clear of words (`chooseClearFloorX` in src/lib/companion-dock.ts)
 - [X] T014 [US2] He is on Home too: the big figure counts as present only while he is in the picture (src/components/studio/studio-day-runtime.ts)
