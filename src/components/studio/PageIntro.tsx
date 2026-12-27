@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
+import { preload } from 'react-dom'
 
 import { Vignette } from '@/components/studio/StationVista'
 import { LAMP_FOCAL, PAINTING, stationLook, type StationId } from '@/lib/studio-day'
@@ -41,6 +42,9 @@ const CORNER: Record<Exclude<StationId, 'desk'>, { fx: number; fy: number; zoom:
  * him, and the two never share the screen (BIG_FIGURE_SELECTOR).
  */
 export default function PageIntro({ station, kicker, title, lead, children }: PageIntroProps) {
+  // The sheet the words are on: on a phone it is the biggest thing in the first screen,
+  // and a background in the stylesheet would only be found after the stylesheet.
+  preload('/studio/near/letter.webp', { as: 'image', fetchPriority: 'high' })
   const corner = CORNER[station]
   const index = ROOM.indexOf(station)
   const day = stationLook(index, ROOM.length, ROOM, false)
