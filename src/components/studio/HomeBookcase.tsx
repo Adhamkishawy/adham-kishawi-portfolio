@@ -20,6 +20,23 @@ interface HomeBookcaseProps {
   texts: BookcaseTexts
 }
 
+/** Painted things on the skills shelf (scripts/prepare-library.py), with the height each stands at. */
+const Thing = ({ name, width, height, rem }: { name: string; width: number; height: number; rem: number }) => (
+  <li aria-hidden="true" className="contents">
+    {/* eslint-disable-next-line @next/next/no-img-element -- static art, sized by CSS */}
+    <img
+      src={`/studio/near/shelf-${name}.webp`}
+      alt=""
+      width={width}
+      height={height}
+      loading="lazy"
+      decoding="async"
+      className="case-thing"
+      style={{ '--thing': `${rem}rem` } as CSSProperties}
+    />
+  </li>
+)
+
 /**
  * The Home `shelf` station (specs/010-into-the-painting US2): his skills and
  * his real books on shelves cut from the painted bookcase. A chosen book
@@ -41,6 +58,34 @@ export default function HomeBookcase({ shelves, books, projects, locale, texts }
 
   useEffect(() => setReady(true), [])
 
+  // Seen for the first time, the books rise one after another, as if a finger ran along them; one stays
+  // half out until the visitor has opened any. That is how they know these can be taken.
+  const root = useRef<HTMLDivElement>(null)
+  const [offered, setOffered] = useState(false)
+  useEffect(() => {
+    const shelf = root.current
+    if (!shelf || typeof IntersectionObserver !== 'function') return
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        seen.disconnect()
+        setOffered(true)
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+        spines.current.forEach((spine, i) =>
+          spine?.animate([{ transform: 'none' }, { transform: 'translateY(-0.7rem)' }, { transform: 'none' }], {
+            duration: 640,
+            delay: 200 + i * 34,
+            easing: 'cubic-bezier(0.45, 0, 0.2, 1)',
+          }),
+        )
+      },
+      { threshold: 0.45 },
+    )
+    seen.observe(shelf)
+    return () => seen.disconnect()
+  }, [])
+  const skillCount = shelves.reduce((sum, { volumes }) => sum + volumes.length, 0)
+
   // The spine is hidden while its book is out, so the dialog cannot hand focus
   // back by itself: do it once the book stands on the shelf again.
   const taken = useRef<HTMLElement | null>(null)
@@ -52,6 +97,7 @@ export default function HomeBookcase({ shelves, books, projects, locale, texts }
 
   const take = (volume: Volume, spine: HTMLElement) => {
     taken.current = spine
+    setOffered(false)
     setOpen({ volume, from: spine.getBoundingClientRect() })
   }
 
@@ -60,14 +106,15 @@ export default function HomeBookcase({ shelves, books, projects, locale, texts }
     const rects = spines.current.slice(0, total).map((spine) => spine?.getBoundingClientRect())
     const here = rects[from]
     if (!here) return from
-    const row = (rect: DOMRect) => Math.round(rect.bottom)
-    const rows = [...new Set(rects.flatMap((rect) => (rect ? [row(rect)] : [])))].sort((a, b) => a - b)
-    const target = rows[rows.findIndex((value) => Math.abs(value - row(here)) <= 1) + direction]
-    if (target === undefined) return from
+    // A book that is rising or pulled forward still stands on its shelf: rows are a good part of a book apart.
+    const apart = here.height * 0.4
+    const beyond = rects.flatMap((rect) => (rect ? [(rect.bottom - here.bottom) * direction] : [])).filter((d) => d > apart)
+    if (beyond.length === 0) return from
+    const target = here.bottom + Math.min(...beyond) * direction
     let best = from
     let distance = Infinity
     rects.forEach((rect, i) => {
-      if (!rect || row(rect) !== target) return
+      if (!rect || Math.abs(rect.bottom - target) > apart) return
       const d = Math.abs(rect.left + rect.width / 2 - here.left - here.width / 2)
       if (d < distance) [best, distance] = [i, d]
     })
@@ -100,6 +147,7 @@ export default function HomeBookcase({ shelves, books, projects, locale, texts }
       className: 'volume',
       'data-kind': volume.kind,
       'data-out': open?.volume === volume ? '' : undefined,
+      'data-offered': offered && index === Math.floor(skillCount / 2) ? '' : undefined,
       'aria-haspopup': ready ? ('dialog' as const) : undefined,
       // Before hydration every spine can be reached with Tab.
       tabIndex: ready && index !== active ? -1 : 0,
@@ -109,6 +157,7 @@ export default function HomeBookcase({ shelves, books, projects, locale, texts }
         '--vol-title': `${look.titleSize}rem`,
         '--cloth': look.cloth,
         '--spine-ink': look.ink,
+        '--spine': `url(/studio/near/spine-${volume.kind === 'skill' ? 'a' : 'b'}-${volume.spineColor}.webp)`,
       } as CSSProperties,
       onKeyDown: (event: KeyboardEvent) => onKeyDown(event, index),
       onFocus: () => setActive(index),
@@ -117,9 +166,10 @@ export default function HomeBookcase({ shelves, books, projects, locale, texts }
 
   let index = 0
   return (
-    <div className="case" data-ready={ready ? '' : undefined}>
+    <div ref={root} className="case" data-ready={ready ? '' : undefined}>
       <div className="case-inside">
         <ul className="case-row" aria-label={texts.skillsLabel}>
+          <Thing name="plant" width={202} height={194} rem={6.6} />
           {shelves.map((shelf) => (
             <li key={shelf.id} className="case-group">
               <ul className="case-volumes" aria-label={shelf.label}>
@@ -148,8 +198,10 @@ export default function HomeBookcase({ shelves, books, projects, locale, texts }
               </span>
             </li>
           ))}
+          <Thing name="globe" width={194} height={281} rem={9.4} />
         </ul>
         {books.length > 0 ? (
+          <div className="case-reading">
           <ul className="case-row case-books" aria-label={texts.booksLabel}>
             {books.map((volume) => {
               const i = index++
@@ -168,6 +220,10 @@ export default function HomeBookcase({ shelves, books, projects, locale, texts }
               )
             })}
           </ul>
+          <span aria-hidden="true" className="case-label">
+            {texts.booksLabel}
+          </span>
+          </div>
         ) : null}
       </div>
       {open ? (

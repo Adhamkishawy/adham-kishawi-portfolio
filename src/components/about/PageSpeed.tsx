@@ -4,6 +4,9 @@ import { useEffect, useState } from 'react'
 
 import { intlLocaleTag, type SiteLocale } from '@/lib/locale-format'
 
+/** Slower than this, the line stays empty. */
+const WORTH_SAYING_MS = 3_000
+
 interface PageSpeedProps {
   /** "This page opened in {seconds} seconds for you." */
   template: string
@@ -26,6 +29,8 @@ export default function PageSpeed({ template, locale }: PageSpeedProps) {
       const [paint] = list.getEntriesByName('first-contentful-paint')
       if (!paint) return
       paints.disconnect()
+      // A slow connection is not a proof of anything: say nothing then.
+      if (paint.startTime > WORTH_SAYING_MS) return
       setSeconds(
         (paint.startTime / 1000).toLocaleString(intlLocaleTag(locale), {
           minimumFractionDigits: 1,

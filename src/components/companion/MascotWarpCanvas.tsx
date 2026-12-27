@@ -2,6 +2,7 @@
 
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from 'react'
 
+import { ACT_IDS, actFrameUrls, type ActId } from '@/lib/companion-acts'
 import {
   MASCOT_POSES,
   type MascotActivity,
@@ -46,12 +47,14 @@ const POSE_IDS = Object.keys(MASCOT_POSES) as MascotPoseId[]
 const POSE_CACHE = new Map<MascotPoseId, HTMLImageElement>()
 const SEQ_CACHE = new Map<string, HTMLImageElement>()
 /** Actions whose every frame is decoded: frames of one action are never mixed with fallback poses. */
-const SEQ_READY = new Set<ActionSequenceId>()
-const SEQ_STARTED = new Set<ActionSequenceId>()
-const ACTION_OF_URL = new Map<string, ActionSequenceId>()
+const SEQ_READY = new Set<string>()
+const SEQ_STARTED = new Set<string>()
+const ACTION_OF_URL = new Map<string, string>()
+const actKey = (id: ActId) => `act:${id}`
 for (const id of Object.keys(ACTION_SEQUENCES) as ActionSequenceId[]) {
   for (const url of ACTION_SEQUENCES[id].frameUrls) ACTION_OF_URL.set(url, id)
 }
+for (const id of ACT_IDS) for (const url of actFrameUrls(id)) ACTION_OF_URL.set(url, actKey(id))
 const ALL_ACTIONS = Object.keys(ACTION_SEQUENCES) as ActionSequenceId[]
 
 const imageReady = (im: HTMLImageElement | undefined): im is HTMLImageElement =>
@@ -59,10 +62,21 @@ const imageReady = (im: HTMLImageElement | undefined): im is HTMLImageElement =>
 
 /** Fetch and decode every frame of one action; mark it ready only when all are. */
 export function loadActionFrames(action: ActionSequenceId): void {
-  if (SEQ_STARTED.has(action)) return
-  SEQ_STARTED.add(action)
-  const urls = ACTION_SEQUENCES[action].frameUrls
-  if (urls.length === 0) return
+  loadFrames(action, ACTION_SEQUENCES[action].frameUrls)
+}
+
+/** The same for one painted act: fetched when it is his next one, never all of them. */
+export function loadActFrames(id: ActId): void {
+  loadFrames(actKey(id), actFrameUrls(id))
+}
+
+export function isActReady(id: ActId): boolean {
+  return SEQ_READY.has(actKey(id))
+}
+
+function loadFrames(key: string, urls: readonly string[]): void {
+  if (SEQ_STARTED.has(key) || urls.length === 0) return
+  SEQ_STARTED.add(key)
   const decodes = urls.map((url) => {
     let img = SEQ_CACHE.get(url)
     if (!img) {
@@ -79,10 +93,10 @@ export function loadActionFrames(action: ActionSequenceId): void {
         })
   })
   Promise.all(decodes).then(
-    () => SEQ_READY.add(action),
+    () => SEQ_READY.add(key),
     // A failed frame keeps the whole action on its pose fallback (never a
     // half-painted, half-fallback action); a later play may retry.
-    () => SEQ_STARTED.delete(action),
+    () => SEQ_STARTED.delete(key),
   )
 }
 

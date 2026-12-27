@@ -1,0 +1,22 @@
+You are the art producer for a hand-painted web portfolio. Paint sheets of one small painted man with your image generator (`generate_image`) and keep the accepted ones. Do not run git, do not change code, do not write notes files, do not use anything in `references/`. You are in a sandbox: leave the accepted images where the generator puts them and report their full paths.
+
+WHO, the same in every picture: the man in `art/007-mascot-sheet/sheet-5-floor-life.png` and `art/007-mascot-sheet/sheet-6-actions.png`. Jet-black short curly hair, clean-shaven with light stubble, beige zip utility jacket with shoulder epaulettes over a white henley, sunglasses hanging from the collar, dark brown trousers, black shoes. Dark-brown ink outline, soft gouache shading, light from the upper left.
+
+HOW: pass BOTH sheets above as references every time. One landscape 16:9 sheet = exactly FOUR full figures in one row, evenly spaced with wide empty gaps between them (no prop may touch the next figure), all the same body scale as each other, feet on one invisible line, plain flat paper background exactly like the references (#F7F3EC), no ground shadow, no text, no numbers, no frames. Calm, natural, mature acting of a real adult: no cartoon stretch, no gags. Hands have five fingers. Props are small, plain and painted in the same hand.
+
+Maximum 2 tries a sheet. Look at each result yourself; reject it if the face, clothes or proportions differ from the references, if limbs are wrong, or if figures touch.
+
+"Edge" poses: he sits on an INVISIBLE bench, thighs level, lower legs hanging down. Do not paint the bench.
+
+Sheets 01, 02 and 03 are already accepted: `art/014-companion-life/acts/acts-01.jpg`, `acts-02.jpg`, `acts-03.jpg`. Match their figure size, line and colour; look at them first. Paint ONLY the sheets below.
+
+SHEETS, in this order:
+4. `acts-04`: (1) presenting something to his left with an open palm, looking at us; (2) pointing up with one finger, looking up; (3) pointing down to the floor beside him, looking at us; (4) hand on his chin, thinking, looking up to the side.
+5. `acts-05`: (1) an idea: one finger raised, bright small smile; (2) hand on his heart, slight bow of the head, thanking; (3) thumb up at chest height; (4) offering a handshake to the right.
+6. `acts-06`: (1) checking his wristwatch; (2) rolling up his sleeve; (3) rubbing his cold hands together near his mouth, a little breath; (4) palm out and looking up, catching a snowflake.
+9. `acts-09` EDGE poses: (1) reading his phone; (2) sketching on a pad on his lap; (3) headphones on, eyes closed; (4) leaning back on both hands, looking up, content.
+10. `acts-10` EDGE poses: (1) legs swinging: left foot forward, looking at us; (2) same, right foot forward; (3) holding a tea glass; (4) elbows on knees, chin on his hands, watching what is in front of him.
+
+If the generator says it has no capacity (HTTP 503), wait three minutes and try again, up to eight times; this does not count as a try. If it reports a used-up quota, stop and say so.
+
+REPORT: for each sheet its full path, pixel size, tries, and honest visible defects.

@@ -85,7 +85,7 @@ describe('CaseStudyView', () => {
     expect(screen.getByRole('img', { name: 'Diagram' }).parentElement!.getAttribute('dir')).toBe('ltr')
     expect(screen.getByRole('img', { name: 'Mobile' }).parentElement!.getAttribute('dir')).toBe('ltr')
     expect(container.querySelector('video')!.getAttribute('src')).toBe('/v.mp4')
-    const nav = screen.getByRole('navigation', { name: t.backToWork })
+    const nav = screen.getByRole('navigation', { name: t.moreWork })
     expect(within(nav).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/work/p', '/work/n'])
   })
 
@@ -107,7 +107,8 @@ describe('CaseStudyView', () => {
     expect(screen.getByText(t.clientLabel)).toBeTruthy()
     expect(screen.queryByRole('link', { name: t.liveLink })).toBeNull()
     expect(container.querySelector('img, video, pre')).toBeNull()
-    // An only project: one way back, never two of the same link.
+    // An only project: one way back and no neighbours.
+    expect(screen.queryByRole('navigation')).toBeNull()
     expect(screen.getAllByRole('link', { name: t.backToWork })).toHaveLength(1)
   })
 

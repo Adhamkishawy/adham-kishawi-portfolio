@@ -91,7 +91,7 @@ export default async function StudioHero({ s, profile, locale, hasFeaturedProjec
             {s.owner.intro}
           </p>
           <nav aria-label={t('intentHeading')} data-reveal-item className="mt-6">
-            <p className="text-base leading-8 text-muted">
+            <p className="text-lg leading-10 text-ink/80">
               {t.rich('intentLine', {
                 services: (chunks) => (
                   <Link href="/services" className={placeLink}>

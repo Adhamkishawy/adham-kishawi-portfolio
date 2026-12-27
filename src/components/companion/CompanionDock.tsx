@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   Coffee,
   Compass,
+  Dices,
   EyeOff,
   Laptop,
   Sparkles,
@@ -20,7 +21,26 @@ import { useLocale, useTranslations } from 'next-intl'
 
 import { Link, usePathname, useRouter } from '@/i18n/navigation'
 import {
+  ACT_IDS,
+  ACT_MEMORY,
+  REST_OF_ACT,
+  actFits,
+  actLife,
+  getAct,
+  nextMove,
+  pickAct,
+  placesOf,
+  sampleActFrame,
+  subscribeCompanionAsk,
+  type ActId,
+  type ActScene,
+  type ActStance,
+  type Footing,
+  type Move,
+} from '@/lib/companion-acts'
+import {
   BIG_FIGURE_SELECTOR,
+  HIGHEST_PERCH,
   STUDIO_STAGE_SELECTOR,
   MASCOT_GRAVITY,
   MASCOT_POSES,
@@ -28,15 +48,15 @@ import {
   chooseClearPerchX,
   companionDockMachine,
   isBigFigureInView,
-  pickFloorActivity,
-  pickPageActivity,
   poseForActivity,
   readCompanionCalled,
   readCompanionHidden,
   rectsOverlap,
   resolveRouteHint,
+  restStance,
   selectBestPerch,
   shouldShowCompanionDock,
+  sitWith,
   stepMascotPhysics,
   subscribeCompanionHidden,
   writeCompanionHidden,
@@ -48,8 +68,17 @@ import {
   type MascotPoseId,
   type PerchSurface,
   syncPerchesToScroll,
-  type RectLike,
 } from '@/lib/companion-dock'
+import {
+  answerTouch,
+  findTouchTarget,
+  flyPlane,
+  followPerch,
+  scanPerchObstacles,
+  scanVisiblePerches,
+  stationInView,
+  type TouchTarget,
+} from '@/lib/companion-stage'
 import {
   COMPANION_OUT_ATTR,
   COMPANION_ROOMY_WIDTH,
@@ -103,7 +132,7 @@ import {
   writeSoundOn,
 } from '@/lib/sound'
 import { voiceLineFor } from '@/lib/companion-voice'
-import MascotWarpCanvas, { type MascotWarpCanvasHandle } from './MascotWarpCanvas'
+import MascotWarpCanvas, { isActReady, loadActFrames, type MascotWarpCanvasHandle } from './MascotWarpCanvas'
 
 type CompanionDockProps = {
   tour: PublicCompanionTour
@@ -113,6 +142,7 @@ type DockActor = ReturnType<typeof createActor<typeof companionDockMachine>>
 
 const INITIAL_CONTEXT: CompanionDockContext = {
   activity: 'idle',
+  act: null,
   pendingFloorActivity: null,
   facing: 'right',
   dialog: 'closed',
@@ -231,60 +261,10 @@ const ACTIVITY_SEQUENCE: Partial<Record<MascotActivity, ActionSequenceId>> = {
   sitBook: 'sitCard',
 }
 
-// Module-wide so ids stay unique across scans and route changes (a counter
-// restarting per scan handed two cards the same `perch-N`).
-let perchSeq = 0
-
 /** Layout viewport width without the vertical scrollbar. */
 function viewportWidth(): number {
   if (typeof document === 'undefined') return 0
   return document.documentElement.clientWidth || window.innerWidth
-}
-
-function scanVisiblePerches(): PerchSurface[] {
-  if (typeof document === 'undefined') return []
-  const candidates = document.querySelectorAll<HTMLElement>(
-    '.studio-card, main article, main section[id]',
-  )
-  const out: PerchSurface[] = []
-  const scrollY = window.scrollY
-  for (const el of candidates) {
-    if (!el.dataset.mascotPerchId) {
-      perchSeq += 1
-      el.dataset.mascotPerchId = el.id ? `${el.id}-${perchSeq}` : `perch-${perchSeq}`
-    }
-    const rect = el.getBoundingClientRect()
-    if (rect.width <= 0 || rect.height <= 0) continue
-    out.push({
-      id: el.dataset.mascotPerchId,
-      left: rect.left,
-      right: rect.right,
-      top: rect.top,
-      docTop: rect.top + scrollY,
-    })
-  }
-  return out
-}
-
-/**
- * Batch 18: headings, nav, filter pills, links, buttons and form fields the
- * perched mascot must keep his head clear of. Runs ONLY inside the autonomous
- * perch timer tick (every few seconds) — never inside the 60fps rAF loop,
- * because `getBoundingClientRect` forces a synchronous layout.
- */
-function scanPerchObstacles(): RectLike[] {
-  if (typeof document === 'undefined') return []
-  const candidates = document.querySelectorAll<HTMLElement>(
-    'header, main nav, main h1, main h2, main h3, main h4, main p, main li, main img, main a, main button, main input, main textarea, main select',
-  )
-  const out: RectLike[] = []
-  for (const el of candidates) {
-    if (el.closest('[data-companion-dock]')) continue
-    const rect = el.getBoundingClientRect()
-    if (rect.width <= 0 || rect.height <= 0) continue
-    out.push({ left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom })
-  }
-  return out
 }
 
 function findSurfaceBelow(
@@ -398,7 +378,12 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   const isNightRef = useRef(isNight)
   const tourRef = useRef(tour)
   const localeRef = useRef(locale)
-  const routineStepRef = useRef(0)
+  const lineOfRef = useRef<(key: string) => string>(() => '')
+  /** What he has just done, and what he will do next in each posture (its frames are on their way). */
+  const recentActsRef = useRef<ActId[]>([])
+  const plannedRef = useRef<Partial<Record<ActStance, ActId>>>({})
+  const movesRef = useRef<Move[]>([])
+  const stayRef = useRef<{ footing: Footing; done: number }>({ footing: 'ground', done: 0 })
 
   // Physics & sub-frame animation refs (zero React re-renders inside 60fps loop!)
   const bodyRef = useRef<MascotBody>({
@@ -413,7 +398,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   const pendulumRef = useRef(createPendulum())
   const walkPhaseRef = useRef(0)
   const prevWalkSlotRef = useRef(-1)
-  const walkTargetRef = useRef<{ x: number; perchTarget: PerchSurface | null } | null>(null)
+  const walkTargetRef = useRef<{ x: number; perchTarget: PerchSurface | null; then?: () => void } | null>(null)
   const crouchTimerRef = useRef<{ remaining: number; cx: number; perchTarget: PerchSurface } | null>(
     null,
   )
@@ -448,8 +433,8 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   // re-renders): per-activity start time for the one-shot acting sequences,
   // plus the two short landing holds that bridge physics into a painted frame.
   /** Loop-driven end of the current timed activity (see the timed effect). */
-  const activityEndRef = useRef<{ act: MascotActivity; ms: number; fire: () => void } | null>(null)
-  const activityClockRef = useRef<{ act: MascotActivity; startedAt: number }>({
+  const activityEndRef = useRef<{ act: string; ms: number; fire: () => void } | null>(null)
+  const activityClockRef = useRef<{ act: string; startedAt: number }>({
     act: 'idle',
     startedAt: 0,
   })
@@ -485,7 +470,8 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     isNightRef.current = isNight
     tourRef.current = tour
     localeRef.current = locale
-  }, [pathname, isNight, tour, locale])
+    lineOfRef.current = (key) => t(`lines.${key}` as 'lines.tea')
+  }, [pathname, isNight, tour, locale, t])
 
   const markPoseLoaded = useCallback((id: MascotPoseId) => {
     setLoadedPoses((prev) => (prev[id] ? prev : { ...prev, [id]: true }))
@@ -565,7 +551,8 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       const box = spriteBoxRef.current
       if (!box) return
       const flipX =
-        facing === 'left' && (activity === 'walk' || activity === 'jump' || activity === 'thrown')
+        facing === 'left' &&
+        (activity === 'walk' || activity === 'jump' || activity === 'thrown' || activity === 'act')
           ? -1
           : 1
       // The pivot must change in the same frame as the pose (the CSS rule
@@ -574,7 +561,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       const origin =
         activity === 'grabbed'
           ? '50% 14%'
-          : activity === 'sitCoffee' || activity === 'sitLaptop' || activity === 'sitBook'
+          : MASCOT_POSES[poseId].sitting
             ? '50% 67.5%'
             : '50% 96%'
       if (box.style.transformOrigin !== origin) box.style.transformOrigin = origin
@@ -624,9 +611,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
           clothSwayPx: clothSwayRef.current.x * flipX,
           isSitting:
             meta.sitting ||
-            activity === 'floorLaptop' ||
-            activity === 'floorCoffee' ||
-            activity === 'floorBook' ||
+            poseId.startsWith('sitFloor') ||
             activity === 'fallOnFloor' ||
             activity === 'getUpPush',
           isAirborne: !b.grounded,
@@ -817,7 +802,8 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   }, [pathname, actor, placeAtDefaultCorner])
 
   const { activity, dialog, selectedBranch, bubble, motionGate, hiddenByVisitor } = context
-  const activePose = poseForActivity(activity, false)
+  const act = activity === 'act' ? context.act : null
+  const activePose = poseForActivity(activity, false, act)
   const livingDesktop = !isMobile && motionGate === 'full' && !hiddenByVisitor && !isPrint
   /** Living desktop + healthy Canvas2D -> render the warp canvas instead of `<img>`s. */
   const useWarpCanvas = livingDesktop && !warpFallback
@@ -833,6 +819,132 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   useEffect(() => {
     awayRef.current = away
   }, [away])
+
+  /* ---------------------------------------------- the painted acts he can do */
+
+  const sceneNow = useCallback(
+    (): ActScene => ({
+      places: placesOf(pathnameRef.current, stationInView()),
+      night: isNightRef.current,
+      winter: document.documentElement.dataset.season === 'winter',
+    }),
+    [],
+  )
+
+  /** Straightening a frame or reaching for a book needs one within his arm's reach. */
+  const targetOf = useCallback((id: ActId): TouchTarget | null => {
+    const { touch, hand } = getAct(id)
+    const b = bodyRef.current
+    return touch && hand && !b.perchId ? findTouchTarget(touch, hand, b, viewportWidth()) : null
+  }, [])
+  const canPlay = useCallback(
+    (id: ActId) =>
+      Boolean(REST_OF_ACT[id]) ||
+      (useWarpRef.current && isActReady(id) && (!getAct(id).hand || getAct(id).touch === 'plane' || targetOf(id) !== null)),
+    [targetOf],
+  )
+
+  /** Chooses ahead, one act for each posture, and fetches only those frames. */
+  const planActs = useCallback(() => {
+    if (!useWarpRef.current) return
+    const scene = sceneNow()
+    for (const stance of ['stand', 'edge', 'floor'] as const) {
+      const planned = plannedRef.current[stance]
+      if (planned && actFits(planned, scene)) continue
+      const next = pickAct(stance, scene, recentActsRef.current, Math.random, (id) => !getAct(id).hand || targetOf(id) !== null)
+      if (!next) continue
+      plannedRef.current[stance] = next
+      loadActFrames(next)
+    }
+  }, [sceneNow, targetOf])
+
+  /** The act he does now in this posture: the planned one when it is ready and still belongs here. */
+  const takeAct = useCallback(
+    (stance: ActStance): ActId | null => {
+      const scene = sceneNow()
+      const { [stance]: planned } = plannedRef.current
+      const at = planned && getAct(planned).at
+      const id =
+        planned && canPlay(planned) && (!at || at.some((place) => scene.places.includes(place)))
+          ? planned
+          : pickAct(stance, scene, recentActsRef.current, Math.random, canPlay)
+      delete plannedRef.current[stance]
+      if (id) recentActsRef.current = [...recentActsRef.current, id].slice(-ACT_MEMORY)
+      return id
+    },
+    [canPlay, sceneNow],
+  )
+
+  /** Plays an act on his feet; first he walks to the thing it touches. */
+  const playAct = useCallback(
+    (id: ActId, line?: string | null) => {
+      if (!actor) return
+      const { touch, hand, beats, line: key } = getAct(id)
+      const said = line !== undefined ? line : key && Math.random() < 0.55 ? lineOfRef.current(key) : null
+      const target = targetOf(id)
+      const start = () => {
+        actor.send({ type: 'PLAY_ACT', act: id, line: said, facing: target?.facing })
+        if (touch && target) window.setTimeout(() => answerTouch(target.el, touch), 620)
+        if (touch === 'plane' && hand) {
+          // It leaves with the second frame, if he was not interrupted before it.
+          window.setTimeout(() => {
+            const { act, facing } = actor.getSnapshot().context
+            const { x, y } = bodyRef.current
+            if (act === id) flyPlane({ x: x + (facing === 'left' ? -hand[0] : hand[0]), y: y - hand[1] }, facing)
+          }, beats[0][1] * 1000 + 40)
+        }
+      }
+      const b = bodyRef.current
+      if (target && Math.abs(target.x - b.x) > 6) {
+        walkTargetRef.current = { x: target.x, perchTarget: null, then: start }
+        actor.send({ type: 'START_WALK', facing: target.x < b.x ? 'left' : 'right' })
+      } else {
+        start()
+      }
+    },
+    [actor, targetOf],
+  )
+  // The physics loop reads these without restarting when they change.
+  const takeActRef = useRef(takeAct)
+  const playActRef = useRef(playAct)
+  useEffect(() => {
+    takeActRef.current = takeAct
+    playActRef.current = playAct
+  }, [takeAct, playAct])
+
+  /** Asked for by the page or the visitor: he leaves what he is doing as soon as the frames are here. */
+  const requestAct = useCallback(
+    (id: ActId, line: string | null) => {
+      loadActFrames(id)
+      const asked = performance.now()
+      const attempt = () => {
+        const snap = actor?.getSnapshot().context
+        if (!snap || performance.now() - asked > 6_000) return
+        const stance = restStance(snap)
+        if (!isActReady(id) || !stance || crouchTimerRef.current || !bodyRef.current.grounded) {
+          window.setTimeout(attempt, 120)
+          return
+        }
+        if (stance === 'edge') {
+          perchRiseRef.current = {
+            until: loopClockRef.current + PERCH_SETTLE_SEC,
+            then: () => playActRef.current(id, line),
+          }
+        } else {
+          playActRef.current(id, line)
+        }
+      }
+      attempt()
+    },
+    [actor],
+  )
+
+  useEffect(() => {
+    if (!useWarpCanvas || away) return
+    return subscribeCompanionAsk((id) =>
+      requestAct(id, id === 'thanks' || id === 'thumb' ? lineOfRef.current(`asked.${id}`) : null),
+    )
+  }, [useWarpCanvas, away, requestAct])
 
   useEffect(() => {
     if (!useWarpCanvas || away) return
@@ -965,6 +1077,8 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       end = { ms: 480, fire: () => actor.send({ type: 'CALM_DOWN' }) }
     } else if (activity === 'yawnStretch') {
       end = { ms: 2_500, fire: () => actor.send({ type: 'CALM_DOWN' }) }
+    } else if (act && getAct(act).stance === 'stand') {
+      end = { ms: getAct(act).ms ?? 3_000, fire: () => actor.send({ type: 'CALM_DOWN' }) }
     }
     if (!end) {
       activityEndRef.current = null
@@ -974,14 +1088,14 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       // The painted frames are sampled on the loop clock, so the loop also
       // ends the activity: a wall-clock timer cut the last frame short
       // whenever frames ran long (dt clamp, background tab, away).
-      activityEndRef.current = { act: activity, ms: end.ms, fire: end.fire }
+      activityEndRef.current = { act: act ?? activity, ms: end.ms, fire: end.fire }
       return () => {
         activityEndRef.current = null
       }
     }
     const id = window.setTimeout(end.fire, end.ms)
     return () => window.clearTimeout(id)
-  }, [actor, activity, hiddenByVisitor, motionGate, getReaction, livingDesktop])
+  }, [actor, activity, act, hiddenByVisitor, motionGate, getReaction, livingDesktop])
 
   // Single continuous 60fps fixed-timestep physics + living sub-frame animation loop
   useEffect(() => {
@@ -1005,12 +1119,14 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       // 007b batch 11: activity-local acting clock. The one-shot painted
       // sequences key off when the current activity started, not the global
       // loop time, so `fallRecover` / sits always play their arc from frame 0.
-      if (act !== activityClockRef.current.act) {
-        activityClockRef.current = { act, startedAt: elapsed }
+      const painted = act === 'act' ? snap.act : null
+      const playing = painted ?? act
+      if (playing !== activityClockRef.current.act) {
+        activityClockRef.current = { act: playing, startedAt: elapsed }
       }
       const elapsedInAct = Math.max(0, elapsed - activityClockRef.current.startedAt)
       const pendingEnd = activityEndRef.current
-      if (pendingEnd && pendingEnd.act === act && elapsedInAct * 1000 >= pendingEnd.ms) {
+      if (pendingEnd && pendingEnd.act === playing && elapsedInAct * 1000 >= pendingEnd.ms) {
         activityEndRef.current = null
         pendingEnd.fire()
       }
@@ -1176,6 +1292,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
             walkTargetRef.current = null
             impulseSquash(sq, 1.05, 0.95)
             actor.send({ type: 'CALM_DOWN' })
+            target.then?.()
           }
         }
         return
@@ -1195,7 +1312,8 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
             spriteHeight: DESKTOP_H,
             floorY,
           },
-          leavingPerchRef.current ? perches.filter((p) => p.id !== leavingPerchRef.current) : perches,
+          // On his way down he passes the cards under him: he would land on their words.
+          leavingPerchRef.current ? [] : perches,
           b.vy < 0,
         )
         if (stepped.grounded) leavingPerchRef.current = null
@@ -1266,17 +1384,21 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
           // on the floor, or the painted perch settle (sitCard run), reads
           // clearly right after touchdown before the next activity pose.
           if (!thrown && !stepped.perchId) landHoldUntilRef.current = elapsed + LAND_HOLD_SEC
-          if (!thrown && stepped.perchId) perchSettleUntilRef.current = elapsed + PERCH_SETTLE_SEC
           emitDustBurst(stepped.x, stepped.y, thrown ? 8 : 5, thrown ? 140 : 105)
 
           const pTarget = walkTargetRef.current?.perchTarget
           walkTargetRef.current = null
           if (!thrown && stepped.perchId) {
-            actor.send({
-              type: 'PERCH_SIT',
-              activity: pickPageActivity(pathnameRef.current, isNightRef.current),
-              facing: pTarget ? curFacing : undefined,
-            })
+            // Up on the ledge: he sits down on its edge, or stays on his feet a while.
+            const standing = Math.random() < 0.3 ? takeActRef.current('stand') : null
+            if (standing) {
+              landHoldUntilRef.current = elapsed + LAND_HOLD_SEC
+              actor.send({ type: 'LAND', wasThrown: false, angryLine: '' })
+              window.setTimeout(() => playActRef.current(standing), LAND_HOLD_SEC * 1000)
+            } else {
+              perchSettleUntilRef.current = elapsed + PERCH_SETTLE_SEC
+              actor.send(sitWith(takeActRef.current('edge') ?? 'edgeCoffee', pTarget ? curFacing : undefined))
+            }
           } else {
             actor.send({
               type: 'LAND',
@@ -1290,7 +1412,8 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
 
       // 5. Grounded / floor-living / action sub-frame beats (typing, blinking, waving, dusting, reading)
       stepSquashSpring(sq, dt)
-      const isSittingPerch = act === 'sitCoffee' || act === 'sitLaptop' || act === 'sitBook'
+      const stance = restStance(snap)
+      const isSittingPerch = stance === 'edge'
       const rise = perchRiseRef.current
       if (rise && (!isSittingPerch || !b.perchId || elapsed >= rise.until)) {
         perchRiseRef.current = null
@@ -1300,11 +1423,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         }
       }
       const isFloorPose =
-        act === 'floorLaptop' ||
-        act === 'floorCoffee' ||
-        act === 'floorBook' ||
-        act === 'fallOnFloor' ||
-        act === 'getUpPush'
+        stance === 'floor' || act === 'fallOnFloor' || act === 'getUpPush'
 
       let altFrame = false
       if (act === 'idle') {
@@ -1338,7 +1457,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       // While his arm is still on its way up (or down) the resting pose stands in
       // for a painted frame that is not decoded yet, never the raised hand.
       const armMoving = act === 'wave' && selectWaveFrameIndex(elapsedInAct, WAVE_MS / 1000) >= 3
-      const curPose = armMoving ? 'idle' : poseForActivity(act, altFrame)
+      const curPose = armMoving ? 'idle' : poseForActivity(act, altFrame, painted)
       setActivePoseDirect(curPose)
 
       const cursorDx = cursorRef.current.active ? cursorRef.current.x - b.x : 0
@@ -1365,13 +1484,20 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
           const mugY = act === 'floorCoffee' ? b.y - 68 : b.y - 82
           emitParticle(
             'steam',
-            b.x + 12 + (Math.random() - 0.5) * 6,
+            b.x + (act === 'floorCoffee' ? 12 : -5) + (Math.random() - 0.5) * 6,
             mugY,
             (Math.random() - 0.5) * 9,
             -26,
             6.5,
             1.6,
           )
+        }
+      } else if (painted && getAct(painted).steam) {
+        steamCdRef.current -= dt
+        if (steamCdRef.current <= 0) {
+          steamCdRef.current = 0.5 + Math.random() * 0.35
+          const [dx, up] = getAct(painted).steam!
+          emitParticle('steam', b.x + dx + (Math.random() - 0.5) * 5, b.y - up, (Math.random() - 0.5) * 9, -26, 6, 1.5)
         }
       } else if (act === 'dustOff') {
         dustOffCdRef.current -= dt
@@ -1406,12 +1532,12 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         // (anticipation, cushions, impact shudder, push-up drive, brush
         // oscillations) on top of the whole, un-sliced painted frame.
         let overrideSrc: string | undefined
-        let painted: { kind: PaintedActionKind; elapsed: number; dur: number } | null = null
+        let acting: { kind: PaintedActionKind; elapsed: number; dur: number } | null = null
         let anchorLiftPx = 0
         if (act === 'idle' && elapsed < landHoldUntilRef.current) {
           const landed = 1 - (landHoldUntilRef.current - elapsed) / LAND_HOLD_SEC
           overrideSrc = ACTION_SEQUENCES.jump.frameUrls[selectJumpFrameIndex(0, 'landing', landed)]
-          painted = {
+          acting = {
             kind: 'landHold',
             elapsed: LAND_HOLD_SEC - (landHoldUntilRef.current - elapsed),
             dur: LAND_HOLD_SEC,
@@ -1431,7 +1557,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
           // baseline) but the box is anchored for the seated pose: lift them
           // so the feet meet the card instead of sinking 44 px into it.
           if (settleIdx < SEATED_FROM) anchorLiftPx = SIT_TO_STAND_ANCHOR_PX
-          painted = {
+          acting = {
             kind: rising ? 'crouchToStand' : 'perchSettle',
             elapsed: since,
             dur: PERCH_SETTLE_SEC,
@@ -1447,7 +1573,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
                 act === 'crouchToStand',
               )
             ]
-          painted = { kind: act, elapsed: elapsedInAct, dur: SIT_TRANSITION_MS / 1000 }
+          acting = { kind: act, elapsed: elapsedInAct, dur: SIT_TRANSITION_MS / 1000 }
         } else if (
           act === 'fallOnFloor' ||
           act === 'getUpPush' ||
@@ -1458,7 +1584,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
             ACTION_SEQUENCES.fallRecover.frameUrls[
               selectFallRecoverFrameIndex(act, elapsedInAct)
             ]
-          painted = {
+          acting = {
             kind: act,
             elapsed: elapsedInAct,
             dur:
@@ -1475,14 +1601,14 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
           // (neutral -> inward -> neutral -> outward) under the warm greeting
           // sway, instead of flipping between the two old mismatched bodies.
           overrideSrc = ACTION_SEQUENCES.wave.frameUrls[selectWaveFrameIndex(elapsedInAct, WAVE_MS / 1000)]
-          painted = { kind: 'wave', elapsed: elapsedInAct, dur: WAVE_MS / 1000 }
+          acting = { kind: 'wave', elapsed: elapsedInAct, dur: WAVE_MS / 1000 }
         }
         // Batch 13: painted acting frames ride their physical curve — GPU-
         // composited translate/rotate/scale on the whole, un-sliced sprite
         // (zero double warp, zero breath offset) — while the living pose keeps
         // the squash + hover + glance + breath warp as before.
-        if (overrideSrc && painted) {
-          const m = computePaintedActionTransform(painted.kind, painted.elapsed, painted.dur)
+        if (overrideSrc && acting) {
+          const m = computePaintedActionTransform(acting.kind, acting.elapsed, acting.dur)
           renderSpriteDom(
             curPose,
             curFacing,
@@ -1495,8 +1621,20 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
             true,
             m.tx,
           )
-        } else if (overrideSrc) {
-          renderSpriteDom(curPose, curFacing, act, 1, 1, 0, 0, overrideSrc, true)
+        } else if (painted) {
+          // A painted act: its frame drawn whole, with his breath and weight on it.
+          const life = actLife(elapsedInAct)
+          renderSpriteDom(
+            curPose,
+            getAct(painted).turns ? curFacing : 'right',
+            act,
+            life.sx * hoverScale,
+            life.sy * hoverScale,
+            life.ty,
+            life.rotDeg,
+            sampleActFrame(painted, elapsedInAct),
+            true,
+          )
         } else {
           // Batch 17: calm resting poses layer their everyday micro-life
           // (sip nods, page turns, typing bursts) on top of the living warp.
@@ -1575,7 +1713,10 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         const perchedBody = bodyRef.current
         if (perchedBody.perchId && perchedBody.grounded) {
           const perch = perchesRef.current.find((p) => p.id === perchedBody.perchId)
-          if (perch) perchedBody.y = perch.top
+          if (perch) {
+            perchedBody.x += followPerch(perch) ?? 0
+            perchedBody.y = perch.top
+          }
         }
         const steps = Math.max(1, Math.ceil(dt / FIXED_DT - 1e-6))
         const h = dt / steps
@@ -1619,7 +1760,10 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       const sy = window.scrollY
       const current = perchesRef.current.find((p) => p.id === b.perchId)
       const top = current ? (typeof current.docTop === 'number' ? current.docTop - sy : current.top) : Number.NaN
-      if (!current || top < 175 || top > window.innerHeight - 60) {
+      const offSide = b.x < 40 || b.x > viewportWidth() - 40
+      const gone = current && followPerch({ ...current }) === null
+      if (!current || gone || offSide || top < HIGHEST_PERCH - 20 || top > window.innerHeight - 60) {
+        leavingPerchRef.current = b.perchId
         b.perchId = null
         b.grounded = false
         b.vy = 40
@@ -1635,99 +1779,105 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     }
   }, [actor, livingDesktop])
 
-  // Autonomous rich floor-life routine (sits on floor quickly at 2.6s; cycles laptop, coffee, book, shades, walk, card perch!)
+  // His own life: every few seconds the next move (companion-acts.ts, `nextMove`)
+  // from where he is: an act, a walk, up onto something, down on the floor.
   useEffect(() => {
     if (!actor || !livingDesktop || dialog !== 'closed' || menuPos || away) return
-    const isCalmResting =
-      activity === 'idle' ||
-      activity === 'floorLaptop' ||
-      activity === 'floorCoffee' ||
-      activity === 'floorBook' ||
-      activity === 'sitLaptop' ||
-      activity === 'sitCoffee' ||
-      activity === 'sitBook'
-    if (!isCalmResting) return
+    const stance = restStance({ activity, act })
+    if (!stance || (act && stance === 'stand')) return
+    const footing: Footing = stance !== 'stand' ? stance : bodyRef.current.perchId ? 'ledge' : 'ground'
+    if (stayRef.current.footing !== footing) stayRef.current = { footing, done: 0 }
+    planActs()
 
-    const delay =
-      activity === 'idle' && !bodyRef.current.perchId
-        ? 2_600
-        : activity.startsWith('floor')
-          ? 7_800
-          : 6_800
-
-    const timer = window.setTimeout(() => {
-      if (document.hidden || dragRef.current || crouchTimerRef.current) return
+    const hopDown = () => {
       const b = bodyRef.current
+      leavingPerchRef.current = b.perchId
+      b.perchId = null
+      b.grounded = false
+      b.vy = -290
+      b.vx = b.x < viewportWidth() / 2 ? 200 : -200
+      impulseSquash(squashRef.current, 0.9, 1.12)
+      emitDustBurst(b.x, b.y, 4, 85)
+      actor.send({ type: 'START_JUMP', facing: b.vx < 0 ? 'left' : 'right' })
+    }
 
-      // If sitting on floor, smoothly crouch back up to standing before next beat.
-      if (activity === 'floorLaptop' || activity === 'floorCoffee' || activity === 'floorBook') {
-        actor.send({ type: 'STAND_UP' })
+    /** Carries out one move; false when nothing here allows it. */
+    const make = (move: Move): boolean => {
+      const b = bodyRef.current
+      switch (move) {
+        case 'act': {
+          const id = takeAct('stand')
+          if (id) playAct(id)
+          return id !== null
+        }
+        case 'rest':
+          actor.send(
+            isNightRef.current
+              ? { type: 'STRETCH', line: getReaction('yawnNight') }
+              : { type: 'PUT_ON_SHADES', line: getReaction('shadesOn') },
+          )
+          return true
+        case 'walk': {
+          const stride = 150 + Math.random() * 260
+          const right = b.x < viewportWidth() * (0.35 + Math.random() * 0.3)
+          const x = Math.max(96, Math.min(viewportWidth() - 96, b.x + (right ? stride : -stride)))
+          walkTargetRef.current = { x, perchTarget: null }
+          actor.send({ type: 'START_WALK', facing: x < b.x ? 'left' : 'right' })
+          return true
+        }
+        case 'climb': {
+          const perches = scanVisiblePerches()
+          perchesRef.current = perches
+          // Only where his head stays clear of headings, links and fields.
+          const obstacles = scanPerchObstacles()
+          const best = selectBestPerch(perches, b.x, viewportWidth(), window.innerHeight, obstacles)
+          const clearX = best ? chooseClearPerchX(best, b.x, obstacles) : null
+          if (!best || clearX === null) return false
+          const x = Math.max(84, Math.min(viewportWidth() - 84, clearX))
+          walkTargetRef.current = { x, perchTarget: best }
+          actor.send({ type: 'START_WALK', facing: x < b.x ? 'left' : 'right' })
+          return true
+        }
+        case 'sit':
+        case 'swap': {
+          const onFloor = footing === 'ground' || footing === 'floor'
+          const id = takeAct(onFloor ? 'floor' : 'edge')
+          if (!id) return false
+          if (move === 'sit' && !onFloor) perchSettleUntilRef.current = loopClockRef.current + PERCH_SETTLE_SEC
+          actor.send(sitWith(id))
+          return true
+        }
+        case 'up':
+          actor.send({ type: 'STAND_UP' })
+          return true
+        case 'down':
+          if (footing === 'ledge') hopDown()
+          else perchRiseRef.current = { until: loopClockRef.current + PERCH_SETTLE_SEC, then: hopDown }
+          return true
+      }
+    }
+
+    let timer = 0
+    const step = () => {
+      if (document.hidden || dragRef.current || crouchTimerRef.current || perchRiseRef.current) {
+        timer = window.setTimeout(step, 1_200)
         return
       }
-
-      // If perched on a card, get to his feet there, then hop down to the floor.
-      if (b.perchId) {
-        const hopDown = () => {
-          leavingPerchRef.current = b.perchId
-          b.perchId = null
-          b.grounded = false
-          b.vy = -290
-          b.vx = b.x < viewportWidth() / 2 ? 200 : -200
-          impulseSquash(squashRef.current, 0.9, 1.12)
-          emitDustBurst(b.x, b.y, 4, 85)
-          actor.send({ type: 'START_JUMP', facing: b.vx < 0 ? 'left' : 'right' })
-        }
-        if (perchRiseRef.current) return
-        if (activity === 'idle') hopDown()
-        else perchRiseRef.current = { until: loopClockRef.current + PERCH_SETTLE_SEC, then: hopDown }
-        return
-      }
-
-      // Rotate natural living story beats on the floor (default page activity first!)
-      const step = routineStepRef.current % 5
-      routineStepRef.current += 1
-      if (step === 0) {
-        actor.send({ type: 'CROUCH_DOWN', next: pickFloorActivity(pathnameRef.current, isNightRef.current) })
-      } else if (step === 1) {
-        if (!isNightRef.current) {
-          actor.send({ type: 'PUT_ON_SHADES', line: getReaction('shadesOn') })
-        } else {
-          actor.send({ type: 'STRETCH', line: getReaction('yawnNight') })
-        }
-      } else if (step === 2) {
-        const margin = 96
-        const dirRight = b.x < viewportWidth() * 0.52
-        const targetX = dirRight
-          ? Math.min(viewportWidth() - margin, b.x + 280)
-          : Math.max(margin, b.x - 280)
-        walkTargetRef.current = { x: targetX, perchTarget: null }
-        actor.send({ type: 'START_WALK', facing: targetX < b.x ? 'left' : 'right' })
-      } else if (step === 3) {
-        const altFloor: FloorActivity =
-          pickFloorActivity(pathnameRef.current, isNightRef.current) === 'floorCoffee'
-            ? 'floorLaptop'
-            : 'floorCoffee'
-        actor.send({ type: 'CROUCH_DOWN', next: altFloor })
-      } else {
-        const perches = scanVisiblePerches()
-        perchesRef.current = perches
-        // Batch 18: pick a perch (and a standing X on it) whose headroom stays
-        // clear of headings, nav, filter pills, links and inputs — never sit
-        // right on top of interactive page UI.
-        const obstacles = scanPerchObstacles()
-        const best = selectBestPerch(perches, b.x, viewportWidth(), window.innerHeight, obstacles)
-        const clearX = best ? chooseClearPerchX(best, b.x, obstacles) : null
-        if (best && clearX !== null) {
-          const standX = Math.max(84, Math.min(viewportWidth() - 84, clearX))
-          walkTargetRef.current = { x: standX, perchTarget: best }
-          actor.send({ type: 'START_WALK', facing: standX < b.x ? 'left' : 'right' })
-        } else {
-          actor.send({ type: 'CROUCH_DOWN', next: 'floorBook' })
-        }
-      }
-    }, delay)
+      const move = nextMove(footing, stayRef.current.done, movesRef.current)
+      stayRef.current.done += 1
+      movesRef.current = [...movesRef.current, move].slice(-3)
+      // Nothing to climb here: he does something else where he stands.
+      if (!make(move) && !(footing === 'ground' && (make('act') || make('sit')))) timer = window.setTimeout(step, 1_200)
+    }
+    const pause =
+      stance === 'stand'
+        ? 1_400 + Math.random() * 1_900
+        : stance === 'floor'
+          ? 6_800 + Math.random() * 3_200
+          : 5_600 + Math.random() * 3_000
+    timer = window.setTimeout(step, pause)
     return () => window.clearTimeout(timer)
-  }, [actor, livingDesktop, dialog, menuPos, activity, away, emitDustBurst, getReaction])
+  }, [actor, livingDesktop, dialog, menuPos, activity, act, away, emitDustBurst, getReaction, planActs, playAct, takeAct])
 
   // Pointer drag + collar pendulum + velocity throw handlers
   const onPointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
@@ -1835,7 +1985,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   const openQuickMenu = () => {
     if (!livingDesktop) return
     const menuW = 228
-    const menuH = 316
+    const menuH = 360
     const b = bodyRef.current
     const placeLeft = b.x > viewportWidth() * 0.5
     const rawLeft = placeLeft ? b.x - menuW - 76 : b.x + 76
@@ -1845,15 +1995,12 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     setMenuPos({ left: clampedLeft, top: clampedTop })
   }
 
-  const runMenuAction = (cmd: 'tour' | 'laptop' | 'coffee' | 'book' | 'shades' | 'stretch' | 'hide') => {
+  const runMenuAction = (cmd: 'tour' | 'laptop' | 'coffee' | 'book' | 'shades' | 'stretch' | 'surprise' | 'hide') => {
     setMenuPos(null)
     setFocusAvoid(false)
     if (!actor) return
-    const act = actor.getSnapshot().context.activity
     const isPerched =
-      livingDesktop &&
-      Boolean(bodyRef.current.perchId) &&
-      (act === 'sitLaptop' || act === 'sitCoffee' || act === 'sitBook')
+      livingDesktop && Boolean(bodyRef.current.perchId) && restStance(actor.getSnapshot().context) === 'edge'
     if (cmd === 'tour') {
       setDialogAnchor({
         left: Math.max(16, Math.min(viewportWidth() - 352, Math.round(bodyRef.current.x - 168))),
@@ -1863,6 +2010,16 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         ),
       })
       actor.send({ type: 'OPEN' })
+    } else if (cmd === 'surprise') {
+      const scene = sceneNow()
+      const fresh = ACT_IDS.filter(
+        (id) => getAct(id).stance === 'stand' && !getAct(id).hand && actFits(id, scene) && !recentActsRef.current.includes(id),
+      )
+      const id = fresh[Math.floor(Math.random() * fresh.length)]
+      if (!id) return
+      recentActsRef.current = [...recentActsRef.current, id].slice(-ACT_MEMORY)
+      const key = getAct(id).line
+      requestAct(id, key ? lineOfRef.current(key) : null)
     } else if (cmd === 'hide') {
       writeCompanionHidden(true)
       actor.send({ type: 'HIDE' })
@@ -2012,10 +2169,9 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   useEffect(() => {
     const prev = prevActivityRef.current
     prevActivityRef.current = activity
-    if (prev === activity) return
-    const cue = activitySoundCue(prev, activity)
+    const cue = act ? getAct(act).cue : prev !== activity ? activitySoundCue(prev, activity) : null
     if (cue) playCue(cue)
-  }, [activity])
+  }, [activity, act])
 
   const toggleSound = useCallback(() => {
     const next = !soundOn
@@ -2344,6 +2500,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         data-companion-mode="living"
         data-companion-pose={activePose}
         data-companion-activity={activity}
+        data-companion-act={act ?? undefined}
         data-focus-avoid={focusAvoid ? 'true' : 'false'}
         data-companion-away={away ? 'true' : 'false'}
         inert={away}
@@ -2483,6 +2640,10 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
             <button type="button" role="menuitem" data-mascot-cmd="stretch" onClick={() => runMenuAction('stretch')} className="mascot-menu-item">
               <Sparkles aria-hidden="true" className="size-4 text-accent" />
               <span>{t('cmdStretch')}</span>
+            </button>
+            <button type="button" role="menuitem" data-mascot-cmd="surprise" onClick={() => runMenuAction('surprise')} className="mascot-menu-item">
+              <Dices aria-hidden="true" className="size-4 text-accent" />
+              <span>{t('cmdSurprise')}</span>
             </button>
             <button type="button" role="menuitem" data-mascot-cmd="hide" onClick={() => runMenuAction('hide')} className="mascot-menu-item border-t border-ink-line/15 mt-1 pt-2">
               <EyeOff aria-hidden="true" className="size-4 text-muted" />

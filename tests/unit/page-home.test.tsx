@@ -69,7 +69,7 @@ const run = async (locale = 'en') => render(await HomePage({ params: Promise.res
 beforeEach(() => {
   data.settings.mockResolvedValue(settings)
   data.about.mockResolvedValue(null)
-  data.featured.mockResolvedValue([{ slug: 'p', category: 'web', summary: 'What it did' }])
+  data.featured.mockResolvedValue([{ slug: 'p', category: 'web', summary: 'What it did', skills: [{ slug: 'react', name: 'React' }] }])
   data.projects.mockResolvedValue(['a', 'b', 'c'].map((slug) => ({ slug, title: slug, year: '2026', skills: [] })))
   data.services.mockResolvedValue([{ id: 1, title: 'Site', deliverables: [], startingPrice: 'From $1' }])
   data.steps.mockResolvedValue([{ stepNumber: 1, title: 'Talk', description: 'd' }])

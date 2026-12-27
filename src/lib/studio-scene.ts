@@ -361,7 +361,17 @@ export function project(point: Point3, camera: Point3, lens: number) {
 export type RoomObjectId = 'screen' | 'shelves' | 'board' | 'frames'
 
 /** Where an object hangs or stands: centre, width and depth, in world units. */
-export type RoomObject = Point3 & { w: number; h: number }
+export type RoomObject = Point3 & {
+  w: number
+  h: number
+  /** The page's element is laid on the object by its top edge: below it the painting goes on. */
+  byTop?: true
+}
+
+/** The height within an element, `width` × `height` px, that lies on the object's middle. */
+export function objectMiddle(object: RoomObject, width: number, height: number): number {
+  return (object.byTop ? (width * object.h) / object.w : height) / 2
+}
 
 export const ROOM_OBJECTS: Readonly<Record<RoomObjectId, RoomObject>> = {
   /** The monitor on his desk, a hair wider than painted so the page's own one covers it. */
@@ -379,6 +389,7 @@ export const ROOM_OBJECTS: Readonly<Record<RoomObjectId, RoomObject>> = {
     z: FURNITURE.bookcase.z,
     w: FURNITURE.bookcase.w * 1.004,
     h: 290,
+    byTop: true,
   },
   /** The cork board and the frames on the wall, between the bookcase and the door. */
   board: { x: 1846, y: 836, z: 3, w: 340, h: 250 },

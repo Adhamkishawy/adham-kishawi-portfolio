@@ -13,6 +13,8 @@ export type MonitorProject = {
   category: string
   year: string
   metric?: { value: string; label: string }
+  /** What it is built with, the main ones. */
+  tools?: string[]
   cover?: { src: string; alt: string }
 }
 
@@ -224,6 +226,15 @@ export default function ProjectMonitor({ projects, isRtl, texts, all }: ProjectM
                     </strong>{' '}
                     {project.metric.label}
                   </p>
+                ) : null}
+                {project.tools && project.tools.length > 0 ? (
+                  <ul className="glass-tools">
+                    {project.tools.map((tool) => (
+                      <li key={tool}>
+                        <bdi>{tool}</bdi>
+                      </li>
+                    ))}
+                  </ul>
                 ) : null}
                 <p className="glass-foot">
                   <span aria-hidden="true">{texts.open}</span>

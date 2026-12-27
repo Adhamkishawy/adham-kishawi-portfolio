@@ -54,6 +54,27 @@ afterEach(() => {
 })
 
 describe('HomeBookcase', () => {
+  it('offers one book until the visitor has opened any', () => {
+    let see: (entries: unknown[]) => void = () => {}
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: (entries: unknown[]) => void) {
+          see = callback
+        }
+        observe() {}
+        disconnect() {}
+      },
+    )
+    const { container } = render(shelf())
+    expect(container.querySelector('[data-offered]')).toBeNull()
+    act(() => see([{ isIntersecting: true }]))
+    const offered = container.querySelectorAll<HTMLElement>('[data-offered]')
+    expect(offered).toHaveLength(1)
+    fireEvent.click(offered[0])
+    expect(container.querySelector('[data-offered]')).toBeNull()
+  })
+
   it('server markup is complete: skills link to their work, books can be read, all reachable by Tab', () => {
     const host = document.createElement('div')
     host.innerHTML = renderToStaticMarkup(shelf('ar'))
@@ -87,7 +108,9 @@ describe('HomeBookcase', () => {
     render(shelf())
     const spines = Array.from(document.querySelectorAll<HTMLElement>('.volume'))
     spines.forEach((spine, i) => {
-      spine.getBoundingClientRect = () => ({ left: (i % 3) * 50, width: 40, bottom: i < 3 ? 100 : 300 }) as DOMRect
+      spine.getBoundingClientRect = () =>
+        // The third one is pulled forward: a little lower, still on the first shelf.
+        ({ left: (i % 3) * 50, width: 40, height: 90, bottom: (i < 3 ? 100 : 300) + (i === 2 ? 8 : 0) }) as DOMRect
     })
     spines[1].focus()
     fireEvent.keyDown(spines[1], { key: 'ArrowDown' })
@@ -96,6 +119,9 @@ describe('HomeBookcase', () => {
     expect(document.activeElement).toBe(spines[1])
     fireEvent.keyDown(spines[1], { key: 'ArrowUp' })
     expect(document.activeElement).toBe(spines[1])
+    spines[2].focus()
+    fireEvent.keyDown(spines[2], { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(spines[5])
   })
 
   it('a skill book opens with the work and its pop-up, and focus comes back to it', async () => {

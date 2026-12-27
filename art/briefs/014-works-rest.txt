@@ -1,0 +1,11 @@
+You are the art producer for a hand-painted web portfolio. Paint pictures with your image generator (`generate_image`) and keep the accepted ones. Do not run git, do not change code, do not write notes files, do not use anything in `references/`. You are in a sandbox: leave the accepted images where the generator puts them and report their full paths.
+
+STYLE for all: soft gouache with dark-brown ink outline, warm wood and paper, light from the upper left, exactly like `public/studio/near/shelves.webp` (or the bookcase picture in `public/studio/near/`) and `art/005-covers/cover-control-panel.png`. Pass those as references. NO text, letters, numbers or logos anywhere.
+
+4. `work-control` (4:3, a full painting to hang in a frame): a desk seen from slightly above with a big screen showing a calm dashboard made only of blank coloured panels, and next to it a sheet with the same panels sketched in pencil; morning light.
+5. `work-video` (4:3): the same desk at dusk: a page of handwriting (illegible strokes only) turning into a strip of film that runs to a screen with a landscape picture; warm lamp.
+6. `work-method` (4:3): the same desk: neat hand-drawn plan cards linked by a red thread, a pencil, a finished small painted house made of cards at the end of the thread; midday light.
+
+Maximum 2 tries each; look at every result and reject text, wrong perspective or a style that does not match the references. HTTP 503: wait three minutes and retry, up to eight times, not counted. Quota used up: stop and say so.
+
+REPORT: for each picture its full path, pixel size, tries, and honest visible defects.

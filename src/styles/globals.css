@@ -98,6 +98,7 @@
 
   /* On a sheet of paper the field stays warm like the paper, also by lamplight. */
   [data-appearance='night'] .paper .studio-input {
+    border-color: rgb(34 26 20 / 0.55);
     background-color: #fff6df;
   }
 
@@ -659,6 +660,12 @@
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.34);
   }
 
+  /* A line about the studio, not a button: no edge and no shadow. */
+  .studio-coffee-coaster.studio-coffee-coaster {
+    border-color: transparent;
+    box-shadow: none;
+  }
+
   @media (hover: hover) and (pointer: fine) {
     .studio-footer-links a:hover {
       transform: translateY(-3px) scale(1.06);
@@ -930,12 +937,13 @@
   .project-print-skills {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.15rem 1rem;
+    gap: 0.25rem 1.1rem;
     margin: 0;
     padding: 0;
     list-style: none;
-    color: var(--muted);
-    font-size: 0.9375rem;
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 500;
   }
 
   .project-print-title a::after {
@@ -994,6 +1002,8 @@
 
     .project-print-skills {
       margin-block-start: auto;
+      padding-block-start: 1.1rem;
+      border-block-start: 1.5px solid rgb(42 26 16 / 0.18);
     }
   }
 
@@ -1022,6 +1032,28 @@
     .work-prints > li {
       position: sticky;
       inset-block-start: 6.5rem;
+    }
+  }
+
+  .offer-ask {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding-inline: 1.25rem;
+    border: 2px solid var(--accent);
+    border-radius: 999px;
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .offer-ask:hover {
+      background: var(--accent);
+      color: var(--on-accent);
     }
   }
 
@@ -1310,9 +1342,10 @@
   }
 
   .page-flow {
+    --between: clamp(3.5rem, 7vw, 6.5rem);
     display: flex;
     flex-direction: column;
-    gap: clamp(3.5rem, 7vw, 6.5rem);
+    gap: var(--between);
     inline-size: 100%;
     max-inline-size: 66rem;
     margin-inline: auto;
@@ -1354,6 +1387,24 @@
     max-inline-size: 64ch;
   }
 
+  /* Text that scrolls away ends behind the header, not in the strip above it. */
+  .page-veil {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 30;
+    flex: none;
+    block-size: 2rem;
+    /* It takes no room: it waits in the space under the opening. */
+    margin-block: calc(1.6rem - var(--between)) -3.6rem;
+    margin-inline: calc(50% - 50vw);
+    background: linear-gradient(var(--bg) 55%, transparent);
+    pointer-events: none;
+  }
+
+  .page-veil:first-child {
+    margin-block: -2rem calc(-1 * var(--between));
+  }
+
   .rule-list {
     list-style: none;
     padding: 0;
@@ -1369,7 +1420,7 @@
 
   @media (min-width: 1024px) {
     .ledger {
-      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
     }
 
     .ledger > :first-child {
@@ -1572,11 +1623,18 @@
     inset: -0.45rem;
     background: #3a2c24;
     opacity: calc(1 - var(--ol));
+    transition: opacity 320ms ease;
     pointer-events: none;
   }
 
+  /* The one whose name is written below. */
   .orbit-card[data-front] a {
+    outline: 3px solid #24409a;
     cursor: pointer;
+  }
+
+  .orbit-card:not([data-front]) a::after {
+    opacity: calc(1.08 - var(--ol));
   }
 
   .orbit-card a:focus-visible {
@@ -1695,7 +1753,7 @@
     }
 
     .orbit-wall::after {
-      background-image: linear-gradient(to bottom, var(--bg) 34%, transparent 62%);
+      background-image: linear-gradient(to bottom, var(--bg) 47%, transparent 66%);
     }
 
     /* The buttons side by side over the name: the companion's own button
@@ -1727,6 +1785,25 @@
     padding-inline: max(1.25rem, calc(50vw - 33rem));
   }
 
+  /* The rest of the page is one big sheet: its torn edge lies over the foot of the room. */
+  .page-vista::before,
+  .page-vista::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset-inline: 0;
+    inset-block-end: -1px;
+    block-size: clamp(1rem, 0.8rem + 0.7vw, 1.5rem);
+    background: var(--bg);
+    mask: url('/studio/near/torn-edge.webp') 50% 100% / auto 100% repeat-x;
+    pointer-events: none;
+  }
+
+  .page-vista::before {
+    inset-block-end: 4px;
+    background: rgb(42 26 16 / 0.34);
+  }
+
   /* The words are on a sheet of the studio's own paper, hung in the room. */
   .page-intro-copy {
     --ink: #221a14;
@@ -1752,6 +1829,13 @@
     background: url('/studio/near/letter.webp') 0 0 / 100% 100% no-repeat;
     filter: drop-shadow(0 1rem 0.9rem rgb(20 12 8 / 0.38));
     pointer-events: none;
+  }
+
+  /* Close to the next sheet, so its shadow is short. */
+  @media (max-width: 767px) {
+    .page-intro-copy::before {
+      filter: drop-shadow(0 0.35rem 0.4rem rgb(20 12 8 / 0.34));
+    }
   }
 
   [data-appearance='night'] .page-intro-copy::before {
@@ -1807,11 +1891,36 @@
     text-wrap: pretty;
   }
 
+  .intro-email {
+    margin-block-start: 0.75rem;
+  }
+
+  /* Beside the form it already stands in sight. */
+  @media (min-width: 1024px) {
+    .intro-email {
+      display: none;
+    }
+  }
+
+  .intro-email a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: var(--accent);
+    font-size: 1.125rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.3em;
+    overflow-wrap: anywhere;
+  }
+
   .page-vista {
     --anchor: 0.5;
+    position: relative;
+    isolation: isolate;
     margin-inline: calc(-1 * max(1.25rem, calc(50vw - 33rem)));
     block-size: clamp(19rem, 82vw, 27rem);
-    border-block-end: 2px solid #2a1a10;
   }
 
   .page-vista-frame {
@@ -1839,8 +1948,8 @@
     .page-intro {
       display: flex;
       align-items: center;
-      min-block-size: clamp(30rem, 78svh, 48rem);
-      padding-block: 9rem clamp(2.5rem, 6svh, 4rem);
+      min-block-size: clamp(27rem, 64svh, 42rem);
+      padding-block: 8.5rem clamp(2rem, 5svh, 3.25rem);
     }
 
     .page-intro-copy {
@@ -1861,6 +1970,11 @@
     [dir='rtl'] .page-vista {
       --anchor: 0.26;
       --to: left;
+    }
+
+    /* The painting ends just past the coat: that edge hangs behind his sheet. */
+    [dir='rtl'] .page-vista[data-page-vista='door'] {
+      --anchor: 0.47;
     }
 
   }
@@ -2101,9 +2215,11 @@
 
   @media (max-width: 1023px) {
     .about-wall {
-      --figure: min(56svh, 27rem, 82vw);
+      --figure: min(56svh, 27rem, 76vw);
       --floor: 6.5rem;
       --stand: 1.6rem;
+      /* Never wider than the page, whatever stands in the room. */
+      grid-template-columns: minmax(0, 1fr);
       row-gap: 2.5rem;
     }
 
@@ -2258,6 +2374,7 @@
     block-size: 100%;
   }
 
+  /* A little under the middle: at the very end the frame's top is behind the header. */
   .your-words {
     position: relative;
     display: grid;
@@ -2803,6 +2920,10 @@
         box-shadow: 0.6rem 1.6rem 1.8rem -0.5rem rgb(30 18 12 / 0.7);
       }
 
+      .your-words {
+        padding-block-start: calc(var(--hang) * 0.2);
+      }
+
       .your-words .about-heading {
         font-size: min(4.2rem, var(--hang) * 0.13);
       }
@@ -2947,12 +3068,74 @@
     }
   }
 
+  /* The two neighbours of a case study, as two sheets side by side. */
+  .case-steps {
+    display: grid;
+    gap: 1.25rem;
+  }
+
   .case-step {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
-    max-inline-size: 30rem;
+    gap: 0.6rem;
+    padding: 1.5rem 1.6rem 1.7rem;
+    border: 2px solid var(--ink-line);
+    border-radius: 0.25rem 0.5rem 0.3rem 0.45rem;
+    background: var(--surface);
     text-decoration: none;
+    transition: translate 200ms var(--ease-out-quint);
+  }
+
+  .case-step-way {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+  }
+
+  @media (min-width: 640px) {
+    .case-steps {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .case-step:hover {
+      translate: 0 -0.25rem;
+    }
+  }
+
+  .case-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
+    color: var(--muted);
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 160ms ease;
+  }
+
+  .case-back:hover {
+    color: var(--accent);
+  }
+
+  /* What it is and what it looks like, both in the first view. */
+  @media (min-width: 1024px) {
+    .case-opening {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+      gap: clamp(2rem, 4vw, 4rem);
+      align-items: center;
+    }
+
+    .case-opening:has(figure) .case-title {
+      font-size: clamp(2.5rem, 0.9rem + 2.6vw, 3.9rem);
+    }
+
+    .case-opening:not(:has(figure)) {
+      display: block;
+    }
   }
 
   .case-step-title {
@@ -4196,6 +4379,29 @@
     column-gap: 2px;
   }
 
+  .case-reading {
+    position: relative;
+  }
+
+  /* What stands beside the skill books: a plant and a camera, a globe and a clock. */
+  .case-thing {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .case-thing {
+      flex: 0 1 auto;
+      display: block;
+      min-inline-size: 0;
+      block-size: calc(var(--thing) * var(--k));
+      inline-size: auto;
+      margin-block-end: calc((var(--plank) - 0.15rem) * var(--k));
+      object-fit: contain;
+      object-position: 50% 100%;
+      pointer-events: none;
+    }
+  }
+
   .case-books > li {
     display: flex;
     align-items: flex-end;
@@ -4208,15 +4414,19 @@
     background: url('/studio/near/case-shelf.webp') 0 0 / 100% calc((var(--row) + var(--plank)) * var(--k)) repeat-y;
   }
 
-  /* The group's name on the edge of its plank. */
+  /* The group's name on a slip of paper, on the edge of its plank. */
   .case-label {
     position: absolute;
-    inset-block-end: 0;
-    inset-inline: 0;
+    inset-block-end: calc(0.9rem * var(--k) - 0.75rem);
+    left: 50%; /* logical-css-ignore: centred with translate, same both ways */
+    translate: -50% 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    block-size: calc(1.75rem * var(--k));
+    block-size: 1.5rem;
+    padding-inline: 0.75rem;
+    background: url('/studio/near/note-torn.webp') 0 0 / 100% 100% no-repeat;
+    box-shadow: 0 0.2rem 0.25rem -0.1rem rgb(42 26 16 / 0.6);
     font-family: var(--font-display);
     font-size: 0.95rem;
     font-weight: 700;
@@ -4233,41 +4443,26 @@
     inline-size: calc(var(--vol-w) * var(--k));
     block-size: calc(var(--vol-h) * var(--k));
     padding-block: 1.5rem 1.4rem;
-    border: 2px solid var(--line);
-    border-end-start-radius: 2px;
-    border-end-end-radius: 2px;
-    border-start-start-radius: 0.3rem 0.2rem;
-    border-start-end-radius: 0.2rem 0.3rem;
+    /* A painted spine (scripts/prepare-library.py): its joints keep their width, the cloth between them stretches. */
+    border: 0 solid transparent;
+    border-image: var(--spine) 20% 24% fill / 20% calc(var(--joint) * var(--k)) / 0 stretch;
+    --joint: 0.5rem;
     color: var(--spine-ink);
-    background: var(--cloth) url('/studio/scene/book-cloth.webp') center / 100% 100%;
-    background-blend-mode: multiply;
     cursor: pointer;
     transform-origin: 50% 100%;
     transition: transform 260ms var(--ease-out-quint);
   }
 
-  /* The painted books' double bands, head and tail. */
-  .volume::before,
-  .volume::after {
+  /* A favourite wears a gilt band. */
+  .volume[data-favorite]::before {
     content: '';
     position: absolute;
-    inset-inline: 18%;
-    block-size: 0.34rem;
-    border-block: 1.5px solid color-mix(in srgb, var(--spine-ink) 62%, transparent);
-    pointer-events: none;
-  }
-
-  .volume::before {
-    inset-block-start: 0.7rem;
-  }
-
-  .volume::after {
-    inset-block-end: 0.65rem;
-  }
-
-  .volume[data-favorite]::before {
-    border-color: #e6cb7c;
+    inset-block-start: 0.75rem;
+    inset-inline: 14%;
+    block-size: 0.36rem;
+    border-block: 1px solid #e6cb7c;
     background-color: #b28a35;
+    pointer-events: none;
   }
 
   .volume-title {
@@ -4293,6 +4488,10 @@
     }
   }
 
+  .volume[data-kind='skill'] {
+    --joint: 0.8rem;
+  }
+
   .volume[data-kind='skill'] .volume-title {
     font-weight: 700;
     white-space: nowrap;
@@ -4310,6 +4509,13 @@
       z-index: 1;
       transform: translateY(-0.75rem);
     }
+  }
+
+  /* Pulled out a little, towards the visitor. */
+  .volume[data-offered] {
+    z-index: 1;
+    transform: translateY(0.4rem) scale(1.07);
+    filter: drop-shadow(0 0.4rem 0.35rem rgb(42 26 16 / 0.55));
   }
 
   .volume[data-out] {
@@ -4395,9 +4601,9 @@
   /* The cover, seen around the pages. */
   .bk-cloth {
     position: absolute;
-    inset: -0.6rem;
+    inset: -0.9rem;
     border: 2px solid #2a1a10;
-    border-radius: 0.6rem;
+    border-radius: 0.7rem;
     background: var(--cloth) url('/studio/scene/book-cloth.webp') center / 60% 100%;
     background-blend-mode: multiply;
     box-shadow: 0 2.5rem 4rem -1.5rem rgb(0 0 0 / 0.6);
@@ -4579,6 +4785,40 @@
       border-end-end-radius: 0.3rem;
     }
 
+    /* The leaves under the open ones, a hair further out each. */
+    .bk-page {
+      background-image: radial-gradient(120% 90% at 50% 45%, #fdf8ec 55%, #f1e5ca);
+      --out: 1px;
+      box-shadow:
+        calc(var(--out) * 1.5) 1px 0 #d9c9a4,
+        calc(var(--out) * 3) 2px 0 #f6ecd5,
+        calc(var(--out) * 4.5) 3px 0 #cfbd94,
+        calc(var(--out) * 6) 4px 0 #f2e6cb,
+        calc(var(--out) * 7.5) 5px 0 #c4b086;
+    }
+
+    .bk-page-start,
+    [dir='rtl'] .bk-page-end {
+      --out: -1px;
+    }
+
+    [dir='rtl'] .bk-page-start {
+      --out: 1px;
+    }
+
+    /* A ribbon out of the spine. */
+    .bk::after {
+      content: '';
+      position: absolute;
+      inset-block-start: 100%;
+      inset-inline-start: calc(50% + 0.7rem);
+      inline-size: 0.85rem;
+      block-size: 3rem;
+      background: linear-gradient(#7d2116, #b23a26 35%, #96291b);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+      pointer-events: none;
+    }
+
     /* The gutter: paper bends into the spine. */
     .bk-page::after {
       content: '';
@@ -4702,8 +4942,14 @@
   }
 
   @media (min-width: 1024px) {
+    .shelf-place,
     .shelf-place .case {
       --k: clamp(0.7, (100svh - 17.5rem) / 39.2rem, 1.1);
+    }
+
+    /* As wide for its height as the bookcase in the room (ROOM_OBJECTS.shelves): the two are one. */
+    .shelf-place {
+      max-inline-size: calc(70rem * var(--k));
     }
   }
 
@@ -5165,6 +5411,29 @@
     color: #1b1a22;
   }
 
+  .glass-tools {
+    display: none;
+  }
+
+  /* Only where the screen has the height for it. */
+  @media (min-width: 1024px) and (min-height: 840px) {
+    html[data-js] .glass-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 0.9rem;
+      margin: auto 0 0;
+      padding: 0;
+      list-style: none;
+      color: #1b1a22;
+      font-size: 0.9375rem;
+      font-weight: 500;
+    }
+
+    html[data-js] .glass-tools + .glass-foot {
+      margin-block-start: 0.6rem;
+    }
+  }
+
   .glass-foot {
     display: flex;
     flex-wrap: wrap;
@@ -5525,20 +5794,6 @@
   }
 
   /* ---- The frames on the wall (ExperienceFrames) ---- */
-  .gallery {
-    display: grid;
-    gap: 2rem;
-  }
-
-  .gallery-roles {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-    gap: 1.75rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
   .framed {
     display: block;
     /* The painted frame (scripts/prepare-near.py): its wood, or its wood and mat. */
@@ -5548,135 +5803,152 @@
     box-shadow: 0.35rem 1.1rem 1.3rem -0.6rem rgb(42 26 16 / 0.55);
   }
 
-  .framed-mat {
+  /* ---- Experience: a small exhibition on the wall (ExperienceFrames) ---- */
+  .exhibition {
+    display: grid;
+    gap: clamp(1.75rem, 5vw, 2.5rem);
+  }
+
+  .exhibition-who,
+  .exhibition-card {
+    --ink: #221a14;
+    color: var(--ink);
+  }
+
+  /* Who and where, on a sheet of his paper. */
+  .exhibition-who {
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
-    block-size: 100%;
-    padding: clamp(1.4rem, 3.2vw, 3rem);
-    background: #fdfaf2;
-    box-shadow: inset 0 0.5rem 0.7rem -0.4rem rgb(42 26 16 / 0.4);
-    color: #2a221b;
-    line-height: 1.65;
+    gap: 1.1rem;
+    padding: clamp(1.8rem, 3vw, 2.6rem) clamp(1.5rem, 2.6vw, 2.2rem);
+    background: url('/studio/near/letter.webp') 0 0 / 100% 100% no-repeat;
+    filter: drop-shadow(0 0.9rem 0.8rem rgb(42 26 16 / 0.34));
+    rotate: -0.6deg;
   }
 
-  .gallery-roles > .framed {
-    border-width: clamp(2.1rem, 4.4vw, 4rem);
-    border-image: url('/studio/near/frame.webp') 172 fill / 1 / 0 stretch;
-    background: none;
+  .exhibition-who ol,
+  .exhibition-works {
+    display: grid;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .gallery-roles .framed-mat {
-    padding: clamp(0.9rem, 2.2vw, 2rem);
-    background: none;
-    box-shadow: none;
-  }
-
-  .framed-mat h3 {
+  .exhibition-role h3 {
     font-family: var(--font-display);
-    font-size: clamp(1.75rem, 1.1rem + 2vw, 2.9rem);
+    font-size: clamp(1.75rem, 1.2rem + 1.4vw, 2.4rem);
     font-weight: 700;
-    line-height: 1.15;
+    line-height: 1.12;
   }
 
-  .framed-where {
+  .exhibition-role + .exhibition-role h3 {
+    font-size: 1.3rem;
+  }
+
+  .exhibition-where {
     display: block;
-    font-size: 0.72em;
+    margin-block-start: 0.35rem;
+    font-size: 0.7em;
     font-weight: 600;
     color: #24409a;
   }
 
-  .framed-time {
-    color: #5d5045;
+  .exhibition-time {
+    margin-block-start: 0.4rem;
+    color: #54483d;
     font-variant-numeric: tabular-nums;
   }
 
-  .framed-mat a {
+  .exhibition-more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.4rem;
     margin-block-start: auto;
-    padding-block-start: 0.5rem;
+  }
+
+  .exhibition-more a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
     color: #24409a;
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 0.3em;
   }
 
-  .gallery-story {
+  /* What he does there: a painting and its card. On a phone they stand side by side. */
+  .exhibition-works > li {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-content: start;
-    gap: 1.25rem;
-    border-radius: 0.4rem;
+    grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.9rem;
   }
 
-  .gallery-story img {
+  .exhibition-works .framed {
+    border-width: 0.65rem;
+  }
+
+  .exhibition-works img {
     display: block;
     inline-size: 100%;
     block-size: auto;
-    border: 2px solid #2a1a10;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
   }
 
-  /* The card under the two pictures. */
-  .gallery-label {
-    grid-column: 1 / -1;
-    justify-self: center;
-    display: grid;
-    gap: 0.2rem;
-    padding: 0.8rem 1.5rem 0.9rem;
+  .exhibition-card {
+    padding: 0.8rem 1rem 0.9rem;
     background: url('/studio/near/note-torn.webp') 0 0 / 100% 100% no-repeat;
-    box-shadow: 0 0.6rem 0.55rem -0.4rem rgb(42 26 16 / 0.55);
-    color: #221a14;
-    text-align: center;
+    filter: drop-shadow(0 0.5rem 0.45rem rgb(42 26 16 / 0.3));
+    font-size: 0.95rem;
+    line-height: 1.55;
+    text-wrap: pretty;
   }
 
-  .gallery-label strong {
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    line-height: 1.35;
-  }
-
-  .gallery-label span {
-    color: #24409a;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 0.3em;
-  }
-
-  [data-appearance='night'] .framed,
-  [data-appearance='night'] .gallery-label {
+  [data-appearance='night'] :is(.framed, .exhibition-who, .exhibition-card) {
     filter: brightness(0.86);
   }
 
+  @media (min-width: 640px) {
+    .exhibition-works {
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+      align-items: start;
+      gap: clamp(1rem, 2vw, 1.75rem);
+    }
+
+    .exhibition-works > li {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .exhibition-works .framed {
+      border-width: clamp(0.8rem, 1.2vw, 1.15rem);
+    }
+  }
+
   @media (min-width: 1024px) {
-    .gallery {
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    .exhibition {
+      gap: clamp(1.75rem, 2.6vw, 2.75rem);
       align-items: center;
-      gap: 2.75rem;
     }
 
-    .gallery .framed-mat {
-      justify-content: center;
-      min-block-size: min(21rem, 42svh);
-      font-size: 1.125rem;
+    .exhibition[data-works] {
+      grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr);
     }
 
-    .gallery .framed-mat a {
-      margin-block-start: 0.5rem;
+    /* Hung by hand: the middle one a little lower, each card under its picture. */
+    .exhibition-works > li:nth-child(2) {
+      margin-block-start: 2.6rem;
     }
 
-    /* The two pictures hang one over the other, a little out of line, as anyone hangs them. */
-    .gallery-story {
-      grid-template-columns: 1fr;
-      align-content: space-between;
-      gap: 1rem;
+    .exhibition-works > li:nth-child(3) {
+      margin-block-start: 0.9rem;
     }
 
-    .gallery-story > .framed {
-      inline-size: min(84%, 43svh);
-      border-width: 0.9rem;
-    }
-
-    .gallery-story > .framed:nth-child(2) {
-      justify-self: end;
+    .exhibition-card {
+      justify-self: center;
+      inline-size: 94%;
     }
   }
 
@@ -6535,6 +6807,21 @@
       transform 150ms ease;
   }
 
+  .companion-plane {
+    position: fixed;
+    z-index: 44;
+    inline-size: 2.9rem;
+    max-inline-size: none;
+    pointer-events: none;
+  }
+
+  /* Out of the way while someone fills in the form with a thumb. */
+  @media (max-width: 767px) {
+    body:has(form :is(input, select, textarea):focus) .companion-corner-toggle {
+      visibility: hidden;
+    }
+  }
+
   .companion-corner-toggle[aria-pressed='true'] {
     color: var(--accent);
     border-color: color-mix(in srgb, var(--accent) 45%, transparent);
@@ -6991,6 +7278,7 @@
   header,
   footer,
   .print-hidden,
+  .page-veil,
   [data-room-stage],
   [data-studio-stage-host],
   [data-station-vista],

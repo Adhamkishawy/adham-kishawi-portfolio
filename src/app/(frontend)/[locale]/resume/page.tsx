@@ -99,7 +99,7 @@ export default async function ResumePage({ params }: ResumePageProps) {
               left out of the printed page. */}
           <PageIntro station="shelf" title={s.owner.name} lead={s.owner.role}>
             <p className="sr-only">{t('title')}</p>
-            <ul className="mt-4 flex max-w-[30rem] list-none flex-wrap gap-x-5 p-0 text-sm">
+            <ul className="mt-4 flex max-w-[30rem] list-none flex-wrap gap-x-6 p-0 text-base font-medium">
               {s.contact.email ? (
                 <li>
                   <a
@@ -110,8 +110,9 @@ export default async function ResumePage({ params }: ResumePageProps) {
                   </a>
                 </li>
               ) : null}
+              {/* On paper only: on the site itself it leads nowhere new. */}
               {website ? (
-                <li>
+                <li className="hidden print:list-item">
                   <a
                     href={website}
                     className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"

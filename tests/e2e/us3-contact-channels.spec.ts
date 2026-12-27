@@ -54,7 +54,7 @@ test.describe('US3: alternative contact channels', () => {
     await expect(whatsapp).toBeVisible()
     await expect(whatsapp).toHaveAttribute('href', /^https:\/\/wa\.me\//)
 
-    const mailto = page.locator('a[href^="mailto:"]').first()
+    const mailto = page.locator('a[href^="mailto:"]:visible').first()
     await expect(mailto).toBeVisible()
 
     // The form's honest no-JS notice points at these channels.

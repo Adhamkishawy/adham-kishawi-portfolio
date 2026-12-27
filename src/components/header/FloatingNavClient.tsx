@@ -130,6 +130,7 @@ function RoughNavItem({
   label,
   icon,
   isCurrent,
+  exact,
   isHovered,
   instant,
   appearance,
@@ -140,6 +141,8 @@ function RoughNavItem({
   label: string
   icon: NavIconKey
   isCurrent: boolean
+  /** On this very page, not somewhere inside it. */
+  exact: boolean
   isHovered: boolean
   instant: boolean
   appearance: string
@@ -177,7 +180,7 @@ function RoughNavItem({
   return (
     <Link
       href={href}
-      aria-current={isCurrent ? 'page' : undefined}
+      aria-current={isCurrent ? (exact ? 'page' : 'true') : undefined}
       onMouseEnter={onHover}
       onFocus={onHover}
       onMouseLeave={onLeave}
@@ -197,6 +200,11 @@ function RoughNavItem({
       </span>
     </Link>
   )
+}
+
+/** A case study is still inside Work. */
+function isWithin(path: string, href: string): boolean {
+  return path === href || path.startsWith(`${href}/`)
 }
 
 interface FloatingDesktopNavProps {
@@ -225,7 +233,8 @@ export function FloatingDesktopNav({ navLabel, currentPath, items }: FloatingDes
               href={href}
               label={label}
               icon={icon}
-              isCurrent={currentPath === href}
+              isCurrent={isWithin(currentPath, href)}
+              exact={currentPath === href}
               isHovered={hoveredHref === href}
               instant={instant}
               appearance={appearance}
@@ -325,12 +334,12 @@ export function FloatingMobileDrawer({
           <nav aria-label={navLabel}>
             <ul className="grid list-none grid-cols-2 gap-2 p-0">
               {items.map(({ href, label, icon }) => {
-                const isCurrent = currentPath === href
+                const isCurrent = isWithin(currentPath, href)
                 return (
                   <li key={href}>
                     <Link
                       href={href}
-                      aria-current={isCurrent ? 'page' : undefined}
+                      aria-current={isCurrent ? (currentPath === href ? 'page' : 'true') : undefined}
                       onClick={() => setOpen(false)}
                       className={`flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm transition-colors ${
                         isCurrent

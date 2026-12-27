@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, Copy } from 'lucide-react'
 
+import { askCompanion } from '@/lib/companion-acts'
+
 type CopyEmailButtonProps = {
   email: string
   label: string
@@ -85,6 +87,7 @@ export default function CopyEmailButton({
     }
 
     setCopied(true)
+    askCompanion('thumb')
     if (resetTimer.current) clearTimeout(resetTimer.current)
     resetTimer.current = setTimeout(() => setCopied(false), 2500)
   }

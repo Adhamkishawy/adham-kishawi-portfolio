@@ -1,3 +1,5 @@
+import { Fragment } from 'react'
+
 import BidiText from '@/components/portfolio/BidiText'
 import { Link } from '@/i18n/navigation'
 import type { HomeExperienceEntry } from '@/lib/content/content-mappers'
@@ -8,19 +10,24 @@ interface ExperienceFramesProps {
   entries: HomeExperienceEntry[]
   heading: string
   fullStoryLabel: string
-  story: { heading: string; ctaLabel: string }
+  story: { ctaLabel: string }
 }
 
 /** A short bracket stays on one line: "(NestJS وPostgreSQL)" broken in two reads backwards in Arabic. */
 const keepBrackets = (line: string) => line.replace(/\([^()]{1,28}\)/g, (bracket) => bracket.replace(/ /g, '\u00a0'))
 
+/** Three paintings of his desk for the three things he does there (scripts/prepare-near.py). */
+const PAINTINGS = ['control', 'video', 'method']
+
 /**
- * The frames on the studio wall (specs/012-room-objects US3): where he has
- * worked, one frame per role from the dashboard's timeline, and beside them
- * two pictures of the illustrated story. Server-rendered; any number of
- * roles hangs in the grid.
+ * The frames on the studio wall (specs/012-room-objects US3), hung like a
+ * small exhibition: a sheet of paper says who and where, and what he does
+ * there hangs beside it, one painting with its card for each line of the
+ * newest role in the dashboard's timeline. Earlier roles are sheets under the
+ * first. Server-rendered.
  */
 export default function ExperienceFrames({ entries, heading, fullStoryLabel, story }: ExperienceFramesProps) {
+  const works = entries[0]?.works.slice(0, PAINTINGS.length) ?? []
   return (
     <section
       id="experience"
@@ -32,39 +39,49 @@ export default function ExperienceFrames({ entries, heading, fullStoryLabel, sto
       <h2 id="experience-heading" className="station-heading">
         <InkWords text={heading} />
       </h2>
-      <div data-room-anchor="" className="gallery">
-        <ol className="gallery-roles">
-          {entries.map((entry) => (
-            <li key={entry.id} className="framed">
-              <div className="framed-mat">
+      <div data-room-anchor="" className="exhibition" data-works={works.length || undefined}>
+        <div className="exhibition-who">
+          <ol>
+            {entries.map((entry, index) => (
+              <li key={entry.id} className="exhibition-role">
                 <h3>
-                  {entry.title}
+                  {/* A word with a hyphen (Full-stack) stays on one line. */}
+                  {entry.title.split(' ').map((word, i) => (
+                    <Fragment key={i}>
+                      {i > 0 ? ' ' : null}
+                      <span className="whitespace-nowrap">{word}</span>
+                    </Fragment>
+                  ))}
                   <span className="sr-only">, </span>
-                  <span className="framed-where">
+                  <span className="exhibition-where">
                     <bdi>{entry.organization}</bdi>
                   </span>
                 </h3>
-                <p className="framed-time">
+                <p className="exhibition-time">
                   <BidiText text={entry.timeframe} />
                 </p>
-                {entry.line ? <p>{keepBrackets(entry.line)}</p> : null}
-                <Link href="/resume">{fullStoryLabel}</Link>
-              </div>
-            </li>
-          ))}
-        </ol>
-        <Link href="/about#studio-story" className="gallery-story">
-          {['desk', 'night'].map((panel) => (
-            <span key={panel} aria-hidden="true" dir="ltr" className="framed">
-              {/* eslint-disable-next-line @next/next/no-img-element -- static art, sized by CSS */}
-              <img src={`/studio/comic/panel-${panel}.webp`} alt="" width={640} height={426} loading="lazy" decoding="async" />
-            </span>
-          ))}
-          <span className="gallery-label">
-            <strong>{story.heading}</strong>
-            <span>{story.ctaLabel}</span>
-          </span>
-        </Link>
+                {index > 0 && entry.works[0] ? <p>{keepBrackets(entry.works[0])}</p> : null}
+              </li>
+            ))}
+          </ol>
+          <p className="exhibition-more">
+            <Link href="/resume">{fullStoryLabel}</Link>
+            <Link href="/about#studio-story">{story.ctaLabel}</Link>
+          </p>
+        </div>
+        {works.length > 0 ? (
+          <ul className="exhibition-works">
+            {works.map((line, index) => (
+              <li key={line}>
+                <span aria-hidden="true" dir="ltr" className="framed">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- static art, sized by CSS */}
+                  <img src={`/studio/near/work-${PAINTINGS[index]}.webp`} alt="" width={800} height={600} loading="lazy" decoding="async" />
+                </span>
+                <p className="exhibition-card">{keepBrackets(line)}</p>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
     </section>
   )

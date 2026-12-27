@@ -163,24 +163,38 @@ describe('ProjectMonitor', () => {
 })
 
 describe('ExperienceFrames', () => {
-  it('hangs one frame per role, readable as one heading, beside the story', () => {
-    const host = html(
+  const show = (works: string[]) =>
+    html(
       <ExperienceFrames
         heading="Experience"
         fullStoryLabel="Full story"
-        story={{ heading: 'My story', ctaLabel: 'Read it' }}
+        story={{ ctaLabel: 'My drawn story' }}
         entries={[
-          { id: '1', title: 'Developer', organization: 'Acme', timeframe: '2025', line: 'Built it' },
-          { id: '2', title: 'Trainee', organization: 'Beta', timeframe: '2024' },
+          { id: '1', title: 'Developer', organization: 'Acme', timeframe: '2025', works },
+          { id: '2', title: 'Trainee', organization: 'Beta', timeframe: '2024', works: ['Learned it'] },
         ]}
       />,
     )
+
+  it('names each role as one heading and hangs what he does now, a painting for each line', () => {
+    const host = show(['Built it', 'Shipped it (NestJS and SQL)'])
     const roles = host.querySelectorAll('ol > li')
     expect(roles).toHaveLength(2)
     expect(roles[0].querySelector('h3')!.textContent).toBe('Developer, Acme')
-    expect(roles[0].textContent).toContain('Built it')
-    expect(host.querySelector('a[href="/about#studio-story"]')!.textContent).toContain('My story')
+    expect(roles[1].textContent).toContain('Learned it')
+    const works = [...host.querySelectorAll('.exhibition-works > li')]
+    expect(works.map((li) => li.textContent)).toEqual(['Built it', 'Shipped it (NestJS\u00a0and\u00a0SQL)'])
+    expect(new Set(works.map((li) => li.querySelector('img')!.getAttribute('src'))).size).toBe(2)
     for (const img of host.querySelectorAll('img')) expect(img.getAttribute('alt')).toBe('')
+    expect(host.querySelector('a[href="/resume"]')!.textContent).toBe('Full story')
+    expect(host.querySelector('a[href="/about#studio-story"]')!.textContent).toBe('My drawn story')
     expect(host.querySelector('section')!.dataset.roomObject).toBe('frames')
+  })
+
+  it('hangs no more lines than there are paintings, and none for a role without lines', () => {
+    expect(show(['a', 'b', 'c', 'd']).querySelectorAll('.exhibition-works > li')).toHaveLength(3)
+    const bare = show([])
+    expect(bare.querySelector('.exhibition-works')).toBeNull()
+    expect(bare.querySelector('.exhibition')!.hasAttribute('data-works')).toBe(false)
   })
 })

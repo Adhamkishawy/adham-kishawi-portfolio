@@ -252,6 +252,7 @@
     "visualsHeading": "Gallery",
     "previousProject": "Previous project",
     "ctaHeading": "Want results like this?",
+    "moreWork": "More projects",
     "backToWork": "Back to all work"
   },
   "about": {
@@ -292,6 +293,8 @@
     "idealForLabel": "Ideal for",
     "deliverablesLabel": "Deliverables",
     "timelineLabel": "Timeline",
+    "ask": "Ask about this",
+    "askMessage": "Hi Adham, I would like to ask about: {service}. ",
     "processHeading": "How we'll work",
     "faqHeading": "Common questions",
     "ctaHeading": "Let's work together"
@@ -405,6 +408,21 @@
     "cmdBook": "Read a book",
     "cmdShades": "Put on shades",
     "cmdStretch": "Stretch",
-    "cmdHide": "Hide companion"
+    "cmdSurprise": "Surprise me",
+    "cmdHide": "Hide companion",
+    "lines": {
+      "level": "There. Straight now.",
+      "reach": "This one, I think.",
+      "note": "Noted.",
+      "tea": "Tea first, then code.",
+      "idea": "Oh. That could work.",
+      "shake": "Nice to meet you.",
+      "cold": "Cairo is cold today.",
+      "letter": "Letters like this make my day.",
+      "asked": {
+        "thanks": "Got it. Thank you.",
+        "thumb": "Copied. Write to me any time."
+      }
+    }
   }
 }

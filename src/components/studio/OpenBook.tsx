@@ -122,7 +122,9 @@ export default function OpenBook({ volume, from, projects, locale, texts, onClos
                     <ul className="bk-projects">
                       {volume.projects.map((project) => (
                         <li key={project.slug}>
-                          <Link href={`/work/${project.slug}`}>{project.title}</Link>
+                          <Link href={`/work/${project.slug}`}>
+                            <bdi>{project.title}</bdi>
+                          </Link>
                           {project.year ? <span> {project.year}</span> : null}
                         </li>
                       ))}

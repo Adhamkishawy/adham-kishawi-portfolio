@@ -301,21 +301,21 @@ describe('selectHomeExperience (frames station rows)', () => {
     ...overrides,
   })
 
-  it('keeps role, organization, timeframe and the first highlight as the one line', () => {
+  it('keeps role, organization, timeframe and every line of what he does there', () => {
     const [row] = selectHomeExperience([
-      entry('1', { highlights: ['First line', 'Second line'] }),
+      entry('1', { highlights: ['First line', '  ', ' Second line '] }),
     ])
     expect(row).toEqual({
       id: '1',
       title: 'Role 1',
       organization: 'Org 1',
       timeframe: '2026 – Present',
-      line: 'First line',
+      works: ['First line', 'Second line'],
     })
   })
 
-  it('omits the line when the entry has no highlights', () => {
-    expect(selectHomeExperience([entry('1')])[0]).not.toHaveProperty('line')
+  it('has no works when the entry has no highlights', () => {
+    expect(selectHomeExperience([entry('1')])[0].works).toEqual([])
   })
 
   it('caps the rows (default 3) and keeps the incoming sortOrder', () => {
