@@ -807,6 +807,27 @@ export function chooseClearPerchX(
   return null
 }
 
+/**
+ * The nearest place to `wish` on the ground where he stands in front of
+ * nobody's words: his whole figure clear of every obstacle. `null` when the
+ * page is written from side to side.
+ */
+export function chooseClearFloorX(
+  wish: number,
+  groundY: number,
+  obstacles: readonly RectLike[],
+  width: number,
+): number | null {
+  const near = obstacles.filter(({ top, bottom }) => bottom > groundY - 150 && top < groundY - 4)
+  const clear = (x: number) => !near.some(({ left, right }) => right > x - 36 && left < x + 36)
+  const [min, max] = [84, width - 84]
+  const start = Math.max(min, Math.min(max, wish))
+  for (let away = 0; away <= max - min; away += 12) {
+    for (const x of [start - away, start + away]) if (x >= min && x <= max && clear(x)) return x
+  }
+  return null
+}
+
 export function resolveRouteHint(
   pathname: string,
   hints: PublicCompanionTour['routeHints'],
