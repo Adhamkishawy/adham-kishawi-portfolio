@@ -138,6 +138,8 @@ export default function HomeBookcase({ shelves, books, projects, locale, texts }
     spines.current[next]?.focus()
   }
 
+  const isOffered = (index: number) => offered && index === Math.floor(skillCount / 2)
+
   const spineProps = (volume: Volume, index: number) => {
     return {
       ref: (node: HTMLElement | null) => {
@@ -146,7 +148,7 @@ export default function HomeBookcase({ shelves, books, projects, locale, texts }
       className: 'volume',
       'data-kind': volume.kind,
       'data-out': open?.volume === volume ? '' : undefined,
-      'data-offered': offered && index === Math.floor(skillCount / 2) ? '' : undefined,
+      'data-offered': isOffered(index) ? '' : undefined,
       'aria-haspopup': ready ? ('dialog' as const) : undefined,
       // Before hydration every spine can be reached with Tab.
       tabIndex: ready && index !== active ? -1 : 0,
@@ -180,6 +182,11 @@ export default function HomeBookcase({ shelves, books, projects, locale, texts }
                         }}
                       >
                         <bdi className="volume-title">{volume.title}</bdi>
+                        {isOffered(i) ? (
+                          <span aria-hidden="true" className="volume-tag">
+                            {texts.openMe}
+                          </span>
+                        ) : null}
                       </a>
                     </li>
                   )

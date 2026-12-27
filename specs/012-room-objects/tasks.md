@@ -71,3 +71,6 @@
 - [X] T051 About's shelf has its painted covers back and a painted plank; both shelves share `volumeStyle` (bookcase.ts, BookRow.tsx, `scripts/prepare-plank.py`)
 - [X] T052 [US3] The exhibition takes the length of its wall: larger pictures and words, the sheet leads (judge's note, globals.css `.exhibition`)
 - [X] T053 The bookcase ends on a board of its own and the painted one behind it goes out of sight; each Experience card leads with what the work is (judge's notes; StudioScene.tsx, `scripts/prepare-case-base.py`, ExperienceFrames.tsx)
+- [X] T054 [US3] The paintings stand on one ledge under "What I do there", so nobody takes them for three jobs (all three judges; ExperienceFrames.tsx)
+- [X] T055 [US2] A slip of paper, "Open me", on the book that stands out (HomeBookcase.tsx `.volume-tag`)
+- [X] T056 Adham is from Ismailia, not Cairo (his correction, 2026-12-27; messages/en.json, messages/ar.json)

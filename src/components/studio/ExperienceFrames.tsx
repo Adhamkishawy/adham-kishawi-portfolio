@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { Fragment, type CSSProperties } from 'react'
 
 import BidiText from '@/components/portfolio/BidiText'
 import { Link } from '@/i18n/navigation'
@@ -10,6 +10,8 @@ interface ExperienceFramesProps {
   entries: HomeExperienceEntry[]
   heading: string
   fullStoryLabel: string
+  /** Says that the paintings are his work in the newest role, not roles of their own. */
+  worksLabel: string
   story: { ctaLabel: string }
 }
 
@@ -35,11 +37,11 @@ const PAINTINGS = ['control', 'video', 'method']
 /**
  * The frames on the studio wall (specs/012-room-objects US3), hung like a
  * small exhibition: a sheet of paper says who and where, and what he does
- * there hangs beside it, one painting with its card for each line of the
- * newest role in the dashboard's timeline. Earlier roles are sheets under the
+ * there stands beside it on one long ledge, a painting with its card for each
+ * line of the newest role in the dashboard's timeline. Earlier roles are sheets under the
  * first. Server-rendered.
  */
-export default function ExperienceFrames({ entries, heading, fullStoryLabel, story }: ExperienceFramesProps) {
+export default function ExperienceFrames({ entries, heading, fullStoryLabel, worksLabel, story }: ExperienceFramesProps) {
   const works = entries[0]?.works.slice(0, PAINTINGS.length) ?? []
   return (
     <section
@@ -83,19 +85,22 @@ export default function ExperienceFrames({ entries, heading, fullStoryLabel, sto
           </p>
         </div>
         {works.length > 0 ? (
-          <ul className="exhibition-works">
-            {works.map((line, index) => (
-              <li key={line}>
-                <span aria-hidden="true" dir="ltr" className="framed">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- static art, sized by CSS */}
-                  <img src={`/studio/near/work-${PAINTINGS[index]}.webp`} alt="" width={800} height={600} loading="lazy" decoding="async" />
-                </span>
-                <p className="exhibition-card">
-                  <WorkLine line={line} />
-                </p>
-              </li>
-            ))}
-          </ul>
+          <div className="exhibition-there">
+            <h3 id="experience-works">{worksLabel}</h3>
+            <ul className="exhibition-works" aria-labelledby="experience-works" style={{ '--works': works.length } as CSSProperties}>
+              {works.map((line, index) => (
+                <li key={line}>
+                  <span aria-hidden="true" dir="ltr" className="framed">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- static art, sized by CSS */}
+                    <img src={`/studio/near/work-${PAINTINGS[index]}.webp`} alt="" width={800} height={600} loading="lazy" decoding="async" />
+                  </span>
+                  <p className="exhibition-card">
+                    <WorkLine line={line} />
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
         ) : null}
       </div>
     </section>

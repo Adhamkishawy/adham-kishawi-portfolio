@@ -259,6 +259,7 @@ export default async function HomePage({ params }: HomePageProps) {
                   entries={homeExperience}
                   heading={t('experienceHeading')}
                   fullStoryLabel={t('experienceFullStory')}
+                  worksLabel={t('experienceWorks')}
                   story={{ ctaLabel: t('storyCta') }}
                 />
               ) : (

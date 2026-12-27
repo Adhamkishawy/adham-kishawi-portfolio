@@ -1,0 +1,5 @@
+Continue the same task: sheets acts-07, acts-08, acts-11 and acts-12, exactly as in the first brief of this conversation (art/briefs/014-acts-rest-b.txt). None of them is painted yet.
+
+Important: this is a one-shot run. When you end your turn, everything stops: no timer wakes you up. So never end your turn to wait. Stay in the turn: when the image service answers 503 (no capacity), wait with a blocking command (sleep 180) and try again, up to 12 times per sheet. A 503 is not a try. Do not start background timers.
+
+Finish only when all four sheets exist or the service refused for good. End with a list: sheet name, full path of the picture, what you checked.

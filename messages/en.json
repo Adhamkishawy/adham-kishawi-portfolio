@@ -89,12 +89,13 @@
     "exploreProject": "Explore project",
     "storyKicker": "Behind the code",
     "storyHeading": "From blank sketchbook pages to production software",
-    "storyBody": "Every build starts at my Cairo studio desk late at night — sketching architecture, questioning assumptions, and crafting interfaces that read naturally in both English and Arabic.",
+    "storyBody": "Every build starts at my Ismailia studio desk late at night — sketching architecture, questioning assumptions, and crafting interfaces that read naturally in both English and Arabic.",
     "storyCta": "Read my illustrated story",
     "viewAllWork": "All work ({count})",
     "experienceHeading": "Experience",
     "experienceFullStory": "Full resume",
-    "localTimeLabel": "In Cairo it's",
+    "experienceWorks": "What I do there",
+    "localTimeLabel": "In Ismailia it's",
     "servicesHeading": "How I can help",
     "viewAllServices": "View all services",
     "startProject": "Start your project",
@@ -107,6 +108,7 @@
       "lead": "Every skill has its book, next to the ones I really read. Pick any and it opens in front of you.",
       "skillsLabel": "Skills",
       "booksLabel": "Books I read",
+      "openMe": "Open me",
       "usedIn": "I used it in",
       "allWork": "All the work done with it",
       "noWork": "No published project here uses it yet.",
@@ -366,7 +368,7 @@
   },
   "season": {
     "ambientPauseLabel": "Ambient motion",
-    "heroEyebrow": "Studio — Cairo, Egypt",
+    "heroEyebrow": "Studio — Ismailia, Egypt",
     "heroResumeCta": "View resume",
     "names": {
       "default": "Studio",
@@ -375,12 +377,12 @@
       "summer": "Summer",
       "autumn": "Autumn"
     },
-    "inCairo": {
-      "default": "Based in Cairo",
-      "winter": "Winter in Cairo",
-      "spring": "Spring in Cairo",
-      "summer": "Summer in Cairo",
-      "autumn": "Autumn in Cairo"
+    "inTown": {
+      "default": "Based in Ismailia",
+      "winter": "Winter in Ismailia",
+      "spring": "Spring in Ismailia",
+      "summer": "Summer in Ismailia",
+      "autumn": "Autumn in Ismailia"
     }
   },
   "meta": {
@@ -417,7 +419,7 @@
       "tea": "Tea first, then code.",
       "idea": "Oh. That could work.",
       "shake": "Nice to meet you.",
-      "cold": "Cairo is cold today.",
+      "cold": "Ismailia is cold today.",
       "letter": "Letters like this make my day.",
       "asked": {
         "thanks": "Got it. Thank you.",

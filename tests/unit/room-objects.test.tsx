@@ -168,6 +168,7 @@ describe('ExperienceFrames', () => {
       <ExperienceFrames
         heading="Experience"
         fullStoryLabel="Full story"
+        worksLabel="What I do there"
         story={{ ctaLabel: 'My drawn story' }}
         entries={[
           { id: '1', title: 'Developer', organization: 'Acme', timeframe: '2025', works },
@@ -184,6 +185,7 @@ describe('ExperienceFrames', () => {
     expect(roles[1].textContent).toContain('Learned it')
     const works = [...host.querySelectorAll('.exhibition-works > li')]
     expect(works.map((li) => li.textContent)).toEqual(['Built it', 'Shipped it (NestJS\u00a0and\u00a0SQL)'])
+    expect(host.querySelector('.exhibition-works')!.getAttribute('aria-labelledby')).toBe(host.querySelector('.exhibition-there > h3')!.id)
     expect(new Set(works.map((li) => li.querySelector('img')!.getAttribute('src'))).size).toBe(2)
     for (const img of host.querySelectorAll('img')) expect(img.getAttribute('alt')).toBe('')
     expect(host.querySelector('a[href="/resume"]')!.textContent).toBe('Full story')

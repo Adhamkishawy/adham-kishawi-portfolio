@@ -1,12 +1,12 @@
 /**
  * Small, pure locale formatters shared by server components and client
- * islands: counts and Adham's local time in Cairo. The site writes one kind of
+ * islands: counts and Adham's local time. The site writes one kind of
  * digit in both languages (3, 2:14 م): the content is full of years, prices and
  * product names in Latin digits, and two kinds on one page read as a mistake.
  */
 export type SiteLocale = 'en' | 'ar'
 
-/** Adham works from Cairo. */
+/** Adham works from Ismailia; the whole of Egypt keeps Cairo time. */
 export const CAIRO_TIME_ZONE = 'Africa/Cairo'
 
 /** The BCP 47 tag the Intl APIs get for a site locale. */
@@ -28,7 +28,7 @@ export function formatLocaleCount(count: number, locale: SiteLocale): string {
 const visibleTime: Partial<Record<SiteLocale, Intl.DateTimeFormat>> = {}
 let machineTime: Intl.DateTimeFormat | undefined
 
-/** The visible time in Cairo: "2:14 AM" (en) / "2:14 ص" (ar). */
+/** The visible time in Egypt: "2:14 AM" (en) / "2:14 ص" (ar). */
 export function formatCairoTime(date: Date, locale: SiteLocale): string {
   visibleTime[locale] ??= new Intl.DateTimeFormat(intlLocaleTag(locale), {
     hour: 'numeric',
