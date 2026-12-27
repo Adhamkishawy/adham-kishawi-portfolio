@@ -1,8 +1,11 @@
+import { existsSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
 
 import en from '../../messages/en.json'
 import ar from '../../messages/ar.json'
 import { DEMOS, bookVolumes, shelfProjects, skillDemo, skillShelves, volumeLook } from '@/lib/bookcase'
+import { SPINE_COLORS } from '@/lib/bookshelf'
 import type { PublicBook } from '@/lib/content/content-mappers'
 import type { PublicProjectCard } from '@/lib/content/projects-mapper'
 
@@ -56,5 +59,9 @@ it('spines are the same size on every render and fit the row', () => {
   const [volume] = bookVolumes([{ ...book('9', 'X'), title: 'A very long title that would not fit anywhere' }])
   expect(volumeLook(volume)).toEqual(volumeLook(volume))
   expect(volumeLook(volume).height).toBeLessThanOrEqual(14)
+  // Every cloth has its painted cover, for both kinds of book.
+  for (const spineColor of SPINE_COLORS)
+    for (const v of [{ ...volume, spineColor }, { ...skillShelves([group('a', ['x'])], [])[0].volumes[0], spineColor }])
+      expect(existsSync(`public${volumeLook(v).spine}`)).toBe(true)
   expect(shelfProjects([project('a', [])])).toEqual([{ slug: 'a', title: 'A', year: '2026' }])
 })

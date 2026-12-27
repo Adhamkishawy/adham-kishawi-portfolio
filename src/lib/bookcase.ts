@@ -126,16 +126,18 @@ export function bookVolumes(books: readonly PublicBook[]): BookVolume[] {
   }))
 }
 
-export type VolumeLook = { height: number; width: number; cloth: string; ink: string; titleSize: number }
+export type VolumeLook = { height: number; width: number; cloth: string; ink: string; spine: string; titleSize: number }
 
 /** Size (rem) and colours of a spine: stable between server, browser and visits. */
 export function volumeLook(volume: Volume): VolumeLook {
   const { cloth, ink } = SPINE_PALETTE[volume.spineColor]
+  // The painted cover (scripts/prepare-library.py): without it a book is a title on thin air.
+  const spine = `/studio/near/spine-${volume.kind === 'skill' ? 'a' : 'b'}-${volume.spineColor}.webp`
   const length = volume.title.length
   if (volume.kind === 'skill') {
     // Skill books are the big ones: wide enough for a title set large.
     const jitter = (hashSeed(volume.id) % 100) / 99
-    return { height: 12.2 + jitter * 1.6, width: 4.4, cloth, ink, titleSize: length > 14 ? 1.1 : 1.5 }
+    return { height: 12.2 + jitter * 1.6, width: 4.4, cloth, ink, spine, titleSize: length > 14 ? 1.1 : 1.5 }
   }
   const size = spineSize(volume.id, length)
   return {
@@ -143,6 +145,20 @@ export function volumeLook(volume: Volume): VolumeLook {
     width: Math.max(2.3, size.width * 0.74),
     cloth,
     ink,
+    spine,
     titleSize: length > 22 ? 0.8 : length > 14 ? 0.9 : 1,
+  }
+}
+
+/** The same look as CSS variables. Every shelf uses this, so none can miss a part of it. */
+export function volumeStyle(volume: Volume): Record<`--${string}`, string> {
+  const look = volumeLook(volume)
+  return {
+    '--vol-h': `${look.height.toFixed(2)}rem`,
+    '--vol-w': `${look.width.toFixed(2)}rem`,
+    '--vol-title': `${look.titleSize}rem`,
+    '--cloth': look.cloth,
+    '--spine-ink': look.ink,
+    '--spine': `url(${look.spine})`,
   }
 }

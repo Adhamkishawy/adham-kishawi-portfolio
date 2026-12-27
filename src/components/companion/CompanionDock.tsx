@@ -45,6 +45,7 @@ import {
   MASCOT_GRAVITY,
   MASCOT_POSES,
   MASCOT_WALK_CYCLE,
+  chooseClearFloorX,
   chooseClearPerchX,
   companionDockMachine,
   isBigFigureInView,
@@ -817,7 +818,12 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   // action plays in living warp mode. Runs on activity changes only — zero
   // work inside the rAF loop, and a no-op until sequences gain frame URLs.
   useEffect(() => {
+    const back = awayRef.current && !away
     awayRef.current = away
+    // The page moved on without him: he comes back in where nobody is reading.
+    const b = bodyRef.current
+    if (back && b.grounded && !b.perchId)
+      b.x = chooseClearFloorX(b.x, b.y, scanPerchObstacles(), viewportWidth()) ?? b.x
   }, [away])
 
   /* ---------------------------------------------- the painted acts he can do */
@@ -1801,6 +1807,21 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       actor.send({ type: 'START_JUMP', facing: b.vx < 0 ? 'left' : 'right' })
     }
 
+    const walkTo = (x: number) => {
+      const { x: from } = bodyRef.current
+      if (Math.abs(x - from) < 20) return false
+      walkTargetRef.current = { x, perchTarget: null }
+      actor.send({ type: 'START_WALK', facing: x < from ? 'left' : 'right' })
+      return true
+    }
+    /** Standing in front of words on the ground: where he would not, if there is such a place. */
+    const aside = () => {
+      if (footing !== 'ground') return null
+      const { x, y } = bodyRef.current
+      const clear = chooseClearFloorX(x, y, scanPerchObstacles(), viewportWidth())
+      return clear !== null && Math.abs(clear - x) >= 20 ? clear : null
+    }
+
     /** Carries out one move; false when nothing here allows it. */
     const make = (move: Move): boolean => {
       const b = bodyRef.current
@@ -1820,10 +1841,9 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         case 'walk': {
           const stride = 150 + Math.random() * 260
           const right = b.x < viewportWidth() * (0.35 + Math.random() * 0.3)
-          const x = Math.max(96, Math.min(viewportWidth() - 96, b.x + (right ? stride : -stride)))
-          walkTargetRef.current = { x, perchTarget: null }
-          actor.send({ type: 'START_WALK', facing: x < b.x ? 'left' : 'right' })
-          return true
+          const wish = Math.max(96, Math.min(viewportWidth() - 96, b.x + (right ? stride : -stride)))
+          const x = chooseClearFloorX(wish, b.y, scanPerchObstacles(), viewportWidth()) ?? wish
+          return walkTo(x)
         }
         case 'climb': {
           const perches = scanVisiblePerches()
@@ -1863,6 +1883,8 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         timer = window.setTimeout(step, 1_200)
         return
       }
+      const clear = aside()
+      if (clear !== null && walkTo(clear)) return
       const move = nextMove(footing, stayRef.current.done, movesRef.current)
       stayRef.current.done += 1
       movesRef.current = [...movesRef.current, move].slice(-3)
@@ -1871,7 +1893,9 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     }
     const pause =
       stance === 'stand'
-        ? 1_400 + Math.random() * 1_900
+        ? aside() !== null
+          ? 500
+          : 1_400 + Math.random() * 1_900
         : stance === 'floor'
           ? 6_800 + Math.random() * 3_200
           : 5_600 + Math.random() * 3_000

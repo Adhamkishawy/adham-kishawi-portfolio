@@ -60,8 +60,8 @@ test.describe('Feature 007 v2 — Living painted companion & branching tour', ()
 
     await page.goto(`/${locale}`, { waitUntil: 'load' })
     // Decisions §3: never on screen with the big painted figure of the studio hero.
-    // Home shows the big figure through the whole studio day, so he stays away
-    // there — while the corner show/hide button stays usable.
+    // Home opens on the big figure, so he stays away here — while the corner
+    // show/hide button stays usable.
     const dockEl = page.locator('[data-companion-dock]')
     await expect(dockEl).toHaveAttribute('data-companion-away', 'true', { timeout: 25_000 })
     await expect(page.locator('[data-companion-trigger]')).toBeHidden()
@@ -254,6 +254,23 @@ test.describe('Feature 007 v2 — Living painted companion & branching tour', ()
     expect(['thrown', 'fallOnFloor', 'getUpPush', 'dustOff', 'angry']).toContain(act)
 
     expect(failedWebps).toEqual([])
+  })
+
+  test('he keeps the visitor company on Home once the big figure has left the picture', async ({ page }) => {
+    test.skip(isStillProject(test.info().project.name), 'Living mode only')
+    await page.goto(`/${localeOf(test.info().project.name)}`, { waitUntil: 'load' })
+    const dock = page.locator('[data-companion-dock]')
+    await expect(dock).toHaveAttribute('data-companion-away', 'true', { timeout: 25_000 })
+    await expect(page.locator('html')).toHaveAttribute('data-studio-figure', 'on', { timeout: 25_000 })
+    // Reading the bookcase fills the screen: nobody pressed anything, and there he is.
+    await expect(async () => {
+      await page.evaluate(() => {
+        const { top } = document.getElementById('skills')!.getBoundingClientRect()
+        window.scrollTo({ top: top + window.scrollY - 110, behavior: 'instant' })
+      })
+      await expect(dock).toHaveAttribute('data-companion-away', 'false', { timeout: 2_500 })
+    }).toPass({ timeout: 25_000 })
+    await expect(page.locator('[data-companion-trigger]')).toBeVisible()
   })
 
   test('snow (ambient) switch only pauses decoration and never moves the companion', async ({

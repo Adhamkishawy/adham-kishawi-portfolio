@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic'
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react'
 
-import { volumeLook, type BookVolume, type Shelf, type ShelfProject, type Volume } from '@/lib/bookcase'
+import { volumeStyle, type BookVolume, type Shelf, type ShelfProject, type Volume } from '@/lib/bookcase'
 import { buildWorkHref } from '@/lib/work-filters'
 
 import type { BookcaseTexts } from './bookcase-texts'
@@ -139,7 +139,6 @@ export default function HomeBookcase({ shelves, books, projects, locale, texts }
   }
 
   const spineProps = (volume: Volume, index: number) => {
-    const look = volumeLook(volume)
     return {
       ref: (node: HTMLElement | null) => {
         spines.current[index] = node
@@ -151,14 +150,7 @@ export default function HomeBookcase({ shelves, books, projects, locale, texts }
       'aria-haspopup': ready ? ('dialog' as const) : undefined,
       // Before hydration every spine can be reached with Tab.
       tabIndex: ready && index !== active ? -1 : 0,
-      style: {
-        '--vol-h': `${look.height.toFixed(2)}rem`,
-        '--vol-w': `${look.width.toFixed(2)}rem`,
-        '--vol-title': `${look.titleSize}rem`,
-        '--cloth': look.cloth,
-        '--spine-ink': look.ink,
-        '--spine': `url(/studio/near/spine-${volume.kind === 'skill' ? 'a' : 'b'}-${volume.spineColor}.webp)`,
-      } as CSSProperties,
+      style: volumeStyle(volume) as CSSProperties,
       onKeyDown: (event: KeyboardEvent) => onKeyDown(event, index),
       onFocus: () => setActive(index),
     }

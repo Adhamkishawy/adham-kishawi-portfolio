@@ -8,6 +8,7 @@ import {
   MASCOT_GRAVITY,
   MASCOT_POSES,
   MASCOT_WALK_CYCLE,
+  chooseClearFloorX,
   chooseClearPerchX,
   companionDockMachine,
   isBigFigureInView,
@@ -470,6 +471,18 @@ describe('headroom-aware autonomous perching (batch 18)', () => {
     expect(clearX).toBeGreaterThanOrEqual(308)
     const headRect = { left: clearX - 44, right: clearX + 44, top: 225 - 116, bottom: 225 - 4 }
     expect(rectsOverlap(headRect, h1, 4)).toBe(false)
+  })
+
+  it('stands beside the words on the ground, as near as he can', () => {
+    const line = { left: 300, right: 900, top: 640, bottom: 670 }
+    const high = { left: 0, right: 1400, top: 100, bottom: 200 }
+    expect(chooseClearFloorX(1000, 720, [line, high], 1400)).toBe(1000)
+    const x = chooseClearFloorX(800, 720, [line, high], 1400)!
+    expect(x - 36).toBeGreaterThanOrEqual(900)
+    expect(x).toBeLessThan(950)
+    expect(chooseClearFloorX(350, 720, [line], 1400)!).toBeLessThanOrEqual(264)
+    expect(chooseClearFloorX(5, 720, [], 1400)).toBe(84)
+    expect(chooseClearFloorX(700, 720, [{ ...line, left: 0, right: 1400 }], 1400)).toBeNull()
   })
 
   it('returns null from selectBestPerch when every perch has obstructed headroom', () => {

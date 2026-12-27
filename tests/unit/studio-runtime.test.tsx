@@ -287,7 +287,8 @@ describe('startStage', () => {
     expect(Number(painted.style.opacity)).toBe(0)
     expect(depth()).toBeGreaterThan(far)
     expect(document.querySelectorAll('[data-scene-room] [data-shown="1"]')).toHaveLength(0)
-    expect(root.dataset.studioFigure).toBe('on')
+    // The small companion may come while the visitor reads.
+    expect(root.dataset.studioFigure).toBe('off')
 
     // The page scrolls on: the camera pans with it, still without a transform.
     const at = $('[data-scene-room]').style.transform

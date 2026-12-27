@@ -469,9 +469,9 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
     let strongest = 0
     for (const [id, layer] of figures) {
       const weight = figureWeights[id] ?? 0
-      strongest = Math.max(strongest, weight)
-      // Close to an object he has stepped out of the picture.
+      // Close to an object he has stepped out of the picture, and the small one may come.
       const shown = near > 0.5 ? 0 : weight
+      strongest = Math.max(strongest, shown)
       showFigure(layer, shown)
       for (const cast of casts.get(id) ?? []) {
         showFigure(cast.node, shown)

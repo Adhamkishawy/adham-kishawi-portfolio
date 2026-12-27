@@ -2503,27 +2503,17 @@
 
   /* His books on one long plank, as far as they reach. */
   .book-row {
-    --line: #2a1a10;
     --k: 0.86;
-    --plank: 1.1rem;
     --tall: 13.6rem;
+    --plank: calc(var(--tall) / 12.4);
     display: flex;
     flex-wrap: wrap;
     column-gap: 2px;
     margin: 2rem 0 0;
     padding: 0 0.75rem;
     list-style: none;
-    background: repeating-linear-gradient(
-      to bottom,
-      transparent 0,
-      transparent calc(var(--tall) - var(--plank)),
-      var(--line) calc(var(--tall) - var(--plank)),
-      var(--line) calc(var(--tall) - var(--plank) + 2px),
-      #d9aa72 calc(var(--tall) - var(--plank) + 2px),
-      #c9975f calc(var(--tall) - 2px),
-      var(--line) calc(var(--tall) - 2px),
-      var(--line) var(--tall)
-    );
+    /* The painted board, once per row (scripts/prepare-plank.py). */
+    background: url('/studio/near/plank.webp') 0 0 / 100% var(--tall) repeat-y;
   }
 
   .book-row > li {
@@ -4889,6 +4879,11 @@
     padding-block: 0;
   }
 
+  /* The exhibition takes the length of its wall. */
+  html:root [data-studio-film] .station-section.room-object[data-station='frames'] {
+    max-inline-size: 85rem;
+  }
+
   html:root [data-studio-film] .station-section.room-object::before {
     content: none;
   }
@@ -5812,7 +5807,19 @@
   .exhibition-who,
   .exhibition-card {
     --ink: #221a14;
+    position: relative;
+    isolation: isolate;
     color: var(--ink);
+  }
+
+  /* The paper and its shadow are a layer of their own: words inside a filtered,
+     tilted layer were dropped by the graphics card and the sheet came out empty. */
+  .exhibition-who::before,
+  .exhibition-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
   }
 
   /* Who and where, on a sheet of his paper. */
@@ -5821,9 +5828,12 @@
     flex-direction: column;
     gap: 1.1rem;
     padding: clamp(1.8rem, 3vw, 2.6rem) clamp(1.5rem, 2.6vw, 2.2rem);
+    rotate: -0.6deg;
+  }
+
+  .exhibition-who::before {
     background: url('/studio/near/letter.webp') 0 0 / 100% 100% no-repeat;
     filter: drop-shadow(0 0.9rem 0.8rem rgb(42 26 16 / 0.34));
-    rotate: -0.6deg;
   }
 
   .exhibition-who ol,
@@ -5899,14 +5909,17 @@
 
   .exhibition-card {
     padding: 0.8rem 1rem 0.9rem;
-    background: url('/studio/near/note-torn.webp') 0 0 / 100% 100% no-repeat;
-    filter: drop-shadow(0 0.5rem 0.45rem rgb(42 26 16 / 0.3));
     font-size: 0.95rem;
     line-height: 1.55;
     text-wrap: pretty;
   }
 
-  [data-appearance='night'] :is(.framed, .exhibition-who, .exhibition-card) {
+  .exhibition-card::before {
+    background: url('/studio/near/note-torn.webp') 0 0 / 100% 100% no-repeat;
+    filter: drop-shadow(0 0.5rem 0.45rem rgb(42 26 16 / 0.3));
+  }
+
+  [data-appearance='night'] :is(.framed, .exhibition-who::before, .exhibition-card::before) {
     filter: brightness(0.86);
   }
 
@@ -5934,7 +5947,16 @@
     }
 
     .exhibition[data-works] {
-      grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr);
+      grid-template-columns: minmax(0, clamp(17.5rem, 23.5vw, 21.5rem)) minmax(0, 1fr);
+    }
+
+    /* Who and where leads; the pictures follow. */
+    .exhibition-who {
+      font-size: clamp(1rem, 0.55rem + 0.72vw, 1.2rem);
+    }
+
+    .exhibition-role h3 {
+      font-size: clamp(1.9rem, 3.35vw, 3.1rem);
     }
 
     /* Hung by hand: the middle one a little lower, each card under its picture. */
@@ -5948,7 +5970,8 @@
 
     .exhibition-card {
       justify-self: center;
-      inline-size: 94%;
+      inline-size: 97%;
+      font-size: clamp(0.95rem, 0.55rem + 0.6vw, 1.1rem);
     }
   }
 
