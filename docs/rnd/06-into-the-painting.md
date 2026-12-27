@@ -34,5 +34,6 @@ project pictures himself, so this needs a free storage answer before the project
 Adham: the button must show and hide the small companion at any moment, with the big figure on screen or without it.
 
 - Never pressed: he still steps away for the big figure and for the page's words, as before.
+- 2026-12-27: "steps away for the big figure" means while that figure is in the picture. Close to the computer, the bookcase, the board and the frames on Home the big one is out of it, so the small one comes, stands beside them and sits on them.
 - Pressed while he is not there: he comes and stays everywhere, on every page, until the next press.
 - Pressed while he is there: he goes and stays away.

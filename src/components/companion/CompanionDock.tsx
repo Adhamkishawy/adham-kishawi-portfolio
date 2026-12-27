@@ -818,7 +818,12 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   // action plays in living warp mode. Runs on activity changes only — zero
   // work inside the rAF loop, and a no-op until sequences gain frame URLs.
   useEffect(() => {
+    const back = awayRef.current && !away
     awayRef.current = away
+    // The page moved on without him: he comes back in where nobody is reading.
+    const b = bodyRef.current
+    if (back && b.grounded && !b.perchId)
+      b.x = chooseClearFloorX(b.x, b.y, scanPerchObstacles(), viewportWidth()) ?? b.x
   }, [away])
 
   /* ---------------------------------------------- the painted acts he can do */
