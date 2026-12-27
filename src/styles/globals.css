@@ -5368,6 +5368,29 @@
     color: #1b1a22;
   }
 
+  .glass-tools {
+    display: none;
+  }
+
+  /* Only where the screen has the height for it. */
+  @media (min-width: 1024px) and (min-height: 840px) {
+    html[data-js] .glass-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 0.9rem;
+      margin: auto 0 0;
+      padding: 0;
+      list-style: none;
+      color: #1b1a22;
+      font-size: 0.9375rem;
+      font-weight: 500;
+    }
+
+    html[data-js] .glass-tools + .glass-foot {
+      margin-block-start: 0.6rem;
+    }
+  }
+
   .glass-foot {
     display: flex;
     flex-wrap: wrap;

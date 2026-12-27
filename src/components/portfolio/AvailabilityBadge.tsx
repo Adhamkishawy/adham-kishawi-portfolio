@@ -23,9 +23,9 @@ export default async function AvailabilityBadge({
   return (
     <p
       role="status"
-      className="inline-flex flex-wrap items-center gap-2 rounded-md border border-muted/40 bg-surface px-3 py-2 text-sm text-ink wrap-anywhere"
+      className="inline-flex flex-wrap items-center gap-2 text-base text-ink wrap-anywhere"
     >
-      <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent" />
+      <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-accent" />
       <span className="font-medium">{t(availability.status)}</span>
       {availability.note ? (
         <span className="text-muted">— {availability.note}</span>

@@ -185,6 +185,7 @@ export default async function HomePage({ params }: HomePageProps) {
                       category: projectCategories[project.category] ?? project.category,
                       year: project.year,
                       metric: project.primaryMetric,
+                      tools: project.skills.slice(0, 4).map((skill) => skill.name),
                       cover: project.coverImage,
                     }))}
                   />
