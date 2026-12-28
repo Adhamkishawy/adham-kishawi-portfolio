@@ -433,7 +433,7 @@ Together: T073, T074, T075, T076, T077. Then T078 → T079 → T080 (approval) �
 
 ## Faster answers from the Worker (2026-12-28, `017-server-response`)
 
-- [ ] T086 Ask for the page once: keep Payload's colour-scheme hint (`Critical-CH`) on `/admin` only, in `src/lib/dashboard-headers.ts` and `next.config.ts`
-- [ ] T087 Prerender `/work`, `/contact` and `/faq`; `src/proxy.ts` sends their query strings to the twins under `src/app/(frontend)/[locale]/with-query/`
-- [ ] T088 Leave the dashboard's code out of the deployed Worker (`scripts/drop-dashboard.mjs`) and stop a deploy with a page that is not ready-made (`scripts/check-prerendered.mjs`)
-- [ ] T089 Check filters, prepared messages and cached pages on the production build (`scripts/local-checks/server-response.cjs`, run by `lighthouse.yml`)
+- [X] T086 Ask for the page once: keep Payload's colour-scheme hint (`Critical-CH`) on `/admin` only, in `src/lib/dashboard-headers.ts` and `next.config.ts` [1518246]
+- [X] T087 Prerender `/work`, `/contact` and `/faq`; `src/proxy.ts` sends their query strings to the twins under `src/app/(frontend)/[locale]/with-query/` [1518246, 74f2859]
+- [X] T088 Leave the dashboard's code out of the deployed Worker (`scripts/drop-dashboard.mjs`) and stop a deploy with a page that is not ready-made (`scripts/check-prerendered.mjs`); bundle uploaded minified (`wrangler.jsonc`): 23.8 MB to 11.5 MB [1518246, a68eda3]
+- [X] T089 Check filters, prepared messages and cached pages on the production build (`scripts/local-checks/server-response.cjs`, run by `lighthouse.yml`) [b6b571e]
