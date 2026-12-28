@@ -46,11 +46,12 @@ async function main() {
   await openWork()
   const all = await items.count()
   const hrefs = await filters.evaluateAll((links) => links.map((a) => a.getAttribute('href')))
+  let shared = 0
   for (const href of hrefs) {
     // What the server says, without JavaScript's help.
     await plain.goto(origin + href, { waitUntil: 'domcontentloaded' })
     const want = await plain.locator('.work-prints > li').count()
-    check(want > 0 && want < all, `${href}: the server lists ${want} of ${all}`)
+    shared += want
     for (const ready of [false, true]) {
       await openWork()
       const link = page.locator(`nav a.filter-link[href="${href}"]`)
@@ -75,6 +76,9 @@ async function main() {
       check(await listed(all), `${how}: "all" brings back ${all}`)
     }
   }
+
+  // Every project has one category; a category may be empty.
+  check(all > 0 && shared === all, `the filters share out all ${all} projects (${shared})`)
 
   // Contact first, so its ready-made copy is already in the browser's own cache.
   await page.goto(`${origin}/en/contact`, { waitUntil: 'load' })
