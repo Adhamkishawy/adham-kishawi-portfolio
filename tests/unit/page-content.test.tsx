@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render } from '@testing-library/react'
+import { Children, isValidElement } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import * as about from '@/app/(frontend)/[locale]/about/page'
@@ -111,11 +112,16 @@ type PageModule = {
 }
 const props = (locale: string, search: Record<string, unknown> = {}, slug = 'alpha') =>
   ({ params: Promise.resolve({ locale, slug }), searchParams: Promise.resolve(search) }) as never
-/** Pages that share a view return it as an async server component: run that one too. */
+/**
+ * Pages that share a view return it as an async server component, the ready-made
+ * ones after QueryHandoff (tests/unit/query-handoff.test.tsx): run that view too.
+ */
 const resolvePage = async (node: Promise<React.ReactNode>): Promise<React.ReactNode> => {
-  const element = (await node) as React.ReactElement
-  const view = element?.type as unknown
-  return typeof view === 'function' && view.constructor.name === 'AsyncFunction' ? view(element.props) : element
+  const element = (await node) as React.ReactElement<{ children?: React.ReactNode }>
+  const view = [element, ...Children.toArray(element?.props.children)]
+    .filter((child) => isValidElement(child))
+    .find(({ type }) => typeof type === 'function' && type.constructor.name === 'AsyncFunction')
+  return view ? (view.type as (props: unknown) => Promise<React.ReactNode>)(view.props) : element
 }
 const show = async (page: unknown, locale = 'en', search = {}) =>
   render(await resolvePage((page as PageModule).default(props(locale, search)))).container

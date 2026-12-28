@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import QueryHandoff from '@/components/QueryHandoff'
 import WorkView, { workMetadata } from '@/components/pages/WorkView'
 
 type WorkPageProps = { params: Promise<{ locale: string }> }
@@ -11,5 +12,10 @@ export async function generateMetadata({ params }: WorkPageProps): Promise<Metad
 }
 
 export default async function WorkPage({ params }: WorkPageProps) {
-  return <WorkView locale={(await params).locale} filters={{}} />
+  return (
+    <>
+      <QueryHandoff page="/work" />
+      <WorkView locale={(await params).locale} filters={{}} />
+    </>
+  )
 }

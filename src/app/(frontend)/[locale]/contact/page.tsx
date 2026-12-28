@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import QueryHandoff from '@/components/QueryHandoff'
 import ContactView, { contactMetadata } from '@/components/pages/ContactView'
 
 type ContactPageProps = { params: Promise<{ locale: string }> }
@@ -10,5 +11,10 @@ export async function generateMetadata({ params }: ContactPageProps): Promise<Me
 }
 
 export default async function ContactPage({ params }: ContactPageProps) {
-  return <ContactView locale={(await params).locale} prefill={{}} />
+  return (
+    <>
+      <QueryHandoff page="/contact" />
+      <ContactView locale={(await params).locale} prefill={{}} />
+    </>
+  )
 }

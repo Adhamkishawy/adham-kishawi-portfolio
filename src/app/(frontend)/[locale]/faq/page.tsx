@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import QueryHandoff from '@/components/QueryHandoff'
 import FaqView, { faqMetadata } from '@/components/pages/FaqView'
 
 type FaqPageProps = { params: Promise<{ locale: string }> }
@@ -10,5 +11,10 @@ export async function generateMetadata({ params }: FaqPageProps): Promise<Metada
 }
 
 export default async function FaqPage({ params }: FaqPageProps) {
-  return <FaqView locale={(await params).locale} initialQuery="" />
+  return (
+    <>
+      <QueryHandoff page="/faq" />
+      <FaqView locale={(await params).locale} initialQuery="" />
+    </>
+  )
 }

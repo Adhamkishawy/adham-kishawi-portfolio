@@ -34,41 +34,67 @@ async function main() {
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
 
-  await page.goto(`${origin}/en/work`, { waitUntil: 'networkidle' })
-  const all = await page.locator('.work-prints > li').count()
-  const filter = page.locator('nav a.filter-link[href*="category="]')
-  for (let i = 0; i < (await filter.count()); i += 1) {
-    const link = page.locator('nav a.filter-link[href*="category="]').nth(i)
-    const label = (await link.textContent()).trim()
-    await link.click()
-    await page.waitForURL(/category=/)
-    await page.locator('a.filter-link[aria-current="true"]', { hasText: label }).waitFor({ timeout: 10_000 }).then(
-      () => check(true, `filter "${label}" is marked after a click`),
-      () => check(false, `filter "${label}" is marked after a click`),
-    )
-    const shown = await page.locator('.work-prints > li').count()
-    const url = page.url()
-    await page.reload({ waitUntil: 'networkidle' })
-    check((await page.locator('.work-prints > li').count()) === shown, `filter "${label}" lists the same ${shown} as the server (${new URL(url).search})`)
-    await page.locator('nav a.filter-link').first().click()
-    await page.waitForURL((u) => !u.searchParams.has('category'))
-    await page.waitForFunction((n) => document.querySelectorAll('.work-prints > li').length === n, all, { timeout: 10_000 }).then(
-      () => check(true, 'all projects return'),
-      () => check(false, 'all projects return'),
-    )
+  const items = page.locator('.work-prints > li')
+  const filters = page.locator('nav a.filter-link[href*="category="]')
+  const listed = (n) =>
+    page.waitForFunction((k) => document.querySelectorAll('.work-prints > li').length === k, n, { timeout: 10_000 }).then(() => true, () => false)
+  const openWork = async () => {
+    await page.goto(`${origin}/en/work`, { waitUntil: 'load' })
+    await page.waitForTimeout(1500)
+  }
+  await openWork()
+  const all = await items.count()
+  const hrefs = await filters.evaluateAll((links) => links.map((a) => a.getAttribute('href')))
+  for (const href of hrefs) {
+    // What the server says, without JavaScript's help.
+    const html = await (await fetch(origin + href)).text()
+    const want = (html.match(/class="work-prints"[\s\S]*?<\/ul>/)?.[0].match(/<li/g) ?? []).length
+    for (const ready of [false, true]) {
+      await openWork()
+      const link = page.locator(`nav a.filter-link[href="${href}"]`)
+      if (ready) {
+        // In view long enough for Next to fetch it before the click.
+        await link.scrollIntoViewIfNeeded()
+        await page.waitForTimeout(1500)
+      }
+      const label = (await link.textContent()).trim()
+      await link.click()
+      const how = `${href} ${ready ? 'prefetched' : 'clicked at once'}`
+      const marked = await page
+        .waitForFunction(
+          (text) => [...document.querySelectorAll('a.filter-link[aria-current="true"]')].some((a) => a.textContent.trim() === text),
+          label,
+          { timeout: 10_000 },
+        )
+        .then(() => true, () => false)
+      check(marked, `${how}: marked`)
+      check(await listed(want), `${how}: lists ${want} of ${all}`)
+      await page.locator('nav a.filter-link').first().click()
+      check(await listed(all), `${how}: "all" brings back ${all}`)
+    }
   }
 
   // Contact first, so its ready-made copy is already in the browser's own cache.
-  await page.goto(`${origin}/en/contact`, { waitUntil: 'networkidle' })
-  check((await page.locator('textarea[name="message"]').inputValue()) === '', 'contact opens with an empty message')
-  await page.goto(`${origin}/en/services`, { waitUntil: 'networkidle' })
-  await page.locator('a[href*="/contact?"]').first().click()
-  await page.waitForURL(/\/contact\?/)
-  const wanted = params(page).get('message')
+  await page.goto(`${origin}/en/contact`, { waitUntil: 'load' })
   const area = page.locator('textarea[name="message"]')
-  await area.waitFor()
-  check(wanted && (await area.inputValue()) === wanted, 'a service opens contact with its message written')
-  await page.goto(`${origin}/ar/faq?q=${encodeURIComponent('zzzz')}`, { waitUntil: 'networkidle' })
+  check((await area.inputValue()) === '', 'contact opens with an empty message')
+  for (const ready of [false, true]) {
+    await page.goto(`${origin}/en/services`, { waitUntil: 'load' })
+    await page.waitForTimeout(1500)
+    const link = page.locator('a[href*="/contact?"]').first()
+    if (ready) {
+      await link.scrollIntoViewIfNeeded()
+      await page.waitForTimeout(1500)
+    }
+    await link.click()
+    await page.waitForURL(/\/contact\?/)
+    const wanted = params(page).get('message')
+    const filled = await page
+      .waitForFunction((text) => document.querySelector('textarea[name="message"]')?.value === text, wanted, { timeout: 10_000 })
+      .then(() => true, () => false)
+    check(Boolean(wanted) && filled, `a service opens contact with its message written${ready ? ' (prefetched)' : ''}`)
+  }
+  await page.goto(`${origin}/ar/faq?q=${encodeURIComponent('zzzz')}`, { waitUntil: 'load' })
   check((await page.locator('input[name="q"]').inputValue()) === 'zzzz', 'a question reaches the FAQ search')
   check(errors.length === 0, `no page errors ${errors.slice(0, 3).join(' | ')}`)
   await browser.close()
