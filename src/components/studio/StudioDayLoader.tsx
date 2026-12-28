@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 
+import { whenLaidOut } from '@/lib/lay-out-late'
 import { motionEnvironment } from '@/lib/motion-gating'
 import { CINEMATIC_QUERY, type StationId } from '@/lib/studio-day'
 
@@ -92,24 +93,15 @@ export default function StudioDayLoader({ route }: StudioDayLoaderProps) {
     }
 
     // Decoration never fetches while the document is loading (same rule as
-    // AmbientSeasonLoader): wait for `load`, then for idle.
-    let idle: number | undefined
-    let usedIdleCallback = false
-    const schedule = () => {
-      const go = () => {
-        idle = undefined
+    // AmbientSeasonLoader): wait for `load`, then for idle. The camera measures
+    // the stations, so they all have to be laid out by then.
+    const cancelStart = whenLaidOut(
+      () => {
         ready = true
         evaluate()
-      }
-      if (typeof window.requestIdleCallback === 'function') {
-        usedIdleCallback = true
-        idle = window.requestIdleCallback(go, { timeout: 2500 })
-      } else {
-        idle = window.setTimeout(go, 600)
-      }
-    }
-    if (document.readyState === 'complete') schedule()
-    else window.addEventListener('load', schedule, { once: true })
+      },
+      { timeout: 2_500, pause: 600 },
+    )
 
     const unsubscribe = env.subscribe(() => evaluate())
     cinematic.addEventListener('change', evaluate)
@@ -120,11 +112,7 @@ export default function StudioDayLoader({ route }: StudioDayLoaderProps) {
       unsubscribe()
       cinematic.removeEventListener('change', evaluate)
       fine.removeEventListener('change', evaluate)
-      window.removeEventListener('load', schedule)
-      if (idle !== undefined) {
-        if (usedIdleCallback) window.cancelIdleCallback(idle)
-        else window.clearTimeout(idle)
-      }
+      cancelStart()
       sync(stage, false, async () => () => {})
       sync(lenis, false, async () => () => {})
       delete root.dataset.studioStage

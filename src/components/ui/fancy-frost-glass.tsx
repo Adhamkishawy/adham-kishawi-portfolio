@@ -780,7 +780,8 @@ export function createFrostGlass(
     if (!maskCanvas && typeof document !== 'undefined') {
       maskCanvas = document.createElement('canvas')
       try {
-        maskContext = maskCanvas.getContext('2d')
+        // Read back many times a second while the ice grows: kept off the graphics card, where each reading waits for it.
+        maskContext = maskCanvas.getContext('2d', { willReadFrequently: true })
       } catch {
         maskContext = null
       }

@@ -2,6 +2,8 @@
 
 import { useEffect } from 'react'
 
+import { whenLaidOut } from '@/lib/lay-out-late'
+
 import { startInkCursor } from './ink-cursor'
 import { HEAD_SETS, HEAD_WORDS, INK_DRY, INK_NEXT, INK_START } from './ink-timing'
 
@@ -40,7 +42,11 @@ export default function InkPointer() {
     firstPage = false
     if (hero) window.addEventListener('scroll', onScroll, { passive: true })
 
-    const stopHeadings = inkHeadings(timers)
+    // Finding the headings further down measures the page: not while it is still opening.
+    let stopHeadings = () => {}
+    const cancelHeadings = whenLaidOut(() => {
+      stopHeadings = inkHeadings(timers)
+    })
     const stopCursor = startInkCursor()
 
     const onPointer = (event: PointerEvent) => {
@@ -57,6 +63,7 @@ export default function InkPointer() {
 
     return () => {
       timers.forEach((timer) => window.clearTimeout(timer))
+      cancelHeadings()
       stopHeadings()
       stopCursor()
       window.removeEventListener('scroll', onScroll)

@@ -15,6 +15,12 @@
  * It also marks Save-Data visitors (`data-save-data`) before the first paint,
  * so CSS-only story motion (the Home hero's intro) can stay still for them,
  * like the JS runtimes do through resolveStoryGate.
+ *
+ * `data-late` lets the lower stations of Home be laid out after the page has
+ * opened (src/lib/lay-out-late.ts). Only on a fresh visit to the top of a page:
+ * a reload, a way back or a `#place` needs every height at once to land right.
+ * So does a jump inside the page: pressing a `#place` link or End lays out the
+ * rest first. It listens here because the page's own code may not have come yet.
  */
 export const appearanceScript = `(function () {
   try {
@@ -29,6 +35,16 @@ export const appearanceScript = `(function () {
     try {
       var connection = navigator.connection;
       if (connection && connection.saveData) root.dataset.saveData = '1';
+    } catch (e) {}
+    try {
+      if (!location.hash && performance.getEntriesByType('navigation')[0].type === 'navigate') {
+        root.dataset.late = '';
+        var jump = function (event) {
+          if (event.key === 'End' || (event.type === 'click' && event.target.closest('a[href*="#"]'))) delete root.dataset.late;
+        };
+        addEventListener('click', jump, true);
+        addEventListener('keydown', jump, true);
+      }
     } catch (e) {}
   } catch (e) {}
 })();`

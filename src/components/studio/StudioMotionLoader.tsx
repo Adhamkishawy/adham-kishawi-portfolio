@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 
+import { whenLaidOut } from '@/lib/lay-out-late'
 import { motionEnvironment, resolveStoryGate } from '@/lib/motion-gating'
 import { ROOM_LAYERS, parallaxDisplacementPx } from '@/lib/studio-room'
 
@@ -32,7 +33,7 @@ export default function StudioMotionLoader() {
   useEffect(() => {
     let killed = false
     let context: { revert: () => void; add: (fn: () => void) => void } | undefined
-    let idle: number | undefined
+    let cancelBoot: (() => void) | undefined
     let booting = false
 
     const setFlag = (full: boolean) => {
@@ -98,23 +99,16 @@ export default function StudioMotionLoader() {
         setFlag(true)
         // Boot whenever nothing is registered — including RECOVERY after a
         // 'static' teardown (contract §2: returning to 'full' re-registers).
-        // `idle` is cleared once the callback runs, so a later flip can
+        // `cancelBoot` is cleared once the callback runs, so a later flip can
         // schedule a fresh boot.
-        if (!context && !booting && idle === undefined) {
-          const clear = () => {
-            idle = undefined
-          }
-          if (typeof requestIdleCallback === 'function') {
-            idle = window.requestIdleCallback(() => {
-              clear()
+        if (!context && !booting && !cancelBoot) {
+          cancelBoot = whenLaidOut(
+            () => {
+              cancelBoot = undefined
               void boot()
-            }, { timeout: 2000 })
-          } else {
-            idle = window.setTimeout(() => {
-              clear()
-              void boot()
-            }, 400)
-          }
+            },
+            { timeout: 2_000, pause: 400 },
+          )
         }
       }
     })
@@ -123,13 +117,7 @@ export default function StudioMotionLoader() {
       killed = true
       unsub()
       teardown()
-      if (idle !== undefined) {
-        if (typeof cancelIdleCallback === 'function') {
-          cancelIdleCallback(idle)
-        } else {
-          clearTimeout(idle)
-        }
-      }
+      cancelBoot?.()
     }
   }, [])
 

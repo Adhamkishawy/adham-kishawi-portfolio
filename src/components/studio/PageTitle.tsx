@@ -1,4 +1,4 @@
-import InkFilters from './InkFilters'
+import InkFilters, { InkFiltersLater } from './InkFilters'
 import InkPointer from './InkPointer'
 import InkWords from './InkWords'
 
@@ -15,6 +15,7 @@ export default function PageTitle({ title, className = 'page-intro-title' }: Pag
       <h1 className={className}>
         <InkWords opening text={title} />
       </h1>
+      <InkFiltersLater />
       <InkPointer />
     </>
   )

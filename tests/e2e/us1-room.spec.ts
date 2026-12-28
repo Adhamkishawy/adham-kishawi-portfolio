@@ -163,6 +163,14 @@ test.describe('US1: the room stage behind every public page', () => {
     await page.goto(`/${localeOf()}`)
 
     const stage = page.locator('[data-room-stage]')
+    const floorGap = () =>
+      page.locator('[data-room-layer="floor"]').evaluate((el) => {
+        const rect = el.getBoundingClientRect()
+        return Math.abs(rect.bottom + window.scrollY - document.documentElement.scrollHeight)
+      })
+    // Also while the lower stations are still being laid out (lay-out-late.ts).
+    expect(await floorGap()).toBeLessThanOrEqual(3)
+    await expect(page.locator('html[data-late]')).toHaveCount(0)
     const heightBefore = await stage.evaluate((el) => el.getBoundingClientRect().height)
 
     // Scroll to the very bottom (past every section, into the footer area).
@@ -174,13 +182,33 @@ test.describe('US1: the room stage behind every public page', () => {
     // the floor band still ends at the document bottom.
     const heightAfter = await stage.evaluate((el) => el.getBoundingClientRect().height)
     expect(Math.abs(heightAfter - heightBefore)).toBeLessThanOrEqual(3)
-    const floorBottomDelta = await page
-      .locator('[data-room-layer="floor"]')
-      .evaluate((el) => {
-        const rect = el.getBoundingClientRect()
-        return Math.abs(rect.bottom + window.scrollY - document.documentElement.scrollHeight)
+    expect(await floorGap()).toBeLessThanOrEqual(3)
+  })
+
+  test('the first paint of Home waits for the name on the wall', async ({ page }) => {
+    await page.goto(`/${localeOf()}`)
+    const wait = page.locator('head link[rel="expect"][blocking="render"]')
+    await expect(wait).toHaveCount(1)
+    await expect(page.locator((await wait.getAttribute('href'))!)).toHaveCount(1)
+  })
+
+  test('a link to a place on Home lands on it before the sections below are laid out', async ({
+    page,
+  }) => {
+    // The page never gets a quiet moment, like a slow phone in its first seconds.
+    await page.addInitScript(() => {
+      window.requestIdleCallback = () => 1
+    })
+    await page.goto(`/${localeOf()}`)
+    await expect(page.locator('html[data-late]')).toHaveCount(1)
+    await page.locator('.hero-actions a[href="#contact"]').click()
+    // On the section, or as near to it as the end of the page allows.
+    const missedBy = () =>
+      page.locator('#contact').evaluate((el) => {
+        const toTheEnd = document.documentElement.scrollHeight - window.innerHeight - window.scrollY
+        return Math.round(Math.min(Math.abs(el.getBoundingClientRect().top), Math.abs(toTheEnd)))
       })
-    expect(floorBottomDelta).toBeLessThanOrEqual(3)
+    await expect.poll(missedBy).toBeLessThan(130)
   })
 
   test('season slots are exposed per the room contract', async ({ page }) => {

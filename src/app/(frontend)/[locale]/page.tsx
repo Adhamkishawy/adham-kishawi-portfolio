@@ -1,6 +1,7 @@
 import { hasLocale } from 'next-intl'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
+import { Activity } from 'react'
 
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
@@ -54,6 +55,9 @@ type HomePageProps = {
  *
  * Sections without content are left out of the route, so the camera goes
  * straight to the next station. No testimonials section (Adham, 2026-12-16).
+ *
+ * Every station stands in its own `<Activity>`: always visible, but React starts
+ * them one by one, so the page can answer in between (specs/010 T019).
  */
 export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params
@@ -160,187 +164,197 @@ export default async function HomePage({ params }: HomePageProps) {
             <StudioDayLoader route={route} />
 
             {featuredProjects.length > 0 ? (
-              <div className="station-group">
-                {vista('monitor')}
-                <WallTitle station="monitor" title={t('featuredProjectsHeading')} line={t('wall.projects')} />
-                <section
-                  id="featured-work"
-                  aria-labelledby="featured-work-heading"
-                  data-station="monitor"
-                  data-room-object="screen"
-                  className="station-section room-object"
-                >
-                  <h2 id="featured-work-heading" className="station-heading">
-                    <InkWords text={t('featuredProjectsHeading')} />
-                  </h2>
-                  <ProjectMonitor
-                    isRtl={locale === 'ar'}
-                    texts={t.raw('monitor') as MonitorTexts}
-                    all={{
-                      href: '/work',
-                      label: t('viewAllWork', { count: formatLocaleCount(allProjects.length, locale) }),
-                    }}
-                    projects={featuredProjects.map((project) => ({
-                      slug: project.slug,
-                      title: project.title,
-                      line: project.outcomeHeadline || project.summary,
-                      category: projectCategories[project.category] ?? project.category,
-                      year: project.year,
-                      metric: project.primaryMetric,
-                      tools: project.skills.slice(0, 4).map((skill) => skill.name),
-                      cover: project.coverImage,
-                    }))}
-                  />
-                </section>
-              </div>
+              <Activity>
+                <div className="station-group">
+                  {vista('monitor')}
+                  <WallTitle station="monitor" title={t('featuredProjectsHeading')} line={t('wall.projects')} />
+                  <section
+                    id="featured-work"
+                    aria-labelledby="featured-work-heading"
+                    data-station="monitor"
+                    data-room-object="screen"
+                    className="station-section room-object"
+                  >
+                    <h2 id="featured-work-heading" className="station-heading">
+                      <InkWords text={t('featuredProjectsHeading')} />
+                    </h2>
+                    <ProjectMonitor
+                      isRtl={locale === 'ar'}
+                      texts={t.raw('monitor') as MonitorTexts}
+                      all={{
+                        href: '/work',
+                        label: t('viewAllWork', { count: formatLocaleCount(allProjects.length, locale) }),
+                      }}
+                      projects={featuredProjects.map((project) => ({
+                        slug: project.slug,
+                        title: project.title,
+                        line: project.outcomeHeadline || project.summary,
+                        category: projectCategories[project.category] ?? project.category,
+                        year: project.year,
+                        metric: project.primaryMetric,
+                        tools: project.skills.slice(0, 4).map((skill) => skill.name),
+                        cover: project.coverImage,
+                      }))}
+                    />
+                  </section>
+                </div>
+              </Activity>
             ) : null}
 
             {skillGroups.length > 0 ? (
-              <div className="station-group">
-                {vista('shelf')}
-                <WallTitle station="shelf" title={t('skillsHeading')} line={t('bookcase.lead')} />
-                <section
-                  id="skills"
-                  aria-labelledby="skills-heading"
-                  data-station="shelf"
-                  data-room-object="shelves"
-                  className="station-section room-object"
-                >
-                  <h2 id="skills-heading" className="station-heading">
-                    <InkWords text={t('skillsHeading')} />
-                  </h2>
-                  <p className="room-object-lead">{t('bookcase.lead')}</p>
-                  <div data-room-anchor="" className="shelf-place">
-                    <HomeBookcase
-                      shelves={skillShelves(skillGroups, allProjects)}
-                      books={bookVolumes(books)}
-                      projects={shelfProjects(allProjects)}
-                      locale={locale}
-                      texts={t.raw('bookcase') as BookcaseTexts}
-                    />
-                  </div>
-                </section>
-              </div>
+              <Activity>
+                <div className="station-group">
+                  {vista('shelf')}
+                  <WallTitle station="shelf" title={t('skillsHeading')} line={t('bookcase.lead')} />
+                  <section
+                    id="skills"
+                    aria-labelledby="skills-heading"
+                    data-station="shelf"
+                    data-room-object="shelves"
+                    className="station-section room-object"
+                  >
+                    <h2 id="skills-heading" className="station-heading">
+                      <InkWords text={t('skillsHeading')} />
+                    </h2>
+                    <p className="room-object-lead">{t('bookcase.lead')}</p>
+                    <div data-room-anchor="" className="shelf-place">
+                      <HomeBookcase
+                        shelves={skillShelves(skillGroups, allProjects)}
+                        books={bookVolumes(books)}
+                        projects={shelfProjects(allProjects)}
+                        locale={locale}
+                        texts={t.raw('bookcase') as BookcaseTexts}
+                      />
+                    </div>
+                  </section>
+                </div>
+              </Activity>
             ) : null}
 
             {homeServices.length > 0 ? (
+              <Activity>
+                <div className="station-group">
+                  {vista('board')}
+                  <WallTitle station="board" title={t('servicesHeading')} line={t('wall.services')} />
+                  <section
+                    id="services"
+                    aria-labelledby="services-heading"
+                    data-station="board"
+                    data-room-object="board"
+                    className="station-section room-object"
+                  >
+                    <h2 id="services-heading" className="station-heading">
+                      <InkWords text={t('servicesHeading')} />
+                    </h2>
+                    <ServiceBoard
+                      offers={homeServices.map((service) => ({
+                        id: service.id,
+                        title: service.title,
+                        summary: service.summary,
+                        idealFor: service.idealFor,
+                        deliverables: service.deliverables,
+                        time: service.timelineEstimate,
+                        price: visibleStartingPrice(service, s.showServicePrices),
+                      }))}
+                      steps={processSteps}
+                      startLabel={t('startProject')}
+                      allLabel={t('viewAllServices')}
+                      texts={t.raw('board') as BoardTexts}
+                    />
+                  </section>
+                </div>
+              </Activity>
+            ) : null}
+
+            <Activity>
               <div className="station-group">
-                {vista('board')}
-                <WallTitle station="board" title={t('servicesHeading')} line={t('wall.services')} />
+                {vista('frames')}
+                {homeExperience.length > 0 ? (
+                  <WallTitle station="frames" title={t('experienceHeading')} line={t('wall.experience')} />
+                ) : null}
+                {homeExperience.length > 0 ? (
+                  <ExperienceFrames
+                    entries={homeExperience}
+                    heading={t('experienceHeading')}
+                    fullStoryLabel={t('experienceFullStory')}
+                    worksLabel={t('experienceWorks')}
+                    story={{ ctaLabel: t('storyCta') }}
+                  />
+                ) : (
+                  <StoryTeaserBand
+                    station="frames"
+                    kicker={t('storyKicker')}
+                    heading={t('storyHeading')}
+                    body={t('storyBody')}
+                    ctaLabel={t('storyCta')}
+                  />
+                )}
+              </div>
+            </Activity>
+
+            {/* The closing shot: evening, the lamp on, Adham by the door. */}
+            <Activity>
+              <div className="station-group">
+                {vista('door')}
                 <section
-                  id="services"
-                  aria-labelledby="services-heading"
-                  data-station="board"
-                  data-room-object="board"
-                  className="station-section room-object"
+                  id="contact"
+                  aria-labelledby="contact-heading"
+                  data-reveal
+                  data-station="door"
+                  className="station-section station-finale letter"
                 >
-                  <h2 id="services-heading" className="station-heading">
-                    <InkWords text={t('servicesHeading')} />
+                  <h2 id="contact-heading" className="finale-heading">
+                    <InkWords text={t('contactHeading')} />
                   </h2>
-                  <ServiceBoard
-                    offers={homeServices.map((service) => ({
-                      id: service.id,
-                      title: service.title,
-                      summary: service.summary,
-                      idealFor: service.idealFor,
-                      deliverables: service.deliverables,
-                      time: service.timelineEstimate,
-                      price: visibleStartingPrice(service, s.showServicePrices),
-                    }))}
-                    steps={processSteps}
-                    startLabel={t('startProject')}
-                    allLabel={t('viewAllServices')}
-                    texts={t.raw('board') as BoardTexts}
+                  <p
+                    data-reveal-lead
+                    className="mt-1 max-w-[40ch] text-pretty text-lg leading-relaxed text-muted sm:text-xl lg:mt-5"
+                  >
+                    {s.contact.responseTimePromise}
+                  </p>
+
+                  {s.contact.email ? (
+                    // The address and its copy pill travel together (T043).
+                    <p data-reveal-item className="mt-2 flex flex-wrap items-center gap-x-1 gap-y-2 lg:mt-7">
+                      <a href={`mailto:${s.contact.email}`} className="finale-email">
+                        <bdi dir="ltr">{s.contact.email}</bdi>
+                      </a>
+                      <CopyEmailButton
+                        email={s.contact.email}
+                        label={tChannels('copyEmail')}
+                        copiedLabel={tChannels('copied')}
+                        variant="icon"
+                      />
+                    </p>
+                  ) : null}
+
+                  <div data-reveal-item className="mt-3 flex flex-wrap items-center gap-3 lg:mt-7">
+                    <Link
+                      href="/contact"
+                      className="inline-flex min-h-12 items-center rounded-full bg-accent px-5 text-base sm:px-6 font-medium text-on-accent transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98]"
+                    >
+                      {t('contactFormLink')}
+                    </Link>
+                    {s.contact.whatsappUrl ? (
+                      <a
+                        href={s.contact.whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-12 items-center rounded-full border-[1.5px] border-ink-line/35 bg-surface px-5 text-base sm:px-6 font-medium text-ink transition-colors duration-150 hover:border-accent hover:text-accent"
+                      >
+                        {tChannels('whatsapp')}
+                      </a>
+                    ) : null}
+                  </div>
+
+                  <CairoClock
+                    locale={locale}
+                    label={t('localTimeLabel')}
+                    className="mt-3 text-base text-ink lg:mt-7"
                   />
                 </section>
               </div>
-            ) : null}
-
-            <div className="station-group">
-              {vista('frames')}
-              {homeExperience.length > 0 ? (
-                <WallTitle station="frames" title={t('experienceHeading')} line={t('wall.experience')} />
-              ) : null}
-              {homeExperience.length > 0 ? (
-                <ExperienceFrames
-                  entries={homeExperience}
-                  heading={t('experienceHeading')}
-                  fullStoryLabel={t('experienceFullStory')}
-                  worksLabel={t('experienceWorks')}
-                  story={{ ctaLabel: t('storyCta') }}
-                />
-              ) : (
-                <StoryTeaserBand
-                  station="frames"
-                  kicker={t('storyKicker')}
-                  heading={t('storyHeading')}
-                  body={t('storyBody')}
-                  ctaLabel={t('storyCta')}
-                />
-              )}
-            </div>
-
-            {/* The closing shot: evening, the lamp on, Adham by the door. */}
-            <div className="station-group">
-              {vista('door')}
-              <section
-                id="contact"
-                aria-labelledby="contact-heading"
-                data-reveal
-                data-station="door"
-                className="station-section station-finale letter"
-              >
-                <h2 id="contact-heading" className="finale-heading">
-                  <InkWords text={t('contactHeading')} />
-                </h2>
-                <p
-                  data-reveal-lead
-                  className="mt-1 max-w-[40ch] text-pretty text-lg leading-relaxed text-muted sm:text-xl lg:mt-5"
-                >
-                  {s.contact.responseTimePromise}
-                </p>
-
-                {s.contact.email ? (
-                  // The address and its copy pill travel together (T043).
-                  <p data-reveal-item className="mt-2 flex flex-wrap items-center gap-x-1 gap-y-2 lg:mt-7">
-                    <a href={`mailto:${s.contact.email}`} className="finale-email">
-                      <bdi dir="ltr">{s.contact.email}</bdi>
-                    </a>
-                    <CopyEmailButton
-                      email={s.contact.email}
-                      label={tChannels('copyEmail')}
-                      copiedLabel={tChannels('copied')}
-                      variant="icon"
-                    />
-                  </p>
-                ) : null}
-
-                <div data-reveal-item className="mt-3 flex flex-wrap items-center gap-3 lg:mt-7">
-                  <Link
-                    href="/contact"
-                    className="inline-flex min-h-12 items-center rounded-full bg-accent px-5 text-base sm:px-6 font-medium text-on-accent transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98]"
-                  >
-                    {t('contactFormLink')}
-                  </Link>
-                  {s.contact.whatsappUrl ? (
-                    <a
-                      href={s.contact.whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-12 items-center rounded-full border-[1.5px] border-ink-line/35 bg-surface px-5 text-base sm:px-6 font-medium text-ink transition-colors duration-150 hover:border-accent hover:text-accent"
-                    >
-                      {tChannels('whatsapp')}
-                    </a>
-                  ) : null}
-                </div>
-
-                <CairoClock
-                  locale={locale}
-                  label={t('localTimeLabel')}
-                  className="mt-3 text-base text-ink lg:mt-7"
-                />
-              </section>
-            </div>
+            </Activity>
           </div>
           </div>
           </div>

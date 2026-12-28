@@ -765,6 +765,14 @@
     gap: 1rem;
   }
 
+  /* Laid out one by one after the page has opened (src/lib/lay-out-late.ts), or as soon as one comes near. */
+  @media screen {
+    html[data-late] .station-group:not([data-laid]) {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 160svh;
+    }
+  }
+
   @keyframes wall-title-clear {
     0%,
     8% {
@@ -4210,6 +4218,17 @@
     html[data-js]:not([data-save-data]) [data-ink='opening'] .ink-dry {
       animation: ink-in 420ms linear calc(150ms + min(var(--word-index, 0), 3) * 260ms) backwards;
       filter: url('#ink-soak-0');
+    }
+
+    /* The first word is on the paper from the first paint, still a wet stain: a slow phone need not wait for it. */
+    html[data-js]:not([data-save-data]) [data-ink='opening'] .ink-word:first-child .ink-dry {
+      animation: ink-stain 420ms linear;
+    }
+
+    @keyframes ink-stain {
+      from {
+        opacity: 0.35;
+      }
     }
 
     html[data-js]:not([data-save-data]) [data-ink='opening'] .ink-word:nth-child(2) .ink-dry {
