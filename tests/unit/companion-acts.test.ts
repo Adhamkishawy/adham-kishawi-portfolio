@@ -203,6 +203,17 @@ describe('what he touches and what he sits on', () => {
     expect(findTouchTarget('plane', hand, { x: 500, y: 700 }, 1400)).toBeNull()
   })
 
+  it.each([
+    ['rock', '<ul class="case-books"><li><a class="volume"></a></li></ul>', '.volume'],
+    ['pin', '<ol class="cork-steps"><li></li></ol>', 'li'],
+    ['wipe', '<div class="pc-shell"></div>', '.pc-shell'],
+  ] as const)('has something within reach on Home to %s', (touch, html, selector) => {
+    document.body.innerHTML = html
+    const el = document.querySelector(selector)!
+    box(el, 600, 400, 300, 200)
+    expect(findTouchTarget(touch, [36, 120], { x: 500, y: 700 }, 1400)?.el).toBe(el)
+  })
+
   it('moves the thing on top of its own style and leaves nothing behind', () => {
     const el = document.createElement('div')
     const animate = vi.fn()

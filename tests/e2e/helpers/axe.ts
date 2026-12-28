@@ -15,14 +15,18 @@ const FAILING_IMPACTS = new Set(['serious', 'critical'])
  * The scan targets the steady state. The Home hero plays a short (≤ 1.6 s)
  * CSS entrance on every visit, and a mid-fade CTA would be measured at
  * partial opacity by color-contrast, so wait for every FINITE animation to
- * finish first (ambient loops are infinite and never block).
+ * finish first (ambient loops are infinite and never block; what follows the
+ * scroll, like the wall titles, ends only when the page is scrolled past it).
  */
 export async function settleEntranceAnimations(page: Page): Promise<void> {
   await page.evaluate(() =>
     Promise.all(
       document
         .getAnimations()
-        .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+        .filter(
+          (animation) =>
+            animation.timeline === document.timeline && animation.effect?.getComputedTiming().endTime !== Infinity,
+        )
         .map((animation) => animation.finished.catch(() => undefined)),
     ),
   )

@@ -106,9 +106,10 @@ export function stationInView(): string | null {
 const TOUCHABLE: Readonly<Record<Exclude<ActTouch, 'plane'>, string>> = {
   level: '.framed, .hung-frame',
   lift: '.volume',
-  rock: '.case-thing[src*="globe"]',
+  // The globe stands above his reach at most window sizes: a book of the low shelf does as well.
+  rock: '.case-thing[src*="globe"], .case-books .volume',
   wipe: '.pc-shell',
-  pin: '.note',
+  pin: '.note, .cork-steps > li',
 }
 
 export interface TouchTarget {
