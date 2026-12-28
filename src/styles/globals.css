@@ -4220,6 +4220,17 @@
       filter: url('#ink-soak-0');
     }
 
+    /* The first word is on the paper from the first paint, still a wet stain: a slow phone need not wait for it. */
+    html[data-js]:not([data-save-data]) [data-ink='opening'] .ink-word:first-child .ink-dry {
+      animation: ink-stain 420ms linear;
+    }
+
+    @keyframes ink-stain {
+      from {
+        opacity: 0.35;
+      }
+    }
+
     html[data-js]:not([data-save-data]) [data-ink='opening'] .ink-word:nth-child(2) .ink-dry {
       filter: url('#ink-soak-1');
     }

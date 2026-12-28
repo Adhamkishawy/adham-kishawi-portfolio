@@ -38,4 +38,4 @@
 
 ## Phase 7: Slow devices (2026-12-28)
 
-- [ ] T019 Start Home in small steps: motion and ink wait for the loaded page, the stations are laid out one per frame (src/lib/lay-out-late.ts) and started one by one (`<Activity>`), the ink filters are plain markup, the frost mask stays off the graphics card
+- [ ] T019 Start Home in small steps: motion and ink wait for the loaded page, the stations are laid out one per frame (src/lib/lay-out-late.ts) and started one by one (`<Activity>`), the ink filters are plain markup, the frost mask stays off the graphics card, the first word of an opening title is on the paper from the first paint
