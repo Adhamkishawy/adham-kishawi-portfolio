@@ -4,6 +4,9 @@
   // so a marked 200 from the not-found rewrite answers a real HTTP 404, and
   // re-exports the Durable Object classes wrangler needs.
   "main": "worker.ts",
+  // Wrangler prints the already minified server bundle back out in full (11.6 MB
+  // became 17.6 MB); a cold start pays for every byte it has to load.
+  "minify": true,
   "name": "adham-kishawi",
   // Pinned to the adhamkishawi@gmail.com account, so a stray OAuth login can never deploy elsewhere.
   "account_id": "06fc2a5b7a9969493be76e95e128e0f4",

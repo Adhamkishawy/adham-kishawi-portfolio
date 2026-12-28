@@ -31,6 +31,7 @@ async function main() {
 
   const browser = await chromium.launch()
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+  const plain = await (await browser.newContext({ javaScriptEnabled: false })).newPage()
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
 
@@ -47,8 +48,9 @@ async function main() {
   const hrefs = await filters.evaluateAll((links) => links.map((a) => a.getAttribute('href')))
   for (const href of hrefs) {
     // What the server says, without JavaScript's help.
-    const html = await (await fetch(origin + href)).text()
-    const want = (html.match(/class="work-prints"[\s\S]*?<\/ul>/)?.[0].match(/<li/g) ?? []).length
+    await plain.goto(origin + href, { waitUntil: 'domcontentloaded' })
+    const want = await plain.locator('.work-prints > li').count()
+    check(want > 0 && want < all, `${href}: the server lists ${want} of ${all}`)
     for (const ready of [false, true]) {
       await openWork()
       const link = page.locator(`nav a.filter-link[href="${href}"]`)
@@ -88,7 +90,8 @@ async function main() {
     }
     await link.click()
     await page.waitForURL(/\/contact\?/)
-    const wanted = params(page).get('message')
+    // The form trims what the link carries.
+    const wanted = params(page).get('message')?.trim()
     const filled = await page
       .waitForFunction((text) => document.querySelector('textarea[name="message"]')?.value === text, wanted, { timeout: 10_000 })
       .then(() => true, () => false)

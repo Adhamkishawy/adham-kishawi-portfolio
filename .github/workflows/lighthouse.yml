@@ -57,14 +57,6 @@ jobs:
           pnpm exec wrangler deploy --dry-run --outdir "$RUNNER_TEMP/worker" | grep -i 'upload'
           pnpm exec wrangler check startup --outfile "$RUNNER_TEMP/startup.cpuprofile" || true
           node scripts/worker-size.mjs
-          mkdir -p "$RUNNER_TEMP/worker/chunks" && cp .open-next/server-functions/default/handler.mjs* "$RUNNER_TEMP/startup.cpuprofile" "$RUNNER_TEMP/worker/" || true
-          find .open-next -maxdepth 3 -type f -size +200k -not -path '*/assets/*' -exec ls -la {} + | awk '{print $5, $9}' | sort -rn | head -20
-          ls -laS "$RUNNER_TEMP/worker" | head -12
-      - uses: actions/upload-artifact@v6
-        with:
-          name: worker-bundle
-          path: ${{ runner.temp }}/worker/
-          retention-days: 2
       - name: Serve it
         run: |
           pnpm exec opennextjs-cloudflare preview --port 8787 > preview.log 2>&1 &
