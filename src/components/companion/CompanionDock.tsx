@@ -3,9 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createActor } from 'xstate'
 import {
-  ArrowRight,
   BookOpen,
-  ChevronLeft,
   Coffee,
   Compass,
   Dices,
@@ -13,11 +11,11 @@ import {
   Laptop,
   Sparkles,
   Sun,
-  X,
 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 
-import { Link, usePathname, useRouter } from '@/i18n/navigation'
+import { usePathname, useRouter } from '@/i18n/navigation'
+import type { AskGesture, Place, PlaceId } from '@/lib/ask/types'
 import {
   ACT_IDS,
   ACT_MEMORY,
@@ -36,6 +34,7 @@ import {
   type Footing,
   type Move,
 } from '@/lib/companion-acts'
+import { isFlipped } from '@/lib/companion-ease'
 import {
   BIG_FIGURE_SELECTOR,
   HIGHEST_PERCH,
@@ -79,6 +78,15 @@ import {
   type TouchTarget,
 } from '@/lib/companion-stage'
 import {
+  homeSection,
+  keepWish,
+  livesOnHome,
+  sectionObject,
+  showOnHome,
+  takeWish,
+} from '@/lib/companion-show'
+import { WALK_STOPS, type WalkStop } from '@/lib/companion-tour-defaults'
+import {
   COMPANION_OUT_ATTR,
   COMPANION_ROOMY_WIDTH,
   coversPageContent,
@@ -102,7 +110,6 @@ import {
 import {
   DEFAULT_COMPANION_TOUR,
   type PublicCompanionTour,
-  type TourBranchId,
 } from '@/lib/companion-tour-defaults'
 import {
   computeWarpInputsFromMotion,
@@ -118,8 +125,9 @@ import {
   type ActionSequenceId,
 } from '@/lib/companion-sequences'
 import { motionEnvironment, resolveStoryGate } from '@/lib/motion-gating'
-import { MAX_FAQ_QUERY } from '@/lib/faq-search'
+import CompanionTalk from './CompanionTalk'
 import MascotWarpCanvas, { isActReady, loadActFrames, type MascotWarpCanvasHandle } from './MascotWarpCanvas'
+import { useCompanionTalk } from './useCompanionTalk'
 
 type CompanionDockProps = {
   tour: PublicCompanionTour
@@ -142,7 +150,6 @@ const INITIAL_CONTEXT: CompanionDockContext = {
   throwCount: 0,
 }
 
-const BRANCH_ORDER: readonly TourBranchId[] = ['hiring', 'client', 'browsing']
 const EXTRA_POSES: readonly Exclude<MascotPoseId, 'idle'>[] = [
   'idleBlink',
   'wave',
@@ -291,6 +298,41 @@ function bigFigureVisibleNow(): boolean {
   })
 }
 
+/** Where the panel opens: over his head, and always whole on the screen (globals.css `.companion-dialog`). */
+function panelBeside({ x, y }: { x: number; y: number }): { left: number; bottom: number } {
+  const { innerHeight } = window
+  const tallest = Math.min(innerHeight * 0.76, 560)
+  return {
+    left: Math.max(16, Math.min(viewportWidth() - 368, Math.round(x - 176))),
+    bottom: Math.max(16, Math.min(innerHeight - tallest - 84, Math.round(innerHeight - y + 158))),
+  }
+}
+
+/** Room at the window's edge for the corner button, and in its middle for the walk's caption (46rem). */
+const CORNER_ROOM = 140
+/** The free strip he needs beside an object: himself, a little in front of its edge. */
+const STAND_ROOM = 100
+const CAPTION_HALF = 368
+
+/**
+ * Where he stands to show an object: in the wider free strip beside it, on the floor, clear of both.
+ * With room enough on his own side he stays there, and does not cross the picture.
+ */
+function standBeside(object: HTMLElement, x: number): { x: number; facing: MascotFacing } {
+  const { left, right } = object.getBoundingClientRect()
+  const width = viewportWidth()
+  const side = x < width / 2
+  const onLeft = (side ? left : width - right) >= STAND_ROOM ? side : left > width - right
+  const free = onLeft ? left : width - right
+  const from = Math.max(CORNER_ROOM, Math.min(free - 78, width / 2 - CAPTION_HALF - 64))
+  return onLeft ? { x: from, facing: 'right' } : { x: width - from, facing: 'left' }
+}
+
+/** The glide needs the room's camera: how long Home may take to wake up on a slow machine. */
+const HOME_READY_MS = 15_000
+/** How long he may stand beside the big painted figure after showing something. */
+const GUIDING_MS = 14_000
+
 /** Horizontal room kept free for the corner show/hide toggle, in px. */
 const CORNER_TOGGLE_CLEARANCE = 56
 /** How long the big figure must stay gone before the small one returns, in ms. */
@@ -301,7 +343,6 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   const locale = useLocale()
   const pathname = usePathname()
   const router = useRouter()
-  const [askQuery, setAskQuery] = useState('')
 
   const [actor, setActor] = useState<DockActor | null>(null)
   const [context, setContext] = useState<CompanionDockContext>(INITIAL_CONTEXT)
@@ -327,10 +368,12 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   const [called, setCalled] = useState(readCompanionCalled)
   /** True while the big painted Adham (005/006) is on screen: the small one steps away. */
   const [bigFigure, setBigFigure] = useState(bigFigureVisibleNow)
-  const awayForBigFigure = bigFigure && !called
+  /** He is showing the visitor something: the big figure does not send him away meanwhile. */
+  const [guiding, setGuiding] = useState(false)
+  const awayForBigFigure = bigFigure && !called && !guiding
   /** True while he would stand on the page's words (narrow windows, companion-words.ts). */
   const [aside, setAside] = useState(false)
-  const away = awayForBigFigure || (aside && !called)
+  const away = awayForBigFigure || (aside && !called && !guiding)
 
   const actorElRef = useRef<HTMLDivElement>(null)
   const spriteBoxRef = useRef<HTMLSpanElement>(null)
@@ -352,6 +395,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
   const tourRef = useRef(tour)
   const localeRef = useRef(locale)
   const lineOfRef = useRef<(key: string) => string>(() => '')
+  const requestActRef = useRef<(id: ActId, line: string | null) => void>(() => {})
   /** What he has just done, and what he will do next in each posture (its frames are on their way). */
   const recentActsRef = useRef<ActId[]>([])
   const plannedRef = useRef<Partial<Record<ActStance, ActId>>>({})
@@ -523,11 +567,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     ) => {
       const box = spriteBoxRef.current
       if (!box) return
-      const flipX =
-        facing === 'left' &&
-        (activity === 'walk' || activity === 'jump' || activity === 'thrown' || activity === 'act')
-          ? -1
-          : 1
+      const flipX = isFlipped(facing, activity) ? -1 : 1
       // The pivot must change in the same frame as the pose (the CSS rule
       // keyed on data-companion-activity lands a React commit later: grabbing
       // him popped ~10 px).
@@ -727,7 +767,9 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         const snap = actor.getSnapshot().context
         if (snap.motionGate === 'full' && !snap.hiddenByVisitor && snap.dialog === 'closed' && bodyRef.current.grounded && !bodyRef.current.perchId) {
           if (night) {
-            actor.send({ type: 'STRETCH', line: getReaction('yawnNight') })
+            // As if he had pulled the cord himself.
+            if (useWarpRef.current) requestActRef.current('cord', getReaction('yawnNight'))
+            else actor.send({ type: 'STRETCH', line: getReaction('yawnNight') })
           } else {
             actor.send({ type: 'PUT_ON_SHADES', line: getReaction('shadesOn') })
           }
@@ -855,17 +897,18 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
 
   /** Plays an act on his feet; first he walks to the thing it touches. */
   const playAct = useCallback(
-    (id: ActId, line?: string | null) => {
+    (id: ActId, line?: string | null, beside?: { x: number; facing: MascotFacing }) => {
       if (!actor) return
       const { touch, hand, beats, line: key } = getAct(id)
       const said = line !== undefined ? line : key && Math.random() < 0.55 ? lineOfRef.current(key) : null
-      const target = targetOf(id)
+      const touched = beside ? null : targetOf(id)
+      const target = beside ?? touched
       const start = () => {
         // A paper plane needs air: he throws it across the page, not off its near edge.
         const open = bodyRef.current.x > viewportWidth() / 2 ? 'left' : 'right'
         const facing = touch === 'plane' ? open : target?.facing
         actor.send({ type: 'PLAY_ACT', act: id, line: said, facing })
-        if (touch && target) window.setTimeout(() => answerTouch(target.el, touch), 620)
+        if (touch && touched) window.setTimeout(() => answerTouch(touched.el, touch), 620)
         if (touch === 'plane' && hand) {
           // It leaves with the second frame, if he was not interrupted before it.
           window.setTimeout(() => {
@@ -895,7 +938,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
 
   /** Asked for by the page or the visitor: he leaves what he is doing as soon as the frames are here. */
   const requestAct = useCallback(
-    (id: ActId, line: string | null) => {
+    (id: ActId, line: string | null, beside?: { x: number; facing: MascotFacing }) => {
       loadActFrames(id)
       const asked = performance.now()
       const attempt = () => {
@@ -909,16 +952,19 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
         if (stance === 'edge') {
           perchRiseRef.current = {
             until: loopClockRef.current + PERCH_SETTLE_SEC,
-            then: () => playActRef.current(id, line),
+            then: () => playActRef.current(id, line, beside),
           }
         } else {
-          playActRef.current(id, line)
+          playActRef.current(id, line, beside)
         }
       }
       attempt()
     },
     [actor],
   )
+  useEffect(() => {
+    requestActRef.current = requestAct
+  }, [requestAct])
 
   useEffect(() => {
     if (!useWarpCanvas || away) return
@@ -926,6 +972,105 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       requestAct(id, id === 'thanks' || id === 'thumb' ? lineOfRef.current(`asked.${id}`) : null),
     )
   }, [useWarpCanvas, away, requestAct])
+
+  // ---- What he says and shows (specs/014-companion-guide) ------------------
+  const gesture = useCallback(
+    (what: AskGesture | 'listen') => {
+      if (useWarpRef.current) requestAct(what, null)
+    },
+    [requestAct],
+  )
+  const talk = useCompanionTalk(locale, gesture)
+  const { walkTo, stop: walkStop } = talk
+
+  useEffect(() => {
+    if (!guiding || walkStop) return
+    const timer = window.setTimeout(() => setGuiding(false), GUIDING_MS)
+    return () => window.clearTimeout(timer)
+  }, [guiding, walkStop])
+
+  /** Goes to a place of this Home page and stands beside it. */
+  const showHere = useCallback(
+    async (id: PlaceId) => {
+      setGuiding(true)
+      const object = await showOnHome(id)
+      if (object && useWarpRef.current) requestAct('present', null, standBeside(object, bodyRef.current.x))
+    },
+    [requestAct],
+  )
+
+  const show = useCallback(
+    (place: Place) => {
+      actor?.send({ type: 'CLOSE' })
+      if (pathname === '/' && homeSection(place.id)) return void showHere(place.id)
+      if (livesOnHome(place.id)) {
+        keepWish(place.id)
+        router.push('/')
+      } else {
+        router.push(place.href)
+      }
+    },
+    [actor, pathname, router, showHere],
+  )
+
+  /** The walk through the studio: one stop after another, as long as the visitor wants. */
+  const walk = useCallback(
+    (to: WalkStop | 'start' | null) => {
+      if (to === null) {
+        walkTo(null)
+        actor?.send({ type: 'CLOSE' })
+        return
+      }
+      if (pathname !== '/') {
+        keepWish('walk')
+        actor?.send({ type: 'CLOSE' })
+        router.push('/')
+        return
+      }
+      const next = to === 'start' ? WALK_STOPS[0] : to
+      actor?.send({ type: 'OPEN' })
+      walkTo(next)
+      void showHere(next)
+    },
+    [actor, pathname, router, showHere, walkTo],
+  )
+
+  // Home opened for a place asked for on another page: go there once the room is awake.
+  useEffect(() => {
+    if (pathname !== '/' || !actor) return
+    const wish = takeWish()
+    if (!wish) return
+    const since = performance.now()
+    let timer = 0
+    // The visitor starts to look around alone: the page is theirs.
+    const cancel = () => window.clearTimeout(timer)
+    const hands = new AbortController()
+    for (const hand of ['wheel', 'touchstart', 'keydown'] as const) {
+      window.addEventListener(hand, cancel, { passive: true, signal: hands.signal })
+    }
+    const wait = () => {
+      const awake = sectionObject('projects') && document.documentElement.dataset.studioStage !== 'pending'
+      if (!awake && performance.now() - since < HOME_READY_MS) {
+        timer = window.setTimeout(wait, 150)
+        return
+      }
+      hands.abort()
+      if (wish === 'walk') walk('start')
+      else void showHere(wish)
+    }
+    timer = window.setTimeout(wait, 350)
+    return () => {
+      hands.abort()
+      window.clearTimeout(timer)
+    }
+    // Once for each arrival on Home: `walk` and `showHere` only change with it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, actor])
+
+  // Closed in the middle of the walk: it ends there.
+  useEffect(() => {
+    if (dialog === 'closed' && walkStop && pathname === '/') walkTo(null)
+  }, [dialog, walkStop, walkTo, pathname])
 
   useEffect(() => {
     if (!useWarpCanvas || away) return
@@ -1943,13 +2088,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
 
     if (!d.dragging) {
       if (dialog === 'closed') {
-        setDialogAnchor({
-          left: Math.max(16, Math.min(viewportWidth() - 352, Math.round(bodyRef.current.x - 168))),
-          bottom: Math.max(
-            96,
-            Math.min(window.innerHeight - 360, Math.round(window.innerHeight - bodyRef.current.y + 158)),
-          ),
-        })
+        setDialogAnchor(panelBeside(bodyRef.current))
         actor.send({ type: 'OPEN' })
       } else {
         actor.send({ type: 'CLOSE' })
@@ -2004,18 +2143,12 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
     const isPerched =
       livingDesktop && Boolean(bodyRef.current.perchId) && restStance(actor.getSnapshot().context) === 'edge'
     if (cmd === 'tour') {
-      setDialogAnchor({
-        left: Math.max(16, Math.min(viewportWidth() - 352, Math.round(bodyRef.current.x - 168))),
-        bottom: Math.max(
-          96,
-          Math.min(window.innerHeight - 360, Math.round(window.innerHeight - bodyRef.current.y + 158)),
-        ),
-      })
+      setDialogAnchor(panelBeside(bodyRef.current))
       actor.send({ type: 'OPEN' })
     } else if (cmd === 'surprise') {
       const scene = sceneNow()
       const fresh = ACT_IDS.filter(
-        (id) => getAct(id).stance === 'stand' && !getAct(id).hand && actFits(id, scene) && !recentActsRef.current.includes(id),
+        (id) => getAct(id).stance === 'stand' && !getAct(id).hand && !getAct(id).asked && actFits(id, scene) && !recentActsRef.current.includes(id),
       )
       const id = fresh[Math.floor(Math.random() * fresh.length)]
       if (!id) return
@@ -2211,157 +2344,27 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
       (activity === 'sitLaptop' && Boolean(loadedPoses.sitLaptop)))
 
   const renderDialog = (inlineStyle?: React.CSSProperties) => (
-    <div
-      id="companion-tour-dialog"
-      role="dialog"
-      aria-modal="false"
-      aria-label={t('dialogLabel')}
-      data-companion-dialog=""
+    <CompanionTalk
+      tour={tour}
+      talk={talk}
+      pathname={pathname}
       dir={dialogDir}
       style={inlineStyle}
-      className="companion-dialog pointer-events-auto"
-    >
-      <div className="flex items-center justify-between gap-2 border-b border-ink-line/15 pb-2.5">
-        <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-muted uppercase">
-          <span aria-hidden="true" className="size-2 rounded-full bg-accent" />
-          <span>{t('restoreLabel')}</span>
-        </span>
-
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            data-companion-hide
-            onClick={() => {
-              writeCompanionHidden(true)
-              actor?.send({ type: 'HIDE' })
-            }}
-            aria-label={t('hideCompanion')}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-bg hover:text-ink"
-          >
-            <EyeOff aria-hidden="true" className="size-4" />
-          </button>
-          <button
-            ref={closeBtnRef}
-            type="button"
-            data-companion-close
-            onClick={() => actor?.send({ type: 'CLOSE' })}
-            aria-label={t('closeTour')}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-bg hover:text-ink"
-          >
-            <X aria-hidden="true" className="size-4" />
-          </button>
-        </div>
-      </div>
-
-      <div aria-live="polite" data-companion-speech="" className="mt-3 space-y-1.5">
-        {dialog === 'prompt' ? (
-          <>
-            <p className="text-sm font-medium leading-relaxed text-ink">{tour.greeting}</p>
-            {routeHint ? (
-              <p className="text-xs leading-relaxed text-muted">{routeHint}</p>
-            ) : isNight ? (
-              <p className="text-xs leading-relaxed text-muted">{tour.reactions.nightHint}</p>
-            ) : null}
-          </>
-        ) : branch ? (
-          <p className="text-sm font-medium leading-relaxed text-ink">{branch.reply}</p>
-        ) : null}
-      </div>
-
-      {dialog === 'prompt' ? (
-        <div className="mt-3.5 flex flex-col gap-2">
-          {BRANCH_ORDER.map((id) => (
-            <button
-              key={id}
-              type="button"
-              data-tour-branch={id}
-              onClick={() => {
-                actor?.send({ type: 'SELECT_BRANCH', branch: id })
-              }}
-              className="companion-branch-btn inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-start text-sm font-medium"
-            >
-              <span>{tour.branches[id].chipLabel}</span>
-              <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-accent rtl:rotate-180" />
-            </button>
-          ))}
-
-          {/* 009 "Ask me": the question goes to the FAQ search (`?q=`), which
-              offers "ask Adham directly" (contact form, prefilled) when no
-              answer fits. A real GET form, so it also works as plain HTML. */}
-          <form
-            role="search"
-            method="get"
-            action={`/${locale}/faq`}
-            data-companion-ask=""
-            onSubmit={(event) => {
-              event.preventDefault()
-              const q = askQuery.trim().slice(0, MAX_FAQ_QUERY)
-              actor?.send({ type: 'CLOSE' })
-              router.push(q ? { pathname: '/faq', query: { q } } : '/faq')
-            }}
-            className="mt-1.5 border-t border-ink-line/15 pt-3"
-          >
-            <label htmlFor="companion-ask-input" className="block px-0.5 text-xs font-medium text-muted">
-              {tour.reactions.askTeaser}
-            </label>
-            <div className="mt-1.5 flex items-center gap-1.5">
-              <input
-                id="companion-ask-input"
-                name="q"
-                type="search"
-                value={askQuery}
-                maxLength={MAX_FAQ_QUERY}
-                onChange={(event) => setAskQuery(event.target.value)}
-                placeholder={t('askPlaceholder')}
-                autoComplete="off"
-                enterKeyHint="search"
-                className="min-h-11 min-w-0 flex-1 rounded-xl border border-ink-line/25 bg-bg px-3 text-sm text-ink placeholder:text-muted focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-search-cancel-button]:hidden"
-              />
-              <button
-                type="submit"
-                aria-label={t('askSubmit')}
-                className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl bg-accent text-on-accent transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
-              </button>
-            </div>
-          </form>
-        </div>
-      ) : branch ? (
-        <div className="mt-3.5 flex flex-col gap-2">
-          <Link
-            href={branch.primaryHref}
-            onClick={() => actor?.send({ type: 'CLOSE' })}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-4 text-sm font-medium text-on-accent shadow-sm transition-transform duration-150 hover:-translate-y-0.5 hover:opacity-95"
-          >
-            <span>{branch.primaryLabel}</span>
-            <ArrowRight aria-hidden="true" className="size-4 shrink-0 rtl:rotate-180" />
-          </Link>
-          <Link
-            href={branch.secondaryHref}
-            onClick={() => actor?.send({ type: 'CLOSE' })}
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-ink-line/30 bg-bg px-4 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent"
-          >
-            {branch.secondaryLabel}
-          </Link>
-          <button
-            type="button"
-            data-tour-back
-            onClick={() => actor?.send({ type: 'BACK' })}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-medium text-muted transition-colors hover:text-ink"
-          >
-            <ChevronLeft aria-hidden="true" className="size-3.5 rtl:rotate-180" />
-            <span>{t('back')}</span>
-          </button>
-        </div>
-      ) : null}
-
-      {motionGate === 'static' ? (
-        <p className="mt-2 border-t border-ink-line/10 pt-2 text-[11px] text-muted">
-          {t('restingNote')}
-        </p>
-      ) : null}
-    </div>
+      closeRef={closeBtnRef}
+      branch={branch}
+      hint={routeHint || (isNight ? tour.reactions.nightHint : null)}
+      resting={motionGate === 'static'}
+      onBranch={(id) => actor?.send({ type: 'SELECT_BRANCH', branch: id })}
+      onBack={() => actor?.send({ type: 'BACK' })}
+      onClose={() => actor?.send({ type: 'CLOSE' })}
+      onHide={() => {
+        writeCompanionHidden(true)
+        actor?.send({ type: 'HIDE' })
+      }}
+      onAsk={(question) => void talk.ask(question, pathname)}
+      onShow={show}
+      onWalk={walk}
+    />
   )
 
   const renderSpriteImages = () => (
@@ -2517,19 +2520,7 @@ export default function CompanionDock({ tour }: CompanionDockProps) {
             onClick={(event) => {
               if (event.detail === 0) {
                 if (dialog === 'closed') {
-                  setDialogAnchor({
-                    left: Math.max(
-                      16,
-                      Math.min(viewportWidth() - 352, Math.round(bodyRef.current.x - 168)),
-                    ),
-                    bottom: Math.max(
-                      96,
-                      Math.min(
-                        window.innerHeight - 360,
-                        Math.round(window.innerHeight - bodyRef.current.y + 158),
-                      ),
-                    ),
-                  })
+                  setDialogAnchor(panelBeside(bodyRef.current))
                   actor?.send({ type: 'OPEN' })
                 } else {
                   actor?.send({ type: 'CLOSE' })

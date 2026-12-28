@@ -79,6 +79,7 @@ export interface Config {
     'faq-entries': FaqEntry;
     books: Book;
     'contact-messages': ContactMessage;
+    'companion-questions': CompanionQuestion;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -98,6 +99,7 @@ export interface Config {
     'faq-entries': FaqEntriesSelect<false> | FaqEntriesSelect<true>;
     books: BooksSelect<false> | BooksSelect<true>;
     'contact-messages': ContactMessagesSelect<false> | ContactMessagesSelect<true>;
+    'companion-questions': CompanionQuestionsSelect<false> | CompanionQuestionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -627,6 +629,21 @@ export interface ContactMessage {
   createdAt: string;
 }
 /**
+ * Questions the companion had no answer for, without any name. Add the answer to your FAQ and he will know it next time. Each one is deleted after 90 days.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "companion-questions".
+ */
+export interface CompanionQuestion {
+  id: number;
+  question: string;
+  times: number;
+  locale: 'en' | 'ar';
+  page?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -693,6 +710,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'contact-messages';
         value: number | ContactMessage;
+      } | null)
+    | ({
+        relationTo: 'companion-questions';
+        value: number | CompanionQuestion;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1225,6 +1246,18 @@ export interface ContactMessagesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "companion-questions_select".
+ */
+export interface CompanionQuestionsSelect<T extends boolean = true> {
+  question?: T;
+  times?: T;
+  locale?: T;
+  page?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -1538,6 +1571,47 @@ export interface CompanionTour {
       ar?: string | null;
     };
     shadesOn?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+  };
+  ask?: {
+    /**
+     * It speaks only from what the site already says, and never names a price. Off: those questions go straight to you.
+     */
+    aiEnabled?: boolean | null;
+    /**
+     * Up to three show on each page. Leave the list empty to use the ones that come with the site. Make sure each one has an answer in your FAQ.
+     */
+    suggestions?:
+      | {
+          page: 'all' | 'home' | 'work' | 'about' | 'services' | 'contact' | 'resume' | 'faq';
+          question?: {
+            en?: string | null;
+            ar?: string | null;
+          };
+          id?: string | null;
+        }[]
+      | null;
+  };
+  walk?: {
+    projects?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    skills?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    services?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    experience?: {
+      en?: string | null;
+      ar?: string | null;
+    };
+    contact?: {
       en?: string | null;
       ar?: string | null;
     };
@@ -1890,6 +1964,57 @@ export interface CompanionTourSelect<T extends boolean = true> {
               ar?: T;
             };
         shadesOn?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+      };
+  ask?:
+    | T
+    | {
+        aiEnabled?: T;
+        suggestions?:
+          | T
+          | {
+              page?: T;
+              question?:
+                | T
+                | {
+                    en?: T;
+                    ar?: T;
+                  };
+              id?: T;
+            };
+      };
+  walk?:
+    | T
+    | {
+        projects?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        skills?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        services?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        experience?:
+          | T
+          | {
+              en?: T;
+              ar?: T;
+            };
+        contact?:
           | T
           | {
               en?: T;

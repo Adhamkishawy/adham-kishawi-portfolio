@@ -344,6 +344,10 @@
     "lead": "What this site collects, why it needs it, and how long it keeps it.",
     "description": "Privacy policy — what this site collects and why.",
     "lastUpdatedLabel": "Last updated",
+    "companion": {
+      "heading": "Questions to the small Adham",
+      "body": "When you ask the small figure in the corner a question, the site looks for the answer in its own pages first. If it is not there, the question is sent to an AI model run by Cloudflare, which gets the question and the text of this site, and nothing about you.\n\nA question that still has no answer is kept in the private dashboard so that I can write one: its words, the language, the page and how many times it was asked. Email addresses, phone numbers and links are taken out first, and it is deleted 90 days after it was last asked. The same kind of short-lived, hashed counter as the contact form limits how many questions can be sent in an hour."
+    },
     "emptyBody": "The full policy text is on its way. Have a question about data or privacy right now? Contact me directly."
   },
   "emptyStates": {
@@ -428,6 +432,101 @@
       "asked": {
         "thanks": "Got it. Thank you.",
         "thumb": "Copied. Write to me any time."
+      }
+    },
+    "ask": {
+      "hello": "Hi. Ask me about my work, my skills, how long a project takes, or tell me what you need.",
+      "welcome": "You're welcome. If anything else comes to mind, I'm here.",
+      "robot": "I'm the small version of Adham on this site. I answer from what he wrote here, and what I don't know goes to him.",
+      "who": "I'm {name}, {role}.",
+      "walk": "Come on, I'll show you around.",
+      "message": "Good. Three short questions and your message is ready to send.",
+      "price": "It depends on what you need, so I don't give a number before I understand it. The time I can tell you:",
+      "priceOnly": "It depends on what you need, so I don't give a number before I understand it. Write to me and I'll answer with a clear quote.",
+      "time": "This is how long it usually takes:",
+      "salary": "I'd rather talk about that directly. Write to me about the role and we'll take it from there.",
+      "skill": "Yes, I work with {name}. It's on my shelf.",
+      "skillUsed": "Yes, I work with {name}. You can see it in:\n{projects}",
+      "availability": {
+        "available": "Yes, I'm open to new work right now.",
+        "limited": "I have a little room right now. Write to me early and we'll find a start date.",
+        "unavailable": "I'm fully booked right now. You can still write to me, and I'll tell you when I'm free."
+      },
+      "here": {
+        "projects": "These are the projects I'm proudest of. Each one says what I did and what came out of it.",
+        "skills": "Every skill is a book on my shelf. Open one and it shows you what it does.",
+        "services": "This is what I can build for you, with what's included and how long it takes.",
+        "experience": "This is where I've worked and what I did there.",
+        "contact": "Write to me on WhatsApp or through the form. {promise}",
+        "about": "My story is here, with the books I read.",
+        "resume": "My CV is here on one page, ready to print.",
+        "faq": "These are the questions people ask me most."
+      },
+      "go": {
+        "project": "Show me {name}",
+        "skill": "Open the {name} book",
+        "projects": "Show me the projects",
+        "skills": "Show me the shelf",
+        "services": "Show me the services",
+        "experience": "Show me the experience",
+        "contact": "Go to contact",
+        "about": "Read the story",
+        "resume": "Open the CV",
+        "faq": "See the questions"
+      },
+      "none": "I don't have a sure answer to that. Send it to me as it is and I'll answer you myself. {promise}",
+      "offTopic": "That's outside what I know. Ask me about my work, or about a project you have in mind.",
+      "limit": "That was a lot of questions. Send me the rest directly and I'll answer them all.",
+      "failed": "I couldn't answer just now. Try again, or send it to me directly.",
+      "whatsappText": "Hello Adham, I have a question from your site: {question}"
+    },
+    "talk": {
+      "name": "Adham",
+      "writeMessage": "Write the message with me",
+      "walk": "Walk me through the studio",
+      "label": "Ask me anything about my work",
+      "orAsk": "People often ask:",
+      "askMore": "You can also ask:",
+      "privacy": "What I can't answer is kept without your name, for 90 days.",
+      "youAsked": "You asked:",
+      "thinking": "Let me think…",
+      "auto": "An automatic reply, from what I wrote on this site.",
+      "whatsapp": "WhatsApp",
+      "sendForm": "Send it to me",
+      "walkNext": "Next",
+      "walkDone": "Thanks for coming",
+      "walkStop": "Stop here"
+    },
+    "message": {
+      "count": "{at} of {all}",
+      "opening": "Hello Adham,",
+      "ready": "Your message is ready. You can still change it before it goes.",
+      "send": "Open it in the contact form",
+      "again": "Start again",
+      "leave": "Back to questions",
+      "next": "Next",
+      "what": {
+        "ask": "What do you need?",
+        "label": "What I need:",
+        "placeholder": "Or in your own words",
+        "a": "A business website",
+        "b": "A web app",
+        "c": "An online store",
+        "d": "Improve a site I have"
+      },
+      "when": {
+        "ask": "When do you need it?",
+        "label": "When:",
+        "placeholder": "Or a date",
+        "a": "As soon as possible",
+        "b": "Within two months",
+        "c": "This year",
+        "d": "No rush"
+      },
+      "more": {
+        "ask": "Anything I should know?",
+        "label": "More:",
+        "placeholder": "A link, an idea, a budget. You can leave it empty"
       }
     }
   }

@@ -6,6 +6,7 @@ interface __BaseEnv_CloudflareEnv {
 	D1: D1Database;
 	NEXT_TAG_CACHE_D1: D1Database;
 	ASSETS: Fetcher;
+	AI: Ai;
 	CANONICAL_HOST: "";
 	SITE_INDEXABLE: "false";
 	PAYLOAD_SECRET: string;

@@ -4,6 +4,25 @@ import { ownerVerified } from '../auth/require-2fa'
 import { bilingualText } from '../fields/bilingualText'
 import { makeRevalidateGlobalHook } from '../hooks/revalidateContent'
 
+const ASK_PAGE_OPTIONS = [
+  { value: 'all', label: { en: 'Every page', ar: 'كل الصفحات' } },
+  { value: 'home', label: { en: 'Home', ar: 'الرئيسية' } },
+  { value: 'work', label: { en: 'Work', ar: 'الأعمال' } },
+  { value: 'about', label: { en: 'About', ar: 'عني' } },
+  { value: 'services', label: { en: 'Services', ar: 'الخدمات' } },
+  { value: 'contact', label: { en: 'Contact', ar: 'التواصل' } },
+  { value: 'resume', label: { en: 'Resume', ar: 'السيرة الذاتية' } },
+  { value: 'faq', label: { en: 'FAQ', ar: 'الأسئلة الشائعة' } },
+]
+
+const WALK_STOPS = [
+  { name: 'projects', label: { en: 'At the computer (projects)', ar: 'عند الكمبيوتر (المشاريع)' } },
+  { name: 'skills', label: { en: 'At the bookcase (skills)', ar: 'عند المكتبة (المهارات)' } },
+  { name: 'services', label: { en: 'At the board (services)', ar: 'عند اللوحة (الخدمات)' } },
+  { name: 'experience', label: { en: 'At the frames (experience)', ar: 'عند البراويز (الخبرة)' } },
+  { name: 'contact', label: { en: 'At the door (contact)', ar: 'عند الباب (التواصل)' } },
+]
+
 const ROUTE_OPTIONS = [
   { value: '/work', label: { en: 'Selected work (/work)', ar: 'الأعمال (/work)' } },
   { value: '/resume', label: { en: 'Resume / CV (/resume)', ar: 'السيرة الذاتية (/resume)' } },
@@ -186,6 +205,65 @@ export const CompanionTour: GlobalConfig = {
           required: 'both',
         }),
       ],
+    },
+    {
+      // Feature 014: the companion answers questions.
+      type: 'group',
+      name: 'ask',
+      label: { en: 'Questions and answers', ar: 'الأسئلة والردود' },
+      fields: [
+        {
+          name: 'aiEnabled',
+          type: 'checkbox',
+          defaultValue: true,
+          label: { en: 'Let AI answer what your FAQ does not', ar: 'الذكاء الاصطناعي يرد على اللي مش في الأسئلة الشائعة' },
+          admin: {
+            description: {
+              en: 'It speaks only from what the site already says, and never names a price. Off: those questions go straight to you.',
+              ar: 'بيرد من الكلام الموجود في الموقع بس، ومش بيقول أسعار أبدًا. لو قفلته الأسئلة دي بتتحوّل ليك على طول.',
+            },
+          },
+        },
+        {
+          name: 'suggestions',
+          type: 'array',
+          maxRows: 24,
+          labels: {
+            singular: { en: 'Suggested question', ar: 'سؤال مقترح' },
+            plural: { en: 'Suggested questions', ar: 'أسئلة مقترحة' },
+          },
+          admin: {
+            description: {
+              en: 'Up to three show on each page. Leave the list empty to use the ones that come with the site. Make sure each one has an answer in your FAQ.',
+              ar: 'بيظهر منها تلاتة بالكتير في كل صفحة. سيب القايمة فاضية لو عايز الأسئلة اللي جاية مع الموقع. واتأكد إن كل سؤال ليه إجابة في الأسئلة الشائعة.',
+            },
+          },
+          fields: [
+            {
+              name: 'page',
+              type: 'select',
+              required: true,
+              defaultValue: 'all',
+              label: { en: 'Page', ar: 'الصفحة' },
+              options: ASK_PAGE_OPTIONS,
+            },
+            bilingualText({
+              name: 'question',
+              label: { en: 'Question', ar: 'السؤال' },
+              maxLength: 80,
+              required: 'both',
+            }),
+          ],
+        },
+      ],
+    },
+    {
+      type: 'group',
+      name: 'walk',
+      label: { en: 'Walk through the studio', ar: 'الجولة في الاستوديو' },
+      fields: WALK_STOPS.map(({ name, label }) =>
+        bilingualText({ name, label, maxLength: 160, required: 'bothIfAny', textarea: true }),
+      ),
     },
   ],
 }

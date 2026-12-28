@@ -34,6 +34,9 @@
   // No R2: it needs a payment method on file (decided 2026-12-09, docs/rnd/00-decisions.md).
   // OpenNext incremental cache on Workers KV instead (free: 100k reads + 1k writes per day, 1 GB).
   "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "1c1487062e42449cadc5fba3378a34b4" }],
+  // Workers AI (specs/014-companion-guide): the companion's last resort. Free up to 10,000
+  // neurons a day; past that the call fails and the question is handed to Adham.
+  "ai": { "binding": "AI" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "adham-kishawi" }],
   "durable_objects": {
     "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }],

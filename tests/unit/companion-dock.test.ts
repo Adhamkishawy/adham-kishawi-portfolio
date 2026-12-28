@@ -120,12 +120,15 @@ describe('painted acts in the machine (feature 013)', () => {
     expect(restStance(now())).toBe('edge')
   })
 
-  it('never starts an act with the tour open, hidden, or in calm mode', () => {
+  it('gestures while he is being asked, with the panel open', () => {
     const { actor, now } = awake()
     actor.send({ type: 'OPEN' })
-    actor.send({ type: 'PLAY_ACT', act: 'phone', line: null })
-    expect(now().activity).toBe('idle')
-    actor.send({ type: 'CLOSE' })
+    actor.send({ type: 'PLAY_ACT', act: 'talk', line: null })
+    expect(now()).toMatchObject({ activity: 'act', act: 'talk', dialog: 'prompt' })
+  })
+
+  it('never starts an act when hidden or in calm mode', () => {
+    const { actor, now } = awake()
     actor.send({ type: 'PLAY_ACT', act: 'phone', line: null })
     expect(now().activity).toBe('act')
     actor.send({ type: 'SET_MOTION_GATE', gate: 'static' })

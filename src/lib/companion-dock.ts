@@ -272,9 +272,11 @@ export const companionDockMachine = setup({
             context.activity === 'wave' ? { activity: 'idle' as const } : {},
           ),
         },
+        // Both also run beside the open panel: he answers, and he walks to what he shows
+        // (specs/014-companion-guide). On his own he stays put while it is open.
         START_WALK: {
           actions: assign(({ context, event }) =>
-            context.motionGate === 'full' && !context.hiddenByVisitor && context.dialog === 'closed'
+            context.motionGate === 'full' && !context.hiddenByVisitor
               ? { activity: 'walk' as const, pendingFloorActivity: null, facing: event.facing, bubble: null }
               : {},
           ),
@@ -364,7 +366,7 @@ export const companionDockMachine = setup({
         },
         PLAY_ACT: {
           actions: assign(({ context, event }) =>
-            context.motionGate === 'full' && !context.hiddenByVisitor && context.dialog === 'closed'
+            context.motionGate === 'full' && !context.hiddenByVisitor
               ? {
                   ...standingMove(context, { activity: 'act', act: event.act, line: event.line }),
                   facing: event.facing ?? context.facing,
