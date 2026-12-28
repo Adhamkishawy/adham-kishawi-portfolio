@@ -8,6 +8,9 @@ import * as faq from '@/app/(frontend)/[locale]/faq/page'
 import * as privacy from '@/app/(frontend)/[locale]/privacy/page'
 import * as resume from '@/app/(frontend)/[locale]/resume/page'
 import * as services from '@/app/(frontend)/[locale]/services/page'
+import * as askedFaq from '@/app/(frontend)/[locale]/with-query/faq/page'
+import * as filteredWork from '@/app/(frontend)/[locale]/with-query/work/page'
+import * as preparedContact from '@/app/(frontend)/[locale]/with-query/contact/page'
 import * as work from '@/app/(frontend)/[locale]/work/page'
 import * as study from '@/app/(frontend)/[locale]/work/[slug]/page'
 
@@ -108,8 +111,14 @@ type PageModule = {
 }
 const props = (locale: string, search: Record<string, unknown> = {}, slug = 'alpha') =>
   ({ params: Promise.resolve({ locale, slug }), searchParams: Promise.resolve(search) }) as never
+/** Pages that share a view return it as an async server component: run that one too. */
+const resolvePage = async (node: Promise<React.ReactNode>): Promise<React.ReactNode> => {
+  const element = (await node) as React.ReactElement
+  const view = element?.type as unknown
+  return typeof view === 'function' && view.constructor.name === 'AsyncFunction' ? view(element.props) : element
+}
 const show = async (page: unknown, locale = 'en', search = {}) =>
-  render(await (page as PageModule).default(props(locale, search))).container
+  render(await resolvePage((page as PageModule).default(props(locale, search)))).container
 
 const PAGES = [
   ['about', about],
@@ -119,13 +128,16 @@ const PAGES = [
   ['resume', resume],
   ['services', services],
   ['work', work],
+  ['work', filteredWork],
+  ['contact', preparedContact],
+  ['faq', askedFaq],
 ] as const
 
 describe.each(PAGES)('%s page: shared contract', (name, module) => {
   const page = module as unknown as PageModule
 
   it('404s an unknown locale and gives it no metadata', async () => {
-    await expect(page.default(props('fr'))).rejects.toThrow('NEXT_NOT_FOUND')
+    await expect(resolvePage(page.default(props('fr')))).rejects.toThrow('NEXT_NOT_FOUND')
     expect(await page.generateMetadata(props('fr'))).toEqual({})
   })
 
@@ -198,7 +210,7 @@ describe('about', () => {
 describe('contact', () => {
   it('passes a clamped prefill, a valid intent and the site key to the form', async () => {
     vi.stubEnv('TURNSTILE_SITE_KEY', 'key')
-    const container = await show(contact, 'en', { message: 'x'.repeat(10_000), intent: 'hiring' })
+    const container = await show(preparedContact, 'en', { message: 'x'.repeat(10_000), intent: 'hiring' })
     const form = stubProps(container, 'form')[0]
     expect(form.initial.intent).toBe('hiring')
     expect(form.initial.message.length).toBeLessThan(10_000)
@@ -214,7 +226,7 @@ describe('contact', () => {
 
   it('drops an unknown intent', async () => {
     vi.stubEnv('TURNSTILE_SITE_KEY', undefined)
-    const form = stubProps(await show(contact, 'en', { intent: 'spam' }), 'form')[0]
+    const form = stubProps(await show(preparedContact, 'en', { intent: 'spam' }), 'form')[0]
     expect(form.initial).toEqual({ message: '', intent: '' })
     expect(form.siteKey).toBe('')
     vi.unstubAllEnvs()
@@ -230,12 +242,27 @@ describe('faq', () => {
 
   it('passes groups, locale paths and the initial query to search', async () => {
     data.faq.mockResolvedValue([{ topic: 'hiring', entries: [entry] }])
-    const search = stubProps(await show(faq, 'ar', { q: 'price' }), 'faqsearch')[0]
+    const search = stubProps(await show(askedFaq, 'ar', { q: 'price' }), 'faqsearch')[0]
     expect(search).toMatchObject({ initialQuery: 'price', faqPath: '/ar/faq', contactPath: '/ar/contact' })
     expect(search.groups[0].heading).toBe(MESSAGES.ar.faq.topics.hiring)
     // One formatted plural per possible count (0..entries): Arabic "two" form.
     expect(search.labels.resultsCount).toHaveLength(2)
     expect(search.labels.resultsCount[1]).not.toContain('{count')
+  })
+})
+
+describe('ready-made pages', () => {
+  // Touching searchParams would make Next render the page on every visit.
+  it.each([['work', work], ['contact', contact], ['faq', faq]])('%s never reads the query', async (_, module) => {
+    const page = module as unknown as PageModule
+    const guarded = {
+      params: Promise.resolve({ locale: 'en' }),
+      get searchParams(): never {
+        throw new Error('read searchParams')
+      },
+    } as never
+    await expect(resolvePage(page.default(guarded))).resolves.toBeTruthy()
+    await expect(page.generateMetadata(guarded)).resolves.toBeTruthy()
   })
 })
 
@@ -323,14 +350,14 @@ describe('work', () => {
   it('opens on the ring of projects; a filter goes straight to its results', async () => {
     data.projects.mockResolvedValue(projects)
     expect(stubProps(await show(work), 'orbit')[0].items).toHaveLength(4)
-    expect(stubProps(await show(work, 'en', { skill: 'nextjs' }), 'orbit')).toHaveLength(0)
+    expect(stubProps(await show(filteredWork, 'en', { skill: 'nextjs' }), 'orbit')).toHaveLength(0)
     data.projects.mockResolvedValue(projects.slice(0, 2))
     expect(stubProps(await show(work), 'orbit')).toHaveLength(0)
   })
 
   it('offers one reset when filters match nothing, and keeps them in the header path', async () => {
     data.projects.mockResolvedValue(projects)
-    const container = await show(work, 'en', { skill: 'nope' })
+    const container = await show(filteredWork, 'en', { skill: 'nope' })
     expect(container.querySelector('#empty-filter-heading')).toBeTruthy()
     expect(container.querySelector('a[href="/work"]')!.textContent).toBe(MESSAGES.en.work.clearFilters)
     expect(stubProps(container, 'header')[0].path).toContain('nope')

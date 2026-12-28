@@ -1,7 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('next-intl/middleware', () => ({ default: () => () => NextResponse.next() }))
+vi.mock('next-intl/middleware', () => ({
+  default: () => () => {
+    const response = NextResponse.next()
+    response.headers.set('link', '<https://site.example/ar>; rel="alternate"')
+    response.cookies.set('NEXT_LOCALE', 'en', { sameSite: 'lax' })
+    return response
+  },
+}))
 
 const { proxy, config } = await import('@/proxy')
 const { NOT_FOUND_HEADER } = await import('@/lib/not-found-status')
@@ -51,6 +58,29 @@ describe('locale pages', () => {
       expect(res.headers.get('Content-Language'), path).toBe('en')
     }
     expect(get('/').headers.get('Content-Language')).toBeNull()
+  })
+})
+
+describe('pages with a query', () => {
+  it('renders the query on the twin page, with the language cookie, links and headers kept', () => {
+    const res = get('/en/work?category=client&skill=nextjs')
+    const target = new URL(res.headers.get('x-middleware-rewrite')!)
+    expect(target.pathname + target.search).toBe('/en/with-query/work?category=client&skill=nextjs')
+    expect(res.status).toBe(200)
+    expect(res.headers.get('Content-Language')).toBe('en')
+    expect(res.headers.get('link')).toContain('/ar')
+    expect(res.headers.get('set-cookie')).toMatch(/NEXT_LOCALE=en.*SameSite=lax/i)
+    expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff')
+  })
+
+  it('leaves the ready-made page alone, also with a trailing slash or a tracking tag', () => {
+    for (const path of ['/en/work', '/ar/contact/', '/en/faq?utm_source=x'])
+      expect(get(path).headers.get('x-middleware-rewrite'), path).toBeNull()
+    expect(get('/ar/contact/?intent=hiring').headers.get('x-middleware-rewrite')).toContain('/ar/with-query/contact')
+  })
+
+  it('answers 404 when the twin is asked for directly', () => {
+    expect(get('/en/with-query/work').status).toBe(404)
   })
 })
 

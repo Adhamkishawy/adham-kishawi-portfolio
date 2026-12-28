@@ -35,3 +35,20 @@ export function isWorkDetailPath(subpath: string): boolean {
 export function isAllowedPublicSubpath(subpath: string): boolean {
   return PUBLIC_PAGES.has(subpath) || isWorkDetailPath(subpath)
 }
+
+/**
+ * Pages that answer a query string on the server. Without one of these
+ * parameters the page is prerendered and served from the cache; with one,
+ * src/proxy.ts rewrites to its twin under `/with-query`, which renders per
+ * request. Any other parameter (utm_…, _rsc) keeps the prerendered page.
+ */
+const QUERY_PAGES: ReadonlyMap<string, readonly string[]> = new Map([
+  ['/work', ['category', 'skill']],
+  ['/contact', ['message', 'intent']],
+  ['/faq', ['q']],
+])
+
+/** The subpath that renders this request's query, or null when the page itself does. */
+export function queryPageSubpath(subpath: string, query: URLSearchParams): string | null {
+  return QUERY_PAGES.get(subpath)?.some((name) => query.has(name)) ? `/with-query${subpath}` : null
+}

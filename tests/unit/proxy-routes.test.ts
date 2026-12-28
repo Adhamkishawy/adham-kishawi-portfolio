@@ -4,6 +4,7 @@ import {
   PUBLIC_PAGES,
   isAllowedPublicSubpath,
   isWorkDetailPath,
+  queryPageSubpath,
 } from '@/lib/public-routes'
 
 /**
@@ -81,5 +82,29 @@ describe('isWorkDetailPath', () => {
     expect(isWorkDetailPath('/work/A-1')).toBe(false)
     expect(isWorkDetailPath('/work/a/b')).toBe(false)
     expect(isWorkDetailPath('/about')).toBe(false)
+  })
+})
+
+describe('queryPageSubpath', () => {
+  const page = (subpath: string, query: string) => queryPageSubpath(subpath, new URLSearchParams(query))
+
+  it('sends a query the page answers to its per-request twin', () => {
+    expect(page('/work', 'category=client')).toBe('/with-query/work')
+    expect(page('/work', 'utm_source=x&skill=nextjs')).toBe('/with-query/work')
+    expect(page('/contact', 'message=Hi')).toBe('/with-query/contact')
+    expect(page('/contact', 'intent=hiring')).toBe('/with-query/contact')
+    expect(page('/faq', 'q=')).toBe('/with-query/faq')
+  })
+
+  it('keeps the ready-made page for everything else', () => {
+    expect(page('/work', '')).toBeNull()
+    expect(page('/work', 'utm_source=x&_rsc=abc&q=1')).toBeNull()
+    expect(page('/about', 'q=1')).toBeNull()
+    expect(page('/work/crm-dashboard', 'skill=nextjs')).toBeNull()
+  })
+
+  it('never opens the twin to a visitor directly', () => {
+    for (const twin of ['/with-query/work', '/with-query/contact', '/with-query/faq'])
+      expect(isAllowedPublicSubpath(twin)).toBe(false)
   })
 })

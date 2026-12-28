@@ -2,6 +2,8 @@ import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
 import createNextIntlPlugin from 'next-intl/plugin'
 
+import { keepColorHintOnDashboard } from './src/lib/dashboard-headers'
+
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts')
 
 const nextConfig: NextConfig = {
@@ -36,4 +38,9 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default withPayload(withNextIntl(nextConfig), { devBundleServerPackages: false })
+const config: NextConfig = withPayload(withNextIntl(nextConfig), { devBundleServerPackages: false })
+
+export default {
+  ...config,
+  headers: async () => keepColorHintOnDashboard((await config.headers?.()) ?? []),
+} satisfies NextConfig

@@ -430,3 +430,10 @@ Together: T073, T074, T075, T076, T077. Then T078 → T079 → T080 (approval) �
 - [X] T083 Lock on the fifth wrong code even after a correct password, in `src/auth/lockout.ts` [83e4dd1]
 - [X] T084 Stretch short pages (404) to the bottom of the window in `src/styles/globals.css` and `src/app/(frontend)/[locale]/layout.tsx` [cf60e80]
 - [X] T085 Print without paper washes or painted buttons, with answers open [cf60e80]
+
+## Faster answers from the Worker (2026-12-28, `017-server-response`)
+
+- [ ] T086 Ask for the page once: keep Payload's colour-scheme hint (`Critical-CH`) on `/admin` only, in `src/lib/dashboard-headers.ts` and `next.config.ts`
+- [ ] T087 Prerender `/work`, `/contact` and `/faq`; `src/proxy.ts` sends their query strings to the twins under `src/app/(frontend)/[locale]/with-query/`
+- [ ] T088 Leave the dashboard's code out of the deployed Worker (`scripts/drop-dashboard.mjs`) and stop a deploy with a page that is not ready-made (`scripts/check-prerendered.mjs`)
+- [ ] T089 Check filters, prepared messages and cached pages on the production build (`scripts/local-checks/server-response.cjs`, run by `lighthouse.yml`)

@@ -41,6 +41,9 @@ jobs:
       # launch with repository variables (Settings → Variables → Actions).
       SITE_ORIGIN: ${{ vars.SITE_ORIGIN || 'https://adham-kishawi.adhamkishawi.workers.dev' }}
       SITE_INDEXABLE: ${{ vars.SITE_INDEXABLE || 'false' }}
+      # Public (it is in the contact page's HTML). Same value as the Worker's
+      # TURNSTILE_SITE_KEY; needed here because /contact is prerendered.
+      TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY || '0x4AAAAAAGuOjuceTHJMLDtl' }}
       WRANGLER_SEND_METRICS: 'false'
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
@@ -64,7 +67,7 @@ jobs:
 
       - name: Build (OpenNext)
         if: inputs.action == 'build'
-        run: pnpm exec opennextjs-cloudflare build
+        run: node scripts/drop-dashboard.mjs && pnpm exec opennextjs-cloudflare build && node scripts/check-prerendered.mjs
 
       - name: Migrate remote D1 and deploy
         if: inputs.action == 'deploy'
