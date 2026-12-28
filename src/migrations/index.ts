@@ -9,6 +9,7 @@ import * as migration_20261212_002801_004_contact_stack from './20261212_002801_
 import * as migration_20261216_232741_about_bookshelf from './20261216_232741_about_bookshelf';
 import * as migration_20261217_120000_service_prices_toggle from './20261217_120000_service_prices_toggle';
 import * as migration_20261218_120000_companion_tour from './20261218_120000_companion_tour';
+import * as migration_20261228_120000_companion_guide from './20261228_120000_companion_guide';
 
 export const migrations = [
   {
@@ -65,5 +66,10 @@ export const migrations = [
     up: migration_20261218_120000_companion_tour.up,
     down: migration_20261218_120000_companion_tour.down,
     name: '20261218_120000_companion_tour',
+  },
+  {
+    up: migration_20261228_120000_companion_guide.up,
+    down: migration_20261228_120000_companion_guide.down,
+    name: '20261228_120000_companion_guide',
   },
 ];

@@ -105,7 +105,7 @@ export default defineConfig({
           // contact-form challenge deterministic in e2e; the preview run uses
           // the real keys from the deployed env instead.
           command:
-            'pnpm exec cross-env TURNSTILE_SITE_KEY=1x00000000000000000000AA TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA RATE_LIMIT_SALT=e2e-rate-limit-salt CONTACT_RATE_LIMIT_MAX=100 E2E_NO_DEV_INDICATOR=1 pnpm dev --port 3100',
+            'pnpm exec cross-env TURNSTILE_SITE_KEY=1x00000000000000000000AA TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA RATE_LIMIT_SALT=e2e-rate-limit-salt CONTACT_RATE_LIMIT_MAX=100 ASK_RATE_LIMIT_MAX=500 E2E_NO_DEV_INDICATOR=1 pnpm dev --port 3100',
           url: baseURL,
           reuseExistingServer: true,
           timeout: 300_000,

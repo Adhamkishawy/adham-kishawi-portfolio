@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Ke
 import { flushSync } from 'react-dom'
 
 import { Link } from '@/i18n/navigation'
+import { subscribeShow } from '@/lib/companion-show'
 
 export type MonitorProject = {
   slug: string
@@ -124,6 +125,15 @@ export default function ProjectMonitor({ projects, isRtl, texts, all }: ProjectM
   )
 
   const forward = isRtl ? -1 : 1
+  // The companion brought the visitor here for one project: it comes on the screen.
+  useEffect(
+    () =>
+      subscribeShow('project', (slug) => {
+        const index = projects.findIndex((project) => project.slug === slug)
+        if (index >= 0) show(index, index < current ? -1 : 1)
+      }),
+    [current, projects, show],
+  )
   const move = (by: 1 | -1) => show(current + by, (by * forward) as 1 | -1)
 
   const onKeyDown = (event: KeyboardEvent) => {

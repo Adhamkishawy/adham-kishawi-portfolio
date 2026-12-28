@@ -1,5 +1,7 @@
 import type { CollectionAfterChangeHook, PayloadRequest } from 'payload'
 
+import { forgetOldQuestions } from '../lib/ask/forget'
+
 /**
  * The append-only auth event log (data-model.md §2a, T054). Every login failure,
  * lock, successful login and backup-code use is written here with a salted IP hash —
@@ -113,4 +115,6 @@ export const cleanupOldAuthEvents: CollectionAfterChangeHook = async ({ operatio
     where: { at: { less_than: cutoff.toISOString() } },
     overrideAccess: true,
   })
+  // The companion's unanswered questions make the same promise (feature 014).
+  await forgetOldQuestions(req.payload)
 }

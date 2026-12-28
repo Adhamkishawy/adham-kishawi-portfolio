@@ -507,8 +507,17 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
   window.addEventListener('pointermove', onPointer, { passive: true })
 
   let frame = { camera: start, outside: true }
+  let seenScroll = window.scrollY
+  let sinceCheck = 0
   const tick = (_time: number, delta: number) => {
     if (!stageActive) return
+    // The page moved and no scroll event told the camera (a layout or a glide during start-up).
+    // About once a second: asking for the scroll makes the browser lay the page out.
+    sinceCheck += delta
+    if (sinceCheck > 1000) {
+      sinceCheck = 0
+      if (window.scrollY !== seenScroll) update()
+    }
     const dt = Math.min(0.05, Math.max(0, delta / 1000))
     const ease = 1 - Math.exp(-dt * 3.5)
     const dx = pointer.x - pointer.sx
@@ -559,6 +568,7 @@ export async function startStage(host: HTMLElement, route: readonly StationId[])
 
   const target = () => stationProgress(window.scrollY, windows)
   const update = () => {
+    seenScroll = window.scrollY
     // With Lenis the scroll itself already glides: follow it 1:1. Without it
     // (coarse/other pointers) native scroll steps get a short glide here.
     if (root.classList.contains('lenis')) {

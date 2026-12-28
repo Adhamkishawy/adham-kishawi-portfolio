@@ -89,7 +89,9 @@ export default async function PrivacyPage({ params }: PrivacyPageProps) {
               <Paragraphs text={policy.intro} className="-mt-8 max-w-[60ch] text-lg leading-relaxed" />
 
               <ol className="flex list-none flex-col gap-14 p-0">
-                {policy.sections.map((section, index) => (
+                {/* The last one states what the companion's code does (specs/014-companion-guide),
+                    so it ships with that code and not from the dashboard. */}
+                {[...policy.sections, { heading: t('companion.heading'), body: t('companion.body') }].map((section, index) => (
                   <li key={index} className="ledger print-avoid-break">
                     <h2 className="ledger-heading">
                       <BidiText text={`${index + 1}.`} /> {section.heading}

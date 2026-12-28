@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic'
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react'
 
+import { subscribeShow } from '@/lib/companion-show'
 import { spineTitle, volumeStyle, type BookVolume, type Shelf, type ShelfProject, type Volume } from '@/lib/bookcase'
 import { buildWorkHref } from '@/lib/work-filters'
 
@@ -100,6 +101,22 @@ export default function HomeBookcase({ shelves, books, projects, locale, texts }
     setOffered(false)
     setOpen({ volume, from: spine.getBoundingClientRect() })
   }
+
+  // The companion brought the visitor here for one skill: he takes its book down.
+  useEffect(
+    () =>
+      subscribeShow('skill', (slug) => {
+        const volumes = shelves.flatMap((shelf) => shelf.volumes)
+        const at = volumes.findIndex((volume) => volume.id === slug)
+        const spine = spines.current[at]
+        if (at < 0 || !spine) return
+        taken.current = spine
+        setActive(at)
+        setOffered(false)
+        setOpen({ volume: volumes[at], from: spine.getBoundingClientRect() })
+      }),
+    [shelves],
+  )
 
   /** The nearest spine on the next row up (-1) or down (1). */
   const acrossRows = (from: number, direction: 1 | -1) => {

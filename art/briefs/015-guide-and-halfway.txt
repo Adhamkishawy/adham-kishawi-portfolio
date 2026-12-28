@@ -1,0 +1,27 @@
+You are the art producer for a hand-painted web portfolio. Paint sheets of one small painted man with your image generator (`generate_image`) and keep the accepted ones. Do not run git, do not change code, do not write notes files, do not use anything in `references/`. You are in a sandbox: leave the accepted images where the generator puts them and report their full paths.
+
+WHO, the same in every picture: the man in `art/007-mascot-sheet/sheet-5-floor-life.png` and `art/007-mascot-sheet/sheet-6-actions.png`. Jet-black short curly hair, clean-shaven with light stubble, beige zip utility jacket with shoulder epaulettes over a white henley, sunglasses hanging from the collar, dark brown trousers, black shoes. Dark-brown ink outline, soft gouache shading, light from the upper left.
+
+HOW: pass BOTH sheets above as references every time. One landscape 16:9 sheet = exactly FOUR full figures in one row, evenly spaced with wide empty gaps between them (no prop may touch the next figure), all the same body scale as each other, feet on one invisible line, plain flat paper background exactly like the references (#F7F3EC), no ground shadow, no text, no numbers, no frames. Calm, natural, mature acting of a real adult: no cartoon stretch, no gags. Hands have five fingers. Props are small, plain and painted in the same hand.
+
+Maximum 2 tries a sheet. Look at each result yourself; reject it if the face, clothes or proportions differ from the references, if limbs are wrong, or if figures touch.
+
+All poses here are STANDING. The accepted sheets of his acts are `art/014-companion-life/acts/acts-01.jpg` to `acts-08.jpg`: match their figure size, line and colour; look at them first.
+
+SHEETS, in this order.
+
+A. `guide-01` (he is answering a visitor): (1) listening: head tilted a little, one hand cupped loosely near his ear, friendly, looking at us; (2) explaining, both open hands at waist height, palms up, looking at us, mouth slightly open; (3) explaining, the same stance, his left hand lower and his right hand raised to chest height with an open palm; (4) inviting us to come along: body turned three-quarters to the right, looking back at us, right arm extended to the right with an open palm.
+B. `guide-02` (he touches things in the room; paint ONLY him, never the thing): (1) turned to the right, hand at chest height as if turning a small globe on a shelf; (2) turned to the right, arm raised above his head pulling a thin lamp cord (do not paint the cord); (3) turned to the right, wiping an upright glass at face height with a small folded cream cloth; (4) turned to the right, both hands at chest height squaring a sheet of paper on a wall (do not paint the paper).
+
+The next sheets are HALF-WAY drawings: the moment between standing at ease (arms down, weight on both feet, looking at us, as in `public/studio/mascot/idle.webp`) and a finished act you can see in the sheet named. The feet, legs, body and head stay almost where the standing man has them; the arm is about half-way along its path and the elbow bends naturally; the head has only begun to turn. Any prop is already in the hand, held low. They are seen for a tenth of a second, so clean silhouettes matter more than expression.
+C. `half-01`, half-way to acts-01 figures 1, 2, 3, 4 (phone; call; note; sketch).
+D. `half-02`, half-way to acts-02 figures 1, 2, 4 (level; reach; look), and fourth: half-way to acts-03 figure 1 (water).
+E. `half-03`, half-way to acts-03 figures 2 and 4 (tea; music), then half-way between acts-03 figure 2 and figure 3 (the glass between chest and mouth), then half-way to acts-04 figure 4 (thinking).
+F. `half-04`, half-way to acts-04 figures 1, 2, 3 (present; point up; point down), then to acts-05 figure 1 (idea).
+G. `half-05`, half-way to acts-05 figures 2, 3, 4 (thanks; thumb; handshake), then to acts-06 figure 1 (watch).
+H. `half-06`, half-way to acts-06 figures 2, 3, 4 (sleeves; cold; snowflake), then to acts-07 figure 1.
+I. `half-07`, half-way to acts-07 figure 2, then acts-08 figures 1, 2 and 4.
+
+If the generator says it has no capacity (HTTP 503), wait three minutes and try again, up to eight times; this does not count as a try. If it reports a used-up quota, stop and say so.
+
+REPORT: for each sheet its full path, pixel size, tries, and honest visible defects.

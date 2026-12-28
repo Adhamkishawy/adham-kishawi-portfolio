@@ -11,7 +11,7 @@ export type ActStance = 'stand' | 'edge' | 'floor'
 export type ActPlace = 'projects' | 'books' | 'board' | 'wall' | 'desk' | 'letter'
 
 /** Something in the page that answers when he touches it (globals.css `[data-touched]`). */
-export type ActTouch = 'level' | 'lift' | 'plane'
+export type ActTouch = 'level' | 'lift' | 'plane' | 'rock' | 'wipe' | 'pin'
 
 /** Rest activities he already had before the acts: they stay in the same draw. */
 export type RestActivity = 'floorLaptop' | 'floorCoffee' | 'floorBook' | 'sitLaptop' | 'sitCoffee' | 'sitBook'
@@ -20,6 +20,8 @@ export interface CompanionAct {
   stance: ActStance
   /** Painted frames with the seconds each is held; they repeat until the act ends. */
   beats: ReadonlyArray<readonly [frame: string, seconds: number]>
+  /** Painted half-way into the first beat: passed on the way in and on the way out. */
+  half?: string
   /** How long he stays with it on his feet. Sitting acts last as long as he sits. */
   ms?: number
   /** Where it is at home. An act with no place fits everywhere. */
@@ -30,37 +32,38 @@ export interface CompanionAct {
   hand?: readonly [ahead: number, up: number]
   /** Warm drink: where the steam rises, px from his middle and above his feet. */
   steam?: readonly [dx: number, up: number]
-  cue?: 'clink' | 'page'
   /** `companion.lines.<key>` in messages: said now and then, not every time. */
   line?: string
   /** Painted from the side: he may be turned towards what he does. */
   turns?: true
+  /** Never on his own: only as the answer to something the visitor did. */
+  asked?: true
 }
 
 const act = (def: CompanionAct) => def
 
 export const COMPANION_ACTS = {
   // On his feet
-  phone: act({ stance: 'stand', beats: [['phone', 4]], ms: 4200 }),
-  call: act({ stance: 'stand', beats: [['call', 1.9], ['callB', 1.1]], ms: 5200, at: ['letter'] }),
-  note: act({ stance: 'stand', beats: [['note', 0.5], ['noteB', 0.5]], ms: 4500, at: ['board', 'letter'], line: 'note' }),
-  sketch: act({ stance: 'stand', beats: [['sketch', 1.5], ['sketchB', 1.1]], ms: 5200, at: ['projects', 'wall'] }),
-  level: act({ stance: 'stand', beats: [['level', 3]], ms: 2600, at: ['wall', 'projects'], touch: 'level', hand: [38, 132], turns: true, line: 'level' }),
-  reach: act({ stance: 'stand', beats: [['reach', 3]], ms: 2400, at: ['books'], touch: 'lift', hand: [37, 148], turns: true, line: 'reach', cue: 'page' }),
+  phone: act({ stance: 'stand', half: 'phoneH', beats: [['phone', 4]], ms: 4200 }),
+  call: act({ stance: 'stand', half: 'callH', beats: [['call', 1.9], ['callB', 1.1]], ms: 5200, at: ['letter'] }),
+  note: act({ stance: 'stand', half: 'noteH', beats: [['note', 0.5], ['noteB', 0.5]], ms: 4500, at: ['board', 'letter'], line: 'note' }),
+  sketch: act({ stance: 'stand', half: 'sketchH', beats: [['sketch', 1.5], ['sketchB', 1.1]], ms: 5200, at: ['projects', 'wall'] }),
+  level: act({ stance: 'stand', half: 'levelH', beats: [['level', 3]], ms: 2600, at: ['wall', 'projects'], touch: 'level', hand: [38, 132], turns: true, line: 'level' }),
+  reach: act({ stance: 'stand', half: 'reachH', beats: [['reach', 3]], ms: 2400, at: ['books'], touch: 'lift', hand: [37, 148], turns: true, line: 'reach' }),
   carry: act({ stance: 'stand', beats: [['carry', 4]], ms: 3600, at: ['books'] }),
-  look: act({ stance: 'stand', beats: [['look', 4]], ms: 4200, at: ['wall', 'projects', 'board'], turns: true }),
-  water: act({ stance: 'stand', beats: [['water', 4]], ms: 3800, at: ['books', 'desk'], turns: true }),
-  tea: act({ stance: 'stand', beats: [['tea', 1.7], ['teaB', 1.2]], ms: 5800, steam: [-21, 110], line: 'tea', cue: 'clink' }),
-  music: act({ stance: 'stand', beats: [['music', 4]], ms: 5200 }),
-  present: act({ stance: 'stand', beats: [['present', 4]], ms: 3200, at: ['projects', 'board'] }),
-  pointUp: act({ stance: 'stand', beats: [['pointUp', 4]], ms: 2800, at: ['projects', 'wall'] }),
-  pointDown: act({ stance: 'stand', beats: [['pointDown', 4]], ms: 2800, at: ['desk', 'projects'] }),
-  think: act({ stance: 'stand', beats: [['think', 4]], ms: 3400, at: ['board', 'books'] }),
-  idea: act({ stance: 'stand', beats: [['idea', 4]], ms: 2400, at: ['board'], line: 'idea' }),
-  thanks: act({ stance: 'stand', beats: [['thanks', 4]], ms: 3000, at: ['letter'] }),
-  thumb: act({ stance: 'stand', beats: [['thumb', 4]], ms: 2400, at: ['letter', 'board'] }),
-  shake: act({ stance: 'stand', beats: [['shake', 4]], ms: 3000, at: ['letter'], turns: true, line: 'shake' }),
-  watch: act({ stance: 'stand', beats: [['watch', 4]], ms: 2400 }),
+  look: act({ stance: 'stand', half: 'lookH', beats: [['look', 4]], ms: 4200, at: ['wall', 'projects', 'board'], turns: true }),
+  water: act({ stance: 'stand', half: 'waterH', beats: [['water', 4]], ms: 3800, at: ['books', 'desk'], turns: true }),
+  tea: act({ stance: 'stand', half: 'teaH', beats: [['tea', 1.55], ['teaUp', 0.13], ['teaB', 1.15], ['teaUp', 0.13]], ms: 5800, steam: [-21, 110], line: 'tea' }),
+  music: act({ stance: 'stand', half: 'musicH', beats: [['music', 4]], ms: 5200 }),
+  present: act({ stance: 'stand', half: 'presentH', beats: [['present', 4]], ms: 3200, at: ['projects', 'board'], turns: true }),
+  pointUp: act({ stance: 'stand', half: 'pointUpH', beats: [['pointUp', 4]], ms: 2800, at: ['projects', 'wall'] }),
+  pointDown: act({ stance: 'stand', half: 'pointDownH', beats: [['pointDown', 4]], ms: 2800, at: ['desk', 'projects'] }),
+  think: act({ stance: 'stand', half: 'thinkH', beats: [['think', 4]], ms: 3400, at: ['board', 'books'] }),
+  idea: act({ stance: 'stand', half: 'ideaH', beats: [['idea', 4]], ms: 2400, at: ['board'], line: 'idea' }),
+  thanks: act({ stance: 'stand', half: 'thanksH', beats: [['thanks', 4]], ms: 3000, at: ['letter'] }),
+  thumb: act({ stance: 'stand', half: 'thumbH', beats: [['thumb', 4]], ms: 2400, at: ['letter', 'board'] }),
+  shake: act({ stance: 'stand', half: 'shakeH', beats: [['shake', 4]], ms: 3000, at: ['letter'], turns: true, line: 'shake' }),
+  watch: act({ stance: 'stand', half: 'watchH', beats: [['watch', 4]], ms: 2400 }),
   sleeves: act({ stance: 'stand', beats: [['sleeves', 4]], ms: 2800, at: ['desk', 'projects'] }),
   cold: act({ stance: 'stand', beats: [['cold', 4]], ms: 3200, when: 'winter', line: 'cold' }),
   snow: act({ stance: 'stand', beats: [['snow', 4]], ms: 3600, when: 'winter' }),
@@ -69,6 +72,14 @@ export const COMPANION_ACTS = {
   plane: act({ stance: 'stand', beats: [['planeFold', 2.1], ['planeThrow', 9]], ms: 3600, at: ['letter', 'board'], touch: 'plane', hand: [49, 129], turns: true }),
   paint: act({ stance: 'stand', beats: [['paint', 4]], ms: 4600, at: ['wall', 'projects'], turns: true }),
   sweep: act({ stance: 'stand', beats: [['sweep', 0.55], ['sweepB', 0.55]], ms: 4400, at: ['desk', 'letter'] }),
+  globe: act({ stance: 'stand', beats: [['globe', 4]], ms: 2800, at: ['books'], touch: 'rock', hand: [35, 117], turns: true }),
+  wipe: act({ stance: 'stand', beats: [['wipe', 4]], ms: 3000, at: ['projects'], touch: 'wipe', hand: [34, 125], turns: true }),
+  pin: act({ stance: 'stand', beats: [['pin', 4]], ms: 2600, at: ['board'], touch: 'pin', hand: [36, 120], turns: true, line: 'level' }),
+  // Only when he is asked (specs/014-companion-guide) or the lamp is pulled.
+  listen: act({ stance: 'stand', beats: [['listen', 4]], ms: 2600, asked: true }),
+  talk: act({ stance: 'stand', beats: [['talk', 1.5], ['talkB', 1.3]], ms: 5200, asked: true }),
+  come: act({ stance: 'stand', beats: [['come', 4]], ms: 2600, asked: true }),
+  cord: act({ stance: 'stand', beats: [['cord', 4]], ms: 2000, asked: true }),
   lace: act({ stance: 'stand', beats: [['lace', 4]], ms: 3000 }),
   // On the edge of a card, a frame, the bookcase, the computer
   edgeLaptop: act({ stance: 'edge', beats: [] }),
@@ -79,7 +90,7 @@ export const COMPANION_ACTS = {
   edgeMusic: act({ stance: 'edge', beats: [['edgeMusic', 4]] }),
   edgeSky: act({ stance: 'edge', beats: [['edgeSky', 4]] }),
   edgeLegs: act({ stance: 'edge', beats: [['edgeLegs', 0.7], ['edgeLegsB', 0.7]] }),
-  edgeTea: act({ stance: 'edge', beats: [['edgeTea', 4]], steam: [-10, 64], cue: 'clink' }),
+  edgeTea: act({ stance: 'edge', beats: [['edgeTea', 4]], steam: [-10, 64] }),
   edgeWatch: act({ stance: 'edge', beats: [['edgeWatch', 4]], at: ['projects', 'letter'] }),
   // On the floor
   groundLaptop: act({ stance: 'floor', beats: [], at: ['projects', 'desk'] }),
@@ -110,15 +121,21 @@ export const getAct = (id: ActId): CompanionAct => COMPANION_ACTS[id]
 export const actFrameUrl = (frame: string) => `/studio/mascot/acts/${frame}.webp`
 
 export function actFrameUrls(id: ActId): string[] {
-  return [...new Set(getAct(id).beats.map(([frame]) => actFrameUrl(frame)))]
+  const { beats, half } = getAct(id)
+  return [...new Set([...beats.map(([frame]) => frame), ...(half ? [half] : [])])].map(actFrameUrl)
 }
+
+/** How long an arm is half-way: with the dissolve around it, a quarter of a second up or down. */
+const HALF_SEC = 0.13
 
 /** The painted frame on show `elapsedSec` into an act. */
 export function sampleActFrame(id: ActId, elapsedSec: number): string | undefined {
-  const { beats } = getAct(id)
+  const { beats, half, ms } = getAct(id)
   if (beats.length === 0) return undefined
   const whole = beats.reduce((sum, [, seconds]) => sum + seconds, 0)
-  let t = Number.isFinite(elapsedSec) ? Math.max(0, elapsedSec) % whole : 0
+  const at = Number.isFinite(elapsedSec) ? Math.max(0, elapsedSec) : 0
+  if (half && (at < HALF_SEC || (ms !== undefined && at >= ms / 1000 - HALF_SEC))) return actFrameUrl(half)
+  let t = at % whole
   for (const [frame, seconds] of beats) {
     if (t < seconds) return actFrameUrl(frame)
     t -= seconds
@@ -132,7 +149,8 @@ export function sampleActFrame(id: ActId, elapsedSec: number): string | undefine
  */
 export function actLife(elapsedSec: number): { sx: number; sy: number; ty: number; rotDeg: number } {
   const t = Number.isFinite(elapsedSec) ? Math.max(0, elapsedSec) : 0
-  const settle = Math.exp(-t * 11)
+  // A small give in the knees that starts from nothing: no jump when the pose changes.
+  const settle = t * 11 * Math.exp(1 - t * 11)
   const breath = Math.sin(t * 1.75)
   return {
     sx: 1 + 0.02 * settle,
@@ -169,8 +187,8 @@ export function pickAct(
   can: (id: ActId) => boolean = () => true,
 ): ActId | null {
   const pool = ACT_IDS.filter((id) => {
-    const { stance: own, at } = getAct(id)
-    return own === stance && actFits(id, scene) && can(id) && (!at || at.some((place) => scene.places.includes(place)))
+    const { stance: own, at, asked } = getAct(id)
+    return own === stance && !asked && actFits(id, scene) && can(id) && (!at || at.some((place) => scene.places.includes(place)))
   })
   if (pool.length === 0) return null
   // The longest memory that still leaves a choice.

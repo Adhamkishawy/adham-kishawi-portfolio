@@ -45,6 +45,9 @@ jobs:
         run: |
           sed -i 's/"remote": true/"remote": false/' wrangler.jsonc
           ! grep -n '"remote": true' wrangler.jsonc
+          # Workers AI has no local form: without it the companion hands the question over.
+          sed -i '/"ai": { "binding": "AI" }/d' wrangler.jsonc
+          ! grep -n '"binding": "AI"' wrangler.jsonc
       - name: Seed the local D1
         run: pnpm seed && pnpm seed:starter
       - name: Build (OpenNext)

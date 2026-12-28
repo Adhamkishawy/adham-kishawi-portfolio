@@ -91,7 +91,7 @@ const ALIAS_GROUPS: readonly string[][] = [
  * `فال`, `كال`, `لل`, then one of `و ب ف ل ك`), so `الموقع` and `بالموقع`
  * both reach `موقع`. Only stripped while at least two letters remain.
  */
-function baseForms(token: string): string[] {
+export function baseForms(token: string): string[] {
   const forms = [token]
   for (const prefix of ['وال', 'بال', 'فال', 'كال', 'لل', 'ال']) {
     if (token.startsWith(prefix) && token.length - prefix.length >= 2) {
@@ -116,7 +116,7 @@ function alternatives(token: string): string[] {
 }
 
 /** Unique non-empty tokens of the normalized query, in first-seen order. */
-function queryTokens(query: string): string[] {
+export function queryTokens(query: string): string[] {
   const seen = new Set<string>()
   const tokens: string[] = []
   for (const token of normalizeFaqText(query).split(' ')) {
@@ -147,7 +147,7 @@ function startsWordIn(text: string, word: string, whole = false): boolean {
  * synonym we add on their behalf must start a word, and a short Latin one must
  * be the word: otherwise "ai" would answer with "availability".
  */
-function matchIn(text: string, token: string): string | undefined {
+export function matchIn(text: string, token: string): string | undefined {
   const typed = new Set(baseForms(token))
   return alternatives(token).find((alt) =>
     typed.has(alt)

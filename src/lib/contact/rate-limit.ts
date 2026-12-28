@@ -110,9 +110,10 @@ export function evaluateWindow(
 export function decideWindow(
   rows: readonly RateLimitRow[],
   nowMs: number,
+  max: number = CONTACT_RATE_LIMIT_MAX,
 ): RateLimitDecision {
   const { sum, oldestWindowMs } = evaluateWindow(rows, nowMs)
-  if (sum < CONTACT_RATE_LIMIT_MAX) return { allowed: true }
+  if (sum < max) return { allowed: true }
   const retryAtMs = (oldestWindowMs ?? nowMs) + LOOKBACK_MS
   return { allowed: false, retryAtMs }
 }
@@ -161,7 +162,13 @@ async function ensureTable(run: (query: unknown) => Promise<unknown>): Promise<v
 
 export async function checkContactRateLimit(
   payload: Payload,
-  input: { ip: string; userAgent: string; now?: number },
+  input: {
+    ip: string
+    userAgent: string
+    now?: number
+    /** Another counter of the same kind (feature 014: `ask`), with its own ceiling. */
+    scope?: { name: string; max: number }
+  },
 ): Promise<RateLimitDecision & { visitorHash: string }> {
   const now = input.now ?? Date.now()
   const salt = process.env.RATE_LIMIT_SALT || FALLBACK_SALT
@@ -169,7 +176,11 @@ export async function checkContactRateLimit(
     // The fallback is public (it is in this repository): say so in the logs.
     console.error('RATE_LIMIT_SALT is not set: visitor hashes use the public development salt')
   }
-  const visitorHash = await computeVisitorHash(input.ip, input.userAgent, salt)
+  const visitorHash = await computeVisitorHash(
+    input.scope ? `${input.scope.name}:${input.ip}` : input.ip,
+    input.userAgent,
+    salt,
+  )
 
   const { drizzle } = payload.db as unknown as RawSqlClient
   const run = drizzle.run.bind(drizzle)
@@ -182,7 +193,7 @@ export async function checkContactRateLimit(
     ),
   )
 
-  const decision = decideWindow(counted, now)
+  const decision = decideWindow(counted, now, input.scope?.max)
   if (!decision.allowed) {
     return { ...decision, visitorHash }
   }

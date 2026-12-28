@@ -16,6 +16,14 @@ export interface PublicTourBranch {
   secondaryHref: TourRouteHref
 }
 
+/** The pages a suggested question can belong to; `all` shows on the pages without their own. */
+export const ASK_PAGES = ['all', 'home', 'work', 'about', 'services', 'contact', 'resume', 'faq'] as const
+export type AskPage = (typeof ASK_PAGES)[number]
+
+/** The stops of the walk through the studio on Home, in page order. */
+export const WALK_STOPS = ['projects', 'skills', 'services', 'experience', 'contact'] as const
+export type WalkStop = (typeof WALK_STOPS)[number]
+
 export interface PublicCompanionTour {
   greeting: string
   routeHints: {
@@ -33,6 +41,9 @@ export interface PublicCompanionTour {
     yawnNight: string
     shadesOn: string
   }
+  /** Feature 014: what a visitor may ask, by page, in this language. */
+  suggestions: Array<{ page: AskPage; question: string }>
+  walk: Record<WalkStop, string>
 }
 
 export const STARTER_COMPANION_TOUR_DATA = {
@@ -117,6 +128,48 @@ export const STARTER_COMPANION_TOUR_DATA = {
       ar: 'الشمس حلوة — نلبس النظارة شوية.',
     },
   },
+  ask: {
+    aiEnabled: true,
+    // Every one of these is answered without the model (tests/unit/ask-answer.test.ts).
+    suggestions: [
+      { page: 'all', question: { en: 'What kind of work do you do?', ar: 'بتشتغل في إيه بالظبط؟' } },
+      { page: 'all', question: { en: 'Are you available now?', ar: 'انت متاح دلوقتي؟' } },
+      { page: 'home', question: { en: 'Show me your projects', ar: 'وريني مشاريعك' } },
+      { page: 'home', question: { en: 'How long does a website take?', ar: 'الموقع بياخد وقت قد إيه؟' } },
+      { page: 'work', question: { en: 'Do you know React?', ar: 'بتعرف React؟' } },
+      { page: 'work', question: { en: 'How do you use AI in your work?', ar: 'بتستخدم الذكاء الاصطناعي في شغلك إزاي؟' } },
+      { page: 'services', question: { en: 'How much does a website cost?', ar: 'الموقع بيتكلف كام؟' } },
+      { page: 'services', question: { en: 'Will I be able to edit the site myself?', ar: 'هقدر أعدّل الموقع بنفسي؟' } },
+      { page: 'about', question: { en: 'Can I see your CV?', ar: 'ممكن أشوف السيرة الذاتية؟' } },
+      { page: 'about', question: { en: 'Which technologies do you work with?', ar: 'بتشتغل بأنهي تقنيات؟' } },
+      { page: 'resume', question: { en: 'Are you available now?', ar: 'انت متاح دلوقتي؟' } },
+      { page: 'resume', question: { en: 'Show me your projects', ar: 'وريني مشاريعك' } },
+      { page: 'contact', question: { en: 'How do we start a project together?', ar: 'نبدأ مشروع مع بعض إزاي؟' } },
+      { page: 'contact', question: { en: 'I need a website', ar: 'محتاج موقع' } },
+    ],
+  },
+  walk: {
+    projects: {
+      en: 'This is where I work. Pull the screen sideways and the next project comes in.',
+      ar: 'ده مكتبي. اسحب الشاشة على جنب والمشروع اللي بعده يدخل.',
+    },
+    skills: {
+      en: 'My library. Each book is a skill, and it shows you what it does when you open it.',
+      ar: 'دي مكتبتي. كل كتاب مهارة، وأول ما تفتحه يوريك بيعمل إيه.',
+    },
+    services: {
+      en: 'My board. Take a note down to see what it includes and how long it takes.',
+      ar: 'دي اللوحة بتاعتي. خد أي ورقة تعرف بتشمل إيه وبتاخد وقت قد إيه.',
+    },
+    experience: {
+      en: 'The places I worked, framed on the wall.',
+      ar: 'الأماكن اللي اشتغلت فيها، متبروزة على الحيطة.',
+    },
+    contact: {
+      en: 'And this is the door. Write to me whenever you like, I answer myself.',
+      ar: 'وده الباب. ابعتلي في أي وقت، وأنا اللي برد بنفسي.',
+    },
+  },
 } as const
 
 const ROUTE_SET: ReadonlySet<string> = new Set(TOUR_ROUTE_HREFS)
@@ -153,7 +206,35 @@ export type RawCompanionTourDoc = {
     yawnNight?: { en?: string | null; ar?: string | null } | null
     shadesOn?: { en?: string | null; ar?: string | null } | null
   } | null
+  ask?: {
+    aiEnabled?: boolean | null
+    suggestions?: Array<{
+      page?: string | null
+      question?: { en?: string | null; ar?: string | null } | null
+    }> | null
+  } | null
+  walk?: Partial<Record<WalkStop, { en?: string | null; ar?: string | null } | null>> | null
 } | null
+
+/** The dashboard's list, or the one that ships while the dashboard has none. */
+function mapSuggestions(doc: RawCompanionTourDoc | undefined, locale: Locale): PublicCompanionTour['suggestions'] {
+  const own = (doc?.ask?.suggestions ?? []).flatMap(({ page, question }) => {
+    const text = readBilingual(question, locale).trim()
+    const at = ASK_PAGES.find((id) => id === page)
+    return text && at ? [{ page: at, question: text }] : []
+  })
+  if (own.length > 0) return own
+  return STARTER_COMPANION_TOUR_DATA.ask.suggestions.map(({ page, question }) => ({ page, question: question[locale] }))
+}
+
+/** What he offers to answer on this page: its own questions, then the general ones. */
+export function suggestionsFor(tour: PublicCompanionTour, pathname: string, max = 3): string[] {
+  const first = pathname.split('/').filter(Boolean)[0]
+  const page = first ? ASK_PAGES.find((id) => id === first) : 'home'
+  const own = tour.suggestions.filter((item) => item.page === page)
+  const general = tour.suggestions.filter((item) => item.page === 'all')
+  return [...new Set([...own, ...general].map(({ question }) => question))].slice(0, max)
+}
 
 export function mapCompanionTour(
   doc: RawCompanionTourDoc | undefined,
@@ -195,6 +276,10 @@ export function mapCompanionTour(
       yawnNight: readBilingual(doc?.reactions?.yawnNight, locale) || s.reactions.yawnNight[locale],
       shadesOn: readBilingual(doc?.reactions?.shadesOn, locale) || s.reactions.shadesOn[locale],
     },
+    suggestions: mapSuggestions(doc, locale),
+    walk: Object.fromEntries(
+      WALK_STOPS.map((stop) => [stop, readBilingual(doc?.walk?.[stop], locale) || s.walk[stop][locale]]),
+    ) as Record<WalkStop, string>,
   }
 }
 

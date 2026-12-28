@@ -66,6 +66,8 @@ export interface PublicFaqEntry {
   question: string
   answer: string
   featuredOnServices: boolean
+  /** Other ways people ask it (dashboard), for the companion's answers. */
+  aliases?: string[]
 }
 
 export interface PublicFaqGroup {
@@ -251,13 +253,17 @@ export function mapFaqEntries(docs: FaqEntry[], locale: Locale): PublicFaqEntry[
   return docs
     .filter((doc) => doc.status === 'published')
     .sort(bySortOrder)
-    .map((doc) => ({
-      id: String(doc.id),
-      topic: doc.topic,
-      question: readBilingual(doc.question, locale),
-      answer: readBilingual(doc.answer, locale),
-      featuredOnServices: doc.featuredOnServices === true,
-    }))
+    .map((doc) => {
+      const aliases = (doc.aliases ?? []).map(({ phrase }) => phrase.trim()).filter(Boolean)
+      return {
+        id: String(doc.id),
+        topic: doc.topic,
+        question: readBilingual(doc.question, locale),
+        answer: readBilingual(doc.answer, locale),
+        featuredOnServices: doc.featuredOnServices === true,
+        ...(aliases.length > 0 ? { aliases } : {}),
+      }
+    })
 }
 
 /** Group entries in `FAQ_TOPICS_ORDER`; topics with zero entries are omitted (FR-021). */

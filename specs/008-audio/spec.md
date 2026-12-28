@@ -12,6 +12,8 @@
 
 This feature ships the sound system, the effects and the companion's spoken lines.
 
+**Removed 2026-12-28 (Adham):** the companion makes no sound at all: no voice, no effects, no switch. The code, clips and their tests are deleted (branch `015-companion-guide`); everything below is history.
+
 **Amendment 2026-12-25 (Adham):** "any clear voice is fine" — the voice does not have to be his, and no clone of his voice is made. The greeting and the four reaction lines are spoken by an open voice (Chatterbox Multilingual, MIT; reference speaker CMU ARCTIC "rms", free licence) generated in `.github/workflows/voice-lines.yml` from `scripts/voice/lines.json`. A clip plays only while the bubble shows the default line it was made from (`src/lib/companion-voice.ts`): text edited in the CMS stays silent rather than mismatched.
 
 ## User scenarios

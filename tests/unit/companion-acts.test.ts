@@ -114,10 +114,10 @@ describe('what he can do (feature 013)', () => {
 
 describe('how an act plays', () => {
   it('holds each painted beat for its time and comes round again', () => {
-    expect(sampleActFrame('tea', 0)).toMatch(/\/tea\.webp$/)
+    expect(sampleActFrame('tea', 1)).toMatch(/\/tea\.webp$/)
     expect(sampleActFrame('tea', 2)).toMatch(/\/teaB\.webp$/)
     expect(sampleActFrame('tea', 3)).toMatch(/\/tea\.webp$/)
-    expect(sampleActFrame('tea', Number.NaN)).toMatch(/\/tea\.webp$/)
+    expect(sampleActFrame('tea', Number.NaN)).toMatch(/\/teaH\.webp$/)
     expect(sampleActFrame('edgeLaptop', 1)).toBeUndefined()
   })
 
@@ -128,6 +128,31 @@ describe('how an act plays', () => {
       expect(Math.abs(sy - 1)).toBeLessThanOrEqual(0.035)
       expect(Math.abs(rotDeg)).toBeLessThanOrEqual(0.36)
     }
+  })
+})
+
+describe('an arm on its way (specs/014-companion-guide)', () => {
+  it('passes half-way going up and coming down', () => {
+    expect(sampleActFrame('phone', 0)).toMatch(/\/phoneH\.webp$/)
+    expect(sampleActFrame('phone', 0.2)).toMatch(/\/phone\.webp$/)
+    expect(sampleActFrame('phone', getAct('phone').ms! / 1000 - 0.05)).toMatch(/\/phoneH\.webp$/)
+    expect(sampleActFrame('tea', 1.6)).toMatch(/\/teaUp\.webp$/)
+  })
+
+  it('settles from nothing: the pose does not jump when it starts', () => {
+    expect(actLife(0)).toMatchObject({ sx: 1, sy: 1, rotDeg: 0 })
+  })
+
+  it('never does on his own what only answers a visitor', () => {
+    const scene: ActScene = { places: ['projects', 'books', 'board', 'letter'], night: true, winter: true }
+    const random = dice(7)
+    const seen = new Set<ActId>()
+    for (let i = 0; i < 600; i += 1) {
+      const id = pickAct('stand', scene, [], random)
+      if (id) seen.add(id)
+    }
+    expect(seen.size).toBeGreaterThan(15)
+    for (const id of ['listen', 'talk', 'come', 'cord'] as const) expect(seen).not.toContain(id)
   })
 })
 
@@ -176,6 +201,17 @@ describe('what he touches and what he sits on', () => {
     expect(findTouchTarget('level', hand, { x: 500, y: 1000 }, 1400)).toBeNull()
     expect(findTouchTarget('lift', hand, { x: 500, y: 700 }, 1400)).toBeNull()
     expect(findTouchTarget('plane', hand, { x: 500, y: 700 }, 1400)).toBeNull()
+  })
+
+  it.each([
+    ['rock', '<ul class="case-books"><li><a class="volume"></a></li></ul>', '.volume'],
+    ['pin', '<ol class="cork-steps"><li></li></ol>', 'li'],
+    ['wipe', '<div class="pc-shell"></div>', '.pc-shell'],
+  ] as const)('has something within reach on Home to %s', (touch, html, selector) => {
+    document.body.innerHTML = html
+    const el = document.querySelector(selector)!
+    box(el, 600, 400, 300, 200)
+    expect(findTouchTarget(touch, [36, 120], { x: 500, y: 700 }, 1400)?.el).toBe(el)
   })
 
   it('moves the thing on top of its own style and leaves nothing behind', () => {

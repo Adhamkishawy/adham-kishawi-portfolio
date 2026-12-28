@@ -106,6 +106,10 @@ export function stationInView(): string | null {
 const TOUCHABLE: Readonly<Record<Exclude<ActTouch, 'plane'>, string>> = {
   level: '.framed, .hung-frame',
   lift: '.volume',
+  // The globe stands above his reach at most window sizes: a book of the low shelf does as well.
+  rock: '.case-thing[src*="globe"], .case-books .volume',
+  wipe: '.pc-shell',
+  pin: '.note, .cork-steps > li',
 }
 
 export interface TouchTarget {
@@ -172,10 +176,27 @@ export function flyPlane(from: { x: number; y: number }, facing: 'left' | 'right
 }
 
 /** The thing answers his hand: a frame is put straight, a book comes half out and goes back. */
+/** The glass he has just wiped catches the light once. */
+function shine(glass: HTMLElement): void {
+  const light = document.createElement('span')
+  light.setAttribute('aria-hidden', 'true')
+  light.className = 'companion-shine'
+  glass.appendChild(light)
+  const pass = light.animate([{ transform: 'translateX(-100%)' }, { transform: 'translateX(100%)' }], {
+    duration: 1500,
+    easing: 'cubic-bezier(0.45, 0, 0.2, 1)',
+  })
+  pass.onfinish = pass.oncancel = () => light.remove()
+}
+
 export function answerTouch(el: HTMLElement, touch: ActTouch): void {
   if (typeof el.animate !== 'function') return
   const options: KeyframeAnimationOptions = { duration: 1700, easing: 'ease-in-out', composite: 'add' }
-  if (touch === 'level') {
+  if (touch === 'rock') {
+    el.animate([{ rotate: '0deg' }, { rotate: '2.4deg', offset: 0.25 }, { rotate: '-1.4deg', offset: 0.6 }, { rotate: '0deg' }], options)
+  } else if (touch === 'wipe') {
+    shine(el)
+  } else if (touch === 'level' || touch === 'pin') {
     el.animate([{ rotate: '0deg' }, { rotate: '1.1deg', offset: 0.3 }, { rotate: '-0.5deg', offset: 0.68 }, { rotate: '0deg' }], options)
   } else if (touch === 'lift') {
     el.animate([{ translate: '0 0' }, { translate: '0 -0.8rem', offset: 0.35 }, { translate: '0 -0.8rem', offset: 0.7 }, { translate: '0 0' }], options)

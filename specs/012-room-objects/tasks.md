@@ -74,3 +74,8 @@
 - [X] T054 [US3] The paintings stand on one ledge under "What I do there", so nobody takes them for three jobs (all three judges; ExperienceFrames.tsx)
 - [X] T055 [US2] A slip of paper, "Open me", on the book that stands out (HomeBookcase.tsx `.volume-tag`)
 - [X] T056 Adham is from Ismailia, not Cairo (his correction, 2026-12-27; messages/en.json, messages/ar.json)
+
+## Adham's notes, 2026-12-28
+
+- [X] T057 The section's name is written large on the wall while the camera walks up to it, and the painting runs out into bare wall behind the words (WallTitle.tsx, globals.css `.wall-title`)
+- [X] T058 Every section's name over its object is inked on a strip of paper, as "Featured projects" was (globals.css `.room-object .station-heading`)

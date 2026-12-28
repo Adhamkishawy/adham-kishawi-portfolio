@@ -50,8 +50,20 @@ SHEETS: dict[str, tuple[str, tuple[str, ...], int]] = {
     'acts-10': ('edge', ('edgeLegs', 'edgeLegsB', 'edgeTea', 'edgeWatch'), 2),
     'acts-11': ('floor', ('groundSketch', 'groundNap', 'groundCards', 'groundHouse'), 0),
     'acts-12': ('stand', ('noteB', 'sketchB', 'edgeSketchB', 'callB'), 0),
+    # specs/014-companion-guide: he answers, and he uses what stands around him.
+    'guide-01': ('stand', ('listen', 'talk', 'talkB', 'come'), 1),
+    'guide-02': ('stand', ('globe', 'cord', 'wipe', 'pin'), 0),
+    # Half-way into a pose and out of it, so that no arm jumps.
+    'half-01': ('stand', ('phoneH', 'callH', 'noteH', 'sketchH'), 0),
+    'half-02': ('stand', ('levelH', 'reachH', 'lookH', 'waterH'), 2),
+    'half-03': ('stand', ('teaH', 'musicH', 'teaUp', 'thinkH'), 0),
+    'half-04': ('stand', ('presentH', 'pointUpH', 'pointDownH', 'ideaH'), 0),
+    'half-05': ('stand', ('thanksH', 'thumbH', 'shakeH', 'watchH'), 0),
 }
 
+
+# Painted with the other hand than the pose it leads to.
+MIRRORED = {'shakeH'}
 
 # A second beat keeps the head of the first where it was: only his legs move.
 HEAD_OF = {'edgeLegsB': 'edgeLegs', 'edgeSketchB': 'edgeSketch'}
@@ -181,6 +193,8 @@ def cut(name: str) -> dict[str, Image.Image]:
     scale = height / crops[ref].shape[0]
     out = {}
     for frame, crop in zip(frames, crops):
+        if frame in MIRRORED:
+            crop = crop[:, ::-1]
         own_bottom, own_centre, own_scale = bottom, centre, scale
         if stance == 'stand' and frame.startswith('edge'):
             own_scale, own_bottom, own_centre = STANCES['edge'][0] / crop.shape[0], STANCES['edge'][1], 'body'

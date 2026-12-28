@@ -14,6 +14,7 @@ import { GetPlatformProxyOptions } from 'wrangler'
 import { AuthEvents } from './collections/AuthEvents'
 import { Books } from './collections/Books'
 import { ContactMessages } from './collections/ContactMessages'
+import { CompanionQuestions } from './collections/CompanionQuestions'
 import { FaqEntries } from './collections/FaqEntries'
 import { ProcessSteps } from './collections/ProcessSteps'
 import { Projects } from './collections/Projects'
@@ -153,6 +154,8 @@ export default buildConfig({
     // Feature 004: the contact-form inbox (data-model.md §1) — admin-only,
     // created exclusively by the server action via the local API.
     ContactMessages,
+    // Feature 014: what the companion could not answer (no names, 90 days).
+    CompanionQuestions,
   ],
   globals: [SiteSettings, AboutProfile, PrivacyPolicy, CompanionTour],
   // GraphQL is off: smaller Worker bundle and avoids workerd#5175 (research.md §1).
