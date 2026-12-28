@@ -38,15 +38,15 @@ function wet(id: string, scale: number, blur: number, grain: string): string {
 
 const list = (count: number, one: (i: number) => string) => Array.from({ length: count }, (_, i) => one(i)).join('')
 
-const defs = (opening: keyof typeof RUN) =>
-  '<defs>' +
-  list(HEAD_WORDS, (i) => soak(`ink-soak-${i}`, RUN[opening], i + 2, `${INK_START + i * INK_NEXT}s`)) +
+const openingDefs = (opening: keyof typeof RUN) =>
+  list(HEAD_WORDS, (i) => soak(`ink-soak-${i}`, RUN[opening], i + 2, `${INK_START + i * INK_NEXT}s`))
+
+const LATER_DEFS =
   list(HEAD_SETS * HEAD_WORDS, (i) =>
     soak(`ink-head-${Math.floor(i / HEAD_WORDS)}-${i % HEAD_WORDS}`, RUN.heading, i + 3, 'indefinite'),
   ) +
   wet('ink-wet', 26, 4.5, RUN.name.grain) +
-  wet('ink-wet-head', 13, 2.3, RUN.heading.grain) +
-  '</defs>'
+  wet('ink-wet-head', 13, 2.3, RUN.heading.grain)
 
 /**
  * The ink of InkWords, once per page: a word's blurred, roughened shape is
@@ -58,10 +58,21 @@ const defs = (opening: keyof typeof RUN) =>
  *   a set when a heading comes into view. Two sets, so two can dry at once;
  * - `#ink-wet` and `#ink-wet-head` are the wet state under the pointer.
  *
+ * The first four stand before the title, and `InkFiltersLater` holds the others
+ * after it: that much markup in front of it kept the title out of the first paint.
+ *
  * Reduced motion never uses them (globals.css). Written as plain markup, all of
  * it from the constants above: over a hundred nodes that React need not start.
  */
 export default function InkFilters({ opening = 'heading' }: { opening?: keyof typeof RUN }) {
+  return <Defs markup={openingDefs(opening)} />
+}
+
+export function InkFiltersLater() {
+  return <Defs markup={LATER_DEFS} />
+}
+
+function Defs({ markup }: { markup: string }) {
   return (
     <svg
       aria-hidden="true"
@@ -69,7 +80,7 @@ export default function InkFilters({ opening = 'heading' }: { opening?: keyof ty
       width="0"
       height="0"
       className="absolute"
-      dangerouslySetInnerHTML={{ __html: defs(opening) }}
+      dangerouslySetInnerHTML={{ __html: `<defs>${markup}</defs>` }}
     />
   )
 }

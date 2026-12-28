@@ -9,7 +9,7 @@ import type { PublicAboutProfile } from '@/lib/content/content-mappers'
 import { getSeasonPreset } from '@/lib/seasons'
 import type { PublicSiteSettings } from '@/lib/settings'
 
-import InkFilters from './InkFilters'
+import InkFilters, { InkFiltersLater } from './InkFilters'
 import InkPointer from './InkPointer'
 import InkWords from './InkWords'
 
@@ -50,6 +50,7 @@ export default async function StudioHero({ s, profile, locale, hasFeaturedProjec
           <h1 id="studio-hero-heading" className="hero-name">
             <InkWords opening text={s.owner.name} />
           </h1>
+          <InkFiltersLater />
           <p style={enter(900)} className="hero-enter hero-does">
             {profile?.heroHeadline || s.owner.role}
           </p>

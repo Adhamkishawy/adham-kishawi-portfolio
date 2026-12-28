@@ -2,7 +2,7 @@
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import InkFilters from '@/components/studio/InkFilters'
+import InkFilters, { InkFiltersLater } from '@/components/studio/InkFilters'
 import InkPointer from '@/components/studio/InkPointer'
 import InkWords from '@/components/studio/InkWords'
 import { inkWords } from '@/lib/ink-words'
@@ -50,6 +50,7 @@ describe('InkPointer', () => {
         <h1>
           <InkWords opening text="Work" />
         </h1>
+        <InkFiltersLater />
         <section data-away="">
           <h2>
             <InkWords text="Selected work" />

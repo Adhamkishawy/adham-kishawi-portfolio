@@ -115,6 +115,23 @@ describe('inline pre-paint script (T068)', () => {
     delete root().dataset.late
   })
 
+  it.each([
+    ['a link to a place on the page', '<a href="/en#contact"><span>Contact</span></a>', new MouseEvent('click', { bubbles: true }), false],
+    ['the End key', '<span></span>', new KeyboardEvent('keydown', { key: 'End', bubbles: true }), false],
+    ['another link', '<a href="/en/work"><span>Work</span></a>', new MouseEvent('click', { bubbles: true }), true],
+    ['another key', '<span></span>', new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }), true],
+  ])('lays the rest of the page out before a jump inside it (%s)', (_name, html, event, late) => {
+    stubMatchMedia({ dark: false })
+    const entries = vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type: 'navigate' }] as unknown as PerformanceEntryList)
+    runHeadScript()
+    document.body.innerHTML = html
+    document.querySelector('span')!.dispatchEvent(event)
+    expect('late' in root().dataset).toBe(late)
+    entries.mockRestore()
+    document.body.innerHTML = ''
+    delete root().dataset.late
+  })
+
   it('a stored value beats the system setting (night saved, system light)', () => {
     stubMatchMedia({ dark: false })
     window.localStorage.setItem('appearance', 'night')

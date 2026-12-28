@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import InkFilters from '@/components/studio/InkFilters'
+import InkFilters, { InkFiltersLater } from '@/components/studio/InkFilters'
 import InkWords from '@/components/studio/InkWords'
 import PageTitle from '@/components/studio/PageTitle'
 import RouteViewTransition from '@/components/studio/RouteViewTransition'
@@ -38,8 +38,13 @@ describe('small text pieces', () => {
   })
 
   it('InkFilters is decorative and holds every filter the styles ask for', () => {
-    const { container } = render(<InkFilters />)
-    expect(container.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true')
+    const { container } = render(
+      <>
+        <InkFilters />
+        <InkFiltersLater />
+      </>,
+    )
+    for (const svg of container.querySelectorAll('svg')) expect(svg.getAttribute('aria-hidden')).toBe('true')
     for (const id of ['ink-soak-0', 'ink-soak-3', 'ink-head-0-0', 'ink-head-1-3', 'ink-wet', 'ink-wet-head']) expect(container.querySelector(`#${id}`), id).toBeTruthy()
   })
 
