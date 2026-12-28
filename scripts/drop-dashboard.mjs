@@ -18,4 +18,7 @@ if (!existsSync(DASHBOARD)) {
   process.exit(1)
 }
 rmSync(DASHBOARD, { recursive: true })
+// `next build` type-checks the tests too, and some of them open the dashboard's
+// routes. The workflows check the whole project before this runs.
+rmSync('tests', { recursive: true })
 console.log(`drop-dashboard: left ${DASHBOARD} out of this build`)
