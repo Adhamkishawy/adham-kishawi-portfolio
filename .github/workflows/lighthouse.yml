@@ -51,7 +51,12 @@ jobs:
       - name: Seed the local D1
         run: pnpm seed && pnpm seed:starter
       - name: Build (OpenNext)
-        run: pnpm exec opennextjs-cloudflare build
+        run: node scripts/drop-dashboard.mjs && pnpm exec opennextjs-cloudflare build && node scripts/check-prerendered.mjs
+      - name: Size and start-up time of the Worker
+        run: |
+          pnpm exec wrangler deploy --dry-run --outdir "$RUNNER_TEMP/worker" | grep -i 'upload'
+          pnpm exec wrangler check startup --outfile "$RUNNER_TEMP/startup.cpuprofile" || true
+          node scripts/worker-size.mjs
       - name: Serve it
         run: |
           pnpm exec opennextjs-cloudflare preview --port 8787 > preview.log 2>&1 &
@@ -63,6 +68,10 @@ jobs:
           for p in /en /ar /en/work /en/about /en/services /en/contact; do
             curl -sS -o /dev/null -w "$p %{http_code} %{size_download} B %{time_starttransfer}s\n" -H 'Accept-Encoding: br' "http://localhost:8080$p"
           done
+      - name: Ready-made pages, filters and prepared messages on the real Worker
+        run: |
+          pnpm exec playwright install --with-deps chromium > /dev/null
+          node scripts/local-checks/server-response.cjs http://localhost:8080
       - name: Lighthouse
         run: |
           node -e '

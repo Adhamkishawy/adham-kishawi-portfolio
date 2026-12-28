@@ -4,7 +4,7 @@ import createMiddleware from 'next-intl/middleware'
 
 import { routing } from './i18n/routing'
 import { NOT_FOUND_HEADER } from './lib/not-found-status'
-import { isAllowedPublicSubpath } from './lib/public-routes'
+import { isAllowedPublicSubpath, queryPageSubpath } from './lib/public-routes'
 
 const handleI18nRouting = createMiddleware(routing)
 
@@ -77,7 +77,8 @@ export function proxy(request: NextRequest): NextResponse {
   // rendering starts (Cache Components sends a 200 shell first, so notFound() in a
   // page cannot set the status). The allowlist (static pages + /work/<slug>) lives
   // in src/lib/public-routes.ts — add every new public page there.
-  if (isLocale && !isAllowedPublicSubpath(`/${rest.join('/')}`.replace(/\/$/, '') || '/')) {
+  const subpath = `/${rest.join('/')}`.replace(/\/$/, '') || '/'
+  if (isLocale && !isAllowedPublicSubpath(subpath)) {
     const url = request.nextUrl.clone()
     url.pathname = `/${firstSegment}/page-not-found`
     const notFoundResponse = NextResponse.rewrite(url, { status: 404 })
@@ -90,7 +91,18 @@ export function proxy(request: NextRequest): NextResponse {
     return withCommonHeaders(notFoundResponse, request)
   }
 
-  const response = handleI18nRouting(request)
+  let response = handleI18nRouting(request)
+  const queryPage = isLocale ? queryPageSubpath(subpath, request.nextUrl.searchParams) : null
+  if (queryPage) {
+    const url = request.nextUrl.clone()
+    url.pathname = `/${firstSegment}${queryPage}`
+    // Keep what next-intl adds for the visitor: the locale cookie and hreflang links.
+    const rewritten = NextResponse.rewrite(url)
+    const links = response.headers.get('link')
+    if (links) rewritten.headers.set('link', links)
+    for (const cookie of response.cookies.getAll()) rewritten.cookies.set(cookie)
+    response = rewritten
+  }
   if (isLocale) {
     response.headers.set('Content-Language', firstSegment)
   }
