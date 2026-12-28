@@ -44,6 +44,8 @@ export default async function StudioHero({ s, profile, locale, hasFeaturedProjec
 
   return (
     <section aria-labelledby="studio-hero-heading" data-studio-hero="" className="studio-hero">
+      {/* React puts it in the head: the wall waits for the name, so both come with the first paint. */}
+      <link rel="expect" href="#studio-hero-heading" blocking="render" />
       <InkFilters opening="name" />
       <div data-hero-copy="" className="hero-wall">
         <div className="hero-wall-copy wrap-anywhere">

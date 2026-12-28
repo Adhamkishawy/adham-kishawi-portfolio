@@ -185,6 +185,13 @@ test.describe('US1: the room stage behind every public page', () => {
     expect(await floorGap()).toBeLessThanOrEqual(3)
   })
 
+  test('the first paint of Home waits for the name on the wall', async ({ page }) => {
+    await page.goto(`/${localeOf()}`)
+    const wait = page.locator('head link[rel="expect"][blocking="render"]')
+    await expect(wait).toHaveCount(1)
+    await expect(page.locator((await wait.getAttribute('href'))!)).toHaveCount(1)
+  })
+
   test('a link to a place on Home lands on it before the sections below are laid out', async ({
     page,
   }) => {
