@@ -43,7 +43,7 @@ describe('InkPointer', () => {
     delete (SVGElement.prototype as unknown as { beginElementAt?: unknown }).beginElementAt
   })
 
-  const page = () =>
+  const page = () => {
     render(
       <main>
         <InkFilters />
@@ -61,6 +61,9 @@ describe('InkPointer', () => {
         <InkPointer />
       </main>,
     )
+    // The headings further down are looked for once the page is quiet.
+    act(() => void vi.advanceTimersByTime(250))
+  }
   const state = (tag: string) => document.querySelector<HTMLElement>(`${tag} [data-ink]`)!.dataset.ink
   const see = () => act(() => env.io[0].callback([{ isIntersecting: true, target: document.querySelector('h2 [data-ink]') }]))
 

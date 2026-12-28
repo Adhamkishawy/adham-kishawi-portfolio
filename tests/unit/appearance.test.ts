@@ -98,6 +98,23 @@ afterEach(() => {
 })
 
 describe('inline pre-paint script (T068)', () => {
+  it.each([
+    ['navigate', '', true],
+    ['navigate', '#contact', false],
+    ['reload', '', false],
+    ['back_forward', '', false],
+  ])('leaves the lower sections for later only on a fresh visit to the top (%s %s)', (type, hash, late) => {
+    stubMatchMedia({ dark: false })
+    delete root().dataset.late
+    window.location.hash = hash
+    const entries = vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type }] as unknown as PerformanceEntryList)
+    runHeadScript()
+    expect('late' in root().dataset).toBe(late)
+    entries.mockRestore()
+    window.location.hash = ''
+    delete root().dataset.late
+  })
+
   it('a stored value beats the system setting (night saved, system light)', () => {
     stubMatchMedia({ dark: false })
     window.localStorage.setItem('appearance', 'night')

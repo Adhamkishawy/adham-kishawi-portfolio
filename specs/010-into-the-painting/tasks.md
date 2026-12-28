@@ -35,3 +35,7 @@
 
 - [X] T017 Lighthouse on a production build (validation.md)
 - [X] T018 Painted sash, snowy branch and empty bookcase when the image quota returns
+
+## Phase 7: Slow devices (2026-12-28)
+
+- [ ] T019 Start Home in small steps: motion and ink wait for the loaded page, the stations are laid out one per frame (src/lib/lay-out-late.ts) and started one by one (`<Activity>`), the ink filters are plain markup, the frost mask stays off the graphics card

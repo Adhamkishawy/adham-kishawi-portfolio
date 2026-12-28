@@ -765,6 +765,14 @@
     gap: 1rem;
   }
 
+  /* Laid out one by one after the page has opened (src/lib/lay-out-late.ts), or as soon as one comes near. */
+  @media screen {
+    html[data-late] .station-group:not([data-laid]) {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 160svh;
+    }
+  }
+
   @keyframes wall-title-clear {
     0%,
     8% {
