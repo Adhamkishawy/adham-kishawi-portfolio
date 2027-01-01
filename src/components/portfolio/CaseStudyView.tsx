@@ -163,7 +163,7 @@ export default async function CaseStudyView({
                 <li key={index} className="flex flex-col">
                   <BidiText
                     text={metric.value}
-                    className="font-[family-name:var(--font-display)] text-4xl font-semibold tabular-nums text-accent"
+                    className="text-4xl font-semibold tabular-nums text-accent"
                   />
                   <span>{metric.label}</span>
                   {metric.source ? (
@@ -203,7 +203,7 @@ export default async function CaseStudyView({
             <ol className="rule-list">
               {study.decisions.map((decision, index) => (
                 <li key={index} className="py-7 first:border-t-0 first:pt-0">
-                  <h3 className="font-[family-name:var(--font-display)] text-2xl leading-snug font-semibold text-ink">{decision.decision}</h3>
+                  <h3 className="text-2xl leading-snug font-semibold text-ink">{decision.decision}</h3>
                   <dl className="mt-3 flex max-w-[64ch] flex-col gap-3 leading-relaxed">
                     <div className="flex flex-col gap-0.5">
                       <dt className="text-muted">{t('alternativesLabel')}</dt>

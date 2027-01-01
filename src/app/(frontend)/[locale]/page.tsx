@@ -75,7 +75,7 @@ export default async function HomePage({ params }: HomePageProps) {
     return (
       <main id="main" className="px-6 py-16 sm:py-24">
         <div className="mx-auto max-w-[40rem] wrap-anywhere">
-          <h1 className="font-[family-name:var(--font-display)] text-balance text-4xl font-medium sm:text-5xl">
+          <h1 className="font-[family-name:var(--font-display)] text-balance text-4xl font-normal leading-snug sm:text-5xl">
             {tUnavailable('title')}
           </h1>
           <p className="mt-4 text-xl text-muted">{tUnavailable('body')}</p>

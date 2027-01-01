@@ -3,8 +3,8 @@
 // glyph asks for it (a heading in the other script, a bold weight, the mono).
 
 const FIRST_SCREEN_FONTS: Record<'en' | 'ar', readonly string[]> = {
-  en: ['baloo-bhaijaan-2-latin.v1.woff2', 'plex-sans-latin.v1.woff2'],
-  ar: ['baloo-bhaijaan-2-arabic.v1.woff2', 'plex-sans-arabic-400-arabic.v1.woff2'],
+  en: ['quintessential-latin.v1.woff2', 'plex-sans-latin.v1.woff2'],
+  ar: ['aref-ruqaa-400-arabic.v1.woff2', 'plex-sans-arabic-400-arabic.v1.woff2'],
 }
 
 /** Paths of the font files to preload for a locale. */

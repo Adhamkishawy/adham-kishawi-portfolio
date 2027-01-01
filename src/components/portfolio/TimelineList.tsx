@@ -23,7 +23,7 @@ export default function TimelineList({ entries }: TimelineListProps) {
           key={entry.id}
           className="py-7 first:border-t-0 first:pt-0 last:border-b-0 last:pb-0 print-avoid-break"
         >
-          <p className="font-[family-name:var(--font-display)] text-2xl font-semibold">
+          <p className="text-2xl font-semibold">
             {entry.title}
           </p>
           <p className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-0.5">

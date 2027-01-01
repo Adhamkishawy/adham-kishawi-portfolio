@@ -44,7 +44,7 @@ export default async function EmptyCollectionNotice({
       data-empty-collection={collection}
       className={`max-w-[40rem] ${className}`.trim()}
     >
-      <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold text-ink">
+      <h2 className="font-[family-name:var(--font-display)] text-2xl font-normal leading-snug text-ink">
         {t(keys.title)}
       </h2>
       <p className="mt-2 text-muted">{t(keys.body)}</p>

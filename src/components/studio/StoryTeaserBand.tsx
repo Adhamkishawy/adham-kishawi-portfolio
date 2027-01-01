@@ -46,7 +46,7 @@ export default function StoryTeaserBand({
 
           <h2
             id="story-teaser-heading"
-            className="mt-3 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl"
+            className="mt-3 font-[family-name:var(--font-display)] text-2xl font-normal leading-snug text-ink sm:text-3xl"
           >
             <InkWords text={heading} />
           </h2>

@@ -27,7 +27,7 @@ export default async function WorkFilterBar({ filters, skills, locale }: WorkFil
   return (
     <div className="border-y border-ink/15 py-4">
       <nav aria-label={t('filterCategoryLabel')}>
-        <ul className="flex list-none flex-wrap gap-x-7 p-0 font-[family-name:var(--font-display)] text-xl">
+        <ul className="flex list-none flex-wrap gap-x-7 p-0 text-xl font-medium">
           <li>
             <Link
               href={buildWorkHref({ skill: filters.skill })}

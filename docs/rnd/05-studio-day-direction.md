@@ -57,9 +57,12 @@ Every station is a **generic** spot in the room (Principle III: new content neve
   The later animated mascot (006+) must follow the same mature style.
 
 ## 5. Type, colour, layout
-- Type is promoted to a hero element: H1 at display scale (clamp up to ~9–10 rem), tight leading,
-  Arabic and English set as equals. Display stays Baloo Bhaijaan 2 (one family for both scripts);
-  body IBM Plex. Headlines set per word for the reveal, with an unsplit accessible name.
+- Type is promoted to a hero element: H1 at display scale (clamp up to ~9–10 rem), Arabic and English
+  set as equals. **Amended 2027-01-01 (Adham via `/grill-me`):** Display for major moments (`h1`/`h2`,
+  wall/station titles, `AK` monogram, open book title/cover, companion name) is **Quintessential**
+  (EN, 400) + **Aref Ruqaa** (AR, Arabic subsets only) to match the ink-and-paper studio; body,
+  sub-headings (`h3`–`h6`), cards, UI, kickers, emails, and small/vertical props stay **IBM Plex**
+  (replaces Baloo Bhaijaan 2). Headlines set per word for the reveal, with an unsplit accessible name.
 - Palette: the warm-paper/cobalt tokens stay (00-decisions §4); the time-of-day light is art, not
   token changes.
 - **Removed:** the free-floating gutter furniture (door, bookcase, window, clock on the page edges)
