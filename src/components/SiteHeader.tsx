@@ -57,12 +57,12 @@ function AkMonogram() {
       {/* Hand-inked AK studio mark */}
       <text
         x="26"
-        y="27"
+        y="28"
         textAnchor="middle"
         fontFamily="var(--font-display)"
-        fontSize="24"
-        fontWeight="700"
-        letterSpacing="0.8"
+        fontSize="26"
+        fontWeight="400"
+        letterSpacing="0.4"
         fill="var(--ink)"
       >
         AK

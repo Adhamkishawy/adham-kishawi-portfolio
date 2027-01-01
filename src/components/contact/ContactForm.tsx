@@ -270,7 +270,7 @@ export default function ContactForm({
       <div className="grid items-center gap-6 sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] sm:gap-10">
       <SentLetter message={values.message} dir={locale === 'ar' ? 'rtl' : 'ltr'} />
       <div role="status" className="flex flex-col gap-3">
-        <p className="font-[family-name:var(--font-display)] text-2xl font-semibold text-balance sm:text-3xl">{labels.states.success}</p>
+        <p className="font-[family-name:var(--font-display)] text-2xl font-normal leading-snug text-balance sm:text-3xl">{labels.states.success}</p>
         <p className="text-muted">{responsePromise}</p>
         {state.deliveryStatus === 'not_delivered' ? (
           <p>
