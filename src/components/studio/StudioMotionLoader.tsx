@@ -102,13 +102,34 @@ export default function StudioMotionLoader() {
         // `cancelBoot` is cleared once the callback runs, so a later flip can
         // schedule a fresh boot.
         if (!context && !booting && !cancelBoot) {
-          cancelBoot = whenLaidOut(
-            () => {
-              cancelBoot = undefined
-              void boot()
-            },
-            { timeout: 2_000, pause: 400 },
-          )
+          const schedule = () => {
+            cancelBoot = whenLaidOut(
+              () => {
+                cancelBoot = undefined
+                void boot()
+              },
+              { timeout: 2_000, pause: 400 },
+            )
+          }
+          if (window.innerWidth < 1024) {
+            let started = false
+            const wake = () => {
+              if (started) return
+              started = true
+              cleanupWake()
+              schedule()
+            }
+            const events = ['scroll', 'pointerdown', 'touchstart', 'keydown'] as const
+            const fallback = window.setTimeout(wake, 6_000)
+            const cleanupWake = () => {
+              window.clearTimeout(fallback)
+              events.forEach((ev) => window.removeEventListener(ev, wake))
+            }
+            events.forEach((ev) => window.addEventListener(ev, wake, { passive: true, once: true }))
+            cancelBoot = cleanupWake
+          } else {
+            schedule()
+          }
         }
       }
     })

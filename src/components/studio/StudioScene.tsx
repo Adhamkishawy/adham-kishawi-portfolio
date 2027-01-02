@@ -161,7 +161,7 @@ export default function StudioScene() {
             <FigureCast on="lamp" x={WELCOME_X} />
           </div>
           <div className="scene-world" data-scene-world data-scene-room>
-            <Plate name="wall" res={0.67} x={WALL_PLATE.x - WALL_PLATE.w / 2} y={FLOOR_Y - WALL_PLATE.h} w={WALL_PLATE.w} h={WALL_PLATE.h} z={0} art="wall" />
+            <Plate name="wall" res={0.67} x={WALL_PLATE.x - WALL_PLATE.w / 2} y={FLOOR_Y - WALL_PLATE.h} w={WALL_PLATE.w} h={WALL_PLATE.h} z={0} art="wall" priority />
             <Plate name="bare-wall" lazy x={BARE_WALL.x} y={BARE_WALL.y} w={BARE_WALL.w} h={BARE_WALL.h} z={BARE_WALL.z} art="bare-wall" />
             <Plate name="sun-patch" lazy x={SUN_PATCH.x} y={SUN_PATCH.y} w={SUN_PATCH.w} h={SUN_PATCH.h} z={SUN_PATCH.z} art="sun-patch" />
             {Object.entries(FURNITURE).map(([id, thing]) => (

@@ -190,7 +190,7 @@ export default function SeasonalFrostFrame({
 
   if (!enableWebgl || isCompactViewport) {
     return (
-      <div className={cn('relative', className)} data-frost-active={snowActive ? 'winter' : undefined}>
+      <div className={cn('relative', snowCap && 'pt-0.5', className)} data-frost-active={snowActive ? 'winter' : undefined}>
         {snowCap ? (
           <SnowdriftCap
             isNight={isNight}

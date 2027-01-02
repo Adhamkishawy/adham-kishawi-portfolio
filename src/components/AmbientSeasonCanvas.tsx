@@ -65,6 +65,8 @@ export default function AmbientSeasonCanvas({ season, ambientEffects }: AmbientS
     const preset = getSeasonPreset(season)
     const readDpr = () => (window.innerWidth < 768 ? 1 : clampDpr(window.devicePixelRatio || 1))
     let dpr = readDpr()
+    const hasStreetSnow = Boolean(document.querySelector('[data-scene-snow]'))
+    let waitForHomeScroll = hasStreetSnow && window.innerWidth < 768 && window.scrollY < 40
     // The field is built PROGRESSIVELY inside the rAF loop, not in this
     // effect body: sprite pre-rendering + particle state + the full-viewport
     // (DPR-capped) buffer allocation all used to run synchronously inside the
@@ -117,13 +119,6 @@ export default function AmbientSeasonCanvas({ season, ambientEffects }: AmbientS
         rafId = window.requestAnimationFrame(frame)
         return
       }
-      // Avoid painting two snow canvases at once over the Home street scene.
-      if (window.scrollY < 40 && document.querySelector('[data-scene-snow]')) {
-        clearCanvas()
-        lastTimestamp = timestamp
-        rafId = window.requestAnimationFrame(frame)
-        return
-      }
       // On narrow mobile viewports (~30fps) save main-thread & GPU budget.
       if (window.innerWidth < 768 && lastTimestamp !== 0 && timestamp - lastTimestamp < 32) {
         rafId = window.requestAnimationFrame(frame)
@@ -151,6 +146,7 @@ export default function AmbientSeasonCanvas({ season, ambientEffects }: AmbientS
         return
       }
       if (
+        waitForHomeScroll ||
         !shouldRunAmbientParticles({
           ...environment,
           prefersReducedMotion: reducedMotionQuery.matches,
@@ -235,6 +231,16 @@ export default function AmbientSeasonCanvas({ season, ambientEffects }: AmbientS
     })
     intersectionObserver.observe(canvas)
 
+    const onHomeScroll = (): void => {
+      if (window.scrollY < 40) return
+      waitForHomeScroll = false
+      window.removeEventListener('scroll', onHomeScroll)
+      start()
+    }
+    if (waitForHomeScroll) {
+      window.addEventListener('scroll', onHomeScroll, { passive: true })
+    }
+
     document.addEventListener('visibilitychange', onVisibilityChange)
     document.addEventListener('ambienteffectschange', onAmbientEffectsChange)
     document.addEventListener('appearancechange', onAppearanceChange)
@@ -247,6 +253,7 @@ export default function AmbientSeasonCanvas({ season, ambientEffects }: AmbientS
       if (fadeClearTimer) window.clearTimeout(fadeClearTimer)
       stop()
       intersectionObserver.disconnect()
+      window.removeEventListener('scroll', onHomeScroll)
       document.removeEventListener('visibilitychange', onVisibilityChange)
       document.removeEventListener('ambienteffectschange', onAmbientEffectsChange)
       document.removeEventListener('appearancechange', onAppearanceChange)

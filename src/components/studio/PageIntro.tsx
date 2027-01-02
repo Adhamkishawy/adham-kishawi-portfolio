@@ -16,6 +16,8 @@ interface PageIntroProps {
   kicker?: string
   title: string
   lead?: ReactNode
+  /** Disable high-priority preloads when rendered inside a hidden not-found boundary. */
+  eager?: boolean
   children?: ReactNode
 }
 
@@ -41,10 +43,12 @@ const CORNER: Record<Exclude<StationId, 'desk'>, { fx: number; fy: number; zoom:
  * Adham himself is NOT painted in: on inner pages the small companion is
  * him, and the two never share the screen (BIG_FIGURE_SELECTOR).
  */
-export default function PageIntro({ station, kicker, title, lead, children }: PageIntroProps) {
+export default function PageIntro({ station, kicker, title, lead, eager = true, children }: PageIntroProps) {
   // The sheet the words are on: on a phone it is the biggest thing in the first screen,
   // and a background in the stylesheet would only be found after the stylesheet.
-  preload('/studio/near/letter.webp', { as: 'image', fetchPriority: 'high' })
+  if (eager) {
+    preload('/studio/near/letter.webp', { as: 'image', fetchPriority: 'high' })
+  }
   const corner = CORNER[station]
   const index = ROOM.indexOf(station)
   const day = stationLook(index, ROOM.length, ROOM, false)
@@ -64,11 +68,11 @@ export default function PageIntro({ station, kicker, title, lead, children }: Pa
       <div data-page-vista={station} aria-hidden="true" dir="ltr" className="page-vista" style={style}>
         <div className="page-vista-frame">
           {day.plate === night.plate ? (
-            <Vignette look={day} nightLook={night} eager edges />
+            <Vignette look={day} nightLook={night} eager={eager} edges />
           ) : (
             <>
-              <Vignette look={day} nightLook={day} className="station-look-day" eager edges />
-              <Vignette look={night} nightLook={night} className="station-look-night" eager first={false} edges />
+              <Vignette look={day} nightLook={day} className="station-look-day" eager={eager} edges />
+              <Vignette look={night} nightLook={night} className="station-look-night" eager={eager} first={false} edges />
             </>
           )}
         </div>

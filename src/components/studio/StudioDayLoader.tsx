@@ -93,15 +93,38 @@ export default function StudioDayLoader({ route }: StudioDayLoaderProps) {
     }
 
     // Decoration never fetches while the document is loading (same rule as
-    // AmbientSeasonLoader): wait for `load`, then for idle. The camera measures
-    // the stations, so they all have to be laid out by then.
-    const cancelStart = whenLaidOut(
-      () => {
-        ready = true
-        evaluate()
-      },
-      { timeout: 2_500, pause: 600 },
-    )
+    // AmbientSeasonLoader): wait for `load`, then for idle. On phones
+    // (< 1024px) wait for the first interaction or 6s so the hero stays
+    // responsive during initial load.
+    let cancelStart = () => {}
+    const runStart = () => {
+      cancelStart = whenLaidOut(
+        () => {
+          ready = true
+          evaluate()
+        },
+        { timeout: 2_500, pause: 600 },
+      )
+    }
+    if (window.innerWidth < 1024) {
+      let started = false
+      const wake = () => {
+        if (started) return
+        started = true
+        cleanupWake()
+        runStart()
+      }
+      const events = ['scroll', 'pointerdown', 'touchstart', 'keydown'] as const
+      const fallback = window.setTimeout(wake, 6_000)
+      const cleanupWake = () => {
+        window.clearTimeout(fallback)
+        events.forEach((ev) => window.removeEventListener(ev, wake))
+      }
+      events.forEach((ev) => window.addEventListener(ev, wake, { passive: true, once: true }))
+      cancelStart = cleanupWake
+    } else {
+      runStart()
+    }
 
     const unsubscribe = env.subscribe(() => evaluate())
     cinematic.addEventListener('change', evaluate)
