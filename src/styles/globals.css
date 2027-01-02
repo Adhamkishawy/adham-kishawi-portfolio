@@ -304,6 +304,17 @@
     }
   }
 
+  @media (max-width: 1023px) {
+    .studio-paper-grain::after {
+      display: none;
+    }
+
+    .studio-floating-nav {
+      backdrop-filter: none;
+      background: var(--surface);
+    }
+  }
+
   /* Print: panels disappear with the room (FR-015). */
   @media print {
     main [data-reveal] {

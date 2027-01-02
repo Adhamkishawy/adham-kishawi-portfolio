@@ -29,7 +29,7 @@ export default async function NotFoundContent() {
       ) : null}
       <main id="main" className="page-main">
         <div className="page-flow">
-          <PageIntro station="door" kicker="404" title={t('title')} lead={t('body')}>
+          <PageIntro station="door" kicker="404" title={t('title')} lead={t('body')} eager={false}>
             <HomeLink
               className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent no-underline transition-opacity hover:opacity-90"
             >

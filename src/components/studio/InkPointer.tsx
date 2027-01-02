@@ -43,10 +43,33 @@ export default function InkPointer() {
     if (hero) window.addEventListener('scroll', onScroll, { passive: true })
 
     // Finding the headings further down measures the page: not while it is still opening.
+    // On phones (< 1024px) defer until first interaction or 6s so initial paint stays instant.
     let stopHeadings = () => {}
-    const cancelHeadings = whenLaidOut(() => {
-      stopHeadings = inkHeadings(timers)
-    })
+    let cancelHeadings = () => {}
+    const runHeadings = () => {
+      cancelHeadings = whenLaidOut(() => {
+        stopHeadings = inkHeadings(timers)
+      })
+    }
+    if (window.innerWidth < 1024) {
+      let started = false
+      const wake = () => {
+        if (started) return
+        started = true
+        cleanupWake()
+        runHeadings()
+      }
+      const events = ['scroll', 'pointerdown', 'touchstart', 'keydown'] as const
+      const fallback = window.setTimeout(wake, 6_000)
+      const cleanupWake = () => {
+        window.clearTimeout(fallback)
+        events.forEach((ev) => window.removeEventListener(ev, wake))
+      }
+      events.forEach((ev) => window.addEventListener(ev, wake, { passive: true, once: true }))
+      cancelHeadings = cleanupWake
+    } else {
+      runHeadings()
+    }
     const stopCursor = startInkCursor()
 
     const onPointer = (event: PointerEvent) => {
