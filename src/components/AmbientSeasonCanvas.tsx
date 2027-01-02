@@ -63,7 +63,8 @@ export default function AmbientSeasonCanvas({ season, ambientEffects }: AmbientS
     if (isAmbientSuppressedByEnvironment(environment)) return
 
     const preset = getSeasonPreset(season)
-    let dpr = clampDpr(window.devicePixelRatio || 1)
+    const readDpr = () => (window.innerWidth < 768 ? 1 : clampDpr(window.devicePixelRatio || 1))
+    let dpr = readDpr()
     // The field is built PROGRESSIVELY inside the rAF loop, not in this
     // effect body: sprite pre-rendering + particle state + the full-viewport
     // (DPR-capped) buffer allocation all used to run synchronously inside the
@@ -75,7 +76,7 @@ export default function AmbientSeasonCanvas({ season, ambientEffects }: AmbientS
     let state: AmbientParticleState | null = null
 
     const fitCanvas = (): void => {
-      dpr = clampDpr(window.devicePixelRatio || 1)
+      dpr = readDpr()
       canvas.width = Math.max(1, Math.round(window.innerWidth * dpr))
       canvas.height = Math.max(1, Math.round(window.innerHeight * dpr))
       // Drawing happens in CSS px on top of this one transform.
@@ -113,6 +114,18 @@ export default function AmbientSeasonCanvas({ season, ambientEffects }: AmbientS
           appearance: getAppearance(),
         })
         fitCanvas()
+        rafId = window.requestAnimationFrame(frame)
+        return
+      }
+      // Avoid painting two snow canvases at once over the Home street scene.
+      if (window.scrollY < 40 && document.querySelector('[data-scene-snow]')) {
+        clearCanvas()
+        lastTimestamp = timestamp
+        rafId = window.requestAnimationFrame(frame)
+        return
+      }
+      // On narrow mobile viewports (~30fps) save main-thread & GPU budget.
+      if (window.innerWidth < 768 && lastTimestamp !== 0 && timestamp - lastTimestamp < 32) {
         rafId = window.requestAnimationFrame(frame)
         return
       }

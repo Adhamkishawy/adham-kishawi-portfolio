@@ -85,23 +85,27 @@ function inkHeadings(timers: number[]): () => void {
   })
   if (waiting.length === 0) return () => {}
 
+  const mobileInk =
+    window.matchMedia('(max-width: 1023px)').matches || window.matchMedia('(pointer: coarse)').matches
   let set = 0
   const soak = (heading: HTMLElement) => {
     if (heading.dataset.ink !== 'wait') return
     const words = heading.querySelectorAll<HTMLElement>('.ink-dry')
-    words.forEach((word, i) => {
-      word.style.filter = `url('#ink-head-${set}-${Math.min(i, HEAD_WORDS - 1)}')`
-    })
-    for (let i = 0; i < HEAD_WORDS; i++) {
-      document
-        .querySelectorAll<SVGAnimationElement>(`#ink-head-${set}-${i} animate`)
-        .forEach((animate) => animate.beginElementAt?.(i * INK_NEXT))
+    if (!mobileInk) {
+      words.forEach((word, i) => {
+        word.style.filter = `url('#ink-head-${set}-${Math.min(i, HEAD_WORDS - 1)}')`
+      })
+      for (let i = 0; i < HEAD_WORDS; i++) {
+        document
+          .querySelectorAll<SVGAnimationElement>(`#ink-head-${set}-${i} animate`)
+          .forEach((animate) => animate.beginElementAt?.(i * INK_NEXT))
+      }
+      set = (set + 1) % HEAD_SETS
     }
-    set = (set + 1) % HEAD_SETS
     heading.dataset.ink = 'soak'
     timers.push(
       window.setTimeout(() => {
-        words.forEach((word) => word.style.removeProperty('filter'))
+        if (!mobileInk) words.forEach((word) => word.style.removeProperty('filter'))
         heading.dataset.ink = 'done'
       }, DRIES_MS),
     )

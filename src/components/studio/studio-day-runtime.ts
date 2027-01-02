@@ -916,7 +916,9 @@ function createProjectScreen(film: HTMLElement, node: HTMLElement | null) {
 function createSnow(canvas: HTMLCanvasElement | null) {
   const ctx = canvas?.getContext('2d') ?? null
   const root = document.documentElement
-  const flakes = Array.from({ length: FLAKES }, () => ({
+  const isMobileSnow = typeof window !== 'undefined' && window.innerWidth < 1024
+  const flakeCount = isMobileSnow ? 60 : FLAKES
+  const flakes = Array.from({ length: flakeCount }, () => ({
     x: WINDOW.x + (Math.random() - 0.5) * 5200,
     y: Math.random() * 3400 - 1200,
     z: STREET_Z + 40 + Math.random() * 2100,
@@ -927,6 +929,7 @@ function createSnow(canvas: HTMLCanvasElement | null) {
   let fw = 0
   let fh = 0
   let time = 0
+  let pendingDt = 0
   let clean = true
   const clear = () => {
     if (clean || !ctx) return
@@ -938,7 +941,7 @@ function createSnow(canvas: HTMLCanvasElement | null) {
       if (!canvas || !ctx) return
       fw = width
       fh = height
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      const dpr = width < 1024 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
       canvas.width = Math.round(width * dpr)
       canvas.height = Math.round(height * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -948,8 +951,15 @@ function createSnow(canvas: HTMLCanvasElement | null) {
       if (!ctx) return
       const falling = root.dataset.season === 'winter' && root.dataset.ambientPaused !== 'true'
       if (!outside || !falling) {
+        pendingDt = 0
         clear()
         return
+      }
+      if (fw < 1024) {
+        pendingDt += dt
+        if (pendingDt < 0.032) return
+        dt = pendingDt
+        pendingDt = 0
       }
       time += dt
       ctx.clearRect(0, 0, fw, fh)

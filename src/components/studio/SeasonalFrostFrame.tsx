@@ -1,9 +1,11 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
 
-import FrostGlass from '@/components/ui/fancy-frost-glass'
 import { readStoredAmbientPaused, subscribeAmbientPaused } from '@/lib/ambient-effects'
+
+const FrostGlass = dynamic(() => import('@/components/ui/fancy-frost-glass'), { ssr: false })
 import { motionEnvironment, type MotionGateInput } from '@/lib/motion-gating'
 import type { AmbientEffectsLevel, SeasonId } from '@/lib/seasons'
 import { cn } from '@/lib/utils'
@@ -144,6 +146,7 @@ export default function SeasonalFrostFrame({
   // the weather dial uses smooth 2.2s crystal & snow melt instead of snapping off.
   const [envSuppressed, setEnvSuppressed] = useState(true)
   const [mounted, setMounted] = useState(false)
+  const [isCompactViewport, setIsCompactViewport] = useState(false)
   const isNight = useSyncExternalStore(subscribeAppearance, readIsNight, () => false)
   const ambientPaused = useSyncExternalStore(
     subscribeAmbientPaused,
@@ -159,15 +162,23 @@ export default function SeasonalFrostFrame({
     const env = motionEnvironment()
     const isSuppressed = (input: MotionGateInput) =>
       input.prefersReducedMotion || input.saveData || input.hidden
+    const coarseMq = window.matchMedia('(pointer: coarse)')
+    const narrowMq = window.matchMedia('(max-width: 1023px)')
+    const updateCompact = () => setIsCompactViewport(coarseMq.matches || narrowMq.matches)
     queueMicrotask(() => {
       setEnvSuppressed(isSuppressed(env.read()))
+      updateCompact()
     })
+    coarseMq.addEventListener('change', updateCompact)
+    narrowMq.addEventListener('change', updateCompact)
     // The ice starts to grow when the page is done loading, not during it.
     const cancelStart = whenQuiet(() => setMounted(true))
     const unsubscribe = env.subscribe((_gate, input) => setEnvSuppressed(isSuppressed(input)))
     return () => {
       cancelStart()
       unsubscribe()
+      coarseMq.removeEventListener('change', updateCompact)
+      narrowMq.removeEventListener('change', updateCompact)
     }
   }, [winterEnabled])
 
@@ -177,7 +188,7 @@ export default function SeasonalFrostFrame({
 
   const isStatic = envSuppressed
 
-  if (!enableWebgl) {
+  if (!enableWebgl || isCompactViewport) {
     return (
       <div className={cn('relative', className)} data-frost-active={snowActive ? 'winter' : undefined}>
         {snowCap ? (

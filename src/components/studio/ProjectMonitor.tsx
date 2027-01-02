@@ -219,8 +219,19 @@ export default function ProjectMonitor({ projects, isRtl, texts, all }: ProjectM
                 {ready && count > 1 && i === current
                   ? ([-1, 1] as const).map((side) => {
                       const src = beside(side)
-                      // eslint-disable-next-line @next/next/no-img-element -- the neighbour's picture, already loaded
-                      return src ? <img key={side} src={src} alt="" aria-hidden="true" data-side={side} draggable={false} /> : null
+                      return src ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- the neighbour's picture, already loaded
+                        <img
+                          key={side}
+                          src={src}
+                          alt=""
+                          aria-hidden="true"
+                          data-side={side}
+                          loading="lazy"
+                          decoding="async"
+                          draggable={false}
+                        />
+                      ) : null
                     })
                   : null}
               </div>

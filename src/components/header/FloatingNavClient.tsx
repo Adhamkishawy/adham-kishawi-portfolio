@@ -10,7 +10,6 @@ import {
   type ReactNode,
 } from 'react'
 import { BriefcaseBusiness, FileText, PencilRuler, Send, UserRound } from 'lucide-react'
-import { AnimatePresence, domAnimation, LazyMotion, m, MotionConfig } from 'motion/react'
 import { annotate } from 'rough-notation'
 import type { RoughAnnotation } from 'rough-notation/lib/model'
 
@@ -113,15 +112,11 @@ export function FloatingNavProvider({ currentPath, children }: FloatingNavProvid
   }, [open])
 
   return (
-    <LazyMotion features={domAnimation}>
-      <MotionConfig reducedMotion="user">
-        <MobileMenuContext.Provider value={{ open, setOpen, gate, appearance }}>
-          <div ref={containerRef} className="relative">
-            {children}
-          </div>
-        </MobileMenuContext.Provider>
-      </MotionConfig>
-    </LazyMotion>
+    <MobileMenuContext.Provider value={{ open, setOpen, gate, appearance }}>
+      <div ref={containerRef} className="relative">
+        {children}
+      </div>
+    </MobileMenuContext.Provider>
   )
 }
 
@@ -320,58 +315,51 @@ export function FloatingMobileDrawer({
   const { open, setOpen, gate } = ctx
   const instant = gate === 'static'
 
-  return (
-    <AnimatePresence>
-      {open ? (
-        <m.div
-          id="studio-mobile-nav"
-          initial={instant ? false : { opacity: 0, y: -8, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={instant ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
-          transition={instant ? { duration: 0 } : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="studio-floating-drawer absolute inset-x-0 top-[calc(100%+0.5rem)] z-50 rounded-2xl border-2 border-ink-line bg-surface p-3.5 shadow-[4px_5px_0_color-mix(in_srgb,var(--ink-line)_22%,transparent)] lg:hidden"
-        >
-          <nav aria-label={navLabel}>
-            <ul className="grid list-none grid-cols-2 gap-2 p-0">
-              {items.map(({ href, label, icon }) => {
-                const isCurrent = isWithin(currentPath, href)
-                return (
-                  <li key={href}>
-                    <Link
-                      href={href}
-                      aria-current={isCurrent ? (currentPath === href ? 'page' : 'true') : undefined}
-                      onClick={() => setOpen(false)}
-                      className={`flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm transition-colors ${
-                        isCurrent
-                          ? 'border-ink-line/45 bg-season-soft font-semibold text-ink'
-                          : 'border-ink/10 bg-bg/50 font-medium text-ink hover:border-ink-line/35'
-                      }`}
-                    >
-                      <NavLinkIcon
-                        icon={icon}
-                        className={`size-4 shrink-0 ${isCurrent ? 'text-accent' : 'text-ink/80'}`}
-                      />
-                      <span>{label}</span>
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          </nav>
+  return open ? (
+    <div
+      id="studio-mobile-nav"
+      data-instant={instant ? '' : undefined}
+      className="studio-floating-drawer absolute inset-x-0 top-[calc(100%+0.5rem)] z-50 rounded-2xl border-2 border-ink-line bg-surface p-3.5 shadow-[4px_5px_0_color-mix(in_srgb,var(--ink-line)_22%,transparent)] lg:hidden"
+    >
+      <nav aria-label={navLabel}>
+        <ul className="grid list-none grid-cols-2 gap-2 p-0">
+          {items.map(({ href, label, icon }) => {
+            const isCurrent = isWithin(currentPath, href)
+            return (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={isCurrent ? (currentPath === href ? 'page' : 'true') : undefined}
+                  onClick={() => setOpen(false)}
+                  className={`flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm transition-colors ${
+                    isCurrent
+                      ? 'border-ink-line/45 bg-season-soft font-semibold text-ink'
+                      : 'border-ink/10 bg-bg/50 font-medium text-ink hover:border-ink-line/35'
+                  }`}
+                >
+                  <NavLinkIcon
+                    icon={icon}
+                    className={`size-4 shrink-0 ${isCurrent ? 'text-accent' : 'text-ink/80'}`}
+                  />
+                  <span>{label}</span>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </nav>
 
-          <div className="mt-2.5 border-t border-ink/10 pt-2.5">
-            <Link
-              href={contactItem.href}
-              aria-current={currentPath === contactItem.href ? 'page' : undefined}
-              onClick={() => setOpen(false)}
-              className="studio-nav-cta inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold"
-            >
-              <NavLinkIcon icon={contactItem.icon} className="size-4 shrink-0 rtl:-scale-x-100" />
-              <span>{contactItem.label}</span>
-            </Link>
-          </div>
-        </m.div>
-      ) : null}
-    </AnimatePresence>
-  )
+      <div className="mt-2.5 border-t border-ink/10 pt-2.5">
+        <Link
+          href={contactItem.href}
+          aria-current={currentPath === contactItem.href ? 'page' : undefined}
+          onClick={() => setOpen(false)}
+          className="studio-nav-cta inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold"
+        >
+          <NavLinkIcon icon={contactItem.icon} className="size-4 shrink-0 rtl:-scale-x-100" />
+          <span>{contactItem.label}</span>
+        </Link>
+      </div>
+    </div>
+  ) : null
 }
