@@ -43,10 +43,11 @@ type PlateProps = {
   /** Painted stand-in of an object whose content lives in the page (specs/012). */
   standIn?: string
   priority?: boolean
+  lazy?: boolean
   children?: ReactNode
 }
 
-function Plate({ name, standIn, x, y, w, h, z, flat, res, className = '', art, priority, children }: PlateProps) {
+function Plate({ name, standIn, x, y, w, h, z, flat, res, className = '', art, priority, lazy, children }: PlateProps) {
   const style = { '--x': x, '--y': y, '--w': w, '--h': h, '--z': z, '--r': res } as CSSProperties
   return (
     <div
@@ -63,9 +64,10 @@ function Plate({ name, standIn, x, y, w, h, z, flat, res, className = '', art, p
           srcSet={`${ART}/${art}-sm.webp 640w, ${ART}/${art}.webp 1600w`}
           sizes={SIZES}
           alt=""
+          loading={lazy ? 'lazy' : undefined}
           decoding="async"
           draggable={false}
-          fetchPriority={priority ? 'high' : 'auto'}
+          fetchPriority={priority && !lazy ? 'high' : 'auto'}
         />
       ) : null}
       {children}
@@ -86,7 +88,7 @@ function WallShadow({ of, standIn, art, x, top, w, h, z }: { of: string; standIn
       }
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- decorative shadow */}
-      <img src={`${ART}/${art}-shadow.webp`} alt="" decoding="async" draggable={false} />
+      <img src={`${ART}/${art}-shadow.webp`} alt="" loading="lazy" decoding="async" draggable={false} />
     </div>
   )
 }
@@ -118,7 +120,7 @@ function FigureCast({ on, x }: { on: 'wall' | 'floor' | 'lamp'; x: number }) {
       style={{ ...box, '--sw': w, '--sh': h } as CSSProperties}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- decorative shadow */}
-      <img src={`${ART}/figure-desk-shadow.webp`} alt="" decoding="async" draggable={false} />
+      <img src={`${ART}/figure-desk-shadow.webp`} alt="" loading="lazy" decoding="async" draggable={false} />
     </div>
   )
 }
@@ -151,7 +153,7 @@ export default function StudioScene() {
           {/* What lies on the floor is under everything that stands: its own world, so planes never cross. */}
           <div className="scene-world" data-scene-world>
             <Plate name="floor" flat res={0.5} x={WALL_PLATE.x - WALL_PLATE.w / 2} y={FLOOR_Y} w={WALL_PLATE.w} h={ROOM_DEPTH} z={0} className="scene-floor" />
-            <Plate name="rug" flat x={RUG.x - RUG.w / 2} y={FLOOR_Y - 1} w={RUG.w} h={RUG.depth} z={RUG.z} art="rug" />
+            <Plate name="rug" flat lazy x={RUG.x - RUG.w / 2} y={FLOOR_Y - 1} w={RUG.w} h={RUG.depth} z={RUG.z} art="rug" />
             {Object.entries(FURNITURE).map(([id, thing]) => (
               <FootShadow key={id} name={id} x={thing.x} w={thing.w} z={thing.z} />
             ))}
@@ -159,9 +161,9 @@ export default function StudioScene() {
             <FigureCast on="lamp" x={WELCOME_X} />
           </div>
           <div className="scene-world" data-scene-world data-scene-room>
-            <Plate name="wall" res={0.67} x={WALL_PLATE.x - WALL_PLATE.w / 2} y={FLOOR_Y - WALL_PLATE.h} w={WALL_PLATE.w} h={WALL_PLATE.h} z={0} art="wall" priority />
-            <Plate name="bare-wall" x={BARE_WALL.x} y={BARE_WALL.y} w={BARE_WALL.w} h={BARE_WALL.h} z={BARE_WALL.z} art="bare-wall" />
-            <Plate name="sun-patch" x={SUN_PATCH.x} y={SUN_PATCH.y} w={SUN_PATCH.w} h={SUN_PATCH.h} z={SUN_PATCH.z} art="sun-patch" />
+            <Plate name="wall" res={0.67} x={WALL_PLATE.x - WALL_PLATE.w / 2} y={FLOOR_Y - WALL_PLATE.h} w={WALL_PLATE.w} h={WALL_PLATE.h} z={0} art="wall" />
+            <Plate name="bare-wall" lazy x={BARE_WALL.x} y={BARE_WALL.y} w={BARE_WALL.w} h={BARE_WALL.h} z={BARE_WALL.z} art="bare-wall" />
+            <Plate name="sun-patch" lazy x={SUN_PATCH.x} y={SUN_PATCH.y} w={SUN_PATCH.w} h={SUN_PATCH.h} z={SUN_PATCH.z} art="sun-patch" />
             {Object.entries(FURNITURE).map(([id, thing]) => (
               <WallShadow key={id} of={id} standIn={id === 'bookcase' ? 'shelves' : undefined} art={id} x={thing.x} top={FLOOR_Y - thing.h} w={thing.w} h={thing.h} z={thing.z} />
             ))}
@@ -169,7 +171,7 @@ export default function StudioScene() {
             {(['board', 'frames'] as const).map((id) => {
               const { x, y, z, w, h } = ROOM_OBJECTS[id]
               return (
-                <Plate key={id} name={id} standIn={id} x={x - w / 2} y={y - h / 2} w={w} h={h} z={z} art={id} className="scene-hung" />
+                <Plate key={id} name={id} standIn={id} lazy x={x - w / 2} y={y - h / 2} w={w} h={h} z={z} art={id} className="scene-hung" />
               )
             })}
             <Plate name="bookcase" standIn="shelves" x={bookcase.x - bookcase.w / 2} y={FLOOR_Y - bookcase.h} w={bookcase.w} h={bookcase.h} z={bookcase.z} art="bookcase" />
